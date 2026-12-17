@@ -32,6 +32,13 @@ class TicketForm(forms.ModelForm):
             "intervention_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
             "end_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+            # Suggestions from what was typed before: templates/components/suggestions.html
+            "req_role": forms.TextInput(attrs={"list": "known-roles"}),
+            "req_department": forms.TextInput(attrs={"list": "known-departments"}),
+            "eq_brand": forms.TextInput(attrs={"list": "known-brands"}),
+            "eq_model": forms.TextInput(attrs={"list": "known-models"}),
+            "eq_os": forms.TextInput(attrs={"list": "known-systems"}),
+            "eq_location": forms.TextInput(attrs={"list": "known-locations"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -40,6 +47,7 @@ class TicketForm(forms.ModelForm):
         self.fields["eq_kind"].required = False
         self.fields["number"].required = False  # blank = the next free number
         self.duplicate = None  # an inventory record matching the typed equipment
+        self.same_name = []  # saved contacts with the typed name but other details
         if self.instance.pk:
             self.fields["requester_id"].initial = self.instance.requester_id
             self.fields["equipment_id"].initial = self.instance.equipment_id
@@ -52,6 +60,8 @@ class TicketForm(forms.ModelForm):
         rid, eid = data.get("requester_id"), data.get("equipment_id")
         self.collaborator = Collaborator.objects.filter(pk=rid).first() if rid else None
         self.equipment_obj = Equipment.objects.filter(pk=eid).first() if eid else None
+        if not self.collaborator and data.get("save_contact") and data.get("req_name"):
+            self._match_saved_contact(data)
 
         for f in ("eq_asset_code", "eq_serial"):
             data[f] = normalize_code(data.get(f))
@@ -67,11 +77,36 @@ class TicketForm(forms.ModelForm):
             if cond:
                 self.duplicate = Equipment.objects.filter(cond).first()
                 if self.duplicate:
-                    raise forms.ValidationError(
+                    self.add_error(None, forms.ValidationError(
                         _("This equipment is already in the inventory as “%(item)s”. Use the existing record, or untick “Track in inventory”."),
                         params={"item": self.duplicate},
-                    )
+                    ))
         return data
+
+    def _match_saved_contact(self, data):
+        """A typed name that's already saved uses that contact instead of creating a second one.
+
+        With one match and nothing typed that contradicts it, the contact is linked. Otherwise the person decides.
+        """
+        same = lambda a, b: " ".join(a.split()).casefold() == " ".join(b.split()).casefold()  # noqa: E731
+        matches = [c for c in Collaborator.objects.filter(archived=False).prefetch_related("phones", "emails")
+                   if same(c.name, data["req_name"])]
+        if not matches:
+            return
+
+        def agrees(c):
+            known = {"req_role": [c.role], "req_department": [c.department],
+                     "req_phone": [p.number for p in c.phones.all()], "req_email": [e.address for e in c.emails.all()]}
+            return all(not data.get(f) or any(same(data[f], v) for v in values) for f, values in known.items())
+
+        if len(matches) == 1 and agrees(matches[0]):
+            self.collaborator = matches[0]
+            return
+        self.same_name = matches
+        self.add_error(None, forms.ValidationError(
+            _("“%(name)s” is already in your contacts. Use the saved contact, or untick “Save to contacts” to keep these details on this ticket only."),
+            params={"name": matches[0].name},
+        ))
 
     def save_with_records(self, user):
         """Save the ticket, creating the contact / inventory record when asked."""
@@ -103,6 +138,14 @@ class TicketForm(forms.ModelForm):
             t.created_by = user
         t.save()
         return t
+
+
+class ObservationsForm(forms.ModelForm):
+    """The text beside the result on the ticket page."""
+
+    class Meta:
+        model = Ticket
+        fields = ("observations",)
 
 
 class LogEntryForm(forms.ModelForm):

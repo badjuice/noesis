@@ -12,9 +12,13 @@
   {% if source %}<input type="hidden" name="link_from" value="{{ source.number }}">{% endif %}
   {{ form.requester_id }}{{ form.equipment_id }}
 
+  {% include "components/suggestions.html" %}
   {% if form.non_field_errors %}
   <div class="rounded-lg border border-destructive px-4 py-3 text-sm text-destructive" role="alert">
     {{ form.non_field_errors }}
+    {% for c, data in same_name %}
+    <button type="button" class="btn btn-outline btn-sm mt-2 text-foreground" data-group="requester" data-pick='{{ data }}' data-label="{{ c.name }}">{% translate "Use the saved contact" %}: {{ c.name }}{% if c.department %} · {{ c.department }}{% endif %}</button>
+    {% endfor %}
     {% if form.duplicate %}
     <button type="button" class="btn btn-outline btn-sm mt-2" data-group="equipment" data-pick='{{ duplicate_json }}' data-label="{{ form.duplicate }}">{% translate "Use the existing record" %}</button>
     {% endif %}
@@ -121,7 +125,7 @@
     <div class="mt-4 grid gap-3 sm:grid-cols-2">
       {% include "components/field.html" with f=form.status %}
     </div>
-    <div class="mt-3">{% md_editor form.observations rows=3 %}</div>
+    <div class="mt-3">{% md_editor form.observations rows=3 reuse="observations" ticket=ticket %}</div>
     </div>
   </section>
 

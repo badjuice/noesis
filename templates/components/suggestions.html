@@ -1,0 +1,8 @@
+{# Lists for the fields with a list="…" attribute. Choosing a known model also fills in its brand and type (app.js). #}
+<datalist id="known-departments">{% for v in suggestions.departments %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+<datalist id="known-roles">{% for v in suggestions.roles %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+<datalist id="known-offices">{% for v in suggestions.offices %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+<datalist id="known-brands">{% for v in suggestions.brands %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+<datalist id="known-models">{% for m in suggestions.models %}<option value="{{ m.model }}" data-brand="{{ m.brand }}" data-kind="{{ m.kind }}">{{ m.brand }}</option>{% endfor %}</datalist>
+<datalist id="known-systems">{% for v in suggestions.systems %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+<datalist id="known-locations">{% for v in suggestions.locations %}<option value="{{ v }}"></option>{% endfor %}</datalist>

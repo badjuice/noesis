@@ -156,6 +156,11 @@
     }
     setLinked(group, data.id, data.label);
     applyShowIf();
+    // A device brings the person who uses it, unless a requester was already chosen or typed.
+    const requester = data.user && $("[data-picker-group=requester]");
+    if (requester && !document.getElementById(requester.dataset.idField).value && !$("#id_req_name").value.trim()) {
+      fillGroup(requester, { ...data.user, label: data.user.name });
+    }
   }
   function setLinked(group, id, label) {
     const hidden = document.getElementById(group.dataset.idField);
@@ -215,6 +220,32 @@
   document.addEventListener("htmx:configRequest", (ev) => {
     const req = ev.detail.elt.dataset && ev.detail.elt.dataset.requester;
     if (req) ev.detail.parameters.requester = req;
+  });
+
+  // Choosing a known model fills in its brand and type if they're still empty.
+  document.addEventListener("change", (ev) => {
+    if (ev.target.getAttribute("list") !== "known-models") return;
+    const typed = ev.target.value.trim().toLowerCase();
+    const known = $$("#known-models option").find((o) => o.value.toLowerCase() === typed);
+    if (!known) return;
+    const prefix = ev.target.id.replace(/model$/, "");
+    ["brand", "kind"].forEach((name) => {
+      const el = document.getElementById(prefix + name);
+      if (el && !el.value) el.value = known.dataset[name];
+    });
+    applyShowIf();
+  });
+
+  /* ---------------------------------------------------------- reuse text (Markdown editor) */
+  document.addEventListener("click", (ev) => {
+    const item = ev.target.closest("[data-reuse-text]");
+    if (!item) return;
+    const editor = item.closest("[data-md-editor]"), ta = $("textarea", editor);
+    $("[data-md-tab=write]", editor).click();
+    item.closest("details").open = false;
+    const before = ta.value.slice(0, ta.selectionStart);
+    insertAtCursor(ta, (before && !before.endsWith("\n") ? "\n" : "") + item.dataset.reuseText);
+    ta.focus();
   });
 
   /* ---------------------------------------------------------- inline formsets (phones, e-mails, links) */

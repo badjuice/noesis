@@ -10,6 +10,15 @@
   <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
     <span>{% translate "Markdown supported. Paste or drop screenshots and files here." %}</span>
     <label class="btn btn-ghost btn-sm !mb-0 !inline-flex cursor-pointer !text-xs !text-foreground">{% icon "paperclip" "h-3.5 w-3.5" %}{% translate "Attach file" %}<input type="file" class="hidden" data-md-file multiple></label>
+    {% if reuse %}
+    <details class="open:basis-full" data-menu data-reuse>
+      <summary class="btn btn-ghost btn-sm list-none text-foreground [&::-webkit-details-marker]:hidden">{% icon "refresh" "h-3.5 w-3.5" %}{% translate "Reuse text" %}</summary>
+      <input type="search" name="q" form="picker-only" class="mt-1" autocomplete="off" placeholder="{% translate 'Search what you wrote before…' %}" aria-label="{% translate 'Search what you wrote before…' %}"
+             hx-get="{% url 'ticket_reuse' %}?kind={{ reuse }}{% if ticket.number %}&amp;ticket={{ ticket.number }}{% endif %}" hx-include="#id_category"
+             hx-trigger="input changed delay:200ms, toggle[target.open] from:closest details" hx-target="next [data-reuse-list]" hx-swap="innerHTML">
+      <div data-reuse-list></div>
+    </details>
+    {% endif %}
     <span data-md-status class="ml-auto"></span>
   </div>
   {{ field.errors }}

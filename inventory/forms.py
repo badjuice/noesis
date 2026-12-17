@@ -11,6 +11,12 @@ class EquipmentForm(forms.ModelForm):
         model = Equipment
         fields = ("kind", "kind_other", "brand", "model", "asset_code", "serial", "operating_system",
                   "location", "assigned_to", "status", "notes")
+        widgets = {  # suggestions: templates/components/suggestions.html
+            "brand": forms.TextInput(attrs={"list": "known-brands"}),
+            "model": forms.TextInput(attrs={"list": "known-models"}),
+            "operating_system": forms.TextInput(attrs={"list": "known-systems"}),
+            "location": forms.TextInput(attrs={"list": "known-locations"}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

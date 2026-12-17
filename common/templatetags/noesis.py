@@ -13,9 +13,12 @@ def md(text):
 
 
 @register.inclusion_tag("components/md_editor.html")
-def md_editor(field, rows=6, placeholder=""):
-    """Markdown editor: Write / Preview tabs, paste or drop images and files."""
-    return {"field": field, "rows": rows, "placeholder": placeholder}
+def md_editor(field, rows=6, placeholder="", reuse="", ticket=None):
+    """Markdown editor: Write / Preview tabs, paste or drop images and files.
+
+    reuse="log" or "observations" adds a "Reuse text" list with what was written before.
+    """
+    return {"field": field, "rows": rows, "placeholder": placeholder, "reuse": reuse, "ticket": ticket}
 
 
 @register.simple_tag(takes_context=True)
