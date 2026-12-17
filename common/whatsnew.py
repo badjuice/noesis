@@ -6,6 +6,12 @@ The full technical list is in CHANGELOG.md. Newest version first; add a new entr
 
 RELEASES = [
     {
+        "version": "0.1.3",
+        "date": "2026-12-17",
+        "pt": ["O modo claro / escuro passou para as Preferências, ao lado do tema de cores; ambos mudam logo ao clicar."],
+        "en": ["Light / dark moved to Preferences, next to the color theme; both change as soon as you click."],
+    },
+    {
         "version": "0.1.2",
         "date": "2026-12-17",
         "pt": [
