@@ -3,6 +3,11 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
+## 0.1.3 — 2026-12-17
+
+### Changed
+- The light / dark button left the top bar. Preferences now shows the color theme (with its colors) and Light / Dark / System as switch buttons that apply and save straight away.
+
 ## 0.1.2 — 2026-12-17
 
 ### Added
