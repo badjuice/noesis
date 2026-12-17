@@ -6,6 +6,7 @@ Only runs with NOESIS_DEBUG=1, and only if there are no tickets yet. Use a separ
     NOESIS_DEBUG=1 NOESIS_DATA_DIR=.devdata python manage.py seed_demo
 
 Demo login: user "demo", password "demo-noesis-2026" (development only).
+Use your own login instead with --username, --email and --password.
 """
 from datetime import timedelta
 
@@ -24,6 +25,11 @@ DEMO_USER, DEMO_PASSWORD = "demo", "demo-noesis-2026"
 class Command(BaseCommand):
     help = "Create fictional demo data in an empty development database."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--username", default=DEMO_USER)
+        parser.add_argument("--email", default="ana.lopes@example.cv")
+        parser.add_argument("--password", default=DEMO_PASSWORD)
+
     def handle(self, *args, **options):
         if not settings.DEBUG:
             raise CommandError("seed_demo only runs with NOESIS_DEBUG=1.")
@@ -33,10 +39,11 @@ class Command(BaseCommand):
         now = timezone.now()
         ago = lambda d, h=0: now - timedelta(days=d, hours=h)  # noqa: E731
 
-        me, created = User.objects.get_or_create(username=DEMO_USER, defaults={
-            "display_name": "Ana Lopes", "email": "ana.lopes@example.cv", "is_staff": True, "is_superuser": True})
+        own = options["username"] != DEMO_USER
+        me, created = User.objects.get_or_create(username=options["username"], defaults={
+            "display_name": "" if own else "Ana Lopes", "email": options["email"], "is_staff": True, "is_superuser": True})
         if created:
-            me.set_password(DEMO_PASSWORD)
+            me.set_password(options["password"])
             me.save()
         rui = User.objects.create(username="rui", display_name="Rui Monteiro", email="rui.monteiro@example.cv")
         rui.set_unusable_password()
@@ -107,4 +114,4 @@ class Command(BaseCommand):
         log(t3, me, "Result → **Awaiting part / material**", 5, 19, event=True)
         log(t3, me, "Encomendado SSD de 512 GB. Entrega prevista para segunda-feira.", 5, 18)
         log(t4, me, "Verificados os grupos: o utilizador não está em `GG_Urbanismo`.", 1, 20, 10)
-        self.stdout.write(self.style.SUCCESS(f"Demo data created. Log in as '{DEMO_USER}' (see this command's docstring for the password)."))
+        self.stdout.write(self.style.SUCCESS(f"Demo data created. Log in as '{me.username}'."))
