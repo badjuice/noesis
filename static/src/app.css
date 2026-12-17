@@ -49,6 +49,7 @@
   .chip { @apply rounded-full border border-border bg-card px-3 py-1 text-sm hover:bg-soft; }
   .chip-on { @apply border-primary bg-primary text-primary-fg hover:bg-primary; }
   .link { @apply text-link hover:underline; }
+  .seg { @apply flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium transition hover:bg-soft has-checked:border-primary has-checked:bg-primary/10 has-checked:text-fg has-focus-visible:ring-2 has-focus-visible:ring-primary/40; }
   .back-link { @apply -ml-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-muted transition hover:bg-soft hover:text-fg; }
   .file-input, .field input[type=file] { @apply max-w-full text-sm text-muted file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-border file:bg-card file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-fg hover:file:bg-soft; }
   .flash { @apply flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium; }

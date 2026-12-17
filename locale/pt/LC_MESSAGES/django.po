@@ -402,10 +402,6 @@ msgstr "Portátil"
 msgid "Light"
 msgstr "Claro"
 
-#: templates/base.html
-msgid "Light / dark"
-msgstr "Claro / escuro"
-
 #: accounts/models.py
 msgid "light / dark"
 msgstr "claro / escuro"
@@ -1013,6 +1009,10 @@ msgstr "O ficheiro é demasiado grande."
 #: tickets/views.py
 msgid "The result could not be changed."
 msgstr "Não foi possível alterar o resultado."
+
+#: templates/accounts/preferences.html
+msgid "Theme and light / dark change straight away."
+msgstr "O tema e o modo claro / escuro mudam logo."
 
 #: tickets/forms.py
 msgid "This equipment is already in the inventory as “%(item)s”. Use the existing record, or untick “Track in inventory”."

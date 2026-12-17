@@ -34,17 +34,23 @@
     });
   };
 
-  /* ---------------------------------------------------------- dark mode (color theme is set in Preferences) */
-  function saveAppearance() {
-    post("/preferences/appearance/", { theme: root.dataset.theme, color_mode: root.dataset.mode });
+  /* ---------------------------------------------------------- appearance (Preferences page) */
+  // The theme and light / dark buttons apply straight away and are saved without pressing Save.
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+  function applyMode() {
+    const mode = root.dataset.mode;
+    root.classList.toggle("dark", mode === "dark" || (mode === "system" && prefersDark.matches));
   }
+  document.addEventListener("change", (ev) => {
+    const input = ev.target;
+    if (!input.closest("[data-appearance]") || input.type !== "radio") return;
+    if (input.name === "theme") root.dataset.theme = input.value;
+    if (input.name === "color_mode") { root.dataset.mode = input.value; applyMode(); }
+    post("/preferences/appearance/", { theme: root.dataset.theme, color_mode: root.dataset.mode });
+  });
+  prefersDark.addEventListener("change", () => { if (root.dataset.mode === "system") applyMode(); });
+
   document.addEventListener("click", (ev) => {
-    if (ev.target.closest("[data-toggle-dark]")) {
-      const dark = !root.classList.contains("dark");
-      root.classList.toggle("dark", dark);
-      root.dataset.mode = dark ? "dark" : "light";
-      saveAppearance();
-    }
     if (ev.target.closest("[data-toggle-sidebar]")) {
       const sb = $("#sidebar");
       const open = sb.classList.toggle("hidden") === false;
@@ -251,8 +257,4 @@
     });
   });
   document.addEventListener("htmx:afterSettle", (ev) => boot(ev.target));
-  // Follow the system theme live when the account is set to "system".
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-    if (root.dataset.mode === "system") root.classList.toggle("dark", e.matches);
-  });
 })();
