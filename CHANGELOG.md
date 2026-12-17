@@ -3,6 +3,11 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
+## 0.1.1 — 2026-12-17
+
+### Added
+- "What's new" page inside the app (click the version number at the bottom of the sidebar): a short, plain-language summary of each version in Portuguese and English. The entries live in `common/whatsnew.py`; this file stays the full technical list.
+
 ## 0.1.0 — 2026-12-17
 
 First working version of the real app.
