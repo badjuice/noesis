@@ -2,12 +2,14 @@ from pathlib import Path
 
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
+from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from . import markdown
 from .models import Attachment
+from .whatsnew import releases
 
 
 @require_POST
@@ -43,6 +45,11 @@ def serve_media(request, path):
     if root not in target.parents or not target.is_file() or target.parts[len(root.parts)] == "attachments":
         raise Http404
     return FileResponse(target.open("rb"))
+
+
+def whats_new(request):
+    """Short, plain-language changelog for the people using the app."""
+    return render(request, "whats_new.html", {"releases": releases(translation.get_language())})
 
 
 @require_POST

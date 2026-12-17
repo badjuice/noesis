@@ -2,6 +2,8 @@ from django.contrib.auth.decorators import login_not_required
 from django.http import HttpResponse
 from django.urls import include, path
 
+from common import views as common_views
+
 
 @login_not_required
 def healthz(request):
@@ -11,6 +13,7 @@ def healthz(request):
 
 urlpatterns = [
     path("healthz", healthz),
+    path("whats-new/", common_views.whats_new, name="whats_new"),
     path("", include("tickets.urls")),
     path("", include("accounts.urls")),
     path("contacts/", include("contacts.urls")),

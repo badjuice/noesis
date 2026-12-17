@@ -178,6 +178,10 @@ msgstr "Criar conta"
 msgid "Critical"
 msgstr "Crítica"
 
+#: templates/whats_new.html
+msgid "current"
+msgstr "atual"
+
 #: accounts/models.py
 msgid "Dark"
 msgstr "Escuro"
@@ -1150,6 +1154,10 @@ msgstr "o que foi feito"
 msgid "What was done, step by step."
 msgstr "O que foi feito, passo a passo."
 
+#: templates/base.html
+msgid "What's new"
+msgstr "Novidades"
+
 #: templates/tickets/detail.html
 msgid "Work log"
 msgstr "Registo de trabalho"
@@ -1157,6 +1165,10 @@ msgstr "Registo de trabalho"
 #: templates/components/md_editor.html
 msgid "Write"
 msgstr "Escrever"
+
+#: templates/whats_new.html
+msgid "You're using Noesis %(version)s."
+msgstr "Está a usar o Noesis %(version)s."
 
 #: accounts/forms.py
 msgid "Your name"

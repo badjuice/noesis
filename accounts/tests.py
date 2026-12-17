@@ -40,6 +40,13 @@ class LoginTests(TestCase):
         self.user.save()
         self.assertContains(self.client.get("/"), "Dashboard")
 
+    def test_whats_new_lists_current_version(self):
+        from django.conf import settings
+        self.client.force_login(self.user)
+        r = self.client.get("/whats-new/")
+        self.assertContains(r, settings.VERSION)
+        self.assertContains(r, 'href="/whats-new/"')  # linked from the sidebar version
+
     def test_appearance_saved(self):
         self.client.force_login(self.user)
         r = self.client.post("/preferences/appearance/", {"theme": "logo", "color_mode": "dark"})

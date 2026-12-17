@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "What's new" %}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold tracking-tight">{% translate "What's new" %}</h1>
+<p class="mt-1 text-sm text-muted">{% blocktranslate with version=app_version %}You're using Noesis {{ version }}.{% endblocktranslate %}</p>
+
+<div class="mt-6 max-w-2xl space-y-4">
+  {% for r in releases %}
+  <section class="card p-5">
+    <div class="flex items-baseline gap-3">
+      <h2 class="text-lg font-semibold">{{ r.version }}</h2>
+      {% if r.version == app_version %}<span class="badge st-solved">{% translate "current" %}</span>{% endif %}
+      <span class="ml-auto text-xs text-muted">{{ r.date }}</span>
+    </div>
+    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm">
+      {% for note in r.notes %}<li>{{ note }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
