@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
+Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
+
+## 0.1.0 — 2026-12-17
+
+First working version of the real app.
+
+### Added
+- Real application (Django 5.2 + HTMX), replacing the proof of concept as the main code.
+- First-run setup screen that creates the admin account; login and logout for everything else. Password change in Preferences.
+- Settings from environment variables (`NOESIS_*`, see `.env.example`). The database, uploaded files and the secret key live in one data folder (`NOESIS_DATA_DIR`). SQLite by default, PostgreSQL with `NOESIS_DB=postgres`.
+- Docker: two-stage `Dockerfile` (Node builds the CSS, Python runs the app with gunicorn), `docker-compose.yml` with one data volume, database migrations on start, `/healthz` health check.
+- Dashboard: open, unassigned, awaiting part and "needs signed form" counts; my open tickets; average time to close; recent work.
+- Tickets that mirror the paper *Ficha de Assistência Técnica*: N.º Ficha (`T-0001`, next number filled in; left blank it takes the next free one), N.º de Ordem, dates and times, priority, technician, requester and equipment sections, type of request, result and observations.
+- Result statuses: Pending, Sent to repair, Awaiting part / material and Partially solved keep the ticket open; Solved, Unsolved and Replacement necessary close it, after a confirmation. Closed tickets are read-only and never reopen.
+- Ticket list filters: All, Mine, Assigned, Unassigned, Starred, Open, Closed, Needs signed form; filter by result (or "no result yet"); search by code, summary, requester, department, N.º Património, serial or N.º de Ordem.
+- Stars on tickets, per technician.
+- Work log per ticket: Markdown entries with time spent; entries can be edited while the ticket is open and keep their old text in a history. Results are logged automatically.
+- Ticket links (follow-up, related, duplicate). "New related ticket" copies the details and links the new ticket to the old one.
+- Printable form (A4, always in Portuguese) with every section ticked, the work log, and blank signature boxes for the requester, the technician and the head of IT. Print it or save it as PDF from the browser.
+- Signed form: after closing, a scan or photo of the signed paper can still be attached; the "Needs signed form" filter lists closed tickets without one.
+- Contacts: list with search and open-ticket counts, detail page with the person's tickets and devices, edit form with any number of optional typed phone numbers and e-mails (one primary of each), archive and restore.
+- Inventory: list with search and type / status filters, detail page with ticket history and useful links, edit form (operating system only for desktops and laptops), archive and restore.
+- Ticket form pickers: search saved contacts and inventory as you type; picking one fills the section and links the record. The requester's own devices are listed first.
+- "Save to contacts" and "Track in inventory" checkboxes, both ticked by default: requesters and devices typed by hand become records when the ticket is saved. A device whose N.º Património or serial number is already in the inventory is refused, with a button to use the existing record.
+- Closed tickets keep the requester and equipment details from when they closed; open tickets follow edits to the contact or device.
+- "New ticket" buttons on contact and device pages start a ticket with that person or device filled in.
+- Markdown editor with Write / Preview, `#T-0001` links, paste or drop of screenshots and files (uploaded and inserted), and rich-text paste (web pages, Word, e-mail) converted to Markdown.
+- Attachments: images converted to WebP when that makes them smaller, identical files stored once, files only served to logged-in users. Upload limit `NOESIS_UPLOAD_MAX_MB` (default 10 MB).
+- Portuguese and English. Each technician picks one in Preferences; otherwise the server default (`NOESIS_LANGUAGE`, Portuguese) applies. `tools/messages.py` extracts and compiles translations without needing GNU gettext.
+- Preferences: name, e-mail, profile picture, language, color theme and light / dark / system mode. The theme buttons in the top bar save the choice to your account.
+- Development demo data: `manage.py seed_demo` fills an empty database with fictional records (only with `NOESIS_DEBUG=1`).
+- 32 automated tests (`manage.py test`).
+
+### Changed
+- Compared with the proof of concept: the confirmation before closing is a styled dialog instead of the browser's box, and the theme is saved per account instead of per browser.
+
+### Fixed
+Problems found while testing this version, fixed before release:
+- The duplicate check let the same device in twice when its N.º Património was typed in lower case (`cms-0087` vs `CMS-0087`). Codes and serial numbers are now stored trimmed and in capitals and compared without regard to case.
+- The production static-files build failed on the Tailwind source file; only built files are published now.
+- The closing confirmation appeared in the top-left corner instead of the middle of the screen.
+- The app followed the browser's language (English on an English PC) instead of the Portuguese default.
+
+## 0.1.0-poc — 2026-12-16
+
+### Added
+- Two proofs of concept with the same screens: `poc-django` (Django + HTMX + Tailwind) and `poc-react` (React + Vite + Tailwind).
+- Screens: dashboard (stat cards, my open tickets, reminder card, recent work), ticket list (All / Mine / Assigned / Unassigned / Starred / Open / Closed filters, search by code, title or requester, star toggle), ticket page (form sections 1–6, result select split into open and final statuses, confirmation before closing, read-only once closed, work log with Markdown Write / Preview and time spent).
+- Operating system shown only for desktops and laptops.
+- Two color themes (Cape Verde flag, Município do Sal logo) with light and dark modes, saved per browser.
+- Fictional sample data shared by both versions.
+
+### Fixed
+- Django PoC: opening the Preview tab no longer clears the work log text you were writing.
+- Ticket codes no longer wrap onto two lines in the ticket list.
