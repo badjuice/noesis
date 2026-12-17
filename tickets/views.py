@@ -1,0 +1,316 @@
+import json
+
+from django.conf import settings
+from django.contrib import messages
+from django.db import transaction
+from django.db.models import Count, Q
+from django.http import HttpResponse, HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from common.markdown import attachment_ids
+from common.models import Attachment
+from contacts.models import Collaborator
+from inventory.models import Equipment
+
+from .forms import LogEntryForm, TicketForm
+from .models import FINAL_STATUSES, OPEN_STATUSES, STATUSES, Ticket, TicketLink, WorkLogEntry
+
+STATUS_LABELS = dict(STATUSES)
+
+
+def _filters():
+    return [
+        ("all", _("All")), ("mine", _("Mine")), ("assigned", _("Assigned")), ("unassigned", _("Unassigned")),
+        ("starred", _("Starred")), ("open", _("Open")), ("closed", _("Closed")), ("unsigned", _("Needs signed form")),
+    ]
+
+
+def _claim_attachments(ticket, *texts):
+    """Files pasted into a Markdown field belong to the ticket once it's saved."""
+    ids = attachment_ids(*texts)
+    if ids:
+        Attachment.objects.filter(pk__in=ids, ticket__isnull=True, equipment__isnull=True).update(ticket=ticket)
+
+
+def apply_status(ticket, status, user):
+    """Change the result; a final result closes the ticket. Logged in the work log."""
+    if status == ticket.status:
+        return
+    ticket.status = status
+    if status in FINAL_STATUSES:
+        ticket.closed_at = timezone.now()
+        ticket.closed_by = user
+    ticket.save()
+    WorkLogEntry.objects.create(ticket=ticket, author=user, is_event=True,
+                                text=_("Result → **%(status)s**") % {"status": STATUS_LABELS[status]})
+
+
+# ---------------------------------------------------------------- dashboard
+
+def dashboard(request):
+    me = request.user
+    open_qs = Ticket.objects.open()
+    closed = Ticket.objects.closed().filter(closed_at__isnull=False).only("opened_at", "closed_at")
+    hours = [(t.closed_at - t.opened_at).total_seconds() / 3600 for t in closed]
+    avg = sum(hours) / len(hours) if hours else None
+    unsigned = Ticket.objects.closed().exclude(attachments__kind="signed_form").count()
+    stats = [
+        (_("Open tickets"), open_qs.count(), "?f=open"),
+        (_("Unassigned"), open_qs.filter(assignee__isnull=True).count(), "?f=unassigned"),
+        (_("Awaiting part / material"), open_qs.filter(status="awaiting_part").count(), "?f=open&result=awaiting_part"),
+        (_("Needs signed form"), unsigned, "?f=unsigned"),
+    ]
+    return render(request, "tickets/dashboard.html", {
+        "stats": stats,
+        "avg_hours": avg,
+        "my_open": open_qs.filter(assignee=me).order_by("-priority", "-number")[:8],
+        "recent": WorkLogEntry.objects.select_related("ticket", "author")[:8],
+    })
+
+
+# ---------------------------------------------------------------- list
+
+def ticket_list(request):
+    f = request.GET.get("f", "all")
+    result = request.GET.get("result", "")
+    q = request.GET.get("q", "").strip()
+    qs = Ticket.objects.select_related("assignee").annotate(
+        star_count=Count("starred_by", filter=Q(starred_by=request.user)))
+    qs = {
+        "mine": qs.filter(assignee=request.user),
+        "assigned": qs.filter(assignee__isnull=False),
+        "unassigned": qs.filter(assignee__isnull=True),
+        "starred": qs.filter(starred_by=request.user),
+        "open": qs.open(),
+        "closed": qs.closed(),
+        "unsigned": qs.closed().exclude(attachments__kind="signed_form"),
+    }.get(f, qs)
+    if result:
+        qs = qs.filter(status=result) if result != "none" else qs.filter(status="")
+    if q:
+        num = q.upper().removeprefix("#").removeprefix("T-").lstrip("0")
+        cond = (Q(title__icontains=q) | Q(req_name__icontains=q) | Q(req_department__icontains=q)
+                | Q(eq_asset_code__icontains=q) | Q(eq_serial__icontains=q) | Q(order_number__icontains=q))
+        if num.isdigit():
+            cond |= Q(number=int(num))
+        qs = qs.filter(cond)
+    context = {"tickets": qs.distinct(), "filters": _filters(), "active": f, "q": q, "result": result,
+               "statuses": STATUSES}
+    template = "tickets/_rows.html" if request.headers.get("HX-Request") else "tickets/list.html"
+    return render(request, template, context)
+
+
+# ---------------------------------------------------------------- create / edit
+
+def ticket_edit(request, number=None):
+    ticket = get_object_or_404(Ticket, number=number) if number else None
+    if ticket and ticket.is_closed:
+        messages.error(request, _("This ticket is closed and can't be edited. Create a related ticket instead."))
+        return redirect(ticket)
+
+    source = None
+    initial = {}
+    if not ticket:
+        initial = {"number": Ticket.next_number(), "assignee": request.user, "opened_at": timezone.localtime()}
+        source = Ticket.objects.filter(number=request.GET.get("from") or 0).first()
+        if source:
+            # "New related ticket": start from the old one's details (SPEC §5).
+            for f in ("req_name", "req_role", "req_department", "req_phone", "req_email", "eq_kind", "eq_kind_other",
+                      "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location", "category",
+                      "category_other", "priority", "title", "description"):
+                initial[f] = getattr(source, f)
+            initial["requester_id"] = source.requester_id
+            initial["equipment_id"] = source.equipment_id
+        # "New ticket" from a contact or a device page starts with it filled in.
+        prefill = Ticket()
+        c = Collaborator.objects.filter(pk=request.GET.get("requester") or 0).first()
+        e = Equipment.objects.filter(pk=request.GET.get("equipment") or 0).first()
+        if e and not c and e.assigned_to:
+            c = e.assigned_to
+        if c:
+            prefill.copy_requester(c)
+            initial.update(requester_id=c.pk, req_name=prefill.req_name, req_role=prefill.req_role,
+                           req_department=prefill.req_department, req_phone=prefill.req_phone, req_email=prefill.req_email)
+        if e:
+            prefill.copy_equipment(e)
+            initial.update(equipment_id=e.pk, **{f: getattr(prefill, f) for f in (
+                "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location")})
+
+    old_status = ticket.status if ticket else ""
+    form = TicketForm(request.POST or None, instance=ticket or Ticket(), initial=initial)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            new_status = form.cleaned_data.get("status", "")
+            t = form.save_with_records(request.user)
+            if new_status != old_status:
+                t.status = old_status
+                apply_status(t, new_status, request.user)
+            src = Ticket.objects.filter(number=request.POST.get("link_from") or 0).first()
+            if src and src != t:
+                TicketLink.objects.get_or_create(from_ticket=t, to_ticket=src, defaults={"kind": "follow_up"})
+            _claim_attachments(t, t.description, t.observations)
+        messages.success(request, _("Ticket %(code)s saved.") % {"code": t.code})
+        return redirect(t)
+
+    rid, eid = form["requester_id"].value(), form["equipment_id"].value()
+    linked = {
+        "requester": Collaborator.objects.filter(pk=rid).first() if str(rid or "").isdigit() else None,
+        "equipment": Equipment.objects.filter(pk=eid).first() if str(eid or "").isdigit() else None,
+    }
+    duplicate_json = json.dumps(form.duplicate.form_data()) if form.duplicate else ""
+    return render(request, "tickets/form.html", {
+        "form": form, "ticket": ticket, "source": source, "linked": linked,
+        "duplicate_json": duplicate_json, "final_statuses": list(FINAL_STATUSES),
+    })
+
+
+# ---------------------------------------------------------------- detail
+
+def ticket_detail(request, number):
+    t = get_object_or_404(Ticket.objects.select_related("assignee", "requester", "equipment", "closed_by"), number=number)
+    return render(request, "tickets/detail.html", {
+        "t": t,
+        "entries": t.log.select_related("author"),
+        "log_form": LogEntryForm(),
+        "starred": t.starred_by.filter(pk=request.user.pk).exists(),
+        "links_out": t.links_out.select_related("to_ticket"),
+        "links_in": t.links_in.select_related("from_ticket"),
+        "files": t.attachments.all(),
+        "open_statuses": [(s, STATUS_LABELS[s]) for s in OPEN_STATUSES],
+        "final_statuses": [(s, STATUS_LABELS[s]) for s, _l in STATUSES if s in FINAL_STATUSES],
+        "link_kinds": TicketLink.KINDS,
+    })
+
+
+@require_POST
+def add_log(request, number):
+    t = get_object_or_404(Ticket, number=number)
+    form = LogEntryForm(request.POST)
+    if t.is_closed or not form.is_valid():
+        return HttpResponseBadRequest(_("The entry could not be saved."))
+    entry = form.save(commit=False)
+    entry.ticket, entry.author = t, request.user
+    entry.save()
+    _claim_attachments(t, entry.text)
+    return render(request, "tickets/_log_entry.html", {"e": entry, "t": t})
+
+
+def edit_log(request, number, pk):
+    """Inline edit of a work log entry while the ticket is open. Old text is kept in history."""
+    t = get_object_or_404(Ticket, number=number)
+    entry = get_object_or_404(WorkLogEntry, pk=pk, ticket=t, is_event=False)
+    if t.is_closed:
+        return HttpResponseBadRequest(_("This ticket is closed."))
+    if request.method == "GET" and request.GET.get("cancel"):
+        return render(request, "tickets/_log_entry.html", {"e": entry, "t": t})
+    if request.method == "POST":
+        old_text, old_minutes = entry.text, entry.minutes
+        form = LogEntryForm(request.POST, instance=entry)
+        if not form.is_valid():
+            return render(request, "tickets/_log_edit.html", {"e": entry, "t": t, "form": form})
+        if (form.cleaned_data["text"], form.cleaned_data["minutes"]) != (old_text, old_minutes):
+            new = form.save(commit=False)
+            new.history = new.history + [{"text": old_text, "minutes": old_minutes, "edited_at": timezone.now().isoformat()}]
+            new.edited_at = timezone.now()
+            new.save()
+            _claim_attachments(t, new.text)
+            entry = new
+        return render(request, "tickets/_log_entry.html", {"e": entry, "t": t})
+    return render(request, "tickets/_log_edit.html", {"e": entry, "t": t, "form": LogEntryForm(instance=entry)})
+
+
+@require_POST
+def set_status(request, number):
+    t = get_object_or_404(Ticket, number=number)
+    status = request.POST.get("status", "")
+    if t.is_closed or status not in STATUS_LABELS:
+        return HttpResponseBadRequest(_("The result could not be changed."))
+    apply_status(t, status, request.user)
+    if t.is_closed:
+        messages.success(request, _("Ticket closed. Print the form, get it signed and attach the signed copy."))
+    return redirect(t)
+
+
+@require_POST
+def toggle_star(request, number):
+    t = get_object_or_404(Ticket, number=number)
+    if t.starred_by.filter(pk=request.user.pk).exists():
+        t.starred_by.remove(request.user)
+        starred = False
+    else:
+        t.starred_by.add(request.user)
+        starred = True
+    return render(request, "tickets/_star.html", {"t": t, "starred": starred})
+
+
+@require_POST
+def add_link(request, number):
+    t = get_object_or_404(Ticket, number=number)
+    raw = request.POST.get("other", "").upper().removeprefix("#").removeprefix("T-").lstrip("0")
+    other = Ticket.objects.filter(number=int(raw)).first() if raw.isdigit() else None
+    kind = request.POST.get("kind", "related")
+    if not other or other == t or kind not in dict(TicketLink.KINDS):
+        messages.error(request, _("Ticket not found."))
+    else:
+        TicketLink.objects.get_or_create(from_ticket=t, to_ticket=other, defaults={"kind": kind})
+    return redirect(t)
+
+
+@require_POST
+def remove_link(request, number, pk):
+    t = get_object_or_404(Ticket, number=number)
+    TicketLink.objects.filter(pk=pk).filter(Q(from_ticket=t) | Q(to_ticket=t)).delete()
+    return redirect(t)
+
+
+@require_POST
+def upload_file(request, number):
+    """Attach a file to the ticket. After closing, only the signed form can still be added."""
+    t = get_object_or_404(Ticket, number=number)
+    kind = "signed_form" if request.POST.get("kind") == "signed_form" else "file"
+    f = request.FILES.get("file")
+    if not f:
+        messages.error(request, _("Choose a file first."))
+    elif t.is_closed and kind != "signed_form":
+        messages.error(request, _("This ticket is closed."))
+    elif f.size > settings.UPLOAD_MAX_BYTES:
+        messages.error(request, _("The file is too large."))
+    else:
+        Attachment.from_upload(f, request.user, ticket=t, kind=kind)
+        if kind == "signed_form":
+            WorkLogEntry.objects.create(ticket=t, author=request.user, is_event=True, text=_("Signed form attached."))
+        messages.success(request, _("File attached."))
+    return redirect(t)
+
+
+@require_POST
+def delete_file(request, number, pk):
+    t = get_object_or_404(Ticket, number=number)
+    att = get_object_or_404(Attachment, pk=pk, ticket=t)
+    if t.is_closed:
+        messages.error(request, _("This ticket is closed."))
+    else:
+        att.delete()
+    return redirect(t)
+
+
+def print_form(request, number):
+    """The paper form, filled in. Always in Portuguese, like the official form."""
+    t = get_object_or_404(Ticket.objects.select_related("assignee"), number=number)
+    with translation.override("pt"):
+        return _render_print(request, t)
+
+
+def _render_print(request, t):
+    response = render(request, "tickets/print.html", {
+        "t": t,
+        "entries": t.log.filter(is_event=False).order_by("created_at"),
+        "statuses": STATUSES,
+        "categories": Ticket._meta.get_field("category").choices,
+        "kinds": Ticket._meta.get_field("eq_kind").choices,
+        "priorities": Ticket._meta.get_field("priority").choices,
+    })
+    return response

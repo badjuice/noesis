@@ -1,0 +1,1 @@
+{% load i18n %}<span class="badge st-{{ t.status|default:'none' }}">{% if t.status %}{{ t.get_status_display }}{% else %}{% translate "No result yet" %}{% endif %}</span>

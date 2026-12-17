@@ -1,0 +1,109 @@
+{% load i18n noesis %}{% get_current_language as LANG %}<!doctype html>
+<html lang="{{ LANG }}">
+<head>
+<meta charset="utf-8">
+<title>{{ t.code }} · Ficha de Assistência Técnica</title>
+<style>
+  @page { size: A4; margin: 12mm 12mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 10pt/1.35 "Segoe UI", Arial, sans-serif; color: #000; background: #fff; margin: 0; }
+  .sheet { max-width: 186mm; margin: 0 auto; padding: 8mm 0; }
+  h1 { font: bold 13pt Georgia, "Times New Roman", serif; text-align: center; margin: 0; text-transform: uppercase; }
+  h1 + h1 { margin-bottom: 4mm; }
+  table { width: 100%; border-collapse: collapse; }
+  .sec { background: #dfe6ef; font-weight: 700; text-transform: uppercase; font-size: 9pt; }
+  td { border: 0.4pt solid #444; padding: 1.6mm 2mm; vertical-align: top; }
+  .lbl { color: #333; font-size: 8.5pt; }
+  .val { font-weight: 600; }
+  .box { display: inline-block; margin-right: 3mm; white-space: nowrap; }
+  .md p { margin: 0 0 1mm; } .md img { max-width: 60mm; max-height: 40mm; }
+  .sign { height: 12mm; }
+  .foot { margin-top: 3mm; font-size: 8pt; text-align: center; }
+  .log td { font-size: 9pt; }
+  .toolbar { position: sticky; top: 0; background: #f3f4f6; padding: 8px; text-align: center; border-bottom: 1px solid #ccc; }
+  .toolbar button { font: inherit; padding: 6px 14px; cursor: pointer; }
+  @media print { .toolbar { display: none; } .sheet { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="toolbar"><button onclick="window.print()">🖨 {% translate "Print / save as PDF" %}</button></div>
+<div class="sheet">
+  <h1>{{ org_name }}</h1>
+  <h1>Ficha de Assistência Técnica</h1>
+
+  <table>
+    <tr><td class="sec" colspan="2">1. Identificação da Solicitação</td><td class="sec" style="text-align:right">N.º Ficha: <span class="val">{{ t.number }}</span> ({{ t.code }})</td></tr>
+    <tr>
+      <td><span class="lbl">Data de Abertura:</span> <span class="val">{{ t.opened_at|date:"d/m/Y" }}</span></td>
+      <td><span class="lbl">Data da Intervenção:</span> <span class="val">{{ t.intervention_date|date:"d/m/Y" }}</span></td>
+      <td><span class="lbl">N.º de Ordem / Ticket:</span> <span class="val">{{ t.order_number }}</span></td>
+    </tr>
+    <tr>
+      <td><span class="lbl">Hora de Início:</span> <span class="val">{{ t.start_time|time:"H:i" }}</span></td>
+      <td><span class="lbl">Hora de Conclusão:</span> <span class="val">{{ t.end_time|time:"H:i" }}</span></td>
+      <td><span class="lbl">Prioridade:</span>
+        {% for k, l in priorities %}<span class="box">{% if t.priority == k %}☒{% else %}☐{% endif %} {{ l }}</span>{% endfor %}</td>
+    </tr>
+
+    <tr><td class="sec" colspan="3">2. Identificação do Solicitante</td></tr>
+    <tr>
+      <td colspan="2"><span class="lbl">Nome do Utilizador:</span> <span class="val">{{ t.req_name }}</span></td>
+      <td><span class="lbl">Departamento / Serviço:</span> <span class="val">{{ t.req_department }}</span></td>
+    </tr>
+    <tr>
+      <td colspan="2"><span class="lbl">Cargo / Função:</span> <span class="val">{{ t.req_role }}</span></td>
+      <td><span class="lbl">Contacto / Extensão:</span> <span class="val">{{ t.req_phone }}</span></td>
+    </tr>
+    <tr><td colspan="3"><span class="lbl">E-mail:</span> <span class="val">{{ t.req_email }}</span></td></tr>
+
+    <tr><td class="sec" colspan="3">3. Identificação do Equipamento</td></tr>
+    <tr><td colspan="3"><span class="lbl">Tipo:</span>
+      {% for k, l in kinds %}{% if k %}<span class="box">{% if t.eq_kind == k %}☒{% else %}☐{% endif %} {{ l }}{% if k == "other" and t.eq_kind == "other" and t.eq_kind_other %}: {{ t.eq_kind_other }}{% endif %}</span>{% endif %}{% endfor %}</td></tr>
+    <tr>
+      <td colspan="2"><span class="lbl">Marca:</span> <span class="val">{{ t.eq_brand }}</span></td>
+      <td><span class="lbl">Modelo:</span> <span class="val">{{ t.eq_model }}</span></td>
+    </tr>
+    <tr>
+      <td colspan="2"><span class="lbl">N.º Património / Inventário:</span> <span class="val">{{ t.eq_asset_code }}</span></td>
+      <td><span class="lbl">N.º de Série:</span> <span class="val">{{ t.eq_serial }}</span></td>
+    </tr>
+    <tr>
+      <td colspan="2"><span class="lbl">Localização / Gabinete:</span> <span class="val">{{ t.eq_location }}</span></td>
+      <td>{% if t.eq_has_os %}<span class="lbl">Sistema operativo:</span> <span class="val">{{ t.eq_os }}</span>{% endif %}</td>
+    </tr>
+
+    <tr><td class="sec" colspan="3">4. Motivo da Solicitação</td></tr>
+    <tr><td colspan="3"><span class="lbl">Tipo:</span>
+      {% for k, l in categories %}<span class="box">{% if t.category == k %}☒{% else %}☐{% endif %} {{ l }}{% if k == "other" and t.category == "other" and t.category_other %}: {{ t.category_other }}{% endif %}</span>{% endfor %}</td></tr>
+    <tr><td colspan="3"><div class="lbl">Descrição do problema / solicitação:</div><div class="md">{{ t.description|md }}</div></td></tr>
+
+    {% if entries %}
+    <tr><td class="sec" colspan="3">Trabalho realizado</td></tr>
+    {% for e in entries %}
+    <tr class="log"><td style="width:28mm">{{ e.created_at|date:"d/m/Y H:i" }}</td><td colspan="2"><div class="md">{{ e.text|md }}</div>{% if e.minutes %}<span class="lbl">({{ e.minutes }} min)</span>{% endif %}</td></tr>
+    {% endfor %}
+    {% endif %}
+
+    <tr><td class="sec" colspan="3">5. Resultado da Intervenção</td></tr>
+    <tr><td colspan="3"><span class="lbl">Estado:</span>
+      {% for k, l in statuses %}<span class="box">{% if t.status == k %}☒{% else %}☐{% endif %} {{ l }}</span>{% endfor %}</td></tr>
+    <tr><td colspan="3"><div class="lbl">Observações / recomendações:</div><div class="md" style="min-height:12mm">{{ t.observations|md }}</div></td></tr>
+
+    <tr><td class="sec" colspan="3">6. Confirmação e Assinaturas</td></tr>
+    <tr>
+      <td colspan="2"><div class="lbl">UTILIZADOR / SOLICITANTE</div>
+        <div><span class="lbl">Nome:</span> <span class="val">{{ t.req_name }}</span></div>
+        <div class="sign"><span class="lbl">Assinatura:</span></div>
+        <div><span class="lbl">Data:</span> ____ / ____ / ______</div></td>
+      <td><div class="lbl">TÉCNICO RESPONSÁVEL</div>
+        <div><span class="lbl">Nome:</span> <span class="val">{{ t.assignee.name }}</span></div>
+        <div class="sign"><span class="lbl">Assinatura:</span></div>
+        <div><span class="lbl">Data:</span> ____ / ____ / ______</div></td>
+    </tr>
+    <tr><td colspan="3"><div class="lbl">RESPONSÁVEL PELO GABINETE DE INFORMÁTICA</div>
+      <span class="lbl">Nome:</span> ______________________________ &nbsp; <span class="lbl">Assinatura:</span> ______________________________ &nbsp; <span class="lbl">Data:</span> ____ / ____ / ______</td></tr>
+  </table>
+  <p class="foot"><strong>TERMO DE ENCERRAMENTO</strong> — A assinatura confirma o registo da intervenção e o estado do serviço no momento do encerramento.</p>
+</div>
+</body>
+</html>

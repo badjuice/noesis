@@ -1,0 +1,3 @@
+{% load i18n %}<button type="button" hx-post="{% url 'ticket_star' t.number %}" hx-swap="outerHTML"
+  title="{% if starred %}{% translate 'Remove star' %}{% else %}{% translate 'Star' %}{% endif %}" aria-pressed="{% if starred %}true{% else %}false{% endif %}"
+  class="text-lg leading-none {% if starred %}text-highlight{% else %}text-muted/50 hover:text-muted{% endif %}">{% if starred %}★{% else %}☆{% endif %}</button>

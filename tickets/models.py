@@ -1,0 +1,201 @@
+"""Tickets: the digital *Ficha de Assistência Técnica* (SPEC §3–§5)."""
+from django.conf import settings
+from django.db import models
+from django.db.models import Max
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from inventory.models import COMPUTER_KINDS, KINDS, normalize_code
+
+PRIORITIES = [("low", _("Low")), ("normal", _("Normal")), ("high", _("High")), ("critical", _("Critical"))]
+
+CATEGORIES = [
+    ("fault", _("Fault")),
+    ("software", _("Software")),
+    ("network", _("Network / Internet")),
+    ("printing", _("Printing")),
+    ("email", _("E-mail")),
+    ("system", _("System / Application")),
+    ("install", _("Installation / Configuration")),
+    ("maintenance", _("Maintenance")),
+    ("security", _("Security")),
+    ("access", _("Access")),
+    ("other", _("Other")),
+]
+
+# Result of the intervention (form §5). Order matches the paper form.
+STATUSES = [
+    ("solved", _("Solved")),
+    ("partial", _("Partially solved")),
+    ("unsolved", _("Unsolved")),
+    ("pending", _("Pending")),
+    ("sent_repair", _("Sent to repair")),
+    ("awaiting_part", _("Awaiting part / material")),
+    ("replacement", _("Replacement necessary")),
+]
+# Choosing one of these closes the ticket (SPEC §4).
+FINAL_STATUSES = {"solved", "unsolved", "replacement"}
+OPEN_STATUSES = [s for s, _label in STATUSES if s not in FINAL_STATUSES]
+
+
+class TicketQuerySet(models.QuerySet):
+    def open(self):
+        return self.exclude(status__in=FINAL_STATUSES)
+
+    def closed(self):
+        return self.filter(status__in=FINAL_STATUSES)
+
+
+class Ticket(models.Model):
+    # Header / §1 Request
+    number = models.PositiveIntegerField(_("N.º Ficha"), unique=True)
+    order_number = models.CharField(_("N.º de Ordem / Ticket"), max_length=60, blank=True)
+    title = models.CharField(_("summary"), max_length=200)
+    opened_at = models.DateTimeField(_("opened"), default=timezone.now)
+    intervention_date = models.DateField(_("intervention date"), null=True, blank=True)
+    start_time = models.TimeField(_("start time"), null=True, blank=True)
+    end_time = models.TimeField(_("end time"), null=True, blank=True)
+    priority = models.CharField(_("priority"), max_length=10, choices=PRIORITIES, default="normal")
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name=_("technician"), null=True, blank=True,
+                                 on_delete=models.SET_NULL, related_name="assigned_tickets")
+
+    # §2 Requester: the ticket keeps its own copy of what the form shows.
+    requester = models.ForeignKey("contacts.Collaborator", null=True, blank=True, on_delete=models.SET_NULL, related_name="tickets")
+    req_name = models.CharField(_("name"), max_length=150)
+    req_role = models.CharField(_("role / function"), max_length=120, blank=True)
+    req_department = models.CharField(_("department / service"), max_length=150, blank=True)
+    req_phone = models.CharField(_("contact / extension"), max_length=40, blank=True)
+    req_email = models.CharField(_("e-mail"), max_length=254, blank=True)
+
+    # §3 Equipment: same idea.
+    equipment = models.ForeignKey("inventory.Equipment", null=True, blank=True, on_delete=models.SET_NULL, related_name="tickets")
+    eq_kind = models.CharField(_("type"), max_length=20, choices=KINDS, blank=True)
+    eq_kind_other = models.CharField(_("other type"), max_length=60, blank=True)
+    eq_brand = models.CharField(_("brand"), max_length=80, blank=True)
+    eq_model = models.CharField(_("model"), max_length=120, blank=True)
+    eq_asset_code = models.CharField(_("N.º Património / Inventário"), max_length=60, blank=True)
+    eq_serial = models.CharField(_("serial number"), max_length=80, blank=True)
+    eq_os = models.CharField(_("operating system"), max_length=80, blank=True)
+    eq_location = models.CharField(_("location / office"), max_length=150, blank=True)
+
+    # §4 Reason
+    category = models.CharField(_("type of request"), max_length=20, choices=CATEGORIES, default="other")
+    category_other = models.CharField(_("other type of request"), max_length=80, blank=True)
+    description = models.TextField(_("description of the problem / request"), blank=True)
+
+    # §5 Result
+    status = models.CharField(_("result"), max_length=20, choices=STATUSES, blank=True)
+    observations = models.TextField(_("observations / recommendations"), blank=True)
+    closed_at = models.DateTimeField(_("closed"), null=True, blank=True)
+    closed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    starred_by = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="starred_tickets")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = TicketQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-number"]
+
+    def __str__(self):
+        return f"{self.code} · {self.title}"
+
+    def get_absolute_url(self):
+        return reverse("ticket_detail", args=[self.number])
+
+    @property
+    def code(self):
+        return f"T-{self.number:04d}"
+
+    @property
+    def is_closed(self):
+        return self.status in FINAL_STATUSES
+
+    @property
+    def has_signed_form(self):
+        return self.attachments.filter(kind="signed_form").exists()
+
+    @property
+    def eq_has_os(self):
+        return self.eq_kind in COMPUTER_KINDS
+
+    @property
+    def has_equipment(self):
+        return bool(self.eq_kind or self.eq_brand or self.eq_model or self.eq_asset_code or self.eq_serial)
+
+    @property
+    def eq_kind_label(self):
+        return self.eq_kind_other if self.eq_kind == "other" and self.eq_kind_other else self.get_eq_kind_display()
+
+    @staticmethod
+    def next_number():
+        return (Ticket.objects.aggregate(m=Max("number"))["m"] or 0) + 1
+
+    def copy_requester(self, collaborator):
+        d = collaborator.form_data()
+        self.requester = collaborator
+        self.req_name, self.req_role, self.req_department = d["name"], d["role"], d["department"]
+        self.req_phone, self.req_email = d["phone"], d["email"]
+
+    def copy_equipment(self, equipment):
+        d = equipment.form_data()
+        self.equipment = equipment
+        self.eq_kind, self.eq_kind_other, self.eq_brand, self.eq_model = d["kind"], d["kind_other"], d["brand"], d["model"]
+        self.eq_asset_code, self.eq_serial, self.eq_os, self.eq_location = d["asset_code"], d["serial"], d["os"], d["location"]
+
+    def save(self, *args, **kwargs):
+        self.eq_asset_code = normalize_code(self.eq_asset_code)
+        self.eq_serial = normalize_code(self.eq_serial)
+        if self.eq_kind not in COMPUTER_KINDS:
+            self.eq_os = ""
+        if self.category != "other":
+            self.category_other = ""
+        super().save(*args, **kwargs)
+
+
+def refresh_open_tickets(collaborator=None, equipment=None):
+    """After a contact or device is edited, open tickets show the new details.
+
+    Closed tickets are archives and keep what was true when they were closed (SPEC §3).
+    """
+    if collaborator is not None:
+        for t in Ticket.objects.open().filter(requester=collaborator):
+            t.copy_requester(collaborator)
+            t.save()
+    if equipment is not None:
+        for t in Ticket.objects.open().filter(equipment=equipment):
+            t.copy_equipment(equipment)
+            t.save()
+
+
+class WorkLogEntry(models.Model):
+    """One step the technician did on a ticket (SPEC §4a)."""
+
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="log")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(default=timezone.now)
+    text = models.TextField(_("what was done"))
+    minutes = models.PositiveIntegerField(_("time spent (minutes)"), null=True, blank=True)
+    is_event = models.BooleanField(default=False)  # written by the app (status change, link, …)
+    edited_at = models.DateTimeField(null=True, blank=True)
+    history = models.JSONField(default=list, blank=True)  # previous versions: [{"text", "edited_at"}]
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+
+class TicketLink(models.Model):
+    """Closed tickets never reopen; new work links back instead (SPEC §5)."""
+
+    KINDS = [("follow_up", _("Follow-up of")), ("related", _("Related to")), ("duplicate", _("Duplicate of"))]
+
+    from_ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="links_out")
+    to_ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="links_in")
+    kind = models.CharField(max_length=20, choices=KINDS, default="related")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["from_ticket", "to_ticket"], name="unique_ticket_link")]

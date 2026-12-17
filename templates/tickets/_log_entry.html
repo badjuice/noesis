@@ -1,0 +1,15 @@
+{% load i18n noesis %}<li id="log-{{ e.pk }}" class="flex gap-3 px-4 py-3 {% if e.is_event %}bg-soft/60{% endif %}">
+  <div class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold {% if e.is_event %}bg-highlight text-[#1d1d1d]{% else %}bg-primary text-primary-fg{% endif %}">{{ e.author.initials|default:"?" }}</div>
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-baseline gap-x-2 text-xs text-muted">
+      <span class="font-medium text-fg">{{ e.author.name|default:"—" }}</span>
+      <span>{{ e.created_at|date:"d M Y, H:i" }}</span>
+      {% if e.minutes %}<span>· {{ e.minutes }} min</span>{% endif %}
+      {% if e.edited_at %}<span title="{{ e.edited_at|date:'d M Y, H:i' }}">· {% translate "edited" %}</span>{% endif %}
+      {% if not e.is_event and not t.is_closed %}
+      <button type="button" class="link ml-auto" hx-get="{% url 'ticket_edit_log' t.number e.pk %}" hx-target="#log-{{ e.pk }}" hx-swap="outerHTML">{% translate "Edit" %}</button>
+      {% endif %}
+    </div>
+    <div class="prose-md text-sm">{{ e.text|md }}</div>
+  </div>
+</li>

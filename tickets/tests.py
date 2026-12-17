@@ -1,0 +1,222 @@
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import User
+from contacts.models import Collaborator
+from inventory.models import Equipment
+
+from .models import Ticket, TicketLink, WorkLogEntry, refresh_open_tickets
+
+
+def make_ticket(number, **kw):
+    kw.setdefault("title", f"Ticket {number}")
+    kw.setdefault("req_name", "Someone")
+    kw.setdefault("category", "fault")
+    return Ticket.objects.create(number=number, opened_at=timezone.now(), **kw)
+
+
+def form_data(**kw):
+    """A valid POST for the ticket form, with the checkboxes ticked like the browser sends them."""
+    data = {"number": "", "title": "Printer jams", "opened_at": "2026-12-17T09:00", "priority": "normal",
+            "req_name": "Marta Silva", "category": "fault", "save_contact": "on", "track_inventory": "on"}
+    data.update(kw)
+    return {k: v for k, v in data.items() if v is not None}
+
+
+class Base(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("tech", password="x-pass-12345", display_name="Tech")
+        self.client.force_login(self.user)
+
+
+class StatusTests(Base):
+    def test_open_results_keep_ticket_open(self):
+        t = make_ticket(1)
+        for status in ("pending", "sent_repair", "awaiting_part", "partial"):
+            self.client.post(reverse("ticket_status", args=[1]), {"status": status})
+            t.refresh_from_db()
+            self.assertEqual(t.status, status)
+            self.assertFalse(t.is_closed)
+            self.assertIsNone(t.closed_at)
+
+    def test_final_results_close_ticket(self):
+        for n, status in enumerate(("solved", "unsolved", "replacement"), start=1):
+            make_ticket(n)
+            self.client.post(reverse("ticket_status", args=[n]), {"status": status})
+            t = Ticket.objects.get(number=n)
+            self.assertTrue(t.is_closed, status)
+            self.assertIsNotNone(t.closed_at)
+            self.assertEqual(t.closed_by, self.user)
+            self.assertTrue(t.log.filter(is_event=True).exists())
+
+    def test_closed_ticket_never_reopens(self):
+        make_ticket(1)
+        self.client.post(reverse("ticket_status", args=[1]), {"status": "solved"})
+        r = self.client.post(reverse("ticket_status", args=[1]), {"status": "pending"})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(Ticket.objects.get(number=1).status, "solved")
+
+    def test_unknown_status_rejected(self):
+        make_ticket(1)
+        r = self.client.post(reverse("ticket_status", args=[1]), {"status": "nonsense"})
+        self.assertEqual(r.status_code, 400)
+
+
+class ReadOnlyTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.t = make_ticket(1, status="solved", closed_at=timezone.now())
+
+    def test_edit_redirects(self):
+        r = self.client.get(reverse("ticket_edit", args=[1]))
+        self.assertRedirects(r, self.t.get_absolute_url())
+        r = self.client.post(reverse("ticket_edit", args=[1]), form_data(number="1", title="Changed"))
+        self.assertEqual(Ticket.objects.get(number=1).title, "Ticket 1")
+
+    def test_no_log_entries(self):
+        r = self.client.post(reverse("ticket_add_log", args=[1]), {"text": "late note"})
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(WorkLogEntry.objects.exists())
+
+    def test_only_signed_form_can_be_attached(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.post(reverse("ticket_upload", args=[1]), {"file": SimpleUploadedFile("a.txt", b"x")})
+        self.assertFalse(self.t.attachments.exists())
+        with self.settings(MEDIA_ROOT=self._tmp()):
+            self.client.post(reverse("ticket_upload", args=[1]),
+                             {"file": SimpleUploadedFile("scan.pdf", b"%PDF-1.4 signed"), "kind": "signed_form"})
+        self.assertTrue(self.t.has_signed_form)
+
+    def _tmp(self):
+        import tempfile
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        return d.name
+
+
+class FormTests(Base):
+    def test_numbers_follow_on(self):
+        make_ticket(41)
+        self.client.post(reverse("ticket_new"), form_data())
+        self.assertTrue(Ticket.objects.filter(number=42).exists())
+        self.assertEqual(Ticket.objects.get(number=42).code, "T-0042")
+
+    def test_os_only_for_computers(self):
+        self.client.post(reverse("ticket_new"), form_data(number="1", eq_kind="printer", eq_brand="HP", eq_os="Windows 11"))
+        t = Ticket.objects.get(number=1)
+        self.assertEqual(t.eq_os, "")
+        self.assertEqual(t.equipment.operating_system, "")
+        self.client.post(reverse("ticket_new"), form_data(number="2", eq_kind="laptop", eq_brand="Dell", eq_os="Windows 11"))
+        self.assertEqual(Ticket.objects.get(number=2).eq_os, "Windows 11")
+
+    def test_typed_records_are_saved_by_default(self):
+        self.client.post(reverse("ticket_new"), form_data(
+            number="1", req_phone="4012", req_email="m@example.cv", eq_kind="desktop", eq_brand="HP", eq_asset_code="cms-1"))
+        t = Ticket.objects.get(number=1)
+        self.assertEqual(t.requester.name, "Marta Silva")
+        self.assertEqual(t.requester.primary_phone.number, "4012")
+        self.assertEqual(t.equipment.asset_code, "CMS-1")
+        self.assertEqual(t.equipment.assigned_to, t.requester)
+
+    def test_unticked_boxes_keep_records_out(self):
+        self.client.post(reverse("ticket_new"), form_data(
+            number="1", save_contact=None, track_inventory=None, eq_kind="phone", eq_brand="Samsung"))
+        t = Ticket.objects.get(number=1)
+        self.assertIsNone(t.requester)
+        self.assertIsNone(t.equipment)
+        self.assertEqual(t.eq_brand, "Samsung")
+        self.assertFalse(Collaborator.objects.exists())
+        self.assertFalse(Equipment.objects.exists())
+
+    def test_duplicate_asset_code_or_serial_is_refused(self):
+        Equipment.objects.create(kind="desktop", brand="HP", asset_code="CMS-0087", serial="CZC1")
+        for extra in ({"eq_asset_code": " cms-0087"}, {"eq_serial": "czc1"}):
+            r = self.client.post(reverse("ticket_new"), form_data(number="1", eq_kind="desktop", eq_brand="X", **extra))
+            self.assertEqual(r.status_code, 200)
+            self.assertIsNotNone(r.context["form"].duplicate)
+        self.assertFalse(Ticket.objects.exists())
+        self.assertEqual(Equipment.objects.count(), 1)
+
+    def test_linked_record_is_copied(self):
+        c = Collaborator.objects.create(name="João Tavares", department="Urbanismo")
+        e = Equipment.objects.create(kind="desktop", brand="Dell", model="3080", asset_code="CMS-0110", assigned_to=c)
+        self.client.post(reverse("ticket_new"), form_data(number="1", req_name="typed over", requester_id=c.pk, equipment_id=e.pk))
+        t = Ticket.objects.get(number=1)
+        self.assertEqual((t.req_name, t.req_department, t.eq_model), ("João Tavares", "Urbanismo", "3080"))
+        self.assertEqual(Collaborator.objects.count(), 1)
+
+    def test_related_ticket_gets_link(self):
+        make_ticket(1, status="unsolved", closed_at=timezone.now())
+        self.client.post(reverse("ticket_new") + "?from=1", form_data(number="2", link_from="1"))
+        self.assertTrue(TicketLink.objects.filter(from_ticket__number=2, to_ticket__number=1, kind="follow_up").exists())
+
+
+class SnapshotTests(TestCase):
+    def test_edits_reach_open_tickets_only(self):
+        c = Collaborator.objects.create(name="Old Name")
+        e = Equipment.objects.create(kind="desktop", brand="HP", location="Room 1")
+        open_t = make_ticket(1, requester=c, equipment=e)
+        closed_t = make_ticket(2, requester=c, equipment=e, status="solved", closed_at=timezone.now())
+        for t in (open_t, closed_t):
+            t.copy_requester(c)
+            t.copy_equipment(e)
+            t.save()
+        c.name, e.location = "New Name", "Room 2"
+        c.save()
+        e.save()
+        refresh_open_tickets(collaborator=c)
+        refresh_open_tickets(equipment=e)
+        open_t.refresh_from_db()
+        closed_t.refresh_from_db()
+        self.assertEqual((open_t.req_name, open_t.eq_location), ("New Name", "Room 2"))
+        self.assertEqual((closed_t.req_name, closed_t.eq_location), ("Old Name", "Room 1"))
+
+
+class ListTests(Base):
+    def setUp(self):
+        super().setUp()
+        other = User.objects.create_user("other")
+        self.mine = make_ticket(1, assignee=self.user, status="pending")
+        self.theirs = make_ticket(2, assignee=other)
+        self.nobody = make_ticket(3, eq_asset_code="CMS-0203")
+        self.closed = make_ticket(4, assignee=self.user, status="solved", closed_at=timezone.now())
+        self.mine.starred_by.add(self.user)
+
+    def numbers(self, **params):
+        r = self.client.get(reverse("ticket_list"), params)
+        return sorted(t.number for t in r.context["tickets"])
+
+    def test_filters(self):
+        self.assertEqual(self.numbers(), [1, 2, 3, 4])
+        self.assertEqual(self.numbers(f="mine"), [1, 4])
+        self.assertEqual(self.numbers(f="assigned"), [1, 2, 4])
+        self.assertEqual(self.numbers(f="unassigned"), [3])
+        self.assertEqual(self.numbers(f="starred"), [1])
+        self.assertEqual(self.numbers(f="open"), [1, 2, 3])
+        self.assertEqual(self.numbers(f="closed"), [4])
+        self.assertEqual(self.numbers(f="unsigned"), [4])
+        self.assertEqual(self.numbers(result="none"), [2, 3])
+        self.assertEqual(self.numbers(result="pending"), [1])
+
+    def test_search(self):
+        self.assertEqual(self.numbers(q="T-0003"), [3])
+        self.assertEqual(self.numbers(q="#2"), [2])
+        self.assertEqual(self.numbers(q="cms-0203"), [3])
+
+    def test_pages_render(self):
+        for name, args in [("dashboard", []), ("ticket_new", []), ("ticket_detail", [1]), ("ticket_edit", [1]),
+                           ("ticket_print", [4]), ("contact_list", []), ("equipment_list", [])]:
+            self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200, name)
+
+
+class LogTests(Base):
+    def test_edit_keeps_history(self):
+        t = make_ticket(1)
+        self.client.post(reverse("ticket_add_log", args=[1]), {"text": "Installed Windows 10", "minutes": "30"})
+        entry = t.log.get()
+        self.client.post(reverse("ticket_edit_log", args=[1, entry.pk]), {"text": "Installed Windows 11", "minutes": "30"})
+        entry.refresh_from_db()
+        self.assertEqual(entry.text, "Installed Windows 11")
+        self.assertEqual(entry.history[0]["text"], "Installed Windows 10")
+        self.assertIsNotNone(entry.edited_at)

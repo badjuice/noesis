@@ -1,0 +1,10 @@
+{% load i18n noesis %}<li id="log-{{ e.pk }}" class="px-4 py-3">
+  <form class="space-y-2" hx-post="{% url 'ticket_edit_log' t.number e.pk %}" hx-target="#log-{{ e.pk }}" hx-swap="outerHTML">
+    {% md_editor form.text rows=4 %}
+    <div class="flex items-center gap-2">
+      <input name="minutes" type="number" min="0" value="{{ form.minutes.value|default_if_none:'' }}" class="input w-20" placeholder="min" aria-label="{% translate 'Time spent (minutes)' %}">
+      <button type="button" class="btn btn-ghost btn-sm ml-auto" hx-get="{% url 'ticket_edit_log' t.number e.pk %}?cancel=1" hx-target="#log-{{ e.pk }}" hx-swap="outerHTML">{% translate "Cancel" %}</button>
+      <button class="btn btn-primary btn-sm">{% translate "Save" %}</button>
+    </div>
+  </form>
+</li>
