@@ -1,0 +1,13 @@
+.git
+.venv
+.env
+node_modules
+data
+.devdata
+staticfiles
+static/build
+static/vendor
+poc-django
+poc-react
+**/__pycache__
+*.sqlite3

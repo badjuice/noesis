@@ -1,0 +1,31 @@
+# Noesis with SQLite: everything (database, uploaded files, secret key) lives in the "noesis-data" volume.
+#   docker compose up -d     then open http://localhost:8000 and create the first account.
+# Settings: copy .env.example to .env and edit it.
+services:
+  noesis:
+    build: .
+    image: noesis:latest
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - noesis-data:/data
+
+  # PostgreSQL instead of SQLite (for a bigger team): uncomment this service, the
+  # depends_on lines above it, and set NOESIS_DB=postgres plus the DB_* values in .env.
+  # db:
+  #   image: postgres:17-alpine
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: noesis
+  #     POSTGRES_USER: noesis
+  #     POSTGRES_PASSWORD: ${NOESIS_DB_PASSWORD:?set NOESIS_DB_PASSWORD in .env}
+  #   volumes:
+  #     - noesis-db:/var/lib/postgresql/data
+
+volumes:
+  noesis-data:
+  # noesis-db:
