@@ -1,0 +1,6 @@
+<div class="field {{ class }}"{% if id %} id="{{ id }}"{% endif %}>
+  <label for="{{ f.id_for_label }}">{{ label|default:f.label|capfirst }}{% if f.field.required %} <span class="text-accent">*</span>{% endif %}</label>
+  {{ f }}
+  {% if f.help_text %}<p class="mt-1 text-xs text-muted">{{ f.help_text }}</p>{% endif %}
+  {{ f.errors }}
+</div>

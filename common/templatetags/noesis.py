@@ -1,0 +1,30 @@
+from django import template
+from django.utils.safestring import mark_safe
+
+from common import markdown
+
+register = template.Library()
+
+
+@register.filter
+def md(text):
+    """Render Markdown to sanitised HTML."""
+    return mark_safe(markdown.render(text))
+
+
+@register.inclusion_tag("components/md_editor.html")
+def md_editor(field, rows=6, placeholder=""):
+    """Markdown editor: Write / Preview tabs, paste or drop images and files."""
+    return {"field": field, "rows": rows, "placeholder": placeholder}
+
+
+@register.simple_tag(takes_context=True)
+def query(context, **kwargs):
+    """Current query string with some keys replaced (for filter links)."""
+    params = context["request"].GET.copy()
+    for k, v in kwargs.items():
+        if v in (None, ""):
+            params.pop(k, None)
+        else:
+            params[k] = v
+    return "?" + params.urlencode() if params else "?"

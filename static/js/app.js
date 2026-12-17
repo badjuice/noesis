@@ -1,0 +1,260 @@
+/* Noesis: small browser behaviours. Everything else is server-rendered (Django + HTMX). */
+(function () {
+  "use strict";
+  const root = document.documentElement;
+  const csrf = () => JSON.parse(document.body.getAttribute("hx-headers") || "{}")["X-CSRFToken"];
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+
+  function post(url, data) {
+    const body = data instanceof FormData ? data : new URLSearchParams(data);
+    return fetch(url, { method: "POST", body, headers: { "X-CSRFToken": csrf() }, credentials: "same-origin" });
+  }
+
+  /* ---------------------------------------------------------- confirm dialog */
+  // A styled replacement for window.confirm(). Resolves true/false.
+  window.noesisConfirm = function (message, okLabel) {
+    return new Promise((resolve) => {
+      const d = document.createElement("dialog");
+      d.className = "card fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-sm p-5 text-fg backdrop:bg-black/50";
+      d.innerHTML = '<p class="text-sm"></p><div class="mt-5 flex justify-end gap-2">' +
+        '<button type="button" class="btn btn-outline" value="no"></button>' +
+        '<button type="button" class="btn btn-primary" value="yes"></button></div>';
+      d.querySelector("p").textContent = message;
+      const [no, yes] = d.querySelectorAll("button");
+      no.textContent = root.lang === "pt" ? "Cancelar" : "Cancel";
+      yes.textContent = okLabel || "OK";
+      document.body.appendChild(d);
+      const done = (v) => { d.close(); d.remove(); resolve(v); };
+      no.onclick = () => done(false);
+      yes.onclick = () => done(true);
+      d.addEventListener("cancel", () => done(false));
+      d.showModal();
+      yes.focus();
+    });
+  };
+
+  /* ---------------------------------------------------------- theme & dark mode */
+  function paintThemeButtons() {
+    $$(".theme-btn").forEach((b) => {
+      const on = b.dataset.setTheme === root.dataset.theme;
+      b.classList.toggle("bg-primary", on);
+      b.classList.toggle("text-primary-fg", on);
+      b.setAttribute("aria-pressed", on);
+    });
+  }
+  function saveAppearance() {
+    post("/preferences/appearance/", { theme: root.dataset.theme, color_mode: root.dataset.mode });
+  }
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-set-theme]");
+    if (t) { root.dataset.theme = t.dataset.setTheme; paintThemeButtons(); saveAppearance(); }
+    if (ev.target.closest("[data-toggle-dark]")) {
+      const dark = !root.classList.contains("dark");
+      root.classList.toggle("dark", dark);
+      root.dataset.mode = dark ? "dark" : "light";
+      saveAppearance();
+    }
+    if (ev.target.closest("[data-toggle-sidebar]")) {
+      const sb = $("#sidebar");
+      const open = sb.classList.toggle("hidden") === false;
+      sb.classList.toggle("flex", open);
+      $("#sidebar-backdrop").classList.toggle("hidden", !open);
+    }
+  });
+
+  /* ---------------------------------------------------------- show / hide by another field */
+  // <div data-show-if="id_eq_kind:desktop,laptop"> is visible only when that select has one of those values.
+  function applyShowIf() {
+    $$("[data-show-if]").forEach((el) => {
+      const [id, values] = el.dataset.showIf.split(":");
+      const src = document.getElementById(id);
+      if (!src) return;
+      el.classList.toggle("is-hidden", !values.split(",").includes(src.value));
+    });
+  }
+  document.addEventListener("change", (ev) => { if (ev.target.matches("select")) applyShowIf(); });
+
+  /* ---------------------------------------------------------- Markdown editor */
+  function insertAtCursor(ta, text) {
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+    ta.selectionStart = ta.selectionEnd = s + text.length;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  async function uploadInto(editor, files) {
+    const ta = $("textarea", editor), status = $("[data-md-status]", editor);
+    for (const file of files) {
+      status.textContent = (root.lang === "pt" ? "A enviar " : "Uploading ") + file.name + "…";
+      const fd = new FormData();
+      fd.append("file", file, file.name || "pasted.png");
+      try {
+        const res = await post("/files/upload/", fd);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.statusText);
+        const label = data.name.replace(/[\[\]]/g, "");
+        insertAtCursor(ta, (data.is_image ? `![${label}](${data.url})` : `[${label}](${data.url})`) + "\n");
+        status.textContent = "";
+      } catch (err) {
+        status.textContent = "⚠ " + err.message;
+      }
+    }
+  }
+
+  function setupEditor(editor) {
+    if (editor.dataset.ready) return;
+    editor.dataset.ready = "1";
+    const ta = $("textarea", editor), preview = $("[data-md-preview]", editor);
+
+    $$("[data-md-tab]", editor).forEach((tab) => tab.addEventListener("click", async () => {
+      const write = tab.dataset.mdTab === "write";
+      $$("[data-md-tab]", editor).forEach((t) => t.classList.toggle("bg-soft", t === tab));
+      ta.classList.toggle("is-hidden", !write);
+      preview.classList.toggle("is-hidden", write);
+      if (!write) {
+        preview.textContent = "…";
+        const res = await post("/files/preview/", { text: ta.value });
+        preview.innerHTML = await res.text();
+      }
+    }));
+
+    ta.addEventListener("paste", (ev) => {
+      const files = Array.from(ev.clipboardData.files || []);
+      if (files.length) { ev.preventDefault(); uploadInto(editor, files); return; }
+      // Rich text (from a web page, Word, an e-mail) is converted to Markdown.
+      const html = ev.clipboardData.getData("text/html");
+      if (html && window.TurndownService) {
+        ev.preventDefault();
+        const md = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" })
+          .remove(["script", "style", "meta"]).turndown(html);
+        insertAtCursor(ta, md);
+      }
+    });
+    editor.addEventListener("dragover", (ev) => { ev.preventDefault(); editor.classList.add("ring-2", "ring-primary/40"); });
+    editor.addEventListener("dragleave", () => editor.classList.remove("ring-2", "ring-primary/40"));
+    editor.addEventListener("drop", (ev) => {
+      editor.classList.remove("ring-2", "ring-primary/40");
+      if (ev.dataTransfer.files.length) { ev.preventDefault(); uploadInto(editor, Array.from(ev.dataTransfer.files)); }
+    });
+    const picker = $("[data-md-file]", editor);
+    picker.addEventListener("change", () => { uploadInto(editor, Array.from(picker.files)); picker.value = ""; });
+  }
+
+  /* ---------------------------------------------------------- record pickers (ticket form) */
+  // A picker fills a group of fields from a saved contact or device and links the record.
+  function fillGroup(group, data) {
+    const map = JSON.parse(group.dataset.fieldMap);
+    for (const [key, fieldId] of Object.entries(map)) {
+      const el = document.getElementById(fieldId);
+      if (el && key in data) el.value = data[key] ?? "";
+    }
+    setLinked(group, data.id, data.label);
+    applyShowIf();
+  }
+  function setLinked(group, id, label) {
+    const hidden = document.getElementById(group.dataset.idField);
+    hidden.value = id || "";
+    const linked = !!id;
+    $$("input:not([type=hidden]):not([type=checkbox]), textarea", group).forEach((el) => {
+      if (!el.closest("[data-picker]")) el.readOnly = linked;
+    });
+    $$("select", group).forEach((el) => {
+      if (!el.closest("[data-picker]")) el.classList.toggle("pointer-events-none", linked);
+    });
+    const badge = $("[data-linked]", group);
+    if (badge) {
+      badge.classList.toggle("is-hidden", !linked);
+      if (label) $("[data-linked-label]", badge).textContent = label;
+    }
+    const save = $("[data-save-option]", group);
+    if (save) save.classList.toggle("is-hidden", linked);
+    $$("[data-picker-results]", group).forEach((r) => (r.innerHTML = ""));
+    if (group.dataset.pickerGroup === "requester") {
+      // Let the equipment picker list this person's devices first.
+      const eqInput = $("[data-picker-group=equipment] [data-picker] input");
+      if (eqInput) eqInput.dataset.requester = id || "";
+    }
+  }
+  document.addEventListener("click", (ev) => {
+    const item = ev.target.closest("[data-pick]");
+    if (item) {
+      ev.preventDefault();
+      const group = item.closest("[data-picker-group]") || $(`[data-picker-group=${item.dataset.group}]`);
+      const data = JSON.parse(item.dataset.pick);
+      data.label = item.dataset.label;
+      fillGroup(group, data);
+      const input = $("[data-picker] input", group);
+      if (input) input.value = "";
+    }
+    const unlink = ev.target.closest("[data-unlink]");
+    if (unlink) { ev.preventDefault(); setLinked(unlink.closest("[data-picker-group]"), ""); }
+  });
+  // Send the chosen requester along with equipment searches.
+  document.addEventListener("htmx:configRequest", (ev) => {
+    const req = ev.detail.elt.dataset && ev.detail.elt.dataset.requester;
+    if (req) ev.detail.parameters.requester = req;
+  });
+
+  /* ---------------------------------------------------------- inline formsets (phones, e-mails, links) */
+  document.addEventListener("click", (ev) => {
+    const add = ev.target.closest("[data-formset-add]");
+    if (!add) return;
+    const prefix = add.dataset.formsetAdd;
+    const total = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+    const tpl = document.getElementById(`${prefix}-empty`);
+    const html = tpl.innerHTML.replace(/__prefix__/g, total.value);
+    document.getElementById(`${prefix}-rows`).insertAdjacentHTML("beforeend", html);
+    total.value = Number(total.value) + 1;
+  });
+
+  /* ---------------------------------------------------------- confirm before a final result */
+  // Forms with data-confirm-final ask before submitting a result that closes the ticket.
+  document.addEventListener("submit", async (ev) => {
+    const form = ev.target;
+    if (!form.matches("[data-confirm-final]") || form.dataset.confirmed) return;
+    const select = form.querySelector("select[name=status]");
+    const finals = form.dataset.confirmFinal.split(",");
+    const wasFinal = form.dataset.currentStatus && finals.includes(form.dataset.currentStatus);
+    if (!select || !finals.includes(select.value) || wasFinal) return;
+    ev.preventDefault();
+    const label = select.options[select.selectedIndex].text;
+    const msg = root.lang === "pt"
+      ? `"${label}" é um resultado final: o ticket fica fechado e só de leitura. Trabalho futuro vai num ticket novo ligado a este. Continuar?`
+      : `"${label}" is a final result: the ticket closes and becomes read-only. Later work goes in a new ticket linked to this one. Continue?`;
+    if (await window.noesisConfirm(msg, root.lang === "pt" ? "Fechar ticket" : "Close ticket")) {
+      form.dataset.confirmed = "1";
+      form.requestSubmit ? form.requestSubmit(ev.submitter) : form.submit();
+    }
+  });
+  // Plain confirm for destructive buttons: <button data-confirm="…">
+  document.addEventListener("click", async (ev) => {
+    const btn = ev.target.closest("[data-confirm]");
+    if (!btn || btn.dataset.confirmed) return;
+    ev.preventDefault();
+    if (await window.noesisConfirm(btn.dataset.confirm, btn.textContent.trim())) {
+      btn.dataset.confirmed = "1";
+      btn.click();
+      delete btn.dataset.confirmed;
+    }
+  });
+
+  /* ---------------------------------------------------------- boot */
+  function boot(scope) {
+    $$("[data-md-editor]", scope).forEach(setupEditor);
+    applyShowIf();
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    paintThemeButtons();
+    boot(document);
+    $$("[data-picker-group]").forEach((g) => {
+      const id = document.getElementById(g.dataset.idField);
+      if (id && id.value) setLinked(g, id.value);
+    });
+  });
+  document.addEventListener("htmx:afterSettle", (ev) => boot(ev.target));
+  // Follow the system theme live when the account is set to "system".
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (root.dataset.mode === "system") root.classList.toggle("dark", e.matches);
+  });
+})();

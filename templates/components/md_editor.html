@@ -1,0 +1,16 @@
+{% load i18n %}<div class="field md-editor" data-md-editor>
+  <div class="mb-1 flex items-center gap-1 text-xs">
+    <label for="{{ field.id_for_label }}" class="!mb-0 mr-auto">{{ field.label|capfirst }}{% if field.field.required %} <span class="text-accent">*</span>{% endif %}</label>
+    <button type="button" class="rounded px-2 py-1 font-semibold bg-soft" data-md-tab="write">{% translate "Write" %}</button>
+    <button type="button" class="rounded px-2 py-1" data-md-tab="preview">{% translate "Preview" %}</button>
+  </div>
+  <textarea name="{{ field.html_name }}" id="{{ field.id_for_label }}" rows="{{ rows }}" placeholder="{{ placeholder }}"
+            class="font-mono" {% if field.field.required %}required{% endif %}>{{ field.value|default_if_none:'' }}</textarea>
+  <div class="prose-md is-hidden min-h-24 rounded-md border border-border bg-bg p-3 text-sm" data-md-preview></div>
+  <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+    <span>{% translate "Markdown supported. Paste or drop screenshots and files here." %}</span>
+    <label class="cursor-pointer text-link hover:underline">{% translate "Attach file" %}<input type="file" class="hidden" data-md-file multiple></label>
+    <span data-md-status class="ml-auto"></span>
+  </div>
+  {{ field.errors }}
+</div>

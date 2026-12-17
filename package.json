@@ -1,0 +1,15 @@
+{
+  "name": "noesis-assets",
+  "private": true,
+  "description": "Builds Noesis' CSS (Tailwind) and copies browser libraries into static/vendor. Not needed at runtime.",
+  "scripts": {
+    "build": "tailwindcss -i static/src/app.css -o static/build/app.css --minify && node tools/copy-vendor.mjs",
+    "watch": "tailwindcss -i static/src/app.css -o static/build/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.11",
+    "tailwindcss": "^4.1.11",
+    "htmx.org": "2.0.4",
+    "turndown": "^7.2.0"
+  }
+}

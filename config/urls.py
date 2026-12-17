@@ -1,0 +1,19 @@
+from django.contrib.auth.decorators import login_not_required
+from django.http import HttpResponse
+from django.urls import include, path
+
+
+@login_not_required
+def healthz(request):
+    """For Docker's health check and uptime monitors: 200 when the app answers."""
+    return HttpResponse("ok", content_type="text/plain")
+
+
+urlpatterns = [
+    path("healthz", healthz),
+    path("", include("tickets.urls")),
+    path("", include("accounts.urls")),
+    path("contacts/", include("contacts.urls")),
+    path("inventory/", include("inventory.urls")),
+    path("files/", include("common.urls")),
+]

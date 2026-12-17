@@ -1,0 +1,55 @@
+/* Noesis styles. Built with `npm run build` into static/build/app.css. */
+@import "tailwindcss" source(none);
+@import "./theme.css";
+
+@source "../../templates";
+@source "../../*/templates";
+@source "../js";
+@source "../../*/views.py";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-soft: var(--soft);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-highlight: var(--highlight);
+  --color-link: var(--link);
+  --color-side: var(--side);
+  --color-side-fg: var(--side-fg);
+  --color-side-muted: var(--side-muted);
+  --color-side-active: var(--side-active);
+  --color-side-mark: var(--side-mark);
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-border bg-card shadow-sm; }
+  .card-head { @apply flex items-center justify-between gap-3 border-b border-border px-4 py-3; }
+  .section-title { @apply text-xs font-semibold uppercase tracking-wide text-muted; }
+
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply bg-primary text-primary-fg hover:opacity-90; }
+  .btn-outline { @apply border border-border bg-card hover:bg-soft; }
+  .btn-ghost { @apply hover:bg-soft; }
+  .btn-danger { @apply border border-accent text-accent hover:bg-accent hover:text-white; }
+  .btn-sm { @apply px-2 py-1 text-xs; }
+
+  .input, .field input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), .field select, .field textarea {
+    @apply w-full rounded-md border border-border bg-bg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/40;
+  }
+  .field label { @apply mb-1 block text-xs font-medium text-muted; }
+  .field .errorlist { @apply mt-1 text-xs text-accent; }
+  .field input[readonly] { @apply bg-soft text-muted; }
+  .chip { @apply rounded-full border border-border bg-card px-3 py-1 text-sm hover:bg-soft; }
+  .chip-on { @apply border-primary bg-primary text-primary-fg hover:bg-primary; }
+  .link { @apply text-link hover:underline; }
+}
+
+.errorlist { list-style: none; padding: 0; margin: 0; }
+[x-cloak], .is-hidden { display: none !important; }

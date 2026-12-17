@@ -1,0 +1,7 @@
+Django>=5.2,<5.3
+Markdown>=3.7,<4
+nh3>=0.2.20,<0.4
+Pillow>=11,<13
+whitenoise>=6.9,<7
+gunicorn>=23,<24
+psycopg[binary]>=3.2,<4  # only used when NOESIS_DB=postgres
