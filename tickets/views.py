@@ -1,4 +1,5 @@
 import json
+import re
 
 from django.conf import settings
 from django.contrib import messages
@@ -12,10 +13,11 @@ from django.views.decorators.http import require_POST
 
 from common.markdown import attachment_ids
 from common.models import Attachment
+from common.suggest import suggestions
 from contacts.models import Collaborator
 from inventory.models import Equipment
 
-from .forms import LogEntryForm, TicketForm
+from .forms import LogEntryForm, ObservationsForm, TicketForm
 from .models import FINAL_STATUSES, OPEN_STATUSES, STATUSES, Ticket, TicketLink, WorkLogEntry
 
 STATUS_LABELS = dict(STATUSES)
@@ -66,7 +68,7 @@ def dashboard(request):
     return render(request, "tickets/dashboard.html", {
         "stats": stats,
         "avg_hours": avg,
-        "my_open": open_qs.filter(assignee=me).order_by("-priority", "-number")[:8],
+        "my_open": open_qs.filter(assignee=me).by_priority()[:8],
         "recent": WorkLogEntry.objects.select_related("ticket", "author")[:8],
     })
 
@@ -163,7 +165,8 @@ def ticket_edit(request, number=None):
     duplicate_json = json.dumps(form.duplicate.form_data()) if form.duplicate else ""
     return render(request, "tickets/form.html", {
         "form": form, "ticket": ticket, "source": source, "linked": linked,
-        "duplicate_json": duplicate_json, "final_statuses": list(FINAL_STATUSES),
+        "duplicate_json": duplicate_json, "suggestions": suggestions(),
+        "same_name": [(c, json.dumps(c.form_data())) for c in form.same_name], "final_statuses": list(FINAL_STATUSES),
     })
 
 
@@ -175,6 +178,7 @@ def ticket_detail(request, number):
         "t": t,
         "entries": t.log.select_related("author"),
         "log_form": LogEntryForm(),
+        "result_form": ObservationsForm(instance=t),
         "starred": t.starred_by.filter(pk=request.user.pk).exists(),
         "links_out": t.links_out.select_related("to_ticket"),
         "links_in": t.links_in.select_related("from_ticket"),
@@ -183,6 +187,43 @@ def ticket_detail(request, number):
         "final_statuses": [(s, STATUS_LABELS[s]) for s, _l in STATUSES if s in FINAL_STATUSES],
         "link_kinds": TicketLink.KINDS,
     })
+
+
+REUSE_LIMIT = 30
+# Pasted files belong to the ticket they were pasted in, so they're left out of reused text.
+FILE_MARKUP = re.compile(r"!?\[[^\]]*\]\(/files/[^)]*\)")
+
+
+def reuse_text(request):
+    """What was written before, to insert again: work log steps, or observations.
+
+    Observations start with this ticket's own work log. Then texts from tickets of the same type of request
+    come first, newest first. The same text is listed once.
+    """
+    kind, q = request.GET.get("kind"), request.GET.get("q", "").strip()
+    number = request.GET.get("ticket", "")
+    ticket = Ticket.objects.filter(number=number).first() if number.isdigit() else None
+    category = request.GET.get("category") or (ticket.category if ticket else "")
+    entries = WorkLogEntry.objects.filter(is_event=False, text__icontains=q).select_related("ticket")
+    found = []  # (text, ticket, is this ticket's own work log)
+    if kind == "observations":
+        if ticket:
+            found += [(e.text, ticket, True) for e in entries.filter(ticket=ticket)]
+        earlier = Ticket.objects.filter(observations__icontains=q).exclude(observations="")
+        if ticket:
+            earlier = earlier.exclude(pk=ticket.pk)
+        others = [(t.observations, t, False) for t in earlier.order_by("-updated_at")[:300]]
+    else:
+        others = [(e.text, e.ticket, False) for e in entries[:300]]
+    found += sorted(others, key=lambda item: item[1].category != category)
+    items, seen = [], set()
+    for text, source, own in found:
+        text = FILE_MARKUP.sub("", text).strip()
+        key = " ".join(text.split()).casefold()
+        if key and key not in seen:
+            seen.add(key)
+            items.append({"text": text, "ticket": source, "own": own})
+    return render(request, "tickets/_reuse.html", {"items": items[:REUSE_LIMIT], "q": q})
 
 
 @require_POST
@@ -226,10 +267,19 @@ def edit_log(request, number, pk):
 def set_status(request, number):
     t = get_object_or_404(Ticket, number=number)
     status = request.POST.get("status", "")
-    if t.is_closed or status not in STATUS_LABELS:
+    has_text = "observations" in request.POST
+    if t.is_closed or (status not in STATUS_LABELS and not (has_text and not status)):
         return HttpResponseBadRequest(_("The result could not be changed."))
-    apply_status(t, status, request.user)
-    if t.is_closed:
+    with transaction.atomic():
+        if has_text:
+            t.observations = request.POST["observations"].strip()
+            t.save()
+            _claim_attachments(t, t.observations)
+        if status:
+            apply_status(t, status, request.user)
+    if not t.is_closed:
+        messages.success(request, _("Result saved."))
+    else:
         messages.success(request, _("Ticket closed. Print the form, get it signed and attach the signed copy."))
     return redirect(t)
 

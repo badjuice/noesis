@@ -1,3 +1,5 @@
+import json
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -150,6 +152,125 @@ class FormTests(Base):
         make_ticket(1, status="unsolved", closed_at=timezone.now())
         self.client.post(reverse("ticket_new") + "?from=1", form_data(number="2", link_from="1"))
         self.assertTrue(TicketLink.objects.filter(from_ticket__number=2, to_ticket__number=1, kind="follow_up").exists())
+
+
+class NoRetypingTests(Base):
+    """Details already saved or written before are offered again instead of typed twice."""
+
+    def setUp(self):
+        super().setUp()
+        self.marta = Collaborator.objects.create(name="Marta Silva", role="Contabilista", department="Finanças")
+        self.marta.phones.create(kind="extension", number="4012", primary=True)
+
+    def save(self, **kw):
+        return self.client.post(reverse("ticket_new"), form_data(number="1", **kw))
+
+    def test_known_name_links_the_contact_and_fills_the_rest(self):
+        self.save(req_name=" marta  SILVA ", req_department="finanças")
+        t = Ticket.objects.get(number=1)
+        self.assertEqual(t.requester, self.marta)
+        self.assertEqual((t.req_name, t.req_role, t.req_phone), ("Marta Silva", "Contabilista", "4012"))
+        self.assertEqual(Collaborator.objects.count(), 1)
+
+    def test_known_name_with_other_details_asks_first(self):
+        r = self.save(req_department="Urbanismo")
+        self.assertEqual(r.context["form"].same_name, [self.marta])
+        self.assertContains(r, 'data-group="requester"')
+        self.assertFalse(Ticket.objects.exists())
+
+    def test_two_people_with_the_same_name_asks_first(self):
+        Collaborator.objects.create(name="Marta Silva", department="Urbanismo")
+        self.assertEqual(len(self.save().context["form"].same_name), 2)
+        self.assertFalse(Ticket.objects.exists())
+
+    def test_unticked_box_keeps_the_typed_details(self):
+        self.save(req_department="Urbanismo", save_contact=None)
+        t = Ticket.objects.get(number=1)
+        self.assertIsNone(t.requester)
+        self.assertEqual(t.req_department, "Urbanismo")
+
+    def test_contact_and_equipment_problems_show_together(self):
+        Equipment.objects.create(kind="desktop", brand="HP", asset_code="CMS-1")
+        form = self.save(req_department="Urbanismo", eq_kind="desktop", eq_asset_code="cms-1").context["form"]
+        self.assertTrue(form.same_name and form.duplicate)
+
+    def test_form_suggests_values_typed_before(self):
+        Equipment.objects.create(kind="laptop", brand="Dell", model="Latitude 5440", location="Sala 2")
+        r = self.client.get(reverse("ticket_new"))
+        for value in ("Finanças", "Contabilista", "Dell", "Sala 2"):
+            self.assertContains(r, f'<option value="{value}">')
+        self.assertContains(r, 'value="Latitude 5440" data-brand="Dell" data-kind="laptop"')
+
+    def test_device_brings_the_person_who_uses_it(self):
+        Equipment.objects.create(kind="laptop", brand="Dell", assigned_to=self.marta)
+        (_e, data), = self.client.get(reverse("equipment_picker"), {"q": "dell"}).context["items"]
+        self.assertEqual(json.loads(data)["user"]["name"], "Marta Silva")
+
+
+class ReuseTests(Base):
+    def texts(self, **params):
+        return [i["text"] for i in self.client.get(reverse("ticket_reuse"), params).context["items"]]
+
+    def log(self, ticket, text, **kw):
+        return WorkLogEntry.objects.create(ticket=ticket, author=self.user, text=text, **kw)
+
+    def test_work_log_same_type_first_without_repeats_or_events(self):
+        fault, email = make_ticket(1), make_ticket(2, category="email")
+        self.log(fault, "Limpo o rolo.")
+        self.log(fault, "limpo  o rolo.")
+        self.log(email, "Conta criada.")
+        self.log(email, "Result", is_event=True)
+        now = make_ticket(3, category="email")
+        self.assertEqual(self.texts(kind="log", ticket=now.number), ["Conta criada.", "limpo  o rolo."])
+        self.assertEqual(self.texts(kind="log", category="fault")[0], "limpo  o rolo.")
+        self.assertEqual(self.texts(kind="log", q="conta"), ["Conta criada."])
+
+    def test_observations_start_with_own_work_log(self):
+        make_ticket(1, observations="Trocar o toner em breve.")
+        now = make_ticket(2, observations="o meu texto")
+        self.log(now, "Substituído o rolo.")
+        self.assertEqual(self.texts(kind="observations", ticket=2), ["Substituído o rolo.", "Trocar o toner em breve."])
+
+    def test_pasted_files_are_left_out(self):
+        self.log(make_ticket(1), "Feito. ![ecrã](/files/a/7/ecra.webp)")
+        self.log(make_ticket(2), "![ecrã](/files/a/8/ecra.webp)")
+        self.assertEqual(self.texts(kind="log"), ["Feito."])
+
+
+class ResultTextTests(Base):
+    def post(self, **data):
+        return self.client.post(reverse("ticket_status", args=[1]), data)
+
+    def test_observations_saved_with_the_result(self):
+        make_ticket(1)
+        self.post(status="solved", observations="Tudo a funcionar.")
+        t = Ticket.objects.get(number=1)
+        self.assertTrue(t.is_closed)
+        self.assertEqual(t.observations, "Tudo a funcionar.")
+
+    def test_observations_alone_keep_the_ticket_open(self):
+        make_ticket(1)
+        self.post(observations="A aguardar resposta.")
+        t = Ticket.objects.get(number=1)
+        self.assertEqual((t.status, t.observations), ("", "A aguardar resposta."))
+
+    def test_result_alone_keeps_the_observations(self):
+        make_ticket(1, observations="Já escrito.")
+        self.post(status="pending")
+        self.assertEqual(Ticket.objects.get(number=1).observations, "Já escrito.")
+
+    def test_closed_ticket_text_cannot_change(self):
+        make_ticket(1, status="solved", closed_at=timezone.now(), observations="Final.")
+        self.assertEqual(self.post(observations="Outro").status_code, 400)
+        self.assertEqual(Ticket.objects.get(number=1).observations, "Final.")
+
+
+class DashboardTests(Base):
+    def test_most_urgent_first(self):
+        for n, p in enumerate(("low", "critical", "normal", "high"), start=1):
+            make_ticket(n, assignee=self.user, priority=p)
+        r = self.client.get(reverse("dashboard"))
+        self.assertEqual([t.priority for t in r.context["my_open"]], ["critical", "high", "normal", "low"])
 
 
 class SnapshotTests(TestCase):

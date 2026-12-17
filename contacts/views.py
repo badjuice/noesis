@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from common.suggest import suggestions
 from tickets.models import FINAL_STATUSES, refresh_open_tickets
 
 from .forms import CollaboratorForm, EmailFormSet, PhoneFormSet
@@ -57,7 +58,8 @@ def contact_edit(request, pk=None):
             refresh_open_tickets(collaborator=c)
         messages.success(request, _("Contact saved."))
         return redirect(c)
-    return render(request, "contacts/form.html", {"form": form, "phones": phones, "emails": emails, "c": c})
+    return render(request, "contacts/form.html", {"form": form, "phones": phones, "emails": emails, "c": c,
+                                                  "suggestions": suggestions()})
 
 
 @require_POST

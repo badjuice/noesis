@@ -1,0 +1,10 @@
+{% load i18n %}<ul class="mt-2 max-h-64 divide-y divide-border overflow-y-auto rounded-md border border-border bg-card text-sm text-foreground">
+  {% for i in items %}
+  <li><button type="button" class="block w-full px-3 py-2 text-left hover:bg-muted" data-reuse-text="{{ i.text }}">
+    <span class="line-clamp-2 whitespace-pre-line">{{ i.text }}</span>
+    <span class="block truncate text-xs text-muted-foreground">{% if i.own %}{% translate "This ticket's work log" %}{% else %}{{ i.ticket.code }} · {{ i.ticket.title }}{% endif %}</span>
+  </button></li>
+  {% empty %}
+  <li class="px-3 py-2 text-muted-foreground">{% if q %}{% translate "Nothing you wrote before matches." %}{% else %}{% translate "Nothing to reuse yet. What you write will show up here." %}{% endif %}</li>
+  {% endfor %}
+</ul>

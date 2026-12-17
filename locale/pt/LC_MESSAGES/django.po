@@ -590,7 +590,7 @@ msgstr "Ainda sem ficheiros."
 msgid "No linked tickets."
 msgstr "Sem tickets ligados."
 
-#: templates/tickets/list.html
+#: templates/tickets/_badge.html
 msgid "No result yet"
 msgstr "Sem resultado"
 
@@ -641,6 +641,14 @@ msgstr "Nada em aberto. Boa!"
 #: common/views.py
 msgid "Nothing to preview."
 msgstr "Nada para pré-visualizar."
+
+#: templates/tickets/_reuse.html
+msgid "Nothing to reuse yet. What you write will show up here."
+msgstr "Ainda não há texto para reutilizar. O que escrever aparece aqui."
+
+#: templates/tickets/_reuse.html
+msgid "Nothing you wrote before matches."
+msgstr "Nada do que escreveu antes corresponde."
 
 #: contacts/models.py
 msgid "number"
@@ -754,7 +762,7 @@ msgstr "Preferências guardadas."
 msgid "Preview"
 msgstr "Pré-visualizar"
 
-#: templates/contacts/detail.html
+#: templates/contacts/_formset_row.html
 msgid "primary"
 msgstr "principal"
 
@@ -863,6 +871,10 @@ msgid "Result of the intervention"
 msgstr "Resultado da intervenção"
 
 #: tickets/views.py
+msgid "Result saved."
+msgstr "Resultado guardado."
+
+#: tickets/views.py
 msgid "Result → **%(status)s**"
 msgstr "Resultado → **%(status)s**"
 
@@ -870,7 +882,11 @@ msgstr "Resultado → **%(status)s**"
 msgid "Retired"
 msgstr "Abatido"
 
-#: contacts/models.py
+#: templates/components/md_editor.html
+msgid "Reuse text"
+msgstr "Reutilizar texto"
+
+#: templates/tickets/detail.html
 msgid "role / function"
 msgstr "cargo / função"
 
@@ -885,6 +901,10 @@ msgstr "Guardar contacto"
 #: templates/inventory/form.html
 msgid "Save equipment"
 msgstr "Guardar equipamento"
+
+#: templates/tickets/detail.html
+msgid "Save result"
+msgstr "Guardar resultado"
 
 #: templates/tickets/form.html
 msgid "Save ticket"
@@ -910,6 +930,10 @@ msgstr "Pesquisar tickets"
 msgid "Search tickets: T-0003, a name, N.º Património…"
 msgstr "Pesquisar tickets: T-0003, um nome, N.º Património…"
 
+#: templates/components/md_editor.html
+msgid "Search what you wrote before…"
+msgstr "Pesquisar o que já escreveu…"
+
 #: tickets/models.py
 msgid "Security"
 msgstr "Segurança"
@@ -929,10 +953,6 @@ msgstr "N.º de série"
 #: inventory/models.py
 msgid "serial number"
 msgstr "n.º de série"
-
-#: templates/tickets/detail.html
-msgid "Set result"
-msgstr "Definir resultado"
 
 #: templates/contacts/list.html
 msgid "Show archived"
@@ -966,7 +986,7 @@ msgstr "Resolvido, Não resolvido e Substituição necessária fecham o ticket. 
 msgid "soon"
 msgstr "em breve"
 
-#: templates/tickets/list.html
+#: templates/tickets/_star.html
 msgid "Star"
 msgstr "Estrela"
 
@@ -1050,6 +1070,10 @@ msgstr "Este ticket está fechado e não pode ser editado. Crie um ticket relaci
 msgid "This ticket is closed."
 msgstr "Este ticket está fechado."
 
+#: templates/tickets/_reuse.html
+msgid "This ticket's work log"
+msgstr "Registo de trabalho deste ticket"
+
 #: tickets/views.py
 msgid "Ticket %(code)s saved."
 msgstr "Ticket %(code)s guardado."
@@ -1078,7 +1102,7 @@ msgstr "Tickets"
 msgid "time spent"
 msgstr "tempo gasto"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_log_edit.html
 msgid "Time spent (minutes)"
 msgstr "Tempo gasto (minutos)"
 
@@ -1102,7 +1126,7 @@ msgstr "tipo"
 msgid "type of request"
 msgstr "tipo de solicitação"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_rows.html
 msgid "Unassigned"
 msgstr "Sem técnico"
 
@@ -1129,6 +1153,10 @@ msgstr "URL"
 #: templates/tickets/form.html
 msgid "Use the existing record"
 msgstr "Usar o registo existente"
+
+#: templates/tickets/form.html
+msgid "Use the saved contact"
+msgstr "Usar o contacto guardado"
 
 #: templates/inventory/detail.html
 msgid "Used by"
@@ -1181,3 +1209,7 @@ msgstr "Está a usar o Noesis %(version)s."
 #: accounts/forms.py
 msgid "Your name"
 msgstr "O seu nome"
+
+#: tickets/forms.py
+msgid "“%(name)s” is already in your contacts. Use the saved contact, or untick “Save to contacts” to keep these details on this ticket only."
+msgstr "“%(name)s” já está nos seus contactos. Use o contacto guardado, ou desmarque “Guardar nos contactos” para manter estes dados só neste ticket."

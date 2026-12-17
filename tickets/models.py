@@ -40,6 +40,12 @@ OPEN_STATUSES = [s for s, _label in STATUSES if s not in FINAL_STATUSES]
 
 
 class TicketQuerySet(models.QuerySet):
+    def by_priority(self):
+        """Most urgent first, then newest. The stored values don't sort by urgency on their own."""
+        rank = models.Case(*(models.When(priority=p, then=i) for i, (p, _label) in enumerate(PRIORITIES)),
+                           default=0, output_field=models.IntegerField())
+        return self.order_by(rank.desc(), "-number")
+
     def open(self):
         return self.exclude(status__in=FINAL_STATUSES)
 

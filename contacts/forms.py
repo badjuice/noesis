@@ -9,6 +9,11 @@ class CollaboratorForm(forms.ModelForm):
     class Meta:
         model = Collaborator
         fields = ("name", "role", "department", "office", "notes")
+        widgets = {  # suggestions: templates/components/suggestions.html
+            "role": forms.TextInput(attrs={"list": "known-roles"}),
+            "department": forms.TextInput(attrs={"list": "known-departments"}),
+            "office": forms.TextInput(attrs={"list": "known-offices"}),
+        }
 
 
 class OnePrimaryFormSet(forms.BaseInlineFormSet):

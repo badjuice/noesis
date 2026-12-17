@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from common.suggest import suggestions
 from tickets.models import refresh_open_tickets
 
 from .forms import EquipmentForm, LinkFormSet
@@ -55,7 +56,7 @@ def equipment_edit(request, pk=None):
             refresh_open_tickets(equipment=e)
         messages.success(request, _("Equipment saved."))
         return redirect(e)
-    return render(request, "inventory/form.html", {"form": form, "links": links, "e": e})
+    return render(request, "inventory/form.html", {"form": form, "links": links, "e": e, "suggestions": suggestions()})
 
 
 @require_POST
@@ -71,7 +72,7 @@ def equipment_picker(request):
     """Results for the ticket form's equipment picker. The requester's own devices come first."""
     q = request.GET.get("q", "").strip()
     requester = request.GET.get("requester") or None
-    qs = Equipment.objects.filter(archived=False).select_related("assigned_to")
+    qs = Equipment.objects.filter(archived=False).select_related("assigned_to").prefetch_related("assigned_to__phones", "assigned_to__emails")
     if q:
         qs = _search(qs, q)
     elif requester:
@@ -80,5 +81,10 @@ def equipment_picker(request):
         qs = qs.none()
     if requester:
         qs = qs.annotate(mine=Case(When(assigned_to_id=requester, then=Value(0)), default=Value(1), output_field=IntegerField())).order_by("mine", "brand")
-    items = [(e, json.dumps(e.form_data())) for e in qs[:8]]
+    items = []
+    for e in qs[:8]:
+        data = e.form_data()
+        if e.assigned_to and not e.assigned_to.archived:
+            data["user"] = e.assigned_to.form_data()  # fills in the requester when that's still empty
+        items.append((e, json.dumps(data)))
     return render(request, "inventory/_picker.html", {"items": items, "q": q})
