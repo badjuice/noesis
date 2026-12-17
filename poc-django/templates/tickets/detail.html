@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}{{ t.code }}{% endblock %}
+{% block content %}
+<a href="/tickets/" class="text-sm text-link hover:underline">← Help desk</a>
+
+<div class="mt-2 flex flex-wrap items-start gap-3">
+  <div class="min-w-0 flex-1">
+    <div class="flex items-center gap-2 text-sm text-muted">
+      <span class="font-mono">{{ t.code }}</span> · <span>Ficha n.º {{ t.number }}</span>
+      {% include "tickets/_star.html" %}
+    </div>
+    <h1 class="mt-1 text-2xl font-bold tracking-tight">{{ t.title }}</h1>
+  </div>
+  {% include "_badge.html" with with_id=1 %}
+</div>
+
+{% if t.is_closed %}
+<div class="mt-4 rounded-lg border border-border bg-soft px-4 py-3 text-sm">
+  🔒 Closed {{ t.closed_at|date:"d M Y, H:i" }}. This record is read-only. Any further work goes in a new ticket linked to {{ t.code }}.
+</div>
+{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-5">
+  <!-- The paper form, section by section -->
+  <div class="space-y-4 lg:col-span-3">
+    <section class="rounded-xl border border-border bg-card p-4 shadow-sm">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-muted">1 · Request</h2>
+      <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        <dt class="text-muted">Opened</dt><dd>{{ t.opened_at|date:"d M Y, H:i" }}</dd>
+        <dt class="text-muted">Priority</dt><dd class="prio-{{ t.priority }}">{{ t.get_priority_display }}</dd>
+        <dt class="text-muted">Category</dt><dd>{{ t.get_category_display }}</dd>
+        <dt class="text-muted">Assignee</dt><dd>{{ t.assignee|default:"Unassigned" }}</dd>
+      </dl>
+    </section>
+
+    <section class="rounded-xl border border-border bg-card p-4 shadow-sm">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-muted">2 · Requester</h2>
+      <div class="mt-3 text-sm">
+        <div class="font-medium">{{ t.requester.name }}</div>
+        <div class="text-muted">{{ t.requester.role }} · {{ t.requester.department }} · ext. {{ t.requester.extension }}</div>
+        <div class="text-link">{{ t.requester.email }}</div>
+      </div>
+    </section>
+
+    <section class="rounded-xl border border-border bg-card p-4 shadow-sm">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-muted">3 · Equipment</h2>
+      {% if t.equipment %}{% with e=t.equipment %}
+      <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        <dt class="text-muted">Type</dt><dd>{{ e.get_kind_display }}</dd>
+        <dt class="text-muted">Brand / model</dt><dd>{{ e.brand }} {{ e.model }}</dd>
+        <dt class="text-muted">N.º Património</dt><dd class="font-mono">{{ e.asset_code|default:"—" }}</dd>
+        <dt class="text-muted">Serial</dt><dd class="font-mono">{{ e.serial|default:"—" }}</dd>
+        {% if e.has_os %}<dt class="text-muted">Operating system</dt><dd>{{ e.operating_system|default:"—" }}</dd>{% endif %}
+        <dt class="text-muted">Location</dt><dd>{{ e.location|default:"—" }}</dd>
+      </dl>
+      {% endwith %}{% else %}
+      <p class="mt-3 text-sm text-muted">No equipment linked.</p>
+      {% endif %}
+    </section>
+
+    <section class="rounded-xl border border-border bg-card p-4 shadow-sm">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-muted">4 · Reason</h2>
+      <div class="prose-md mt-3 text-sm">{{ description_html|safe }}</div>
+    </section>
+
+    <section class="rounded-xl border border-border bg-card p-4 shadow-sm">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-muted">5 · Result of the intervention</h2>
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <label for="status" class="text-muted">Result</label>
+        {% if t.is_closed %}
+          {% include "_badge.html" %}
+        {% else %}
+        <select id="status" name="status" class="rounded-md border border-border bg-card px-2 py-1.5"
+                hx-post="/tickets/{{ t.number }}/status/" hx-target="#log" hx-swap="afterbegin"
+               >
+          <option value="" {% if not t.status %}selected{% endif %} disabled>Choose…</option>
+          <optgroup label="Keeps the ticket open">
+            {% for key, label in statuses %}{% if key not in final %}<option value="{{ key }}" {% if t.status == key %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+          </optgroup>
+          <optgroup label="Final: closes the ticket">
+            {% for key, label in statuses %}{% if key in final %}<option value="{{ key }}">{{ label }}</option>{% endif %}{% endfor %}
+          </optgroup>
+        </select>
+        {% endif %}
+      </div>
+      {% if t.observations %}<p class="mt-3 text-sm"><span class="text-muted">Observations:</span> {{ t.observations }}</p>{% endif %}
+    </section>
+
+    <section class="rounded-xl border border-dashed border-border bg-card p-4">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-muted">6 · Signatures</h2>
+      <p class="mt-2 text-sm text-muted">Print the form, sign on paper, then attach the scan. (Not in this proof of concept.)</p>
+      <div class="mt-3 flex gap-2">
+        <button disabled class="rounded-md border border-border px-3 py-1.5 text-sm">🖨 Print form</button>
+        <button disabled class="rounded-md border border-border px-3 py-1.5 text-sm">📎 Attach signed scan</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Work log -->
+  <div class="lg:col-span-2">
+    <section class="rounded-xl border border-border bg-card shadow-sm">
+      <header class="border-b border-border px-4 py-3">
+        <h2 class="font-semibold">Work log</h2>
+        <p class="text-xs text-muted">What was done, step by step. Markdown supported.</p>
+      </header>
+
+      {% if not t.is_closed %}
+      <form class="space-y-2 border-b border-border p-4"
+            hx-post="/tickets/{{ t.number }}/log/" hx-target="#log" hx-swap="afterbegin"
+            hx-on::after-request="if(event.detail.elt === this && event.detail.successful){this.reset(); showTab('write')}">
+        <div class="flex gap-1 text-xs">
+          <button type="button" id="tab-write" onclick="showTab('write')" class="rounded px-2 py-1 bg-soft font-semibold">Write</button>
+          <button type="button" id="tab-preview" onclick="showTab('preview')"
+                  hx-post="/markdown/preview/" hx-include="#log-text" hx-target="#preview"
+                  class="rounded px-2 py-1">Preview</button>
+        </div>
+        <textarea id="log-text" name="text" rows="4" required placeholder="e.g. Installed Windows 11 and Office 2021"
+                  class="w-full rounded-md border border-border bg-bg p-2 font-mono text-sm outline-none focus:ring-2 focus:ring-primary/40"></textarea>
+        <div id="preview" class="prose-md hidden min-h-[6.5rem] rounded-md border border-border bg-bg p-2 text-sm"></div>
+        <div class="flex items-center gap-2">
+          <input name="minutes" type="number" min="0" placeholder="min" class="w-20 rounded-md border border-border bg-bg px-2 py-1.5 text-sm">
+          <span class="text-xs text-muted">time spent</span>
+          <button class="ml-auto rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg">Add entry</button>
+        </div>
+      </form>
+      {% endif %}
+
+      <ol id="log" class="divide-y divide-border">
+        {% for e in entries %}{% include "tickets/_log_entry.html" %}{% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+  function showTab(name) {
+    const write = name === "write";
+    document.getElementById("log-text")?.classList.toggle("hidden", !write);
+    document.getElementById("preview")?.classList.toggle("hidden", write);
+    document.getElementById("tab-write")?.classList.toggle("bg-soft", write);
+    document.getElementById("tab-preview")?.classList.toggle("bg-soft", !write);
+  }
+  // Ask before a final result locks the ticket.
+  document.getElementById("status")?.addEventListener("htmx:confirm", ev => {
+    const opt = ev.target.selectedOptions[0];
+    if (opt && opt.parentElement.label.startsWith("Final")) {
+      ev.preventDefault();
+      if (confirm(`"${opt.text}" closes the ticket and makes it read-only. Continue?`)) ev.detail.issueRequest(true);
+    }
+  });
+</script>
+{% endblock %}

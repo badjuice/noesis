@@ -1,0 +1,11 @@
+<li class="flex gap-3 px-4 py-3 {% if e.is_status_change %}bg-soft/60{% endif %}">
+  <div class="grid h-7 w-7 shrink-0 place-items-center rounded-full {% if e.is_status_change %}bg-highlight text-[#1d1d1d]{% else %}bg-primary text-primary-fg{% endif %} text-[11px] font-bold">{{ e.author.initials }}</div>
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-baseline gap-x-2 text-xs text-muted">
+      <span class="font-medium text-fg">{{ e.author.name }}</span>
+      <span>{{ e.created_at|date:"d M, H:i" }}</span>
+      {% if e.minutes %}<span>· {{ e.minutes }} min</span>{% endif %}
+    </div>
+    <div class="prose-md text-sm">{{ e.html|safe }}</div>
+  </div>
+</li>

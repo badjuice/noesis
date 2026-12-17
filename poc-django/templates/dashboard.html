@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold tracking-tight">Good to see you, {{ me.name.split.0 }}</h1>
+<p class="mt-1 text-sm text-muted">Here's where things stand today.</p>
+
+<div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+  {% for label, value, f in stats %}
+  <a href="/tickets/?f={{ f }}" class="rounded-xl border border-border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow">
+    <div class="text-xs font-medium uppercase tracking-wide text-muted">{{ label }}</div>
+    <div class="mt-2 text-3xl font-bold text-link">{{ value }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="mt-6 grid gap-4 lg:grid-cols-3">
+  <section class="rounded-xl border border-border bg-card shadow-sm lg:col-span-2">
+    <header class="flex items-center justify-between border-b border-border px-4 py-3">
+      <h2 class="font-semibold">My open tickets</h2>
+      <a href="/tickets/?f=mine" class="text-sm text-link hover:underline">See all</a>
+    </header>
+    <ul class="divide-y divide-border">
+      {% for t in my_open %}
+      <li><a href="/tickets/{{ t.number }}/" class="flex items-center gap-3 px-4 py-3 hover:bg-soft">
+        <span class="font-mono text-xs text-muted">{{ t.code }}</span>
+        <span class="flex-1 truncate text-sm font-medium">{{ t.title }}</span>
+        {% include "_badge.html" %}
+      </a></li>
+      {% empty %}
+      <li class="px-4 py-6 text-sm text-muted">Nothing open. Nice.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="rounded-xl border border-border bg-card shadow-sm">
+    <header class="border-b border-border px-4 py-3"><h2 class="font-semibold">Reminders</h2></header>
+    <div class="space-y-2 p-4 text-sm">
+      <div class="rounded-lg border-l-4 border-highlight bg-soft p-3">
+        <div class="text-xs text-muted">Monday · 08:30</div>
+        SSD should arrive. Finish <a class="text-link underline" href="/tickets/3/">#T-0003</a>.
+      </div>
+      <p class="text-xs text-muted">Reminders are a v0.2 feature; this one is static.</p>
+    </div>
+  </section>
+</div>
+
+<section class="mt-6 rounded-xl border border-border bg-card shadow-sm">
+  <header class="border-b border-border px-4 py-3"><h2 class="font-semibold">Recent work</h2></header>
+  <ul class="divide-y divide-border text-sm">
+    {% for e in recent %}
+    <li class="flex gap-3 px-4 py-2.5">
+      <span class="w-28 shrink-0 text-xs text-muted">{{ e.created_at|date:"d M, H:i" }}</span>
+      <a href="/tickets/{{ e.ticket.number }}/" class="font-mono text-xs text-link">{{ e.ticket.code }}</a>
+      <span class="truncate">{{ e.text|cut:"**"|cut:"`"|truncatechars:90 }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

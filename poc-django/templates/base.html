@@ -1,0 +1,106 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="flag">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Noesis{% endblock %} · Noesis</title>
+  <script>
+    // Apply the saved theme before the page paints.
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem("noesis-theme") || "flag";
+      if (localStorage.getItem("noesis-dark") === "1") document.documentElement.classList.add("dark");
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="{% static 'theme.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    @theme inline {
+      --color-bg: var(--bg); --color-card: var(--card); --color-fg: var(--fg);
+      --color-muted: var(--muted); --color-border: var(--border); --color-soft: var(--soft);
+      --color-primary: var(--primary); --color-primary-fg: var(--primary-fg);
+      --color-accent: var(--accent); --color-highlight: var(--highlight); --color-link: var(--link);
+      --color-side: var(--side); --color-side-fg: var(--side-fg); --color-side-muted: var(--side-muted);
+      --color-side-active: var(--side-active); --color-side-mark: var(--side-mark);
+    }
+  </style>
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+</head>
+<body class="min-h-screen" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<div class="flex min-h-screen">
+
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-60 shrink-0 flex-col bg-side text-side-fg">
+    <div class="h-1" style="background: var(--stripe)"></div>
+    <div class="px-5 py-5">
+      <div class="text-xl font-bold tracking-tight">Noesis</div>
+      <div class="text-xs text-side-muted">Help desk · Gabinete de Informática</div>
+    </div>
+    <nav class="flex-1 px-3 space-y-0.5 text-sm">
+      {% include "_nav.html" with href="/" label="Dashboard" icon="home" %}
+      {% include "_nav.html" with href="#" label="Overview" icon="chart" soon=1 %}
+      {% include "_nav.html" with href="/tickets/" label="Help desk" icon="ticket" match="/tickets/" %}
+      {% include "_nav.html" with href="#" label="Knowledge base" icon="book" soon=1 %}
+      {% include "_nav.html" with href="#" label="Contacts" icon="users" soon=1 %}
+      {% include "_nav.html" with href="#" label="Inventory" icon="box" soon=1 %}
+    </nav>
+    <div class="px-5 pb-2 text-[11px] text-side-muted">v{{ app_version }}</div>
+    <div class="flex items-center gap-3 border-t border-white/10 px-4 py-4">
+      <div class="grid h-9 w-9 place-items-center rounded-full bg-side-mark text-sm font-bold text-[#1d1d1d]">{{ me.initials }}</div>
+      <div class="min-w-0 text-sm">
+        <div class="truncate font-medium">{{ me.name }}</div>
+        <div class="truncate text-xs text-side-muted">{{ me.email }}</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Top bar -->
+    <header class="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card/90 px-4 backdrop-blur md:px-6">
+      <form action="/tickets/" class="flex-1 max-w-md">
+        <input name="q" placeholder="Search tickets, e.g. T-0003 or a name…"
+               class="w-full rounded-md border border-border bg-bg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/40">
+      </form>
+      <div class="ml-auto flex items-center gap-2">
+        <div class="hidden sm:flex rounded-md border border-border p-0.5 text-xs" role="group" aria-label="Color theme">
+          <button type="button" data-set-theme="flag" class="theme-btn rounded px-2 py-1">Flag</button>
+          <button type="button" data-set-theme="logo" class="theme-btn rounded px-2 py-1">Logo</button>
+        </div>
+        <button type="button" id="dark-toggle" class="rounded-md border border-border px-2 py-1 text-xs" title="Toggle dark mode">◐</button>
+        <button type="button" class="relative rounded-md border border-border px-2 py-1 text-xs" title="Notifications (later)">
+          🔔<span class="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-accent"></span>
+        </button>
+        <button type="button" disabled title="Not in this proof of concept"
+                class="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg opacity-90">+ New ticket</button>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script>
+  // Theme switcher: saved per browser only.
+  const root = document.documentElement;
+  function paintThemeButtons() {
+    document.querySelectorAll(".theme-btn").forEach(b => {
+      const on = b.dataset.setTheme === root.dataset.theme;
+      b.style.background = on ? "var(--primary)" : "transparent";
+      b.style.color = on ? "var(--primary-fg)" : "var(--fg)";
+    });
+  }
+  document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
+    root.dataset.theme = b.dataset.setTheme;
+    try { localStorage.setItem("noesis-theme", b.dataset.setTheme); } catch (e) {}
+    paintThemeButtons();
+  }));
+  document.getElementById("dark-toggle").addEventListener("click", () => {
+    const on = root.classList.toggle("dark");
+    try { localStorage.setItem("noesis-dark", on ? "1" : "0"); } catch (e) {}
+  });
+  paintThemeButtons();
+</script>
+</body>
+</html>

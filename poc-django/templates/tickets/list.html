@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Help desk{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight">Help desk</h1>
+    <p class="mt-1 text-sm text-muted">Filters and search update the list without reloading the page (HTMX).</p>
+  </div>
+  <input type="search" name="q" value="{{ q }}" placeholder="Filter by code, title or requester"
+         class="w-full max-w-xs rounded-md border border-border bg-card px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+         hx-get="/tickets/" hx-trigger="input changed delay:250ms, search" hx-target="#rows"
+         hx-include="#filter-value" hx-push-url="true">
+</div>
+
+<input type="hidden" id="filter-value" name="f" value="{{ active }}">
+<div class="mt-4 flex flex-wrap gap-1.5" id="filters">
+  {% for key, label in filters %}
+  <button type="button"
+          class="filter-chip rounded-full border px-3 py-1 text-sm {% if key == active %}border-primary bg-primary text-primary-fg{% else %}border-border bg-card hover:bg-soft{% endif %}"
+          data-key="{{ key }}"
+          hx-get="/tickets/?f={{ key }}" hx-target="#rows" hx-include="[name=q]" hx-push-url="true">{{ label }}</button>
+  {% endfor %}
+</div>
+
+<div class="mt-4 overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
+  <table class="w-full text-sm">
+    <thead class="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+      <tr>
+        <th class="w-8 px-3 py-2"></th>
+        <th class="px-3 py-2">Code</th>
+        <th class="px-3 py-2">Title</th>
+        <th class="hidden px-3 py-2 md:table-cell">Requester</th>
+        <th class="hidden px-3 py-2 lg:table-cell">Assignee</th>
+        <th class="px-3 py-2">Priority</th>
+        <th class="px-3 py-2">Result</th>
+      </tr>
+    </thead>
+    <tbody id="rows" class="divide-y divide-border">
+      {% include "tickets/_rows.html" %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // Keep the chip highlight and hidden filter value in step with HTMX requests.
+  document.getElementById("filters").addEventListener("click", ev => {
+    const chip = ev.target.closest(".filter-chip");
+    if (!chip) return;
+    document.getElementById("filter-value").value = chip.dataset.key;
+    document.querySelectorAll(".filter-chip").forEach(c => {
+      const on = c === chip;
+      c.classList.toggle("bg-primary", on); c.classList.toggle("text-primary-fg", on);
+      c.classList.toggle("border-primary", on); c.classList.toggle("bg-card", !on);
+      c.classList.toggle("border-border", !on);
+    });
+  });
+</script>
+{% endblock %}

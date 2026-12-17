@@ -1,0 +1,13 @@
+{% for t in tickets %}
+<tr class="cursor-pointer hover:bg-soft" onclick="location.href='/tickets/{{ t.number }}/'">
+  <td class="px-3 py-2.5 text-center" onclick="event.stopPropagation()">{% include "tickets/_star.html" %}</td>
+  <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-muted">{{ t.code }}</td>
+  <td class="px-3 py-2.5 font-medium">{{ t.title }}</td>
+  <td class="hidden px-3 py-2.5 md:table-cell">{{ t.requester.name }}<div class="text-xs text-muted">{{ t.requester.department }}</div></td>
+  <td class="hidden px-3 py-2.5 lg:table-cell">{% if t.assignee %}{{ t.assignee.name }}{% else %}<span class="text-muted italic">Unassigned</span>{% endif %}</td>
+  <td class="px-3 py-2.5 prio-{{ t.priority }}">{{ t.get_priority_display }}</td>
+  <td class="px-3 py-2.5">{% include "_badge.html" %}</td>
+</tr>
+{% empty %}
+<tr><td colspan="7" class="px-3 py-10 text-center text-muted">No tickets match this filter.</td></tr>
+{% endfor %}

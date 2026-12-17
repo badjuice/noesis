@@ -1,0 +1,3 @@
+<button type="button" hx-post="/tickets/{{ t.number }}/star/" hx-swap="outerHTML"
+        title="{% if t.starred %}Unstar{% else %}Star{% endif %}"
+        class="text-lg leading-none {% if t.starred %}text-highlight{% else %}text-muted/40 hover:text-muted{% endif %}">{% if t.starred %}★{% else %}☆{% endif %}</button>
