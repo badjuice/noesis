@@ -204,6 +204,10 @@ class ListTests(Base):
         self.assertEqual(self.numbers(q="#2"), [2])
         self.assertEqual(self.numbers(q="cms-0203"), [3])
 
+    def test_sidebar_marks_only_current_section(self):
+        r = self.client.get(reverse("ticket_list"))
+        self.assertEqual(r.content.decode().count('aria-current="page"'), 1)
+
     def test_pages_render(self):
         for name, args in [("dashboard", []), ("ticket_new", []), ("ticket_detail", [1]), ("ticket_edit", [1]),
                            ("ticket_print", [4]), ("contact_list", []), ("equipment_list", [])]:
