@@ -34,21 +34,11 @@
     });
   };
 
-  /* ---------------------------------------------------------- theme & dark mode */
-  function paintThemeButtons() {
-    $$(".theme-btn").forEach((b) => {
-      const on = b.dataset.setTheme === root.dataset.theme;
-      b.classList.toggle("bg-primary", on);
-      b.classList.toggle("text-primary-fg", on);
-      b.setAttribute("aria-pressed", on);
-    });
-  }
+  /* ---------------------------------------------------------- dark mode (color theme is set in Preferences) */
   function saveAppearance() {
     post("/preferences/appearance/", { theme: root.dataset.theme, color_mode: root.dataset.mode });
   }
   document.addEventListener("click", (ev) => {
-    const t = ev.target.closest("[data-set-theme]");
-    if (t) { root.dataset.theme = t.dataset.setTheme; paintThemeButtons(); saveAppearance(); }
     if (ev.target.closest("[data-toggle-dark]")) {
       const dark = !root.classList.contains("dark");
       root.classList.toggle("dark", dark);
@@ -254,7 +244,6 @@
     applyShowIf();
   }
   document.addEventListener("DOMContentLoaded", () => {
-    paintThemeButtons();
     boot(document);
     $$("[data-picker-group]").forEach((g) => {
       const id = document.getElementById(g.dataset.idField);

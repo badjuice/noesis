@@ -98,7 +98,7 @@ msgstr "Cancelar"
 msgid "Cape Verde flag"
 msgstr "Bandeira de Cabo Verde"
 
-#: templates/accounts/password.html
+#: templates/base.html
 msgid "Change password"
 msgstr "Alterar palavra-passe"
 
@@ -133,10 +133,6 @@ msgstr "Código"
 #: templates/tickets/list.html
 msgid "Code, summary, requester, N.º Património…"
 msgstr "Código, resumo, solicitante, N.º Património…"
-
-#: templates/base.html
-msgid "Color theme"
-msgstr "Tema de cores"
 
 #: accounts/models.py
 msgid "color theme"
@@ -322,10 +318,6 @@ msgstr "Procurar no inventário por N.º Património, série, modelo…"
 msgid "First setup"
 msgstr "Configuração inicial"
 
-#: templates/base.html
-msgid "Flag"
-msgstr "Bandeira"
-
 #: tickets/models.py
 msgid "Follow-up of"
 msgstr "Seguimento de"
@@ -453,10 +445,6 @@ msgstr "Entrar"
 #: templates/base.html
 msgid "Log out"
 msgstr "Sair"
-
-#: templates/base.html
-msgid "Logo"
-msgstr "Logótipo"
 
 #: tickets/models.py
 msgid "Low"

@@ -50,10 +50,6 @@
         <input name="q" class="input" placeholder="{% translate 'Search tickets: T-0003, a name, N.º Património…' %}" aria-label="{% translate 'Search tickets' %}">
       </form>
       <div class="ml-auto flex items-center gap-1.5">
-        <div class="hidden rounded-md border border-border p-0.5 text-xs sm:flex" role="group" aria-label="{% translate 'Color theme' %}">
-          <button type="button" data-set-theme="flag" class="theme-btn rounded px-2 py-1">{% translate "Flag" %}</button>
-          <button type="button" data-set-theme="logo" class="theme-btn rounded px-2 py-1">{% translate "Logo" %}</button>
-        </div>
         <button type="button" class="btn btn-outline btn-sm" data-toggle-dark title="{% translate 'Light / dark' %}" aria-label="{% translate 'Light / dark' %}"><span class="dark:hidden">{% icon "moon" %}</span><span class="hidden dark:inline">{% icon "sun" %}</span></button>
         <a href="{% url 'ticket_new' %}" class="btn btn-primary">{% icon "plus" %}<span class="hidden sm:inline">{% translate "New ticket" %}</span></a>
       </div>
