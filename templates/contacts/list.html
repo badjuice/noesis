@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Contacts" %}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <h1 class="text-2xl font-bold tracking-tight">{% translate "Contacts" %}</h1>
+  <a href="{% url 'contact_new' %}" class="btn btn-primary">＋ {% translate "New contact" %}</a>
+</div>
+<form class="mt-4 flex flex-wrap items-center gap-3" hx-get="{% url 'contact_list' %}" hx-target="#rows" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
+  <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'Name, department, phone, e-mail…' %}" aria-label="{% translate 'Search' %}">
+  <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="archived" value="1" {% if archived %}checked{% endif %}> {% translate "Show archived" %}</label>
+</form>
+<div class="card mt-4 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+      <tr><th class="px-3 py-2">{% translate "Name" %}</th><th class="hidden px-3 py-2 md:table-cell">{% translate "Department" %}</th>
+          <th class="px-3 py-2">{% translate "Phone" %}</th><th class="hidden px-3 py-2 lg:table-cell">{% translate "E-mail" %}</th>
+          <th class="px-3 py-2 text-right">{% translate "Open tickets" %}</th></tr>
+    </thead>
+    <tbody id="rows" class="divide-y divide-border">{% include "contacts/_rows.html" %}</tbody>
+  </table>
+</div>
+{% endblock %}

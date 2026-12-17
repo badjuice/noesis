@@ -1,0 +1,74 @@
+import json
+
+from django.contrib import messages
+from django.db import transaction
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from tickets.models import FINAL_STATUSES, refresh_open_tickets
+
+from .forms import CollaboratorForm, EmailFormSet, PhoneFormSet
+from .models import Collaborator
+
+
+def _search(qs, q):
+    if not q:
+        return qs
+    return qs.filter(
+        Q(name__icontains=q) | Q(department__icontains=q) | Q(role__icontains=q)
+        | Q(phones__number__icontains=q) | Q(emails__address__icontains=q)
+    ).distinct()
+
+
+def contact_list(request):
+    q = request.GET.get("q", "").strip()
+    archived = request.GET.get("archived") == "1"
+    qs = _search(Collaborator.objects.filter(archived=archived), q).prefetch_related("phones", "emails")
+    qs = qs.annotate(open_tickets=Count("tickets", filter=~Q(tickets__status__in=FINAL_STATUSES), distinct=True))
+    template = "contacts/_rows.html" if request.headers.get("HX-Request") else "contacts/list.html"
+    return render(request, template, {"contacts": qs, "q": q, "archived": archived})
+
+
+def contact_detail(request, pk):
+    c = get_object_or_404(Collaborator.objects.prefetch_related("phones", "emails"), pk=pk)
+    return render(request, "contacts/detail.html", {
+        "c": c,
+        "tickets": c.tickets.all()[:50],
+        "equipment": c.equipment.filter(archived=False),
+    })
+
+
+def contact_edit(request, pk=None):
+    c = get_object_or_404(Collaborator, pk=pk) if pk else Collaborator()
+    form = CollaboratorForm(request.POST or None, instance=c)
+    phones = PhoneFormSet(request.POST or None, instance=c, prefix="phones")
+    emails = EmailFormSet(request.POST or None, instance=c, prefix="emails")
+    if request.method == "POST" and form.is_valid() and phones.is_valid() and emails.is_valid():
+        with transaction.atomic():
+            c = form.save()
+            phones.instance = emails.instance = c
+            phones.save()
+            emails.save()
+            refresh_open_tickets(collaborator=c)
+        messages.success(request, _("Contact saved."))
+        return redirect(c)
+    return render(request, "contacts/form.html", {"form": form, "phones": phones, "emails": emails, "c": c})
+
+
+@require_POST
+def contact_archive(request, pk):
+    c = get_object_or_404(Collaborator, pk=pk)
+    c.archived = not c.archived
+    c.save(update_fields=["archived"])
+    messages.success(request, _("Contact archived.") if c.archived else _("Contact restored."))
+    return redirect(c)
+
+
+def contact_picker(request):
+    """Search-as-you-type results for the ticket form's requester picker."""
+    q = request.GET.get("q", "").strip()
+    qs = _search(Collaborator.objects.filter(archived=False), q).prefetch_related("phones", "emails")[:8] if q else []
+    items = [(c, json.dumps(c.form_data())) for c in qs]
+    return render(request, "contacts/_picker.html", {"items": items, "q": q})

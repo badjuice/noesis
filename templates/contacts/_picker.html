@@ -1,0 +1,12 @@
+{% load i18n %}{% if q %}
+<ul class="card max-h-72 overflow-y-auto py-1 text-sm shadow-lg" role="listbox">
+  {% for c, data in items %}
+  <li><button type="button" class="flex w-full items-baseline gap-2 px-3 py-2 text-left hover:bg-soft" data-pick='{{ data }}' data-label="{{ c.name }}">
+    <span class="font-medium">{{ c.name }}</span>
+    <span class="truncate text-xs text-muted">{{ c.department }}{% if c.primary_phone %} · {{ c.primary_phone }}{% endif %}</span>
+  </button></li>
+  {% empty %}
+  <li class="px-3 py-2 text-muted">{% translate "No saved contact matches. Fill in the fields below; it will be saved as a new contact." %}</li>
+  {% endfor %}
+</ul>
+{% endif %}

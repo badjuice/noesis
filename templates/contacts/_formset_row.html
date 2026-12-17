@@ -1,0 +1,7 @@
+{% load i18n %}<div class="field flex flex-wrap items-start gap-2">
+  {{ f.id }}
+  <div class="w-40">{{ f.kind }}</div>
+  <div class="min-w-48 flex-1">{% if value_field == "number" %}{{ f.number }}{{ f.number.errors }}{% else %}{{ f.address }}{{ f.address.errors }}{% endif %}</div>
+  <label class="!mb-0 flex items-center gap-1.5 pt-2 !text-sm">{{ f.primary }} {% translate "primary" %}</label>
+  {% if f.instance.pk %}<label class="!mb-0 flex items-center gap-1.5 pt-2 !text-sm">{{ f.DELETE }} {% translate "remove" %}</label>{% endif %}
+</div>

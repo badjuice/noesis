@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if c.pk %}{% translate "Edit contact" %}{% else %}{% translate "New contact" %}{% endif %}{% endblock %}
+{% block content %}
+<a href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contact_list' %}{% endif %}" class="link text-sm">← {% if c.pk %}{{ c.name }}{% else %}{% translate "Contacts" %}{% endif %}</a>
+<h1 class="mt-2 text-2xl font-bold tracking-tight">{% if c.pk %}{% translate "Edit contact" %}{% else %}{% translate "New contact" %}{% endif %}</h1>
+{% if c.pk %}<p class="mt-1 text-sm text-muted">{% translate "Open tickets of this person will show the new details. Closed tickets keep what they had." %}</p>{% endif %}
+
+<form method="post" class="mt-6 space-y-4">
+  {% csrf_token %}
+  <section class="card grid gap-3 p-5 sm:grid-cols-2">
+    {% include "components/field.html" with f=form.name class="sm:col-span-2" %}
+    {% include "components/field.html" with f=form.role %}
+    {% include "components/field.html" with f=form.department %}
+    {% include "components/field.html" with f=form.office %}
+    {% include "components/field.html" with f=form.notes class="sm:col-span-2" %}
+  </section>
+
+  {% include "contacts/_formset.html" with fs=phones title=_("Phone numbers") prefix="phones" value_field="number" add_label=_("Add phone") %}
+  {% include "contacts/_formset.html" with fs=emails title=_("E-mails") prefix="emails" value_field="address" add_label=_("Add e-mail") %}
+
+  <div class="flex gap-2">
+    <button class="btn btn-primary">{% translate "Save contact" %}</button>
+    <a href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contact_list' %}{% endif %}" class="btn btn-ghost">{% translate "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}
