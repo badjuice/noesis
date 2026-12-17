@@ -5,13 +5,13 @@
 {% with url=request.resolver_match.url_name path=request.path %}
 <div class="flex min-h-screen">
   <!-- Sidebar -->
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-60 shrink-0 flex-col bg-side text-side-fg md:sticky md:top-0 md:flex md:h-screen">
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-72 shrink-0 flex-col bg-side text-side-fg md:sticky md:top-0 md:flex md:h-screen">
     <div class="h-1" style="background: var(--stripe)"></div>
     <a href="{% url 'dashboard' %}" class="block px-5 py-5">
       <div class="text-xl font-bold tracking-tight">Noesis</div>
       <div class="text-xs text-side-muted">{{ org_name }}</div>
     </a>
-    <nav class="flex-1 space-y-0.5 overflow-y-auto px-3 text-sm" aria-label="{% translate 'Main' %}">
+    <nav class="flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 text-sm" aria-label="{% translate 'Main' %}">
       {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") icon="home" match_name="dashboard" %}
       {% include "components/nav.html" with label=_("Overview") icon="chart" soon=1 %}
       {% url 'ticket_list' as u %}{% include "components/nav.html" with href=u label=_("Help desk") icon="ticket" match_path="/tickets/" %}
@@ -19,15 +19,27 @@
       {% url 'contact_list' as u %}{% include "components/nav.html" with href=u label=_("Contacts") icon="users" match_path="/contacts/" %}
       {% url 'equipment_list' as u %}{% include "components/nav.html" with href=u label=_("Inventory") icon="box" match_path="/inventory/" %}
     </nav>
-    <a href="{% url 'whats_new' %}" class="block px-5 pb-2 text-[11px] text-side-muted hover:underline" title="{% translate "What's new" %}">Noesis v{{ app_version }}</a>
-    <a href="{% url 'preferences' %}" class="flex items-center gap-3 border-t border-white/10 px-4 py-4 hover:bg-side-active" title="{% translate 'Preferences' %}">
-      {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="h-9 w-9 rounded-full object-cover">
-      {% else %}<div class="grid h-9 w-9 place-items-center rounded-full bg-side-mark text-sm font-bold text-[#1d1d1d]">{{ user.initials }}</div>{% endif %}
-      <div class="min-w-0 text-sm">
-        <div class="truncate font-medium">{{ user.name }}</div>
-        <div class="truncate text-xs text-side-muted">{{ user.email|default:user.username }}</div>
+    <a href="{% url 'whats_new' %}" class="block px-5 pb-2 text-[11px] text-side-muted hover:text-side-fg" title="{% translate "What's new" %}">Noesis v{{ app_version }}</a>
+    <!-- Profile: preferences, what's new and log out live in this menu -->
+    <details class="group relative border-t border-white/10" data-menu>
+      <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-4 hover:bg-side-active [&::-webkit-details-marker]:hidden">
+        {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover">
+        {% else %}<div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-side-mark text-sm font-bold text-[#1d1d1d]">{{ user.initials }}</div>{% endif %}
+        <div class="min-w-0 flex-1 text-sm">
+          <div class="truncate font-medium">{{ user.name }}</div>
+          <div class="truncate text-xs text-side-muted">{{ user.email|default:user.username }}</div>
+        </div>
+        {% icon "chevrons" "h-4 w-4 text-side-muted" %}
+      </summary>
+      <div class="absolute inset-x-3 bottom-full mb-2 overflow-hidden rounded-lg border border-border bg-card py-1 text-sm text-fg shadow-lg" role="menu">
+        <a href="{% url 'preferences' %}" class="flex items-center gap-2.5 px-3 py-2 hover:bg-soft" role="menuitem">{% icon "settings" %}{% translate "Preferences" %}</a>
+        <a href="{% url 'password_change' %}" class="flex items-center gap-2.5 px-3 py-2 hover:bg-soft" role="menuitem">{% icon "key" %}{% translate "Change password" %}</a>
+        <a href="{% url 'whats_new' %}" class="flex items-center gap-2.5 px-3 py-2 hover:bg-soft" role="menuitem">{% icon "sparkles" %}{% translate "What's new" %}</a>
+        <form method="post" action="{% url 'logout' %}" class="border-t border-border">{% csrf_token %}
+          <button class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-accent hover:bg-soft" role="menuitem">{% icon "logout" %}{% translate "Log out" %}</button>
+        </form>
       </div>
-    </a>
+    </details>
   </aside>
 
   <div class="flex min-w-0 flex-1 flex-col">
@@ -44,7 +56,6 @@
         </div>
         <button type="button" class="btn btn-outline btn-sm" data-toggle-dark title="{% translate 'Light / dark' %}" aria-label="{% translate 'Light / dark' %}"><span class="dark:hidden">{% icon "moon" %}</span><span class="hidden dark:inline">{% icon "sun" %}</span></button>
         <a href="{% url 'ticket_new' %}" class="btn btn-primary">{% icon "plus" %}<span class="hidden sm:inline">{% translate "New ticket" %}</span></a>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Log out' %}">{% icon "logout" %}</button></form>
       </div>
     </header>
 

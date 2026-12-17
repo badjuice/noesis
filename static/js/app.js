@@ -63,6 +63,15 @@
     }
   });
 
+  /* ---------------------------------------------------------- menus (<details data-menu>) */
+  // Close an open menu when clicking elsewhere or pressing Escape.
+  document.addEventListener("click", (ev) => {
+    $$("details[data-menu][open]").forEach((d) => { if (!d.contains(ev.target)) d.open = false; });
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") $$("details[data-menu][open]").forEach((d) => { d.open = false; });
+  });
+
   /* ---------------------------------------------------------- show / hide by another field */
   // <div data-show-if="id_eq_kind:desktop,laptop"> is visible only when that select has one of those values.
   function applyShowIf() {
