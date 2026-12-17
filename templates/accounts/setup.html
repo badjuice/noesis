@@ -1,0 +1,16 @@
+{% extends "accounts/auth_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "First setup" %}{% endblock %}
+{% block card %}
+<h1 class="text-lg font-semibold">{% translate "Welcome! Create your account" %}</h1>
+<p class="mt-1 text-sm text-muted">{% translate "This is the first account, so it can do everything. This screen disappears once it exists." %}</p>
+<form method="post" class="mt-4 space-y-3">
+  {% csrf_token %}
+  {% include "components/field.html" with f=form.display_name %}
+  {% include "components/field.html" with f=form.email %}
+  {% include "components/field.html" with f=form.username %}
+  {% include "components/field.html" with f=form.password1 %}
+  {% include "components/field.html" with f=form.password2 %}
+  <button class="btn btn-primary w-full">{% translate "Create account" %}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "accounts/auth_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Log in" %}{% endblock %}
+{% block card %}
+<h1 class="text-lg font-semibold">{% translate "Log in" %}</h1>
+<form method="post" class="mt-4 space-y-3">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="text-sm text-accent">{{ form.non_field_errors }}</div>{% endif %}
+  {% include "components/field.html" with f=form.username %}
+  {% include "components/field.html" with f=form.password %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn-primary w-full">{% translate "Log in" %}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,51 @@
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_not_required
+from django.http import Http404, HttpResponse
+from django.shortcuts import redirect, render
+from django.utils import translation
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from .forms import PreferencesForm, SetupForm
+from .models import User
+
+
+@login_not_required
+def setup(request):
+    """First-run screen: create the admin account. Gone once any account exists."""
+    if User.objects.exists():
+        raise Http404
+    form = SetupForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save(commit=False)
+        user.is_staff = user.is_superuser = True
+        user.save()
+        login(request, user)
+        messages.success(request, _("Welcome to Noesis! Your account is ready."))
+        return redirect("dashboard")
+    return render(request, "accounts/setup.html", {"form": form})
+
+
+def preferences(request):
+    form = PreferencesForm(request.POST or None, request.FILES or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        translation.activate(user.language)
+        messages.success(request, _("Preferences saved."))
+        return redirect("preferences")
+    return render(request, "accounts/preferences.html", {"form": form})
+
+
+@require_POST
+def set_appearance(request):
+    """Top-bar theme switch: remembered on the account."""
+    user = request.user
+    theme = request.POST.get("theme")
+    mode = request.POST.get("color_mode")
+    if theme in dict(User.THEMES):
+        user.theme = theme
+    if mode in dict(User.MODES):
+        user.color_mode = mode
+    user.save(update_fields=["theme", "color_mode"])
+    return HttpResponse(status=204)
