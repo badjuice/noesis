@@ -195,6 +195,22 @@
     const unlink = ev.target.closest("[data-unlink]");
     if (unlink) { ev.preventDefault(); setLinked(unlink.closest("[data-picker-group]"), ""); }
   });
+  // The lists open on focus, so close them when the person moves on: click elsewhere, Tab away or Escape.
+  const closePickers = (except) => $$("[data-picker]").forEach((p) => {
+    if (p !== except) $$("[data-picker-results]", p).forEach((r) => (r.innerHTML = ""));
+  });
+  ["click", "focusin"].forEach((type) => document.addEventListener(type, (ev) => closePickers(ev.target.closest("[data-picker]"))));
+  document.addEventListener("keydown", (ev) => {
+    const picker = ev.key === "Escape" && ev.target.closest("[data-picker]");
+    if (!picker || !$("[data-picker-results] *", picker)) return;
+    ev.preventDefault(); // keep what was typed: a search box clears itself on Escape
+    closePickers();
+    $("input", picker).focus();
+  });
+  // A slow answer must not reopen a list the person already left.
+  document.addEventListener("htmx:beforeSwap", (ev) => {
+    if (ev.target.matches("[data-picker-results]") && !ev.target.closest("[data-picker]").contains(document.activeElement)) ev.detail.shouldSwap = false;
+  });
   // Send the chosen requester along with equipment searches.
   document.addEventListener("htmx:configRequest", (ev) => {
     const req = ev.detail.elt.dataset && ev.detail.elt.dataset.requester;

@@ -54,7 +54,7 @@
     <div data-picker class="relative">
       <input type="search" form="picker-only" class="input" autocomplete="off" placeholder="{% translate 'Find a saved contact by name, department, phone…' %}"
              aria-label="{% translate 'Find a saved contact' %}" name="q"
-             hx-get="{% url 'contact_picker' %}" hx-trigger="input changed delay:200ms" hx-target="#req-results">
+             hx-get="{% url 'contact_picker' %}" hx-trigger="input changed delay:200ms, focus" hx-target="#req-results">
       <div id="req-results" data-picker-results class="absolute inset-x-0 z-10 mt-1"></div>
     </div>
     <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

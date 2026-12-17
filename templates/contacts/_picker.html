@@ -1,4 +1,4 @@
-{% load i18n %}{% if q %}
+{% load i18n %}{% if items or q %}
 <ul class="card max-h-72 overflow-y-auto py-1 text-sm shadow-lg" role="listbox">
   {% for c, data in items %}
   <li><button type="button" class="flex w-full items-baseline gap-2 px-3 py-2 text-left hover:bg-muted" data-pick='{{ data }}' data-label="{{ c.name }}">

@@ -8,6 +8,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ### Added
 - `DESIGN.md`: the design language (colors, type, spacing, components, and what to avoid). New screens follow it.
 - The Geist and Geist Mono fonts are bundled with the app.
+- Ticket form: the saved-contact search lists your contacts as soon as you click into it; typing narrows the list.
 
 ### Changed
 - New look across the app: neutral white / grey (or near-black) screens with thin borders, where the theme's blue marks the main button, links and focus. Design tokens use shadcn/ui names.
