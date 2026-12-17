@@ -6,6 +6,22 @@ The full technical list is in CHANGELOG.md. Newest version first; add a new entr
 
 RELEASES = [
     {
+        "version": "0.1.2",
+        "date": "2026-12-17",
+        "pt": [
+            "Pode entrar com o e-mail ou com o nome de utilizador.",
+            "Clique no seu nome, em baixo à esquerda, para Preferências, palavra-passe e Sair.",
+            "Ícones novos, cores de estado mais claras (os resultados finais ficam preenchidos) e avisos coloridos.",
+            "O tema de cores passou para as Preferências.",
+        ],
+        "en": [
+            "Log in with your e-mail or your username.",
+            "Click your name at the bottom left for Preferences, password and Log out.",
+            "New icons, clearer status colors (final results are filled) and colored notices.",
+            "The color theme moved to Preferences.",
+        ],
+    },
+    {
         "version": "0.1.1",
         "date": "2026-12-17",
         "pt": [
