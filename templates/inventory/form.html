@@ -2,7 +2,7 @@
 {% load i18n noesis %}
 {% block title %}{% if e.pk %}{% translate "Edit equipment" %}{% else %}{% translate "New equipment" %}{% endif %}{% endblock %}
 {% block content %}
-<a href="{% if e.pk %}{{ e.get_absolute_url }}{% else %}{% url 'equipment_list' %}{% endif %}" class="link text-sm">← {% if e.pk %}{{ e }}{% else %}{% translate "Inventory" %}{% endif %}</a>
+<a href="{% if e.pk %}{{ e.get_absolute_url }}{% else %}{% url 'equipment_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if e.pk %}{{ e }}{% else %}{% translate "Inventory" %}{% endif %}</span></a>
 <h1 class="mt-2 text-2xl font-bold tracking-tight">{% if e.pk %}{% translate "Edit equipment" %}{% else %}{% translate "New equipment" %}{% endif %}</h1>
 {% if e.pk %}<p class="mt-1 text-sm text-muted">{% translate "Open tickets with this device will show the new details. Closed tickets keep what they had." %}</p>{% endif %}
 

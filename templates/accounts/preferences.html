@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load noesis %}
 {% load i18n %}
 {% block title %}{% translate "Preferences" %}{% endblock %}
 {% block content %}
@@ -10,7 +11,7 @@
     {% include "components/field.html" with f=form.display_name %}
     {% include "components/field.html" with f=form.email %}
     {% include "components/field.html" with f=form.avatar %}
-    <a href="{% url 'password_change' %}" class="link text-sm">{% translate "Change password" %}</a>
+    <a href="{% url 'password_change' %}" class="btn btn-outline btn-sm">{% icon "key" %}{% translate "Change password" %}</a>
   </section>
   <section class="card space-y-3 p-5">
     <h2 class="section-title">{% translate "Appearance and language" %}</h2>

@@ -3,7 +3,7 @@
 {% block title %}{{ t.code }}{% endblock %}
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
-<a href="{% url 'ticket_list' %}" class="link text-sm">← {% translate "Help desk" %}</a>
+<a href="{% url 'ticket_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Help desk" %}</span></a>
 
 <div class="mt-2 flex flex-wrap items-start gap-3">
   <div class="min-w-0 flex-1">
@@ -29,11 +29,11 @@
 </div>
 {% endif %}
 
-<div class="mt-6 grid gap-6 lg:grid-cols-5">
-  <div class="space-y-4 lg:col-span-3">
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+  <div class="min-w-0 space-y-4">
     <section class="card p-5">
       <h2 class="section-title">1 · {% translate "Request" %}</h2>
-      <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+      <dl class="mt-3 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2 text-sm">
         <dt class="text-muted">{% translate "Opened" %}</dt><dd>{{ t.opened_at|date:"d M Y, H:i" }}</dd>
         <dt class="text-muted">{% translate "Intervention" %}</dt><dd>{{ t.intervention_date|date:"d M Y"|default:"—" }}{% if t.start_time %} · {{ t.start_time|time:"H:i" }}{% endif %}{% if t.end_time %}–{{ t.end_time|time:"H:i" }}{% endif %}</dd>
         <dt class="text-muted">{% translate "Priority" %}</dt><dd class="prio-{{ t.priority }}">{{ t.get_priority_display }}</dd>
@@ -54,7 +54,7 @@
     <section class="card p-5">
       <h2 class="section-title">3 · {% translate "Equipment" %}</h2>
       {% if t.has_equipment %}
-      <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+      <dl class="mt-3 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2 text-sm">
         <dt class="text-muted">{% translate "Type" %}</dt><dd>{{ t.eq_kind_label|default:"—" }}</dd>
         <dt class="text-muted">{% translate "Brand / model" %}</dt><dd>{% if t.equipment %}<a class="link" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_brand }} {{ t.eq_model }}</a>{% else %}{{ t.eq_brand }} {{ t.eq_model }}{% endif %}</dd>
         <dt class="text-muted">{% translate "N.º Património" %}</dt><dd class="font-mono">{{ t.eq_asset_code|default:"—" }}</dd>
@@ -91,7 +91,7 @@
             {% for key, label in final_statuses %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
           </optgroup>
         </select>
-        <button class="btn btn-primary btn-sm">{% translate "Set result" %}</button>
+        <button class="btn btn-primary">{% translate "Set result" %}</button>
       </form>
       {% endif %}
       {% if t.observations %}<div class="mt-3 text-sm"><div class="text-xs text-muted">{% translate "Observations / recommendations" %}</div><div class="prose-md">{{ t.observations|md }}</div></div>{% endif %}
@@ -103,12 +103,12 @@
       <ul class="mt-3 divide-y divide-border text-sm">
         {% for a in files %}
         <li class="flex items-center gap-2 py-2">
-          {% if a.kind == "signed_form" %}<span class="badge st-solved">{% translate "Signed form" %}</span>{% endif %}
+          {% if a.kind == "signed_form" %}<span class="badge st-solved">{% icon "signature" "h-3.5 w-3.5" %}{% translate "Signed form" %}</span>{% endif %}
           <a href="{{ a.url }}" target="_blank" class="link truncate">{{ a.original_name }}</a>
           <span class="text-xs text-muted">{{ a.size|filesizeformat }}</span>
           {% if not t.is_closed %}
           <form method="post" action="{% url 'ticket_delete_file' t.number a.pk %}" class="ml-auto">{% csrf_token %}
-            <button class="btn btn-ghost btn-sm" data-confirm="{% translate 'Remove this file?' %}">{% translate "Remove" %}</button></form>
+            <button class="btn btn-ghost btn-sm" data-confirm="{% translate 'Remove this file?' %}">{% icon "trash" "h-3.5 w-3.5" %}{% translate "Remove" %}</button></form>
           {% endif %}
         </li>
         {% empty %}
@@ -117,12 +117,12 @@
       </ul>
       <form method="post" action="{% url 'ticket_upload' t.number %}" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {% csrf_token %}
-        <input type="file" name="file" required class="text-sm" aria-label="{% translate 'File' %}">
+        <input type="file" name="file" required class="file-input" aria-label="{% translate 'File' %}">
         {% if t.is_closed %}<input type="hidden" name="kind" value="signed_form">
         {% else %}
         <label class="flex items-center gap-1.5"><input type="checkbox" name="kind" value="signed_form"> {% translate "This is the signed form" %}</label>
         {% endif %}
-        <button class="btn btn-outline btn-sm">{% icon "paperclip" %} {% if t.is_closed %}{% translate "Attach signed form" %}{% else %}{% translate "Attach" %}{% endif %}</button>
+        <button class="btn btn-outline">{% icon "paperclip" %} {% if t.is_closed %}{% translate "Attach signed form" %}{% else %}{% translate "Attach" %}{% endif %}</button>
       </form>
     </section>
 
@@ -143,13 +143,13 @@
         {% csrf_token %}
         <select name="kind" class="input max-w-[12rem]" aria-label="{% translate 'Link type' %}">{% for k, l in link_kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
         <input name="other" class="input max-w-[9rem]" placeholder="T-0001" required aria-label="{% translate 'Ticket code' %}">
-        <button class="btn btn-outline btn-sm">{% translate "Link" %}</button>
+        <button class="btn btn-outline">{% icon "link" %}{% translate "Link" %}</button>
       </form>
     </section>
   </div>
 
   <!-- Work log -->
-  <div class="lg:col-span-2">
+  <div>
     <section class="card lg:sticky lg:top-20">
       <header class="card-head">
         <div><h2 class="font-semibold">{% translate "Work log" %}</h2>

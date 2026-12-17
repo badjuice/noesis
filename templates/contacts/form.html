@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load noesis %}
 {% load i18n %}
 {% block title %}{% if c.pk %}{% translate "Edit contact" %}{% else %}{% translate "New contact" %}{% endif %}{% endblock %}
 {% block content %}
-<a href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contact_list' %}{% endif %}" class="link text-sm">← {% if c.pk %}{{ c.name }}{% else %}{% translate "Contacts" %}{% endif %}</a>
+<a href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contact_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if c.pk %}{{ c.name }}{% else %}{% translate "Contacts" %}{% endif %}</span></a>
 <h1 class="mt-2 text-2xl font-bold tracking-tight">{% if c.pk %}{% translate "Edit contact" %}{% else %}{% translate "New contact" %}{% endif %}</h1>
 {% if c.pk %}<p class="mt-1 text-sm text-muted">{% translate "Open tickets of this person will show the new details. Closed tickets keep what they had." %}</p>{% endif %}
 

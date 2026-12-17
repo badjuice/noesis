@@ -18,7 +18,7 @@
   <section class="card lg:col-span-2">
     <header class="card-head">
       <h2 class="font-semibold">{% translate "My open tickets" %}</h2>
-      <a href="{% url 'ticket_list' %}?f=mine" class="link text-sm">{% translate "See all" %}</a>
+      <a href="{% url 'ticket_list' %}?f=mine" class="btn btn-ghost btn-sm">{% translate "See all" %}</a>
     </header>
     <ul class="divide-y divide-border">
       {% for t in my_open %}
@@ -30,7 +30,7 @@
       </a></li>
       {% empty %}
       <li class="px-4 py-8 text-center text-sm text-muted">{% translate "Nothing open. Nice." %}<br>
-        <a href="{% url 'ticket_new' %}" class="link">{% translate "Create a ticket" %}</a></li>
+        <a href="{% url 'ticket_new' %}" class="btn btn-outline btn-sm mt-3">{% icon "plus" %}{% translate "Create a ticket" %}</a></li>
       {% endfor %}
     </ul>
   </section>

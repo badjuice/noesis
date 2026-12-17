@@ -99,6 +99,14 @@ html.dark .badge.st-solved, html.dark .badge.st-unsolved, html.dark .badge.st-re
   border-color: var(--st);
 }
 
+/* Notifications after an action: same tint idea as the badges. */
+.flash { --st: #64748b; color: var(--st); background: color-mix(in srgb, var(--st) 12%, var(--card)); border-color: color-mix(in srgb, var(--st) 40%, transparent); }
+html.dark .flash { color: color-mix(in srgb, var(--st) 55%, white); }
+.flash-success { --st: #15803d; }
+.flash-error   { --st: #b91c1c; }
+.flash-warning { --st: #d97706; }
+.flash-info    { --st: #2563eb; }
+
 .prio-critical { color: var(--accent); font-weight: 700; }
 .prio-high { color: var(--accent); }
 .prio-normal { color: var(--muted); }

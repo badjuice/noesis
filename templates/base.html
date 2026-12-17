@@ -59,7 +59,7 @@
       {% if messages %}
       <div class="mb-4 space-y-2">
         {% for m in messages %}
-        <div class="rounded-lg border px-4 py-2.5 text-sm {% if m.tags == 'error' %}border-accent text-accent{% else %}border-border bg-card{% endif %}" role="status">{{ m }}</div>
+        <div class="flash flash-{{ m.level_tag|default:'info' }}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}">{% if m.level_tag == 'error' or m.level_tag == 'warning' %}{% icon "alert" %}{% else %}{% icon "check" %}{% endif %}<span>{{ m }}</span></div>
         {% endfor %}
       </div>
       {% endif %}

@@ -2,7 +2,7 @@
 {% load i18n noesis %}
 {% block title %}{{ c.name }}{% endblock %}
 {% block content %}
-<a href="{% url 'contact_list' %}" class="link text-sm">← {% translate "Contacts" %}</a>
+<a href="{% url 'contact_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Contacts" %}</span></a>
 <div class="mt-2 flex flex-wrap items-start gap-3">
   <div class="min-w-0 flex-1">
     <h1 class="text-2xl font-bold tracking-tight">{{ c.name }}{% if c.archived %} <span class="badge st-none align-middle">{% translate "archived" %}</span>{% endif %}</h1>
@@ -11,7 +11,7 @@
   <a href="{% url 'ticket_new' %}?requester={{ c.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>
   <a href="{% url 'contact_edit' c.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>
   <form method="post" action="{% url 'contact_archive' c.pk %}">{% csrf_token %}
-    <button class="btn btn-ghost btn-sm">{% if c.archived %}{% translate "Restore" %}{% else %}{% translate "Archive" %}{% endif %}</button></form>
+    <button class="btn btn-outline btn-sm">{% if c.archived %}{% translate "Restore" %}{% else %}{% translate "Archive" %}{% endif %}</button></form>
 </div>
 
 <div class="mt-6 grid gap-4 lg:grid-cols-3">

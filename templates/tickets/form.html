@@ -3,7 +3,7 @@
 {% block title %}{% if ticket %}{% translate "Edit" %} {{ ticket.code }}{% else %}{% translate "New ticket" %}{% endif %}{% endblock %}
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
-<a href="{% if ticket %}{{ ticket.get_absolute_url }}{% else %}{% url 'ticket_list' %}{% endif %}" class="link text-sm">← {% if ticket %}{{ ticket.code }}{% else %}{% translate "Help desk" %}{% endif %}</a>
+<a href="{% if ticket %}{{ ticket.get_absolute_url }}{% else %}{% url 'ticket_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if ticket %}{{ ticket.code }}{% else %}{% translate "Help desk" %}{% endif %}</span></a>
 <h1 class="mt-2 text-2xl font-bold tracking-tight">{% if ticket %}{% translate "Edit" %} {{ ticket.code }}{% else %}{% translate "New ticket" %}{% endif %}</h1>
 {% if source %}<p class="mt-1 text-sm text-muted">{% blocktranslate with code=source.code %}Related to {{ code }}: details copied from it. Change only what's different.{% endblocktranslate %}</p>{% endif %}
 
@@ -44,7 +44,7 @@
       <h2 class="section-title">2 · {% translate "Requester" %}</h2>
       <div data-linked class="is-hidden ml-auto flex items-center gap-2 rounded-full bg-soft px-3 py-1 text-xs">
         {% icon "link" "h-3.5 w-3.5" %}<span data-linked-label>{{ linked.requester|default:"" }}</span>
-        <button type="button" class="link" data-unlink>{% translate "Unlink" %}</button>
+        <button type="button" class="btn btn-ghost btn-sm -my-1" data-unlink>{% icon "x" "h-3.5 w-3.5" %}{% translate "Unlink" %}</button>
       </div>
     </div>
     <div data-picker class="relative mt-3">
@@ -71,7 +71,7 @@
       <h2 class="section-title">3 · {% translate "Equipment" %} <span class="normal-case font-normal">({% translate "optional" %})</span></h2>
       <div data-linked class="is-hidden ml-auto flex items-center gap-2 rounded-full bg-soft px-3 py-1 text-xs">
         {% icon "link" "h-3.5 w-3.5" %}<span data-linked-label>{{ linked.equipment|default:"" }}</span>
-        <button type="button" class="link" data-unlink>{% translate "Unlink" %}</button>
+        <button type="button" class="btn btn-ghost btn-sm -my-1" data-unlink>{% icon "x" "h-3.5 w-3.5" %}{% translate "Unlink" %}</button>
       </div>
     </div>
     <div data-picker class="relative mt-3">
