@@ -3,7 +3,7 @@
 {% block title %}{% translate "First setup" %}{% endblock %}
 {% block card %}
 <h1 class="text-lg font-semibold">{% translate "Welcome! Create your account" %}</h1>
-<p class="mt-1 text-sm text-muted">{% translate "This is the first account, so it can do everything. This screen disappears once it exists." %}</p>
+<p class="mt-1 text-sm text-muted-foreground">{% translate "This is the first account, so it can do everything. This screen disappears once it exists." %}</p>
 <form method="post" class="mt-4 space-y-3">
   {% csrf_token %}
   {% include "components/field.html" with f=form.display_name %}

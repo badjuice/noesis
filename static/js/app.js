@@ -16,7 +16,7 @@
   window.noesisConfirm = function (message, okLabel) {
     return new Promise((resolve) => {
       const d = document.createElement("dialog");
-      d.className = "card fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-sm p-5 text-fg backdrop:bg-black/50";
+      d.className = "card fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-sm p-5 text-foreground backdrop:bg-black/50";
       d.innerHTML = '<p class="text-sm"></p><div class="mt-5 flex justify-end gap-2">' +
         '<button type="button" class="btn btn-outline" value="no"></button>' +
         '<button type="button" class="btn btn-primary" value="yes"></button></div>';
@@ -114,7 +114,7 @@
 
     $$("[data-md-tab]", editor).forEach((tab) => tab.addEventListener("click", async () => {
       const write = tab.dataset.mdTab === "write";
-      $$("[data-md-tab]", editor).forEach((t) => t.classList.toggle("bg-soft", t === tab));
+      $$("[data-md-tab]", editor).forEach((t) => t.classList.toggle("bg-muted", t === tab));
       ta.classList.toggle("is-hidden", !write);
       preview.classList.toggle("is-hidden", write);
       if (!write) {

@@ -1,13 +1,13 @@
 {% load i18n %}{% for t in tickets %}
-<tr class="cursor-pointer hover:bg-soft" onclick="if(!event.target.closest('button'))location.href='{{ t.get_absolute_url }}'">
+<tr class="cursor-pointer hover:bg-muted" onclick="if(!event.target.closest('button'))location.href='{{ t.get_absolute_url }}'">
   <td class="px-3 py-2.5 text-center">{% include "tickets/_star.html" with starred=t.star_count %}</td>
-  <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-muted"><a href="{{ t.get_absolute_url }}">{{ t.code }}</a></td>
+  <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted-foreground"><a href="{{ t.get_absolute_url }}">{{ t.code }}</a></td>
   <td class="px-3 py-2.5 font-medium">{{ t.title }}</td>
-  <td class="hidden px-3 py-2.5 md:table-cell">{{ t.req_name }}<div class="text-xs text-muted">{{ t.req_department }}</div></td>
-  <td class="hidden px-3 py-2.5 lg:table-cell">{% if t.assignee %}{{ t.assignee.name }}{% else %}<span class="italic text-muted">{% translate "Unassigned" %}</span>{% endif %}</td>
+  <td class="hidden px-3 py-2.5 md:table-cell">{{ t.req_name }}<div class="text-xs text-muted-foreground">{{ t.req_department }}</div></td>
+  <td class="hidden px-3 py-2.5 lg:table-cell">{% if t.assignee %}{{ t.assignee.name }}{% else %}<span class="italic text-muted-foreground">{% translate "Unassigned" %}</span>{% endif %}</td>
   <td class="hidden px-3 py-2.5 sm:table-cell prio-{{ t.priority }}">{{ t.get_priority_display }}</td>
   <td class="px-3 py-2.5">{% include "tickets/_badge.html" %}</td>
 </tr>
 {% empty %}
-<tr><td colspan="7" class="px-3 py-10 text-center text-muted">{% translate "No tickets match." %}</td></tr>
+<tr><td colspan="7" class="px-3 py-10 text-center text-muted-foreground">{% translate "No tickets match." %}</td></tr>
 {% endfor %}

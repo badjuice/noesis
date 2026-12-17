@@ -4,8 +4,8 @@
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
 <a href="{% if ticket %}{{ ticket.get_absolute_url }}{% else %}{% url 'ticket_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if ticket %}{{ ticket.code }}{% else %}{% translate "Help desk" %}{% endif %}</span></a>
-<h1 class="mt-2 text-2xl font-bold tracking-tight">{% if ticket %}{% translate "Edit" %} {{ ticket.code }}{% else %}{% translate "New ticket" %}{% endif %}</h1>
-{% if source %}<p class="mt-1 text-sm text-muted">{% blocktranslate with code=source.code %}Related to {{ code }}: details copied from it. Change only what's different.{% endblocktranslate %}</p>{% endif %}
+<h1 class="mt-2 page-title">{% if ticket %}{% translate "Edit" %} {{ ticket.code }}{% else %}{% translate "New ticket" %}{% endif %}</h1>
+{% if source %}<p class="mt-1 text-sm text-muted-foreground">{% blocktranslate with code=source.code %}Related to {{ code }}: details copied from it. Change only what's different.{% endblocktranslate %}</p>{% endif %}
 
 <form method="post" class="mt-6 space-y-4" data-confirm-final="{{ final_statuses|join:',' }}" data-current-status="{{ ticket.status|default:'' }}" novalidate>
   {% csrf_token %}
@@ -13,7 +13,7 @@
   {{ form.requester_id }}{{ form.equipment_id }}
 
   {% if form.non_field_errors %}
-  <div class="rounded-lg border border-accent px-4 py-3 text-sm text-accent" role="alert">
+  <div class="rounded-lg border border-destructive px-4 py-3 text-sm text-destructive" role="alert">
     {{ form.non_field_errors }}
     {% if form.duplicate %}
     <button type="button" class="btn btn-outline btn-sm mt-2" data-group="equipment" data-pick='{{ duplicate_json }}' data-label="{{ form.duplicate }}">{% translate "Use the existing record" %}</button>
@@ -21,10 +21,12 @@
   </div>
   {% endif %}
 
+  <div class="ficha">
   <!-- 1 · Request -->
-  <section class="card p-5">
-    <h2 class="section-title">1 · {% translate "Request" %}</h2>
-    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <section class="ficha-sec">
+    <h2 class="ficha-head"><span class="ficha-num">1</span>{% translate "Request" %}</h2>
+    <div class="ficha-body">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {% include "components/field.html" with f=form.number %}
       {% include "components/field.html" with f=form.order_number %}
       {% include "components/field.html" with f=form.priority %}
@@ -35,19 +37,21 @@
       {% include "components/field.html" with f=form.start_time %}
       {% include "components/field.html" with f=form.end_time %}
     </div>
+    </div>
   </section>
 
   <!-- 2 · Requester -->
-  <section class="card p-5" data-picker-group="requester" data-id-field="{{ form.requester_id.id_for_label }}"
+  <section class="ficha-sec" data-picker-group="requester" data-id-field="{{ form.requester_id.id_for_label }}"
            data-field-map='{"name":"id_req_name","role":"id_req_role","department":"id_req_department","phone":"id_req_phone","email":"id_req_email"}'>
-    <div class="flex flex-wrap items-center gap-3">
-      <h2 class="section-title">2 · {% translate "Requester" %}</h2>
-      <div data-linked class="is-hidden ml-auto flex items-center gap-2 rounded-full bg-soft px-3 py-1 text-xs">
+    <div class="ficha-head">
+      <span class="ficha-num">2</span><h2>{% translate "Requester" %}</h2>
+      <div data-linked class="is-hidden ml-auto flex items-center gap-2 text-xs">
         {% icon "link" "h-3.5 w-3.5" %}<span data-linked-label>{{ linked.requester|default:"" }}</span>
-        <button type="button" class="btn btn-ghost btn-sm -my-1" data-unlink>{% icon "x" "h-3.5 w-3.5" %}{% translate "Unlink" %}</button>
+        <button type="button" class="btn btn-ghost btn-sm h-7" data-unlink>{% icon "x" "h-3.5 w-3.5" %}{% translate "Unlink" %}</button>
       </div>
     </div>
-    <div data-picker class="relative mt-3">
+    <div class="ficha-body">
+    <div data-picker class="relative">
       <input type="search" form="picker-only" class="input" autocomplete="off" placeholder="{% translate 'Find a saved contact by name, department, phone…' %}"
              aria-label="{% translate 'Find a saved contact' %}" name="q"
              hx-get="{% url 'contact_picker' %}" hx-trigger="input changed delay:200ms" hx-target="#req-results">
@@ -61,20 +65,22 @@
       {% include "components/field.html" with f=form.req_email %}
     </div>
     <label data-save-option class="mt-3 flex items-center gap-2 text-sm">{{ form.save_contact }} {{ form.save_contact.label }}
-      <span class="text-xs text-muted">— {% translate "untick for a one-off requester" %}</span></label>
+      <span class="text-xs text-muted-foreground">— {% translate "untick for a one-off requester" %}</span></label>
+    </div>
   </section>
 
   <!-- 3 · Equipment -->
-  <section class="card p-5" data-picker-group="equipment" data-id-field="{{ form.equipment_id.id_for_label }}"
+  <section class="ficha-sec" data-picker-group="equipment" data-id-field="{{ form.equipment_id.id_for_label }}"
            data-field-map='{"kind":"id_eq_kind","kind_other":"id_eq_kind_other","brand":"id_eq_brand","model":"id_eq_model","asset_code":"id_eq_asset_code","serial":"id_eq_serial","os":"id_eq_os","location":"id_eq_location"}'>
-    <div class="flex flex-wrap items-center gap-3">
-      <h2 class="section-title">3 · {% translate "Equipment" %} <span class="normal-case font-normal">({% translate "optional" %})</span></h2>
-      <div data-linked class="is-hidden ml-auto flex items-center gap-2 rounded-full bg-soft px-3 py-1 text-xs">
+    <div class="ficha-head">
+      <span class="ficha-num">3</span><h2>{% translate "Equipment" %} <span class="font-normal text-muted-foreground">({% translate "optional" %})</span></h2>
+      <div data-linked class="is-hidden ml-auto flex items-center gap-2 text-xs">
         {% icon "link" "h-3.5 w-3.5" %}<span data-linked-label>{{ linked.equipment|default:"" }}</span>
-        <button type="button" class="btn btn-ghost btn-sm -my-1" data-unlink>{% icon "x" "h-3.5 w-3.5" %}{% translate "Unlink" %}</button>
+        <button type="button" class="btn btn-ghost btn-sm h-7" data-unlink>{% icon "x" "h-3.5 w-3.5" %}{% translate "Unlink" %}</button>
       </div>
     </div>
-    <div data-picker class="relative mt-3">
+    <div class="ficha-body">
+    <div data-picker class="relative">
       <input type="search" form="picker-only" class="input" autocomplete="off" placeholder="{% translate 'Find in the inventory by N.º Património, serial, model…' %}"
              aria-label="{% translate 'Find in the inventory' %}" name="q" data-requester="{{ form.requester_id.value|default:'' }}"
              hx-get="{% url 'equipment_picker' %}" hx-trigger="input changed delay:200ms, focus" hx-target="#eq-results">
@@ -91,28 +97,35 @@
       {% include "components/field.html" with f=form.eq_location %}
     </div>
     <label data-save-option class="mt-3 flex items-center gap-2 text-sm">{{ form.track_inventory }} {{ form.track_inventory.label }}
-      <span class="text-xs text-muted">— {% translate "untick for personal or one-off devices" %}</span></label>
+      <span class="text-xs text-muted-foreground">— {% translate "untick for personal or one-off devices" %}</span></label>
+    </div>
   </section>
 
   <!-- 4 · Reason -->
-  <section class="card p-5">
-    <h2 class="section-title">4 · {% translate "Reason for the request" %}</h2>
-    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+  <section class="ficha-sec">
+    <h2 class="ficha-head"><span class="ficha-num">4</span>{% translate "Reason for the request" %}</h2>
+    <div class="ficha-body">
+    <div class="grid gap-3 sm:grid-cols-2">
       {% include "components/field.html" with f=form.category %}
       {% include "components/field.html" with f=form.category_other id="category-other" %}
     </div>
     <div class="mt-3">{% md_editor form.description rows=6 %}</div>
+    </div>
   </section>
 
   <!-- 5 · Result -->
-  <section class="card p-5">
-    <h2 class="section-title">5 · {% translate "Result of the intervention" %}</h2>
-    <p class="mt-1 text-xs text-muted">{% translate "Solved, Unsolved and Replacement necessary close the ticket. The others keep it open." %}</p>
+  <section class="ficha-sec">
+    <h2 class="ficha-head"><span class="ficha-num">5</span>{% translate "Result of the intervention" %}</h2>
+    <div class="ficha-body">
+    <p class="text-xs text-muted-foreground">{% translate "Solved, Unsolved and Replacement necessary close the ticket. The others keep it open." %}</p>
     <div class="mt-4 grid gap-3 sm:grid-cols-2">
       {% include "components/field.html" with f=form.status %}
     </div>
     <div class="mt-3">{% md_editor form.observations rows=3 %}</div>
+    </div>
   </section>
+
+  </div>
 
   <div class="flex items-center gap-2">
     <button class="btn btn-primary">{% translate "Save ticket" %}</button>

@@ -1,10 +1,10 @@
 {% load i18n noesis %}<section class="card p-5">
   <div class="flex items-center justify-between">
-    <h2 class="section-title">{{ title }} <span class="normal-case font-normal">({% translate "optional" %})</span></h2>
+    <h2 class="section-title">{{ title }} <span class="font-normal text-muted-foreground">({% translate "optional" %})</span></h2>
     <button type="button" class="btn btn-outline btn-sm" data-formset-add="{{ prefix }}">{% icon "plus" %} {{ add_label }}</button>
   </div>
   {{ fs.management_form }}
-  {% if fs.non_form_errors %}<div class="mt-2 text-sm text-accent">{{ fs.non_form_errors }}</div>{% endif %}
+  {% if fs.non_form_errors %}<div class="mt-2 text-sm text-destructive">{{ fs.non_form_errors }}</div>{% endif %}
   <div id="{{ prefix }}-rows" class="mt-3 space-y-2">
     {% for f in fs %}{% include "contacts/_formset_row.html" %}{% endfor %}
   </div>

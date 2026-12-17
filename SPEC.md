@@ -260,6 +260,8 @@ Both themes ship with the app and are **switchable** at any time, each with ligh
 | **Cape Verde flag** | `#003893` | `#CF2027` | `#F7D116` | white |
 | **Município do Sal logo** | `#069CD7` (sky), `#0679B8` (deep) | `#E0342D` | `#FAC41A` | green `#0D9046` for details |
 
+How the colors are used, and every other visual rule, is in [DESIGN.md](DESIGN.md). Most of the interface is neutral; the theme sets the blue.
+
 Only the colors are used. The municipal emblem itself is not part of the app.
 
 ## 14. Technical stack (decided: Django + HTMX)
