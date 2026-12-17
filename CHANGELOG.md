@@ -3,6 +3,11 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
+## 0.1.4 — 2026-12-17
+
+### Changed
+- The in-app "What's new" page groups each version's notes into Added, Changed, Removed and Fixed, each with its own icon and color. All earlier entries were sorted into these groups.
+
 ## 0.1.3 — 2026-12-17
 
 ### Changed
