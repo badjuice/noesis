@@ -3,6 +3,28 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
+## 0.1.2 — 2026-12-17
+
+### Added
+- Log in with your e-mail address as well as your username.
+- Profile menu at the bottom of the sidebar: Preferences, Change password, What's new and Log out.
+- `seed_demo --username --email --password` creates the demo data under your own login.
+- `.gitattributes` keeps LF line endings, so the Docker entrypoint works when built from a Windows checkout.
+
+### Changed
+- SVG icons everywhere instead of emoji; the light / dark button shows a moon or a sun.
+- The color theme is chosen in Preferences only; the Flag / Logo switch left the top bar.
+- Log out moved from the top bar into the profile menu.
+- Status badges share one style with a color per result: open results are tinted, final results (Solved, Unsolved, Replacement necessary) are solid. Status colors no longer change with the theme.
+- Back links, action links and buttons next to inputs use the same button styles; file inputs are styled.
+- Messages after an action are colored (green for success, red for errors).
+- The sidebar is wider and the work log column has a fixed width.
+
+### Fixed
+- Sidebar items and their "em breve" badges no longer wrap or overflow.
+- On the ticket list every sidebar item looked selected.
+- Buttons with longer Portuguese labels no longer break onto two lines.
+
 ## 0.1.1 — 2026-12-17
 
 ### Added
