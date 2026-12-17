@@ -67,8 +67,8 @@
   .field textarea { @apply block h-auto py-2; }
   .field label { @apply mb-1.5 block text-sm font-medium; }
   .field .errorlist { @apply mt-1 text-xs text-destructive; }
-  .field [aria-invalid=true]:not([type=checkbox]) { @apply border-destructive; }
-  .field input[readonly] { @apply bg-muted text-muted-foreground; }
+  .field [aria-invalid=true]:not([type=checkbox]) { @apply border-destructive!; }
+  .field input[readonly] { @apply bg-muted! text-muted-foreground!; }
   .chip { @apply h-8 cursor-pointer rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted; }
   .chip-on { @apply bg-muted text-foreground; }
   .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border px-2 py-0.5 text-xs font-medium; }
