@@ -144,7 +144,7 @@ Each ticket has a **work log**: a running list of what the technician did, one e
 - A status change automatically adds an entry, so the history shows *when* and *why* the status moved.
 - Entries can be edited until the ticket closes (edits are kept in history). After closing they are read-only.
 - The ticket page shows one **timeline**: work log entries plus automatic events (assigned, linked, signed).
-- The work log is printed on the form's PDF, after §5.
+- The work log is printed on the form's PDF, between §4 and §5.
 - The work log is separate from the app-wide **activity feed** (§10).
 
 ## 5. Related tickets instead of reopening

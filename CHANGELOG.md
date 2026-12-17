@@ -20,9 +20,12 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - The ticket page and ticket form show their numbered sections as ruled boxes, like the paper *Ficha de Assistência Técnica*. The requester section now labels each detail.
 - Ticket results are a colored mark beside plain text: a ring keeps the ticket open, a filled dot is final.
 - The smallest text is 13px.
+- The printed form follows the official paper form: two even columns, light blue section bars (printed even when the browser skips backgrounds), serif type, and lines to fill in by hand where a date, time or name is missing.
+- Portuguese names now match the paper form: "Parcialmente resolvido", "Encaminhado para reparação", "A aguardar peça / material" and "Acesso".
 
 ### Fixed
 - "My open tickets" on the dashboard lists the most urgent first; Critical used to come last.
+- Printed form: a section heading no longer ends a page, and the signatures always stay together, with the N.º Ficha beside them.
 
 ### Removed
 - The color stripe in the sidebar (it stays on the login page) and the second "New ticket" button on the Help desk page.

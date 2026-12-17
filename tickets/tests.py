@@ -265,6 +265,32 @@ class ResultTextTests(Base):
         self.assertEqual(Ticket.objects.get(number=1).observations, "Final.")
 
 
+class PrintTests(Base):
+    def page(self):
+        return self.client.get(reverse("ticket_print", args=[1]))
+
+    def test_uses_the_wording_of_the_paper_form(self):
+        make_ticket(1, status="awaiting_part")
+        r = self.page()
+        for label in ("Parcialmente resolvido", "Encaminhado para reparação", "Substituição necessária", "Acesso<"):
+            self.assertContains(r, f"☐ {label}")
+        self.assertContains(r, "☒ A aguardar peça / material")
+
+    def test_empty_dates_leave_lines_to_fill_in_by_hand(self):
+        make_ticket(1)
+        self.assertContains(self.page(), "Data da Intervenção: ____ / ____ / ______")
+
+    def test_work_log_is_printed_without_events(self):
+        t = make_ticket(1)
+        self.assertNotContains(self.page(), "Trabalho realizado")
+        WorkLogEntry.objects.create(ticket=t, author=self.user, text="Limpo o rolo.", minutes=10)
+        WorkLogEntry.objects.create(ticket=t, author=self.user, text="Evento interno", is_event=True)
+        r = self.page()
+        self.assertContains(r, "Trabalho realizado", count=1)
+        self.assertContains(r, "Limpo o rolo.")
+        self.assertNotContains(r, "Evento interno")
+
+
 class DashboardTests(Base):
     def test_most_urgent_first(self):
         for n, p in enumerate(("low", "critical", "normal", "high"), start=1):

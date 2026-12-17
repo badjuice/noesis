@@ -8,7 +8,7 @@ msgstr ""
 
 #: tickets/models.py
 msgid "Access"
-msgstr "Acessos"
+msgstr "Acesso"
 
 #: templates/contacts/form.html
 msgid "Add e-mail"
@@ -80,7 +80,7 @@ msgstr "Tempo médio até fechar"
 
 #: tickets/models.py
 msgid "Awaiting part / material"
-msgstr "Aguarda peça / material"
+msgstr "A aguardar peça / material"
 
 #: inventory/models.py
 msgid "brand"
@@ -724,7 +724,7 @@ msgstr "Visão geral"
 
 #: tickets/models.py
 msgid "Partially solved"
-msgstr "Resolvido parcialmente"
+msgstr "Parcialmente resolvido"
 
 #: tickets/models.py
 msgid "Pending"
@@ -944,7 +944,7 @@ msgstr "Ver todos"
 
 #: tickets/models.py
 msgid "Sent to repair"
-msgstr "Enviado para reparação"
+msgstr "Encaminhado para reparação"
 
 #: templates/inventory/detail.html
 msgid "Serial number"
