@@ -1,0 +1,1163 @@
+# Noesis — Portuguese translation.
+# Edit msgstr lines, then: python tools/messages.py compile
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: tickets/models.py
+msgid "Access"
+msgstr "Acessos"
+
+#: templates/contacts/form.html
+msgid "Add e-mail"
+msgstr "Adicionar e-mail"
+
+#: templates/tickets/detail.html
+msgid "Add entry"
+msgstr "Adicionar registo"
+
+#: templates/inventory/form.html
+msgid "Add link"
+msgstr "Adicionar ligação"
+
+#: templates/contacts/form.html
+msgid "Add phone"
+msgstr "Adicionar telefone"
+
+#: tickets/views.py
+msgid "All"
+msgstr "Todos"
+
+#: templates/inventory/list.html
+msgid "All types"
+msgstr "Todos os tipos"
+
+#: templates/tickets/list.html
+msgid "Any result"
+msgstr "Qualquer resultado"
+
+#: templates/inventory/list.html
+msgid "Any status"
+msgstr "Qualquer estado"
+
+#: templates/accounts/preferences.html
+msgid "Appearance and language"
+msgstr "Aparência e idioma"
+
+#: templates/contacts/detail.html
+msgid "Archive"
+msgstr "Arquivar"
+
+#: templates/contacts/detail.html
+msgid "archived"
+msgstr "arquivado"
+
+#: tickets/views.py
+msgid "Assigned"
+msgstr "Atribuídos"
+
+#: templates/tickets/detail.html
+msgid "Attach"
+msgstr "Anexar"
+
+#: templates/components/md_editor.html
+msgid "Attach file"
+msgstr "Anexar ficheiro"
+
+#: templates/tickets/detail.html
+msgid "Attach signed form"
+msgstr "Anexar ficha assinada"
+
+#: templates/tickets/dashboard.html
+msgid "Average time to close"
+msgstr "Tempo médio até fechar"
+
+#: tickets/models.py
+msgid "Awaiting part / material"
+msgstr "Aguarda peça / material"
+
+#: inventory/models.py
+msgid "brand"
+msgstr "marca"
+
+#: templates/tickets/detail.html
+msgid "Brand / model"
+msgstr "Marca / modelo"
+
+#: templates/tickets/detail.html
+msgid "by %(who)s"
+msgstr "por %(who)s"
+
+#: templates/contacts/form.html
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: accounts/models.py
+msgid "Cape Verde flag"
+msgstr "Bandeira de Cabo Verde"
+
+#: templates/accounts/password.html
+msgid "Change password"
+msgstr "Alterar palavra-passe"
+
+#: tickets/views.py
+msgid "Choose a file first."
+msgstr "Escolha primeiro um ficheiro."
+
+#: templates/tickets/detail.html
+msgid "Choose a result…"
+msgstr "Escolher um resultado…"
+
+#: tickets/forms.py
+msgid "Choose the type of equipment to track it in the inventory."
+msgstr "Escolha o tipo de equipamento para o registar no inventário."
+
+#: tickets/models.py
+msgid "closed"
+msgstr "fechado"
+
+#: tickets/views.py
+msgid "Closed"
+msgstr "Fechados"
+
+#: templates/tickets/detail.html
+msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
+msgstr "Fechado a %(date)s. Este registo é só de leitura; trabalho posterior vai num novo ticket relacionado."
+
+#: templates/tickets/list.html
+msgid "Code"
+msgstr "Código"
+
+#: templates/tickets/list.html
+msgid "Code, summary, requester, N.º Património…"
+msgstr "Código, resumo, solicitante, N.º Património…"
+
+#: templates/base.html
+msgid "Color theme"
+msgstr "Tema de cores"
+
+#: accounts/models.py
+msgid "color theme"
+msgstr "tema de cores"
+
+#: templates/components/nav.html
+msgid "Coming in a later version"
+msgstr "Chega numa versão futura"
+
+#: tickets/models.py
+msgid "contact / extension"
+msgstr "contacto / extensão"
+
+#: contacts/views.py
+msgid "Contact archived."
+msgstr "Contacto arquivado."
+
+#: contacts/views.py
+msgid "Contact restored."
+msgstr "Contacto reposto."
+
+#: contacts/views.py
+msgid "Contact saved."
+msgstr "Contacto guardado."
+
+#: templates/base.html
+msgid "Contacts"
+msgstr "Contactos"
+
+#: templates/tickets/dashboard.html
+msgid "Create a ticket"
+msgstr "Criar um ticket"
+
+#: templates/accounts/setup.html
+msgid "Create account"
+msgstr "Criar conta"
+
+#: tickets/models.py
+msgid "Critical"
+msgstr "Crítica"
+
+#: accounts/models.py
+msgid "Dark"
+msgstr "Escuro"
+
+#: templates/base.html
+msgid "Dashboard"
+msgstr "Painel"
+
+#: templates/contacts/list.html
+msgid "Department"
+msgstr "Departamento"
+
+#: contacts/models.py
+msgid "department / service"
+msgstr "departamento / serviço"
+
+#: tickets/models.py
+msgid "description of the problem / request"
+msgstr "descrição do problema / solicitação"
+
+#: inventory/models.py
+msgid "Desktop"
+msgstr "Desktop"
+
+#: templates/inventory/form.html
+msgid "documentation, drivers, manuals"
+msgstr "documentação, drivers, manuais"
+
+#: tickets/models.py
+msgid "Duplicate of"
+msgstr "Duplicado de"
+
+#: templates/contacts/list.html
+msgid "E-mail"
+msgstr "E-mail"
+
+#: contacts/models.py
+msgid "e-mail"
+msgstr "e-mail"
+
+#: templates/contacts/detail.html
+msgid "E-mails"
+msgstr "E-mails"
+
+#: templates/tickets/detail.html
+msgid "e.g. Installed Windows 11 and Office"
+msgstr "ex.: Instalado o Windows 11 e o Office"
+
+#: templates/contacts/detail.html
+msgid "Edit"
+msgstr "Editar"
+
+#: templates/contacts/form.html
+msgid "Edit contact"
+msgstr "Editar contacto"
+
+#: templates/inventory/form.html
+msgid "Edit equipment"
+msgstr "Editar equipamento"
+
+#: templates/tickets/_log_entry.html
+msgid "edited"
+msgstr "editado"
+
+#: tickets/models.py
+msgid "end time"
+msgstr "hora de conclusão"
+
+#: config/settings.py
+msgid "English"
+msgstr "English"
+
+#: templates/inventory/list.html
+msgid "Equipment"
+msgstr "Equipamento"
+
+#: inventory/views.py
+msgid "Equipment archived."
+msgstr "Equipamento arquivado."
+
+#: inventory/views.py
+msgid "Equipment restored."
+msgstr "Equipamento reposto."
+
+#: inventory/views.py
+msgid "Equipment saved."
+msgstr "Equipamento guardado."
+
+#: templates/contacts/detail.html
+msgid "Equipment used"
+msgstr "Equipamento usado"
+
+#: contacts/models.py
+msgid "Extension"
+msgstr "Extensão"
+
+#: tickets/models.py
+msgid "Fault"
+msgstr "Avaria"
+
+#: templates/tickets/detail.html
+msgid "File"
+msgstr "Ficheiro"
+
+#: tickets/views.py
+msgid "File attached."
+msgstr "Ficheiro anexado."
+
+#: common/views.py
+msgid "File is larger than %(mb)s MB."
+msgstr "O ficheiro tem mais de %(mb)s MB."
+
+#: templates/tickets/list.html
+msgid "Filters"
+msgstr "Filtros"
+
+#: templates/tickets/detail.html
+msgid "Final: closes the ticket"
+msgstr "Final: fecha o ticket"
+
+#: templates/tickets/form.html
+msgid "Find a saved contact"
+msgstr "Procurar um contacto guardado"
+
+#: templates/tickets/form.html
+msgid "Find a saved contact by name, department, phone…"
+msgstr "Procurar contacto por nome, departamento, telefone…"
+
+#: templates/tickets/form.html
+msgid "Find in the inventory"
+msgstr "Procurar no inventário"
+
+#: templates/tickets/form.html
+msgid "Find in the inventory by N.º Património, serial, model…"
+msgstr "Procurar no inventário por N.º Património, série, modelo…"
+
+#: templates/accounts/setup.html
+msgid "First setup"
+msgstr "Configuração inicial"
+
+#: templates/base.html
+msgid "Flag"
+msgstr "Bandeira"
+
+#: tickets/models.py
+msgid "Follow-up of"
+msgstr "Seguimento de"
+
+#: templates/tickets/dashboard.html
+msgid "From opening to a final result, calendar hours. Working-hours timing comes in a later version."
+msgstr "Da abertura ao resultado final, em horas de calendário. A contagem em horário de trabalho chega numa versão futura."
+
+#: templates/tickets/dashboard.html
+msgid "Hello, %(name)s"
+msgstr "Olá, %(name)s"
+
+#: templates/base.html
+msgid "Help desk"
+msgstr "Assistência"
+
+#: templates/tickets/dashboard.html
+msgid "Here's where things stand today."
+msgstr "O ponto da situação de hoje."
+
+#: tickets/models.py
+msgid "High"
+msgstr "Alta"
+
+#: inventory/models.py
+msgid "In repair"
+msgstr "Em reparação"
+
+#: inventory/models.py
+msgid "In stock"
+msgstr "Em armazém"
+
+#: inventory/models.py
+msgid "In use"
+msgstr "Em uso"
+
+#: tickets/models.py
+msgid "Installation / Configuration"
+msgstr "Instalação / Configuração"
+
+#: contacts/models.py
+msgid "Institutional"
+msgstr "Institucional"
+
+#: templates/tickets/detail.html
+msgid "Intervention"
+msgstr "Intervenção"
+
+#: tickets/models.py
+msgid "intervention date"
+msgstr "data da intervenção"
+
+#: templates/base.html
+msgid "Inventory"
+msgstr "Inventário"
+
+#: templates/tickets/detail.html
+msgid "Keeps the ticket open"
+msgstr "Mantém o ticket aberto"
+
+#: templates/base.html
+msgid "Knowledge base"
+msgstr "Base de conhecimento"
+
+#: inventory/models.py
+msgid "label"
+msgstr "nome"
+
+#: accounts/forms.py
+msgid "Language"
+msgstr "Idioma"
+
+#: accounts/models.py
+msgid "language"
+msgstr "idioma"
+
+#: inventory/models.py
+msgid "Laptop"
+msgstr "Portátil"
+
+#: accounts/models.py
+msgid "Light"
+msgstr "Claro"
+
+#: templates/base.html
+msgid "Light / dark"
+msgstr "Claro / escuro"
+
+#: accounts/models.py
+msgid "light / dark"
+msgstr "claro / escuro"
+
+#: templates/tickets/detail.html
+msgid "Link"
+msgstr "Ligar"
+
+#: templates/tickets/detail.html
+msgid "Link type"
+msgstr "Tipo de ligação"
+
+#: templates/tickets/detail.html
+msgid "Linked tickets"
+msgstr "Tickets ligados"
+
+#: templates/inventory/detail.html
+msgid "Links"
+msgstr "Ligações"
+
+#: templates/inventory/detail.html
+msgid "Location"
+msgstr "Localização"
+
+#: templates/tickets/detail.html
+msgid "Location / office"
+msgstr "Localização / gabinete"
+
+#: inventory/models.py
+msgid "location / office"
+msgstr "localização / gabinete"
+
+#: templates/accounts/login.html
+msgid "Log in"
+msgstr "Entrar"
+
+#: templates/base.html
+msgid "Log out"
+msgstr "Sair"
+
+#: templates/base.html
+msgid "Logo"
+msgstr "Logótipo"
+
+#: tickets/models.py
+msgid "Low"
+msgstr "Baixa"
+
+#: templates/base.html
+msgid "Main"
+msgstr "Principal"
+
+#: tickets/models.py
+msgid "Maintenance"
+msgstr "Manutenção"
+
+#: templates/components/md_editor.html
+msgid "Markdown supported. Paste or drop screenshots and files here."
+msgstr "Aceita Markdown. Cole ou arraste capturas de ecrã e ficheiros para aqui."
+
+#: templates/base.html
+msgid "Menu"
+msgstr "Menu"
+
+#: tickets/views.py
+msgid "Mine"
+msgstr "Meus"
+
+#: contacts/models.py
+msgid "Mobile"
+msgstr "Telemóvel"
+
+#: inventory/models.py
+msgid "model"
+msgstr "modelo"
+
+#: inventory/models.py
+msgid "Monitor"
+msgstr "Monitor"
+
+#: accounts/models.py
+msgid "Município do Sal logo"
+msgstr "Logótipo do Município do Sal"
+
+#: templates/tickets/dashboard.html
+msgid "My open tickets"
+msgstr "Os meus tickets abertos"
+
+#: templates/tickets/detail.html
+msgid "N.º de Ordem"
+msgstr "N.º de Ordem"
+
+#: tickets/models.py
+msgid "N.º de Ordem / Ticket"
+msgstr "N.º de Ordem / Ticket"
+
+#: tickets/models.py
+msgid "N.º Ficha"
+msgstr "N.º Ficha"
+
+#: templates/inventory/detail.html
+msgid "N.º Património"
+msgstr "N.º Património"
+
+#: inventory/models.py
+msgid "N.º Património / Inventário"
+msgstr "N.º Património / Inventário"
+
+#: templates/inventory/list.html
+msgid "N.º Património, serial, model, location…"
+msgstr "N.º Património, série, modelo, localização…"
+
+#: templates/contacts/list.html
+msgid "Name"
+msgstr "Nome"
+
+#: accounts/models.py
+msgid "name"
+msgstr "nome"
+
+#: templates/contacts/list.html
+msgid "Name, department, phone, e-mail…"
+msgstr "Nome, departamento, telefone, e-mail…"
+
+#: tickets/views.py
+msgid "Needs signed form"
+msgstr "Falta ficha assinada"
+
+#: inventory/models.py
+msgid "Network"
+msgstr "Rede"
+
+#: tickets/models.py
+msgid "Network / Internet"
+msgstr "Rede / Internet"
+
+#: templates/contacts/form.html
+msgid "New contact"
+msgstr "Novo contacto"
+
+#: templates/inventory/form.html
+msgid "New equipment"
+msgstr "Novo equipamento"
+
+#: templates/tickets/detail.html
+msgid "New related ticket"
+msgstr "Novo ticket relacionado"
+
+#: templates/base.html
+msgid "New ticket"
+msgstr "Novo ticket"
+
+#: templates/tickets/dashboard.html
+msgid "No closed tickets yet."
+msgstr "Ainda não há tickets fechados."
+
+#: templates/contacts/_rows.html
+msgid "No contacts found."
+msgstr "Nenhum contacto encontrado."
+
+#: templates/inventory/_rows.html
+msgid "No equipment found."
+msgstr "Nenhum equipamento encontrado."
+
+#: templates/tickets/detail.html
+msgid "No equipment on this ticket."
+msgstr "Este ticket não tem equipamento."
+
+#: common/views.py
+msgid "No file received."
+msgstr "Nenhum ficheiro recebido."
+
+#: templates/tickets/detail.html
+msgid "No files yet."
+msgstr "Ainda sem ficheiros."
+
+#: templates/tickets/detail.html
+msgid "No linked tickets."
+msgstr "Sem tickets ligados."
+
+#: templates/tickets/list.html
+msgid "No result yet"
+msgstr "Sem resultado"
+
+#: templates/contacts/_picker.html
+msgid "No saved contact matches. Fill in the fields below; it will be saved as a new contact."
+msgstr "Nenhum contacto corresponde. Preencha os campos abaixo; será guardado como contacto novo."
+
+#: templates/tickets/_rows.html
+msgid "No tickets match."
+msgstr "Nenhum ticket corresponde."
+
+#: templates/contacts/detail.html
+msgid "No tickets yet."
+msgstr "Ainda sem tickets."
+
+#: templates/tickets/dashboard.html
+msgid "No work logged yet."
+msgstr "Ainda não há trabalho registado."
+
+#: tickets/models.py
+msgid "Normal"
+msgstr "Normal"
+
+#: templates/inventory/_picker.html
+msgid "Not in the inventory. Fill in the fields below; it will be added to the inventory."
+msgstr "Não está no inventário. Preencha os campos abaixo; será adicionado ao inventário."
+
+#: templates/tickets/detail.html
+msgid "Not tracked in the inventory."
+msgstr "Não registado no inventário."
+
+#: templates/contacts/detail.html
+msgid "Notes"
+msgstr "Notas"
+
+#: contacts/models.py
+msgid "notes"
+msgstr "notas"
+
+#: templates/tickets/detail.html
+msgid "Nothing logged yet."
+msgstr "Nada registado ainda."
+
+#: templates/tickets/dashboard.html
+msgid "Nothing open. Nice."
+msgstr "Nada em aberto. Boa!"
+
+#: common/views.py
+msgid "Nothing to preview."
+msgstr "Nada para pré-visualizar."
+
+#: contacts/models.py
+msgid "number"
+msgstr "número"
+
+#: templates/tickets/detail.html
+msgid "Observations / recommendations"
+msgstr "Observações / recomendações"
+
+#: tickets/models.py
+msgid "observations / recommendations"
+msgstr "observações / recomendações"
+
+#: contacts/models.py
+msgid "office"
+msgstr "gabinete"
+
+#: contacts/forms.py
+msgid "Only one can be marked as primary."
+msgstr "Só um pode ser o principal."
+
+#: tickets/views.py
+msgid "Open"
+msgstr "Abertos"
+
+#: templates/contacts/list.html
+msgid "Open tickets"
+msgstr "Tickets abertos"
+
+#: templates/contacts/form.html
+msgid "Open tickets of this person will show the new details. Closed tickets keep what they had."
+msgstr "Os tickets abertos desta pessoa passam a mostrar os novos dados. Os tickets fechados mantêm os que tinham."
+
+#: templates/inventory/form.html
+msgid "Open tickets with this device will show the new details. Closed tickets keep what they had."
+msgstr "Os tickets abertos deste equipamento passam a mostrar os novos dados. Os tickets fechados mantêm os que tinham."
+
+#: templates/tickets/detail.html
+msgid "Opened"
+msgstr "Aberto"
+
+#: tickets/models.py
+msgid "opened"
+msgstr "data de abertura"
+
+#: templates/inventory/detail.html
+msgid "Operating system"
+msgstr "Sistema operativo"
+
+#: inventory/models.py
+msgid "operating system"
+msgstr "sistema operativo"
+
+#: templates/contacts/_formset.html
+msgid "optional"
+msgstr "opcional"
+
+#: contacts/models.py
+msgid "Other"
+msgstr "Outro"
+
+#: inventory/models.py
+msgid "other type"
+msgstr "outro tipo"
+
+#: tickets/models.py
+msgid "other type of request"
+msgstr "outro tipo de solicitação"
+
+#: templates/base.html
+msgid "Overview"
+msgstr "Visão geral"
+
+#: tickets/models.py
+msgid "Partially solved"
+msgstr "Resolvido parcialmente"
+
+#: tickets/models.py
+msgid "Pending"
+msgstr "Pendente"
+
+#: contacts/models.py
+msgid "Personal"
+msgstr "Pessoal"
+
+#: templates/contacts/list.html
+msgid "Phone"
+msgstr "Telefone"
+
+#: templates/contacts/form.html
+msgid "Phone numbers"
+msgstr "Números de telefone"
+
+#: templates/contacts/detail.html
+msgid "Phones"
+msgstr "Telefones"
+
+#: config/settings.py
+msgid "Português"
+msgstr "Português"
+
+#: templates/base.html
+msgid "Preferences"
+msgstr "Preferências"
+
+#: accounts/views.py
+msgid "Preferences saved."
+msgstr "Preferências guardadas."
+
+#: templates/components/md_editor.html
+msgid "Preview"
+msgstr "Pré-visualizar"
+
+#: templates/contacts/detail.html
+msgid "primary"
+msgstr "principal"
+
+#: templates/tickets/print.html
+msgid "Print / save as PDF"
+msgstr "Imprimir / guardar como PDF"
+
+#: templates/tickets/detail.html
+msgid "Print form"
+msgstr "Imprimir ficha"
+
+#: templates/tickets/detail.html
+msgid "Print the form, sign it on paper with the requester, then attach the scan or photo here."
+msgstr "Imprima a ficha, assine-a em papel com o solicitante e anexe aqui a digitalização ou fotografia."
+
+#: inventory/models.py
+msgid "Printer"
+msgstr "Impressora"
+
+#: tickets/models.py
+msgid "Printing"
+msgstr "Impressão"
+
+#: templates/tickets/detail.html
+msgid "Priority"
+msgstr "Prioridade"
+
+#: tickets/models.py
+msgid "priority"
+msgstr "prioridade"
+
+#: templates/accounts/preferences.html
+msgid "Profile"
+msgstr "Perfil"
+
+#: accounts/models.py
+msgid "profile picture"
+msgstr "foto de perfil"
+
+#: templates/tickets/detail.html
+msgid "Reason for the request"
+msgstr "Motivo da solicitação"
+
+#: templates/tickets/dashboard.html
+msgid "Recent work"
+msgstr "Trabalho recente"
+
+#: tickets/models.py
+msgid "Related to"
+msgstr "Relacionado com"
+
+#: templates/tickets/form.html
+msgid "Related to %(code)s: details copied from it. Change only what's different."
+msgstr "Relacionado com %(code)s: dados copiados desse ticket. Altere só o que for diferente."
+
+#: templates/contacts/_formset_row.html
+msgid "remove"
+msgstr "remover"
+
+#: templates/tickets/detail.html
+msgid "Remove"
+msgstr "Remover"
+
+#: templates/tickets/detail.html
+msgid "Remove link"
+msgstr "Remover ligação"
+
+#: templates/tickets/_star.html
+msgid "Remove star"
+msgstr "Tirar estrela"
+
+#: templates/tickets/detail.html
+msgid "Remove this file?"
+msgstr "Remover este ficheiro?"
+
+#: tickets/models.py
+msgid "Replacement necessary"
+msgstr "Substituição necessária"
+
+#: templates/tickets/detail.html
+msgid "Request"
+msgstr "Solicitação"
+
+#: templates/tickets/detail.html
+msgid "Requester"
+msgstr "Solicitante"
+
+#: templates/contacts/detail.html
+msgid "Restore"
+msgstr "Repor"
+
+#: templates/tickets/detail.html
+msgid "Result"
+msgstr "Resultado"
+
+#: tickets/models.py
+msgid "result"
+msgstr "resultado"
+
+#: templates/tickets/detail.html
+msgid "Result of the intervention"
+msgstr "Resultado da intervenção"
+
+#: tickets/views.py
+msgid "Result → **%(status)s**"
+msgstr "Resultado → **%(status)s**"
+
+#: inventory/models.py
+msgid "Retired"
+msgstr "Abatido"
+
+#: contacts/models.py
+msgid "role / function"
+msgstr "cargo / função"
+
+#: templates/accounts/preferences.html
+msgid "Save"
+msgstr "Guardar"
+
+#: templates/contacts/form.html
+msgid "Save contact"
+msgstr "Guardar contacto"
+
+#: templates/inventory/form.html
+msgid "Save equipment"
+msgstr "Guardar equipamento"
+
+#: templates/tickets/form.html
+msgid "Save ticket"
+msgstr "Guardar ticket"
+
+#: tickets/forms.py
+msgid "Save to contacts"
+msgstr "Guardar nos contactos"
+
+#: inventory/models.py
+msgid "Scanner"
+msgstr "Scanner"
+
+#: templates/contacts/list.html
+msgid "Search"
+msgstr "Pesquisar"
+
+#: templates/base.html
+msgid "Search tickets"
+msgstr "Pesquisar tickets"
+
+#: templates/base.html
+msgid "Search tickets: T-0003, a name, N.º Património…"
+msgstr "Pesquisar tickets: T-0003, um nome, N.º Património…"
+
+#: tickets/models.py
+msgid "Security"
+msgstr "Segurança"
+
+#: templates/tickets/dashboard.html
+msgid "See all"
+msgstr "Ver todos"
+
+#: tickets/models.py
+msgid "Sent to repair"
+msgstr "Enviado para reparação"
+
+#: templates/inventory/detail.html
+msgid "Serial number"
+msgstr "N.º de série"
+
+#: inventory/models.py
+msgid "serial number"
+msgstr "n.º de série"
+
+#: templates/tickets/detail.html
+msgid "Set result"
+msgstr "Definir resultado"
+
+#: templates/contacts/list.html
+msgid "Show archived"
+msgstr "Mostrar arquivados"
+
+#: templates/tickets/detail.html
+msgid "Signatures and files"
+msgstr "Assinaturas e ficheiros"
+
+#: templates/tickets/detail.html
+msgid "Signed form"
+msgstr "Ficha assinada"
+
+#: tickets/views.py
+msgid "Signed form attached."
+msgstr "Ficha assinada anexada."
+
+#: tickets/models.py
+msgid "Software"
+msgstr "Software"
+
+#: tickets/models.py
+msgid "Solved"
+msgstr "Resolvido"
+
+#: templates/tickets/form.html
+msgid "Solved, Unsolved and Replacement necessary close the ticket. The others keep it open."
+msgstr "Resolvido, Não resolvido e Substituição necessária fecham o ticket. Os outros mantêm-no aberto."
+
+#: templates/components/nav.html
+msgid "soon"
+msgstr "em breve"
+
+#: templates/tickets/list.html
+msgid "Star"
+msgstr "Estrela"
+
+#: tickets/views.py
+msgid "Starred"
+msgstr "Com estrela"
+
+#: tickets/models.py
+msgid "start time"
+msgstr "hora de início"
+
+#: templates/inventory/detail.html
+msgid "Status"
+msgstr "Estado"
+
+#: inventory/models.py
+msgid "status"
+msgstr "estado"
+
+#: templates/tickets/detail.html
+msgid "Still needed: print the form, get it signed and attach the signed copy below."
+msgstr "Falta: imprimir a ficha, recolher as assinaturas e anexar abaixo a cópia assinada."
+
+#: templates/tickets/list.html
+msgid "Summary"
+msgstr "Resumo"
+
+#: tickets/models.py
+msgid "summary"
+msgstr "resumo"
+
+#: accounts/models.py
+msgid "System"
+msgstr "Sistema"
+
+#: tickets/models.py
+msgid "System / Application"
+msgstr "Sistema / Aplicação"
+
+#: templates/tickets/detail.html
+msgid "Technician"
+msgstr "Técnico"
+
+#: tickets/models.py
+msgid "technician"
+msgstr "técnico"
+
+#: tickets/views.py
+msgid "The entry could not be saved."
+msgstr "Não foi possível guardar o registo."
+
+#: tickets/views.py
+msgid "The file is too large."
+msgstr "O ficheiro é demasiado grande."
+
+#: tickets/views.py
+msgid "The result could not be changed."
+msgstr "Não foi possível alterar o resultado."
+
+#: tickets/forms.py
+msgid "This equipment is already in the inventory as “%(item)s”. Use the existing record, or untick “Track in inventory”."
+msgstr "Este equipamento já está no inventário como “%(item)s”. Use o registo existente ou desmarque “Registar no inventário”."
+
+#: templates/accounts/setup.html
+msgid "This is the first account, so it can do everything. This screen disappears once it exists."
+msgstr "Esta é a primeira conta, por isso pode fazer tudo. Este ecrã desaparece depois de a criar."
+
+#: templates/tickets/detail.html
+msgid "This is the signed form"
+msgstr "É a ficha assinada"
+
+#: tickets/views.py
+msgid "This ticket is closed and can't be edited. Create a related ticket instead."
+msgstr "Este ticket está fechado e não pode ser editado. Crie um ticket relacionado."
+
+#: tickets/views.py
+msgid "This ticket is closed."
+msgstr "Este ticket está fechado."
+
+#: tickets/views.py
+msgid "Ticket %(code)s saved."
+msgstr "Ticket %(code)s guardado."
+
+#: tickets/views.py
+msgid "Ticket closed. Print the form, get it signed and attach the signed copy."
+msgstr "Ticket fechado. Imprima a ficha, recolha as assinaturas e anexe a cópia assinada."
+
+#: templates/tickets/detail.html
+msgid "Ticket code"
+msgstr "Código do ticket"
+
+#: templates/inventory/detail.html
+msgid "Ticket history"
+msgstr "Histórico de tickets"
+
+#: tickets/views.py
+msgid "Ticket not found."
+msgstr "Ticket não encontrado."
+
+#: templates/contacts/detail.html
+msgid "Tickets"
+msgstr "Tickets"
+
+#: templates/tickets/detail.html
+msgid "time spent"
+msgstr "tempo gasto"
+
+#: templates/tickets/detail.html
+msgid "Time spent (minutes)"
+msgstr "Tempo gasto (minutos)"
+
+#: tickets/models.py
+msgid "time spent (minutes)"
+msgstr "tempo gasto (minutos)"
+
+#: tickets/forms.py
+msgid "Track in inventory"
+msgstr "Registar no inventário"
+
+#: templates/inventory/list.html
+msgid "Type"
+msgstr "Tipo"
+
+#: contacts/models.py
+msgid "type"
+msgstr "tipo"
+
+#: tickets/models.py
+msgid "type of request"
+msgstr "tipo de solicitação"
+
+#: templates/tickets/detail.html
+msgid "Unassigned"
+msgstr "Sem técnico"
+
+#: templates/tickets/form.html
+msgid "Unlink"
+msgstr "Desligar"
+
+#: tickets/models.py
+msgid "Unsolved"
+msgstr "Não resolvido"
+
+#: templates/tickets/form.html
+msgid "untick for a one-off requester"
+msgstr "desmarque para um solicitante ocasional"
+
+#: templates/tickets/form.html
+msgid "untick for personal or one-off devices"
+msgstr "desmarque para equipamentos pessoais ou ocasionais"
+
+#: inventory/models.py
+msgid "URL"
+msgstr "URL"
+
+#: templates/tickets/form.html
+msgid "Use the existing record"
+msgstr "Usar o registo existente"
+
+#: templates/inventory/detail.html
+msgid "Used by"
+msgstr "Utilizado por"
+
+#: inventory/models.py
+msgid "used by"
+msgstr "utilizado por"
+
+#: templates/inventory/form.html
+msgid "Useful links"
+msgstr "Ligações úteis"
+
+#: accounts/views.py
+msgid "Welcome to Noesis! Your account is ready."
+msgstr "Bem-vindo ao Noesis! A sua conta está pronta."
+
+#: templates/accounts/setup.html
+msgid "Welcome! Create your account"
+msgstr "Bem-vindo! Crie a sua conta"
+
+#: tickets/models.py
+msgid "what was done"
+msgstr "o que foi feito"
+
+#: templates/tickets/detail.html
+msgid "What was done, step by step."
+msgstr "O que foi feito, passo a passo."
+
+#: templates/tickets/detail.html
+msgid "Work log"
+msgstr "Registo de trabalho"
+
+#: templates/components/md_editor.html
+msgid "Write"
+msgstr "Escrever"
+
+#: accounts/forms.py
+msgid "Your name"
+msgstr "O seu nome"
