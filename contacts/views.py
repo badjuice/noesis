@@ -12,6 +12,9 @@ from tickets.models import FINAL_STATUSES, refresh_open_tickets
 from .forms import CollaboratorForm, EmailFormSet, PhoneFormSet
 from .models import Collaborator
 
+# The list scrolls; past this many, typing a few letters is quicker.
+PICKER_LIMIT = 50
+
 
 def _search(qs, q):
     if not q:
@@ -67,8 +70,8 @@ def contact_archive(request, pk):
 
 
 def contact_picker(request):
-    """Search-as-you-type results for the ticket form's requester picker."""
+    """Results for the ticket form's requester picker: every contact until something is typed."""
     q = request.GET.get("q", "").strip()
-    qs = _search(Collaborator.objects.filter(archived=False), q).prefetch_related("phones", "emails")[:8] if q else []
+    qs = _search(Collaborator.objects.filter(archived=False), q).prefetch_related("phones", "emails")[:PICKER_LIMIT]
     items = [(c, json.dumps(c.form_data())) for c in qs]
     return render(request, "contacts/_picker.html", {"items": items, "q": q})
