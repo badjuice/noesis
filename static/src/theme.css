@@ -107,6 +107,18 @@ html.dark .flash { color: color-mix(in srgb, var(--st) 55%, white); }
 .flash-warning { --st: #d97706; }
 .flash-info    { --st: #2563eb; }
 
+/* In-app changelog: one color per kind of change. */
+.log-kind { --st: #64748b; }
+.log-added   { --st: #15803d; }
+.log-changed { --st: #2563eb; }
+.log-removed { --st: #b91c1c; }
+.log-fixed   { --st: #b45309; }
+.log-kind h3 { color: var(--st); }
+html.dark .log-kind h3 { color: color-mix(in srgb, var(--st) 55%, white); }
+.log-icon { display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; border-radius: 999px; color: #fff; background: var(--st); }
+.log-note { position: relative; }
+.log-note::before { content: ""; position: absolute; left: -0.9rem; top: 0.55rem; width: 0.35rem; height: 0.35rem; border-radius: 999px; background: color-mix(in srgb, var(--st) 60%, transparent); }
+
 .prio-critical { color: var(--accent); font-weight: 700; }
 .prio-high { color: var(--accent); }
 .prio-normal { color: var(--muted); }

@@ -1,67 +1,95 @@
 """The short changelog shown inside the app (sidebar version → "What's new").
 
-Kept brief on purpose: a few lines per version, in plain words, for the people using the app.
+Kept brief on purpose: a few plain-language lines per version, for the people using the app.
 The full technical list is in CHANGELOG.md. Newest version first; add a new entry on every release.
+
+Each note is (kind, Portuguese, English), where kind is one of KINDS.
 """
+from django.utils.translation import gettext_lazy as _
+
+# Shown in this order, each with its own icon and color (see templates/whats_new.html).
+KINDS = {
+    "added": {"label": _("Added"), "icon": "plus"},
+    "changed": {"label": _("Changed"), "icon": "refresh"},
+    "removed": {"label": _("Removed"), "icon": "minus"},
+    "fixed": {"label": _("Fixed"), "icon": "wrench"},
+}
 
 RELEASES = [
     {
+        "version": "0.1.4",
+        "date": "2026-12-17",
+        "notes": [
+            ("changed", "As novidades estão agora separadas em Adicionado, Alterado, Removido e Corrigido.",
+             "What's new is now grouped into Added, Changed, Removed and Fixed."),
+        ],
+    },
+    {
         "version": "0.1.3",
         "date": "2026-12-17",
-        "pt": ["O modo claro / escuro passou para as Preferências, ao lado do tema de cores; ambos mudam logo ao clicar."],
-        "en": ["Light / dark moved to Preferences, next to the color theme; both change as soon as you click."],
+        "notes": [
+            ("changed", "O tema de cores e o modo claro / escuro escolhem-se nas Preferências e mudam logo ao clicar.",
+             "The color theme and light / dark are chosen in Preferences and change as soon as you click."),
+            ("removed", "O botão claro / escuro saiu da barra de cima.",
+             "The light / dark button left the top bar."),
+        ],
     },
     {
         "version": "0.1.2",
         "date": "2026-12-17",
-        "pt": [
-            "Pode entrar com o e-mail ou com o nome de utilizador.",
-            "Clique no seu nome, em baixo à esquerda, para Preferências, palavra-passe e Sair.",
-            "Ícones novos, cores de estado mais claras (os resultados finais ficam preenchidos) e avisos coloridos.",
-            "O tema de cores passou para as Preferências.",
-        ],
-        "en": [
-            "Log in with your e-mail or your username.",
-            "Click your name at the bottom left for Preferences, password and Log out.",
-            "New icons, clearer status colors (final results are filled) and colored notices.",
-            "The color theme moved to Preferences.",
+        "notes": [
+            ("added", "Pode entrar com o e-mail ou com o nome de utilizador.",
+             "Log in with your e-mail or your username."),
+            ("added", "Clique no seu nome, em baixo à esquerda, para Preferências, palavra-passe, Novidades e Sair.",
+             "Click your name at the bottom left for Preferences, password, What's new and Log out."),
+            ("changed", "Ícones novos, cores de estado mais claras (os resultados finais ficam preenchidos) e avisos coloridos.",
+             "New icons, clearer status colors (final results are filled) and colored notices."),
+            ("removed", "A escolha de tema e o botão Sair saíram da barra de cima.",
+             "The theme choice and the Log out button left the top bar."),
+            ("fixed", "Os itens da barra lateral já não são cortados nem aparecem todos selecionados.",
+             "Sidebar items are no longer cut off or all shown as selected."),
         ],
     },
     {
         "version": "0.1.1",
         "date": "2026-12-17",
-        "pt": [
-            "Nova página “Novidades”: clique no número da versão, no canto inferior esquerdo.",
-        ],
-        "en": [
-            "New “What's new” page: click the version number at the bottom left.",
+        "notes": [
+            ("added", "Página “Novidades”: clique no número da versão, no canto inferior esquerdo.",
+             "“What's new” page: click the version number at the bottom left."),
         ],
     },
     {
         "version": "0.1.0",
         "date": "2026-12-17",
-        "pt": [
-            "Primeira versão: tickets que seguem a Ficha de Assistência Técnica, do pedido à ficha assinada.",
-            "Registo de trabalho por ticket, com tempo gasto, capturas de ecrã e ligações #T-0001.",
-            "Resolvido, Não resolvido e Substituição necessária fecham o ticket; trabalho posterior vai num ticket relacionado.",
-            "Ficha pronta a imprimir ou guardar em PDF; depois anexe a cópia assinada.",
-            "Contactos e inventário: escolha uma pessoa ou equipamento ao criar o ticket, ou escreva-os e ficam guardados.",
-            "Filtros (meus, sem técnico, com estrela, falta ficha assinada…) e pesquisa por código, nome ou N.º Património.",
-            "Português e inglês, dois temas de cores e modo claro / escuro.",
-        ],
-        "en": [
-            "First version: tickets that follow the Ficha de Assistência Técnica, from request to signed form.",
-            "Work log per ticket, with time spent, screenshots and #T-0001 links.",
-            "Solved, Unsolved and Replacement necessary close the ticket; later work goes in a related ticket.",
-            "Form ready to print or save as PDF; then attach the signed copy.",
-            "Contacts and inventory: pick a person or device when creating a ticket, or type them in and they're saved.",
-            "Filters (mine, unassigned, starred, needs signed form…) and search by code, name or N.º Património.",
-            "Portuguese and English, two color themes and light / dark mode.",
+        "notes": [
+            ("added", "Tickets que seguem a Ficha de Assistência Técnica, do pedido à ficha assinada.",
+             "Tickets that follow the Ficha de Assistência Técnica, from request to signed form."),
+            ("added", "Registo de trabalho por ticket, com tempo gasto, capturas de ecrã e ligações #T-0001.",
+             "Work log per ticket, with time spent, screenshots and #T-0001 links."),
+            ("added", "Resolvido, Não resolvido e Substituição necessária fecham o ticket; trabalho posterior vai num ticket relacionado.",
+             "Solved, Unsolved and Replacement necessary close the ticket; later work goes in a related ticket."),
+            ("added", "Ficha pronta a imprimir ou guardar em PDF; depois anexe a cópia assinada.",
+             "Form ready to print or save as PDF; then attach the signed copy."),
+            ("added", "Contactos e inventário: escolha uma pessoa ou equipamento ao criar o ticket, ou escreva-os e ficam guardados.",
+             "Contacts and inventory: pick a person or device when creating a ticket, or type them in and they're saved."),
+            ("added", "Filtros (meus, sem técnico, com estrela, falta ficha assinada…) e pesquisa por código, nome ou N.º Património.",
+             "Filters (mine, unassigned, starred, needs signed form…) and search by code, name or N.º Património."),
+            ("added", "Português e inglês, dois temas de cores e modo claro / escuro.",
+             "Portuguese and English, two color themes and light / dark mode."),
         ],
     },
 ]
 
 
 def releases(language):
-    lang = "en" if (language or "").startswith("en") else "pt"
-    return [{"version": r["version"], "date": r["date"], "notes": r[lang]} for r in RELEASES]
+    """Releases for the page: notes grouped by kind, in KINDS order, in the given language."""
+    col = 2 if (language or "").startswith("en") else 1
+    out = []
+    for r in RELEASES:
+        groups = []
+        for kind, meta in KINDS.items():
+            notes = [n[col] for n in r["notes"] if n[0] == kind]
+            if notes:
+                groups.append({"kind": kind, "label": meta["label"], "icon": meta["icon"], "notes": notes})
+        out.append({"version": r["version"], "date": r["date"], "groups": groups})
+    return out

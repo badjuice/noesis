@@ -26,6 +26,10 @@ msgstr "Adicionar ligação"
 msgid "Add phone"
 msgstr "Adicionar telefone"
 
+#: common/whatsnew.py
+msgid "Added"
+msgstr "Adicionado"
+
 #: tickets/views.py
 msgid "All"
 msgstr "Todos"
@@ -101,6 +105,10 @@ msgstr "Bandeira de Cabo Verde"
 #: templates/base.html
 msgid "Change password"
 msgstr "Alterar palavra-passe"
+
+#: common/whatsnew.py
+msgid "Changed"
+msgstr "Alterado"
 
 #: tickets/views.py
 msgid "Choose a file first."
@@ -317,6 +325,10 @@ msgstr "Procurar no inventário por N.º Património, série, modelo…"
 #: templates/accounts/setup.html
 msgid "First setup"
 msgstr "Configuração inicial"
+
+#: common/whatsnew.py
+msgid "Fixed"
+msgstr "Corrigido"
 
 #: tickets/models.py
 msgid "Follow-up of"
@@ -817,6 +829,10 @@ msgstr "Tirar estrela"
 #: templates/tickets/detail.html
 msgid "Remove this file?"
 msgstr "Remover este ficheiro?"
+
+#: common/whatsnew.py
+msgid "Removed"
+msgstr "Removido"
 
 #: tickets/models.py
 msgid "Replacement necessary"

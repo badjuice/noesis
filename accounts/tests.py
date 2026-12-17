@@ -57,6 +57,14 @@ class LoginTests(TestCase):
         r = self.client.get("/whats-new/")
         self.assertContains(r, settings.VERSION)
         self.assertContains(r, 'href="/whats-new/"')  # linked from the sidebar version
+        self.assertContains(r, "log-added")
+
+    def test_whats_new_notes_use_known_kinds(self):
+        from common.whatsnew import KINDS, RELEASES
+        for r in RELEASES:
+            for kind, pt, en in r["notes"]:
+                self.assertIn(kind, KINDS, r["version"])
+                self.assertTrue(pt and en, r["version"])
 
     def test_appearance_saved(self):
         self.client.force_login(self.user)

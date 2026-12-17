@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n noesis %}
 {% block title %}{% translate "What's new" %}{% endblock %}
 {% block content %}
 <h1 class="text-2xl font-bold tracking-tight">{% translate "What's new" %}</h1>
@@ -13,9 +13,18 @@
       {% if r.version == app_version %}<span class="badge st-solved">{% translate "current" %}</span>{% endif %}
       <span class="ml-auto text-xs text-muted">{{ r.date }}</span>
     </div>
-    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm">
-      {% for note in r.notes %}<li>{{ note }}</li>{% endfor %}
-    </ul>
+    <div class="mt-3 space-y-3">
+      {% for g in r.groups %}
+      <div class="log-kind log-{{ g.kind }}">
+        <h3 class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide">
+          <span class="log-icon">{% icon g.icon "h-3 w-3" %}</span>{{ g.label }}
+        </h3>
+        <ul class="mt-1.5 space-y-1 pl-6 text-sm">
+          {% for note in g.notes %}<li class="log-note">{{ note }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
   </section>
   {% endfor %}
 </div>
