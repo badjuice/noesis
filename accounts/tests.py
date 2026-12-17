@@ -25,6 +25,17 @@ class LoginTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("tech", password="a-long-pass-2026")
 
+    def test_login_with_username_or_email(self):
+        self.user.email = "Tech@Example.cv"
+        self.user.save()
+        for login in ("tech", "tech@example.cv"):
+            c = self.client_class()
+            r = c.post("/login/", {"username": login, "password": "a-long-pass-2026"})
+            self.assertRedirects(r, "/", fetch_redirect_response=False, msg_prefix=login)
+        User.objects.create_user("twin", email="tech@example.cv", password="a-long-pass-2026")
+        r = self.client_class().post("/login/", {"username": "tech@example.cv", "password": "a-long-pass-2026"})
+        self.assertEqual(r.status_code, 200)  # shared e-mail: use the username instead
+
     def test_pages_need_login(self):
         for url in ("/", "/tickets/", "/contacts/", "/inventory/", "/preferences/"):
             r = self.client.get(url)

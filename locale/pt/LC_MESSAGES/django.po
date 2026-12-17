@@ -1138,6 +1138,10 @@ msgstr "utilizado por"
 msgid "Useful links"
 msgstr "Ligações úteis"
 
+#: accounts/forms.py
+msgid "Username or e-mail"
+msgstr "Utilizador ou e-mail"
+
 #: accounts/views.py
 msgid "Welcome to Noesis! Your account is ready."
 msgstr "Bem-vindo ao Noesis! A sua conta está pronta."
