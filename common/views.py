@@ -54,4 +54,4 @@ def whats_new(request):
 
 @require_POST
 def preview(request):
-    return HttpResponse(markdown.render(request.POST.get("text", "")) or f'<p class="text-muted">{_("Nothing to preview.")}</p>')
+    return HttpResponse(markdown.render(request.POST.get("text", "")) or f'<p class="text-muted-foreground">{_("Nothing to preview.")}</p>')

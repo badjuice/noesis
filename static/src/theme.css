@@ -1,133 +1,102 @@
-/* Noesis themes. Same file is used by both proofs of concept.
-   data-theme="flag" | "logo" on <html>, plus class "dark" for dark mode. */
+/* Noesis design tokens. The rules behind them are in DESIGN.md.
+   Names follow shadcn/ui. data-theme="flag" | "logo" on <html> sets the brand blue, class "dark" sets dark mode. */
 
 html {
-  --bg: #f6f7f9;
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --fg: #0f172a;
-  --muted: #64748b;
-  --border: #e3e6eb;
-  --soft: #f1f3f6;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+  --border: #e5e5e5;
+  --rule: #0a0a0a;          /* lines of the paper form (.ficha) */
+  --primary-foreground: #ffffff;
+  --destructive: #b91c1c;
+  --warning: #b45309;
+  --success: #15803d;
+  --info: #1d4ed8;
+  --sidebar: #fafafa;
+  --sidebar-accent: #ececec;
 }
 html.dark {
-  --bg: #0b1020;
-  --card: #121829;
-  --fg: #e6e9ef;
-  --muted: #93a0b4;
-  --border: #232b3d;
-  --soft: #182035;
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #0a0a0a;
+  --muted: #1c1c1c;
+  --muted-foreground: #a1a1a1;
+  --border: #2a2a2a;
+  --rule: #737373;
+  --destructive: #f87171;
+  --warning: #f0a63a;
+  --success: #4ade80;
+  --info: #93b4ff;
+  --sidebar: #121212;
+  --sidebar-accent: #262626;
 }
 
-/* Cape Verde flag: navy, white, red, yellow */
+/* Brand blue. The stripe is only used on the login page. */
 html[data-theme="flag"] {
   --primary: #003893;
-  --primary-fg: #ffffff;
-  --accent: #cf2027;
-  --highlight: #f7d116;
-  --success: #003893;
   --link: #003893;
-  --side: #003893;
-  --side-fg: #eef2fc;
-  --side-muted: #a9bce6;
-  --side-active: rgba(255, 255, 255, 0.13);
-  --side-mark: #f7d116;
   --stripe: linear-gradient(90deg, #003893 0 38%, #fff 38% 46%, #cf2027 46% 54%, #fff 54% 62%, #003893 62%);
 }
-html.dark[data-theme="flag"] {
-  --primary: #2f5fc4;
-  --link: #8aa8ff;
-  --side: #0a1a44;
-}
-
-/* Município do Sal logo: sky blue, deep blue, red, yellow, green */
+html.dark[data-theme="flag"] { --primary: #3b6bd6; --link: #9db7ff; }
 html[data-theme="logo"] {
-  --primary: #0679b8;
-  --primary-fg: #ffffff;
-  --accent: #e0342d;
-  --highlight: #fac41a;
-  --success: #0d9046;
-  --link: #0679b8;
-  --side: #0679b8;
-  --side-fg: #effaff;
-  --side-muted: #bfe3f5;
-  --side-active: rgba(255, 255, 255, 0.16);
-  --side-mark: #fac41a;
+  --primary: #0672ae;
+  --link: #0672ae;
   --stripe: linear-gradient(90deg, #069cd7 0 25%, #fac41a 25% 50%, #e0342d 50% 75%, #0d9046 75%);
 }
-html.dark[data-theme="logo"] {
-  --primary: #069cd7;
-  --link: #5cc8f2;
-  --side: #06314d;
-}
+html.dark[data-theme="logo"] { --primary: #0a78b5; --link: #6fcdf5; }
 
-body {
-  background: var(--bg);
-  color: var(--fg);
-}
-
-/* Status badges (SPEC §4). One shape for all; the color says which result it is.
-   Open results are tinted, final results (they close the ticket) are solid.
-   Status colors are the same in both themes so a color always means the same thing. */
-.badge {
-  --st: #64748b;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border-radius: 999px;
-  padding: 0.12rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.25rem;
-  white-space: nowrap;
-  color: var(--st);
-  background: color-mix(in srgb, var(--st) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--st) 35%, transparent);
-}
-html.dark .badge { color: color-mix(in srgb, var(--st) 55%, white); }
-.st-none          { --st: #64748b; }
+/* Ticket results: a small mark beside plain text.
+   Ring = the ticket stays open. Filled = final, the ticket is closed. Same colors in both themes. */
+.status { --st: #64748b; display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+.status::before { content: ""; flex: none; width: 0.5625rem; height: 0.5625rem; border-radius: 999px; border: 2px solid var(--st); }
+@media (max-width: 40rem) { td .status { white-space: normal; } }
 .st-pending       { --st: #7c3aed; }
 .st-sent_repair   { --st: #2563eb; }
-.st-awaiting_part { --st: #d97706; }
-.st-partial       { --st: #0d9488; }
+.st-awaiting_part { --st: #b45309; }
+.st-partial       { --st: #0f766e; }
 .st-solved        { --st: #15803d; }
 .st-unsolved      { --st: #b91c1c; }
 .st-replacement   { --st: #c2410c; }
-.badge.st-solved, .badge.st-unsolved, .badge.st-replacement,
-html.dark .badge.st-solved, html.dark .badge.st-unsolved, html.dark .badge.st-replacement {
-  color: #fff;
-  background: var(--st);
-  border-color: var(--st);
-}
+.st-solved::before, .st-unsolved::before, .st-replacement::before { background: var(--st); }
+html.dark .status         { --st: #94a3b8; }
+html.dark .st-pending       { --st: #a78bfa; }
+html.dark .st-sent_repair   { --st: #7aa7ff; }
+html.dark .st-awaiting_part { --st: #f0a63a; }
+html.dark .st-partial       { --st: #2dd4bf; }
+html.dark .st-solved        { --st: #4ade80; }
+html.dark .st-unsolved      { --st: #f87171; }
+html.dark .st-replacement   { --st: #fb8a4c; }
 
-/* Notifications after an action: same tint idea as the badges. */
-.flash { --st: #64748b; color: var(--st); background: color-mix(in srgb, var(--st) 12%, var(--card)); border-color: color-mix(in srgb, var(--st) 40%, transparent); }
-html.dark .flash { color: color-mix(in srgb, var(--st) 55%, white); }
-.flash-success { --st: #15803d; }
-.flash-error   { --st: #b91c1c; }
-.flash-warning { --st: #d97706; }
-.flash-info    { --st: #2563eb; }
+/* Notifications after an action: the icon and border carry the color, the text stays readable. */
+.flash { --st: var(--info); border-color: color-mix(in srgb, var(--st) 45%, transparent); }
+.flash svg { color: var(--st); }
+.flash-success { --st: var(--success); }
+.flash-error   { --st: var(--destructive); }
+.flash-warning { --st: var(--warning); }
 
 /* In-app changelog: one color per kind of change. */
-.log-kind { --st: #64748b; }
-.log-added   { --st: #15803d; }
-.log-changed { --st: #2563eb; }
-.log-removed { --st: #b91c1c; }
-.log-fixed   { --st: #b45309; }
+.log-kind { --st: var(--muted-foreground); }
+.log-added   { --st: var(--success); }
+.log-changed { --st: var(--info); }
+.log-removed { --st: var(--destructive); }
+.log-fixed   { --st: var(--warning); }
 .log-kind h3 { color: var(--st); }
-html.dark .log-kind h3 { color: color-mix(in srgb, var(--st) 55%, white); }
-.log-icon { display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; border-radius: 999px; color: #fff; background: var(--st); }
+.log-icon { display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; border-radius: 999px; color: var(--background); background: var(--st); }
 .log-note { position: relative; }
-.log-note::before { content: ""; position: absolute; left: -0.9rem; top: 0.55rem; width: 0.35rem; height: 0.35rem; border-radius: 999px; background: color-mix(in srgb, var(--st) 60%, transparent); }
+.log-note::before { content: ""; position: absolute; left: -0.9rem; top: 0.5rem; width: 0.3rem; height: 0.3rem; border-radius: 999px; background: var(--muted-foreground); }
 
-.prio-critical { color: var(--accent); font-weight: 700; }
-.prio-high { color: var(--accent); }
-.prio-normal { color: var(--muted); }
-.prio-low { color: var(--muted); opacity: 0.8; }
+.prio-critical { color: var(--destructive); font-weight: 700; }
+.prio-high { color: var(--destructive); }
+.prio-normal, .prio-low { color: var(--muted-foreground); }
 
 /* Rendered Markdown */
 .prose-md p { margin: 0.35rem 0; }
-.prose-md code { background: var(--soft); border: 1px solid var(--border); border-radius: 4px; padding: 0 0.25rem; font-size: 0.85em; }
-.prose-md pre { background: var(--soft); border-radius: 6px; padding: 0.6rem; overflow-x: auto; }
+.prose-md code { font-family: var(--font-mono); background: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 0.25rem; font-size: 0.9em; }
+.prose-md pre { background: var(--muted); border-radius: 6px; padding: 0.6rem; overflow-x: auto; }
 .prose-md ul { list-style: disc; padding-left: 1.2rem; }
 .prose-md ol { list-style: decimal; padding-left: 1.2rem; }
 .prose-md a { color: var(--link); text-decoration: underline; }

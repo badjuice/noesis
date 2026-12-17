@@ -4,11 +4,11 @@
   <div class="w-full max-w-sm">
     <div class="mb-6 text-center">
       <div class="mx-auto mb-3 h-1 w-24 rounded" style="background: var(--stripe)"></div>
-      <div class="text-3xl font-bold tracking-tight">Noesis</div>
-      <div class="text-sm text-muted">{{ org_name }}</div>
+      <div class="text-3xl font-semibold tracking-tight">Noesis</div>
+      <div class="text-sm text-muted-foreground">{{ org_name }}</div>
     </div>
     <div class="card p-6">{% block card %}{% endblock %}</div>
-    <p class="mt-4 text-center text-xs text-muted">v{{ app_version }}</p>
+    <p class="mt-4 text-center text-xs text-muted-foreground">v{{ app_version }}</p>
   </div>
 </div>
 {% endblock %}

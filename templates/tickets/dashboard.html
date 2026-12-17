@@ -2,14 +2,14 @@
 {% load i18n noesis %}
 {% block title %}{% translate "Dashboard" %}{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold tracking-tight">{% blocktranslate with name=user.name %}Hello, {{ name }}{% endblocktranslate %}</h1>
-<p class="mt-1 text-sm text-muted">{% translate "Here's where things stand today." %}</p>
+<h1 class="page-title">{% blocktranslate with name=user.name %}Hello, {{ name }}{% endblocktranslate %}</h1>
+<p class="mt-1 text-sm text-muted-foreground">{% translate "Here's where things stand today." %}</p>
 
 <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
   {% for label, value, qs in stats %}
-  <a href="{% url 'ticket_list' %}{{ qs }}" class="card p-4 transition hover:-translate-y-0.5 hover:shadow">
-    <div class="text-xs font-medium uppercase tracking-wide text-muted">{{ label }}</div>
-    <div class="mt-2 text-3xl font-bold text-link">{{ value }}</div>
+  <a href="{% url 'ticket_list' %}{{ qs }}" class="card p-4 transition-colors hover:bg-muted">
+    <div class="text-sm text-muted-foreground">{{ label }}</div>
+    <div class="mt-1 text-3xl font-semibold tabular-nums">{{ value }}</div>
   </a>
   {% endfor %}
 </div>
@@ -22,14 +22,14 @@
     </header>
     <ul class="divide-y divide-border">
       {% for t in my_open %}
-      <li><a href="{{ t.get_absolute_url }}" class="flex items-center gap-3 px-4 py-3 hover:bg-soft">
-        <span class="whitespace-nowrap font-mono text-xs text-muted">{{ t.code }}</span>
+      <li><a href="{{ t.get_absolute_url }}" class="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+        <span class="whitespace-nowrap text-sm tabular-nums text-muted-foreground">{{ t.code }}</span>
         <span class="flex-1 truncate text-sm font-medium">{{ t.title }}</span>
-        <span class="hidden text-xs text-muted sm:inline">{{ t.req_name }}</span>
+        <span class="hidden text-xs text-muted-foreground sm:inline">{{ t.req_name }}</span>
         {% include "tickets/_badge.html" %}
       </a></li>
       {% empty %}
-      <li class="px-4 py-8 text-center text-sm text-muted">{% translate "Nothing open. Nice." %}<br>
+      <li class="px-4 py-8 text-center text-sm text-muted-foreground">{% translate "Nothing open. Nice." %}<br>
         <a href="{% url 'ticket_new' %}" class="btn btn-outline btn-sm mt-3">{% icon "plus" %}{% translate "Create a ticket" %}</a></li>
       {% endfor %}
     </ul>
@@ -39,10 +39,10 @@
     <header class="card-head"><h2 class="font-semibold">{% translate "Average time to close" %}</h2></header>
     <div class="p-4">
       {% if avg_hours is not None %}
-      <div class="text-3xl font-bold text-link">{{ avg_hours|floatformat:1 }} h</div>
-      <p class="mt-1 text-xs text-muted">{% translate "From opening to a final result, calendar hours. Working-hours timing comes in a later version." %}</p>
+      <div class="text-3xl font-semibold tabular-nums">{{ avg_hours|floatformat:1 }} h</div>
+      <p class="mt-1 text-xs text-muted-foreground">{% translate "From opening to a final result, calendar hours. Working-hours timing comes in a later version." %}</p>
       {% else %}
-      <p class="text-sm text-muted">{% translate "No closed tickets yet." %}</p>
+      <p class="text-sm text-muted-foreground">{% translate "No closed tickets yet." %}</p>
       {% endif %}
     </div>
   </section>
@@ -53,13 +53,13 @@
   <ul class="divide-y divide-border text-sm">
     {% for e in recent %}
     <li class="flex items-baseline gap-3 px-4 py-2.5">
-      <span class="w-28 shrink-0 text-xs text-muted">{{ e.created_at|date:"d M, H:i" }}</span>
-      <a href="{{ e.ticket.get_absolute_url }}" class="whitespace-nowrap font-mono text-xs text-link">{{ e.ticket.code }}</a>
+      <span class="w-28 shrink-0 text-xs text-muted-foreground">{{ e.created_at|date:"d M, H:i" }}</span>
+      <a href="{{ e.ticket.get_absolute_url }}" class="whitespace-nowrap tabular-nums text-link">{{ e.ticket.code }}</a>
       <span class="min-w-0 flex-1 truncate">{{ e.text|striptags|cut:"**"|cut:"`"|truncatechars:110 }}</span>
-      <span class="hidden text-xs text-muted sm:inline">{{ e.author.name }}</span>
+      <span class="hidden text-xs text-muted-foreground sm:inline">{{ e.author.name }}</span>
     </li>
     {% empty %}
-    <li class="px-4 py-6 text-center text-muted">{% translate "No work logged yet." %}</li>
+    <li class="px-4 py-6 text-center text-muted-foreground">{% translate "No work logged yet." %}</li>
     {% endfor %}
   </ul>
 </section>

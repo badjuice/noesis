@@ -5,8 +5,8 @@
 <a href="{% url 'contact_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Contacts" %}</span></a>
 <div class="mt-2 flex flex-wrap items-start gap-3">
   <div class="min-w-0 flex-1">
-    <h1 class="text-2xl font-bold tracking-tight">{{ c.name }}{% if c.archived %} <span class="badge st-none align-middle">{% translate "archived" %}</span>{% endif %}</h1>
-    <p class="text-sm text-muted">{{ c.role }}{% if c.role and c.department %} · {% endif %}{{ c.department }}{% if c.office %} · {{ c.office }}{% endif %}</p>
+    <h1 class="page-title">{{ c.name }}{% if c.archived %} <span class="badge align-middle">{% translate "archived" %}</span>{% endif %}</h1>
+    <p class="text-sm text-muted-foreground">{{ c.role }}{% if c.role and c.department %} · {% endif %}{{ c.department }}{% if c.office %} · {{ c.office }}{% endif %}</p>
   </div>
   <a href="{% url 'ticket_new' %}?requester={{ c.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>
   <a href="{% url 'contact_edit' c.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>
@@ -18,13 +18,13 @@
   <section class="card p-5">
     <h2 class="section-title">{% translate "Phones" %}</h2>
     <ul class="mt-3 space-y-1 text-sm">
-      {% for p in c.phones.all %}<li>{{ p.number }} <span class="text-xs text-muted">{{ p.get_kind_display }}{% if p.primary %} · {% translate "primary" %}{% endif %}</span></li>
-      {% empty %}<li class="text-muted">—</li>{% endfor %}
+      {% for p in c.phones.all %}<li>{{ p.number }} <span class="text-xs text-muted-foreground">{{ p.get_kind_display }}{% if p.primary %} · {% translate "primary" %}{% endif %}</span></li>
+      {% empty %}<li class="text-muted-foreground">—</li>{% endfor %}
     </ul>
     <h2 class="section-title mt-5">{% translate "E-mails" %}</h2>
     <ul class="mt-3 space-y-1 text-sm">
-      {% for e in c.emails.all %}<li><a class="link" href="mailto:{{ e.address }}">{{ e.address }}</a> <span class="text-xs text-muted">{{ e.get_kind_display }}{% if e.primary %} · {% translate "primary" %}{% endif %}</span></li>
-      {% empty %}<li class="text-muted">—</li>{% endfor %}
+      {% for e in c.emails.all %}<li><a class="link" href="mailto:{{ e.address }}">{{ e.address }}</a> <span class="text-xs text-muted-foreground">{{ e.get_kind_display }}{% if e.primary %} · {% translate "primary" %}{% endif %}</span></li>
+      {% empty %}<li class="text-muted-foreground">—</li>{% endfor %}
     </ul>
     {% if c.notes %}<h2 class="section-title mt-5">{% translate "Notes" %}</h2><div class="prose-md mt-2 text-sm">{{ c.notes|md }}</div>{% endif %}
   </section>
@@ -33,19 +33,19 @@
     <header class="card-head"><h2 class="font-semibold">{% translate "Tickets" %}</h2></header>
     <ul class="divide-y divide-border text-sm">
       {% for t in tickets %}
-      <li><a href="{{ t.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-soft">
-        <span class="whitespace-nowrap font-mono text-xs text-muted">{{ t.code }}</span>
+      <li><a href="{{ t.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-muted">
+        <span class="whitespace-nowrap tabular-nums text-muted-foreground">{{ t.code }}</span>
         <span class="flex-1 truncate">{{ t.title }}</span>
-        <span class="hidden text-xs text-muted sm:inline">{{ t.opened_at|date:"d M Y" }}</span>
+        <span class="hidden text-xs text-muted-foreground sm:inline">{{ t.opened_at|date:"d M Y" }}</span>
         {% include "tickets/_badge.html" %}
       </a></li>
-      {% empty %}<li class="px-4 py-6 text-center text-muted">{% translate "No tickets yet." %}</li>{% endfor %}
+      {% empty %}<li class="px-4 py-6 text-center text-muted-foreground">{% translate "No tickets yet." %}</li>{% endfor %}
     </ul>
     <header class="card-head border-t"><h2 class="font-semibold">{% translate "Equipment used" %}</h2></header>
     <ul class="divide-y divide-border text-sm">
       {% for e in equipment %}
-      <li><a href="{{ e.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-soft"><span class="flex-1">{{ e }}</span><span class="text-xs text-muted">{{ e.kind_label }}</span></a></li>
-      {% empty %}<li class="px-4 py-6 text-center text-muted">—</li>{% endfor %}
+      <li><a href="{{ e.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-muted"><span class="flex-1">{{ e }}</span><span class="text-xs text-muted-foreground">{{ e.kind_label }}</span></a></li>
+      {% empty %}<li class="px-4 py-6 text-center text-muted-foreground">—</li>{% endfor %}
     </ul>
   </section>
 </div>

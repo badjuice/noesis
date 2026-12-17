@@ -1,4 +1,4 @@
-/* Noesis styles. Built with `npm run build` into static/build/app.css. */
+/* Noesis styles. Built with `npm run build` into static/build/app.css. Design rules: DESIGN.md. */
 @import "tailwindcss" source(none);
 @import "./theme.css";
 
@@ -9,50 +9,91 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Bundled fonts, copied by tools/copy-vendor.mjs. Nothing loads from a CDN. */
+@font-face { font-family: "Geist"; src: url("../vendor/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../vendor/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Consolas, monospace;
+  --text-xs: 0.8125rem; /* 13px is the smallest text in the app */
+  --text-xs--line-height: 1.4;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.625rem;
+}
+
 @theme inline {
-  --color-bg: var(--bg);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-fg: var(--fg);
   --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --color-soft: var(--soft);
+  --color-rule: var(--rule);
   --color-primary: var(--primary);
-  --color-primary-fg: var(--primary-fg);
-  --color-accent: var(--accent);
-  --color-highlight: var(--highlight);
+  --color-primary-foreground: var(--primary-foreground);
   --color-link: var(--link);
-  --color-side: var(--side);
-  --color-side-fg: var(--side-fg);
-  --color-side-muted: var(--side-muted);
-  --color-side-active: var(--side-active);
-  --color-side-mark: var(--side-mark);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+}
+
+@layer base {
+  body { @apply bg-background text-foreground; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  input[type=checkbox], input[type=radio] { width: 1rem; height: 1rem; flex: none; accent-color: var(--primary); }
 }
 
 @layer components {
-  .card { @apply rounded-xl border border-border bg-card shadow-sm; }
+  .page-title { @apply text-2xl font-semibold tracking-tight; }
+  .section-title { @apply text-sm font-semibold; }
+  .card { @apply rounded-lg border border-border bg-card; }
   .card-head { @apply flex items-center justify-between gap-3 border-b border-border px-4 py-3; }
-  .section-title { @apply text-xs font-semibold uppercase tracking-wide text-muted; }
+  .thead { @apply border-b border-border text-left text-xs text-muted-foreground; }
+  .thead th { @apply font-medium; }
 
-  .btn { @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60; }
-  .btn-primary { @apply bg-primary text-primary-fg hover:opacity-90; }
-  .btn-outline { @apply border border-border bg-card hover:bg-soft; }
-  .btn-ghost { @apply hover:bg-soft; }
-  .btn-danger { @apply border border-accent text-accent hover:bg-accent hover:text-white; }
-  .btn-sm { @apply px-2 py-1 text-xs; }
+  .btn { @apply inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-primary text-primary-foreground hover:bg-primary/90; }
+  .btn-outline { @apply border border-border bg-card hover:bg-muted; }
+  .btn-ghost { @apply hover:bg-muted; }
+  .btn-danger { @apply border border-border bg-card text-destructive hover:bg-muted; }
+  .btn-sm { @apply h-8 px-2.5 text-xs; }
 
   .input, .field input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), .field select, .field textarea {
-    @apply w-full rounded-md border border-border bg-bg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/40;
+    @apply h-9 w-full rounded-md border border-border bg-card px-3 text-sm outline-none placeholder:text-muted-foreground focus:border-link focus:ring-3 focus:ring-link/25;
   }
-  .field label { @apply mb-1 block text-xs font-medium text-muted; }
-  .field .errorlist { @apply mt-1 text-xs text-accent; }
-  .field input[readonly] { @apply bg-soft text-muted; }
-  .chip { @apply rounded-full border border-border bg-card px-3 py-1 text-sm hover:bg-soft; }
-  .chip-on { @apply border-primary bg-primary text-primary-fg hover:bg-primary; }
+  .field textarea { @apply block h-auto py-2; }
+  .field label { @apply mb-1.5 block text-sm font-medium; }
+  .field .errorlist { @apply mt-1 text-xs text-destructive; }
+  .field [aria-invalid=true]:not([type=checkbox]) { @apply border-destructive; }
+  .field input[readonly] { @apply bg-muted text-muted-foreground; }
+  .chip { @apply h-8 cursor-pointer rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted; }
+  .chip-on { @apply bg-muted text-foreground; }
+  .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border px-2 py-0.5 text-xs font-medium; }
   .link { @apply text-link hover:underline; }
-  .seg { @apply flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium transition hover:bg-soft has-checked:border-primary has-checked:bg-primary/10 has-checked:text-fg has-focus-visible:ring-2 has-focus-visible:ring-primary/40; }
-  .back-link { @apply -ml-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-muted transition hover:bg-soft hover:text-fg; }
-  .file-input, .field input[type=file] { @apply max-w-full text-sm text-muted file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-border file:bg-card file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-fg hover:file:bg-soft; }
-  .flash { @apply flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium; }
+  .seg { @apply flex h-10 cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium transition-colors hover:bg-muted has-checked:border-link has-checked:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-link/25; }
+  .back-link { @apply -ml-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground; }
+  .file-input, .field input[type=file] { @apply max-w-full text-sm text-muted-foreground file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-border file:bg-card file:px-3 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted; }
+  .flash { @apply flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium; }
+
+  /* The paper form on screen: only for the numbered sections of the Ficha de Assistência Técnica.
+     .ficha > .ficha-sec > .ficha-head (with .ficha-num) + .ficha-cells or .ficha-body */
+  .ficha { @apply border border-rule bg-card; }
+  .ficha-sec + .ficha-sec { @apply border-t border-rule; }
+  .ficha-head { @apply flex min-h-8 flex-wrap items-center gap-x-3 border-b border-rule bg-muted pr-3 text-sm font-semibold; }
+  .ficha-num { @apply grid w-8 shrink-0 place-items-center self-stretch bg-primary text-primary-foreground; }
+  .ficha-body { @apply px-4 pb-4 pt-3; }
+  .ficha-cells { @apply grid grid-cols-2 gap-px bg-border text-sm; }
+  .ficha-cells > div { @apply min-w-0 bg-card px-3 pb-2 pt-1.5; }
+  .ficha-cells > div:last-child:nth-child(odd) { @apply col-span-2; }
+  .ficha-cells dt { @apply text-xs text-muted-foreground; }
+  .ficha-cells dd { @apply font-medium wrap-anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; }
 }
 
 .errorlist { list-style: none; padding: 0; margin: 0; }

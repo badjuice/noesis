@@ -3,6 +3,21 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
+## Unreleased
+
+### Added
+- `DESIGN.md`: the design language (colors, type, spacing, components, and what to avoid). New screens follow it.
+- The Geist and Geist Mono fonts are bundled with the app.
+
+### Changed
+- New look across the app: neutral white / grey (or near-black) screens with thin borders, where the theme's blue marks the main button, links and focus. Design tokens use shadcn/ui names.
+- The ticket page and ticket form show their numbered sections as ruled boxes, like the paper *Ficha de Assistência Técnica*. The requester section now labels each detail.
+- Ticket results are a colored mark beside plain text: a ring keeps the ticket open, a filled dot is final.
+- The smallest text is 13px.
+
+### Removed
+- The color stripe in the sidebar (it stays on the login page) and the second "New ticket" button on the Help desk page.
+
 ## 0.1.4 — 2026-12-17
 
 ### Changed
