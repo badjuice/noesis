@@ -43,7 +43,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <h2 class="section-title">2 · {% translate "Requester" %}</h2>
       <div data-linked class="is-hidden ml-auto flex items-center gap-2 rounded-full bg-soft px-3 py-1 text-xs">
-        🔗 <span data-linked-label>{{ linked.requester|default:"" }}</span>
+        {% icon "link" "h-3.5 w-3.5" %}<span data-linked-label>{{ linked.requester|default:"" }}</span>
         <button type="button" class="link" data-unlink>{% translate "Unlink" %}</button>
       </div>
     </div>
@@ -70,7 +70,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <h2 class="section-title">3 · {% translate "Equipment" %} <span class="normal-case font-normal">({% translate "optional" %})</span></h2>
       <div data-linked class="is-hidden ml-auto flex items-center gap-2 rounded-full bg-soft px-3 py-1 text-xs">
-        🔗 <span data-linked-label>{{ linked.equipment|default:"" }}</span>
+        {% icon "link" "h-3.5 w-3.5" %}<span data-linked-label>{{ linked.equipment|default:"" }}</span>
         <button type="button" class="link" data-unlink>{% translate "Unlink" %}</button>
       </div>
     </div>

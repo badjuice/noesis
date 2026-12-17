@@ -97,7 +97,7 @@
         insertAtCursor(ta, (data.is_image ? `![${label}](${data.url})` : `[${label}](${data.url})`) + "\n");
         status.textContent = "";
       } catch (err) {
-        status.textContent = "⚠ " + err.message;
+        status.textContent = err.message;
       }
     }
   }

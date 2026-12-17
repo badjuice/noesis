@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n noesis %}
 {% block title %}{% translate "Inventory" %}{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <h1 class="text-2xl font-bold tracking-tight">{% translate "Inventory" %}</h1>
-  <a href="{% url 'equipment_new' %}" class="btn btn-primary">＋ {% translate "New equipment" %}</a>
+  <a href="{% url 'equipment_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New equipment" %}</a>
 </div>
 <form class="mt-4 flex flex-wrap items-center gap-2" hx-get="{% url 'equipment_list' %}" hx-target="#rows" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
   <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'N.º Património, serial, model, location…' %}" aria-label="{% translate 'Search' %}">

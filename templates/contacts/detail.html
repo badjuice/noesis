@@ -8,8 +8,8 @@
     <h1 class="text-2xl font-bold tracking-tight">{{ c.name }}{% if c.archived %} <span class="badge st-none align-middle">{% translate "archived" %}</span>{% endif %}</h1>
     <p class="text-sm text-muted">{{ c.role }}{% if c.role and c.department %} · {% endif %}{{ c.department }}{% if c.office %} · {{ c.office }}{% endif %}</p>
   </div>
-  <a href="{% url 'ticket_new' %}?requester={{ c.pk }}" class="btn btn-outline btn-sm">＋ {% translate "New ticket" %}</a>
-  <a href="{% url 'contact_edit' c.pk %}" class="btn btn-outline btn-sm">✎ {% translate "Edit" %}</a>
+  <a href="{% url 'ticket_new' %}?requester={{ c.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>
+  <a href="{% url 'contact_edit' c.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>
   <form method="post" action="{% url 'contact_archive' c.pk %}">{% csrf_token %}
     <button class="btn btn-ghost btn-sm">{% if c.archived %}{% translate "Restore" %}{% else %}{% translate "Archive" %}{% endif %}</button></form>
 </div>

@@ -16,15 +16,15 @@
   </div>
   <div class="flex flex-wrap items-center gap-2">
     {% include "tickets/_badge.html" %}
-    <a href="{% url 'ticket_print' t.number %}" target="_blank" class="btn btn-outline btn-sm">🖨 {% translate "Print form" %}</a>
-    {% if not t.is_closed %}<a href="{% url 'ticket_edit' t.number %}" class="btn btn-outline btn-sm">✎ {% translate "Edit" %}</a>{% endif %}
-    <a href="{% url 'ticket_new' %}?from={{ t.number }}" class="btn btn-outline btn-sm">＋ {% translate "New related ticket" %}</a>
+    <a href="{% url 'ticket_print' t.number %}" target="_blank" class="btn btn-outline btn-sm">{% icon "printer" %} {% translate "Print form" %}</a>
+    {% if not t.is_closed %}<a href="{% url 'ticket_edit' t.number %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>{% endif %}
+    <a href="{% url 'ticket_new' %}?from={{ t.number }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New related ticket" %}</a>
   </div>
 </div>
 
 {% if t.is_closed %}
 <div class="mt-4 rounded-lg border px-4 py-3 text-sm {% if t.has_signed_form %}border-border bg-soft{% else %}border-highlight bg-soft{% endif %}">
-  🔒 {% blocktranslate with date=t.closed_at|date:"d M Y, H:i" %}Closed {{ date }}. This record is read-only; later work goes in a new related ticket.{% endblocktranslate %}
+  {% icon "lock" "mr-1 inline h-4 w-4 align-[-2px]" %}{% blocktranslate with date=t.closed_at|date:"d M Y, H:i" %}Closed {{ date }}. This record is read-only; later work goes in a new related ticket.{% endblocktranslate %}
   {% if not t.has_signed_form %}<br><strong>{% translate "Still needed: print the form, get it signed and attach the signed copy below." %}</strong>{% endif %}
 </div>
 {% endif %}
@@ -46,7 +46,7 @@
       <div class="mt-3 text-sm">
         <div class="font-medium">{% if t.requester %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ t.req_name }}</a>{% else %}{{ t.req_name }}{% endif %}</div>
         <div class="text-muted">{{ t.req_role }}{% if t.req_role and t.req_department %} · {% endif %}{{ t.req_department }}</div>
-        {% if t.req_phone %}<div>☎ {{ t.req_phone }}</div>{% endif %}
+        {% if t.req_phone %}<div class="flex items-center gap-1.5">{% icon "phone" "h-3.5 w-3.5 text-muted" %}{{ t.req_phone }}</div>{% endif %}
         {% if t.req_email %}<div class="text-link">{{ t.req_email }}</div>{% endif %}
       </div>
     </section>
@@ -103,7 +103,7 @@
       <ul class="mt-3 divide-y divide-border text-sm">
         {% for a in files %}
         <li class="flex items-center gap-2 py-2">
-          {% if a.kind == "signed_form" %}<span class="badge st-solved">✍ {% translate "Signed form" %}</span>{% endif %}
+          {% if a.kind == "signed_form" %}<span class="badge st-solved">{% translate "Signed form" %}</span>{% endif %}
           <a href="{{ a.url }}" target="_blank" class="link truncate">{{ a.original_name }}</a>
           <span class="text-xs text-muted">{{ a.size|filesizeformat }}</span>
           {% if not t.is_closed %}
@@ -122,7 +122,7 @@
         {% else %}
         <label class="flex items-center gap-1.5"><input type="checkbox" name="kind" value="signed_form"> {% translate "This is the signed form" %}</label>
         {% endif %}
-        <button class="btn btn-outline btn-sm">📎 {% if t.is_closed %}{% translate "Attach signed form" %}{% else %}{% translate "Attach" %}{% endif %}</button>
+        <button class="btn btn-outline btn-sm">{% icon "paperclip" %} {% if t.is_closed %}{% translate "Attach signed form" %}{% else %}{% translate "Attach" %}{% endif %}</button>
       </form>
     </section>
 
@@ -131,11 +131,11 @@
       <ul class="mt-3 space-y-1 text-sm">
         {% for l in links_out %}
         <li class="flex items-center gap-2">{{ l.get_kind_display }} <a class="link font-mono" href="{{ l.to_ticket.get_absolute_url }}">{{ l.to_ticket.code }}</a> <span class="truncate text-muted">{{ l.to_ticket.title }}</span>
-          <form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}">×</button></form></li>
+          <form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}" aria-label="{% translate 'Remove link' %}">{% icon "x" %}</button></form></li>
         {% endfor %}
         {% for l in links_in %}
         <li class="flex items-center gap-2"><a class="link font-mono" href="{{ l.from_ticket.get_absolute_url }}">{{ l.from_ticket.code }}</a> <span class="text-muted">({{ l.get_kind_display|lower }} {{ t.code }})</span> <span class="truncate text-muted">{{ l.from_ticket.title }}</span>
-          <form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}">×</button></form></li>
+          <form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}" aria-label="{% translate 'Remove link' %}">{% icon "x" %}</button></form></li>
         {% endfor %}
         {% if not links_out and not links_in %}<li class="text-muted">{% translate "No linked tickets." %}</li>{% endif %}
       </ul>

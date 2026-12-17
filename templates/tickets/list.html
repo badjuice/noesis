@@ -4,7 +4,7 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <h1 class="text-2xl font-bold tracking-tight">{% translate "Help desk" %}</h1>
-  <a href="{% url 'ticket_new' %}" class="btn btn-primary">＋ {% translate "New ticket" %}</a>
+  <a href="{% url 'ticket_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New ticket" %}</a>
 </div>
 
 <form id="ticket-filters" class="mt-4 space-y-3" hx-get="{% url 'ticket_list' %}" hx-target="#rows"

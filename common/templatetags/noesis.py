@@ -28,3 +28,9 @@ def query(context, **kwargs):
         else:
             params[k] = v
     return "?" + params.urlencode() if params else "?"
+
+
+@register.inclusion_tag("components/icon.html")
+def icon(name, cls="h-4 w-4"):
+    """Inline SVG icon from components/icon.html: {% icon "plus" %}."""
+    return {"name": name, "cls": cls}
