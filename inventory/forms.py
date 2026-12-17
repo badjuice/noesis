@@ -1,0 +1,27 @@
+from django import forms
+from django.forms import inlineformset_factory
+
+from contacts.models import Collaborator
+
+from .models import Equipment, EquipmentLink, normalize_code
+
+
+class EquipmentForm(forms.ModelForm):
+    class Meta:
+        model = Equipment
+        fields = ("kind", "kind_other", "brand", "model", "asset_code", "serial", "operating_system",
+                  "location", "assigned_to", "status", "notes")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["assigned_to"].queryset = Collaborator.objects.filter(archived=False)
+
+    # Normalised before the uniqueness check, so "cms-0087" clashes with "CMS-0087".
+    def clean_asset_code(self):
+        return normalize_code(self.cleaned_data["asset_code"])
+
+    def clean_serial(self):
+        return normalize_code(self.cleaned_data["serial"])
+
+
+LinkFormSet = inlineformset_factory(Equipment, EquipmentLink, fields=("label", "url"), extra=0, can_delete=True)

@@ -1,0 +1,6 @@
+{% load i18n %}<div class="field flex flex-wrap items-start gap-2">
+  {{ f.id }}
+  <div class="w-56">{{ f.label }}{{ f.label.errors }}</div>
+  <div class="min-w-56 flex-1">{{ f.url }}{{ f.url.errors }}</div>
+  {% if f.instance.pk %}<label class="!mb-0 flex items-center gap-1.5 pt-2 !text-sm">{{ f.DELETE }} {% translate "remove" %}</label>{% endif %}
+</div>

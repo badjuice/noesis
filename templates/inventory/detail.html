@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{{ e }}{% endblock %}
+{% block content %}
+<a href="{% url 'equipment_list' %}" class="link text-sm">← {% translate "Inventory" %}</a>
+<div class="mt-2 flex flex-wrap items-start gap-3">
+  <div class="min-w-0 flex-1">
+    <div class="text-sm text-muted">{{ e.kind_label }}{% if e.asset_code %} · <span class="font-mono">{{ e.asset_code }}</span>{% endif %}</div>
+    <h1 class="text-2xl font-bold tracking-tight">{{ e.brand }} {{ e.model }}{% if e.archived %} <span class="badge st-none align-middle">{% translate "archived" %}</span>{% endif %}</h1>
+  </div>
+  <a href="{% url 'ticket_new' %}?equipment={{ e.pk }}" class="btn btn-outline btn-sm">＋ {% translate "New ticket" %}</a>
+  <a href="{% url 'equipment_edit' e.pk %}" class="btn btn-outline btn-sm">✎ {% translate "Edit" %}</a>
+  <form method="post" action="{% url 'equipment_archive' e.pk %}">{% csrf_token %}
+    <button class="btn btn-ghost btn-sm">{% if e.archived %}{% translate "Restore" %}{% else %}{% translate "Archive" %}{% endif %}</button></form>
+</div>
+
+<div class="mt-6 grid gap-4 lg:grid-cols-3">
+  <section class="card p-5">
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+      <dt class="text-muted">{% translate "Status" %}</dt><dd>{{ e.get_status_display }}</dd>
+      <dt class="text-muted">{% translate "N.º Património" %}</dt><dd class="font-mono">{{ e.asset_code|default:"—" }}</dd>
+      <dt class="text-muted">{% translate "Serial number" %}</dt><dd class="font-mono">{{ e.serial|default:"—" }}</dd>
+      {% if e.has_os %}<dt class="text-muted">{% translate "Operating system" %}</dt><dd>{{ e.operating_system|default:"—" }}</dd>{% endif %}
+      <dt class="text-muted">{% translate "Location" %}</dt><dd>{{ e.location|default:"—" }}</dd>
+      <dt class="text-muted">{% translate "Used by" %}</dt><dd>{% if e.assigned_to %}<a class="link" href="{{ e.assigned_to.get_absolute_url }}">{{ e.assigned_to }}</a>{% else %}—{% endif %}</dd>
+    </dl>
+    <h2 class="section-title mt-5">{% translate "Links" %}</h2>
+    <ul class="mt-2 space-y-1 text-sm">
+      {% for l in e.links.all %}<li><a class="link" href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.label }} ↗</a></li>
+      {% empty %}<li class="text-muted">—</li>{% endfor %}
+    </ul>
+    {% if e.notes %}<h2 class="section-title mt-5">{% translate "Notes" %}</h2><div class="prose-md mt-2 text-sm">{{ e.notes|md }}</div>{% endif %}
+  </section>
+
+  <section class="card lg:col-span-2">
+    <header class="card-head"><h2 class="font-semibold">{% translate "Ticket history" %}</h2></header>
+    <ul class="divide-y divide-border text-sm">
+      {% for t in tickets %}
+      <li><a href="{{ t.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-soft">
+        <span class="whitespace-nowrap font-mono text-xs text-muted">{{ t.code }}</span>
+        <span class="flex-1 truncate">{{ t.title }}</span>
+        <span class="hidden text-xs text-muted sm:inline">{{ t.opened_at|date:"d M Y" }}</span>
+        {% include "tickets/_badge.html" %}
+      </a></li>
+      {% empty %}<li class="px-4 py-6 text-center text-muted">{% translate "No tickets yet." %}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

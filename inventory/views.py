@@ -1,0 +1,84 @@
+import json
+
+from django.contrib import messages
+from django.db import transaction
+from django.db.models import Case, IntegerField, Q, Value, When
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from tickets.models import refresh_open_tickets
+
+from .forms import EquipmentForm, LinkFormSet
+from .models import KINDS, Equipment
+
+
+def _search(qs, q):
+    if not q:
+        return qs
+    return qs.filter(
+        Q(asset_code__icontains=q) | Q(serial__icontains=q) | Q(brand__icontains=q) | Q(model__icontains=q)
+        | Q(location__icontains=q) | Q(assigned_to__name__icontains=q)
+    )
+
+
+def equipment_list(request):
+    q = request.GET.get("q", "").strip()
+    kind = request.GET.get("kind", "")
+    status = request.GET.get("status", "")
+    archived = request.GET.get("archived") == "1"
+    qs = _search(Equipment.objects.filter(archived=archived).select_related("assigned_to"), q)
+    if kind:
+        qs = qs.filter(kind=kind)
+    if status:
+        qs = qs.filter(status=status)
+    context = {"items": qs, "q": q, "kind": kind, "status": status, "archived": archived,
+               "kinds": KINDS, "statuses": Equipment.STATUSES}
+    template = "inventory/_rows.html" if request.headers.get("HX-Request") else "inventory/list.html"
+    return render(request, template, context)
+
+
+def equipment_detail(request, pk):
+    e = get_object_or_404(Equipment.objects.select_related("assigned_to"), pk=pk)
+    return render(request, "inventory/detail.html", {"e": e, "tickets": e.tickets.all()[:50]})
+
+
+def equipment_edit(request, pk=None):
+    e = get_object_or_404(Equipment, pk=pk) if pk else Equipment()
+    form = EquipmentForm(request.POST or None, instance=e)
+    links = LinkFormSet(request.POST or None, instance=e, prefix="links")
+    if request.method == "POST" and form.is_valid() and links.is_valid():
+        with transaction.atomic():
+            e = form.save()
+            links.instance = e
+            links.save()
+            refresh_open_tickets(equipment=e)
+        messages.success(request, _("Equipment saved."))
+        return redirect(e)
+    return render(request, "inventory/form.html", {"form": form, "links": links, "e": e})
+
+
+@require_POST
+def equipment_archive(request, pk):
+    e = get_object_or_404(Equipment, pk=pk)
+    e.archived = not e.archived
+    e.save(update_fields=["archived"])
+    messages.success(request, _("Equipment archived.") if e.archived else _("Equipment restored."))
+    return redirect(e)
+
+
+def equipment_picker(request):
+    """Results for the ticket form's equipment picker. The requester's own devices come first."""
+    q = request.GET.get("q", "").strip()
+    requester = request.GET.get("requester") or None
+    qs = Equipment.objects.filter(archived=False).select_related("assigned_to")
+    if q:
+        qs = _search(qs, q)
+    elif requester:
+        qs = qs.filter(assigned_to_id=requester)
+    else:
+        qs = qs.none()
+    if requester:
+        qs = qs.annotate(mine=Case(When(assigned_to_id=requester, then=Value(0)), default=Value(1), output_field=IntegerField())).order_by("mine", "brand")
+    items = [(e, json.dumps(e.form_data())) for e in qs[:8]]
+    return render(request, "inventory/_picker.html", {"items": items, "q": q})
