@@ -444,6 +444,50 @@
     ta.focus();
   });
 
+  /* ---------------------------------------------------------- checklists in saved text */
+  // Where the text can still change (data-tasks="kind:id"), the boxes of "- [ ]" items tick and untick it.
+  function setupTasks(scope) {
+    $$("[data-tasks]", scope).forEach((area) => {
+      $$(".task-box[data-task]", area).forEach((b) => {
+        if (b.getAttribute("role")) return;
+        const item = b.closest("li").cloneNode(true);
+        $$(".sr-only, ul, ol", item).forEach((el) => el.remove());
+        b.setAttribute("role", "checkbox");
+        b.setAttribute("aria-checked", b.classList.contains("task-done"));
+        b.setAttribute("aria-label", item.textContent.trim());
+        b.tabIndex = 0;
+      });
+    });
+  }
+  async function toggleTask(b) {
+    const area = b.closest("[data-tasks]");
+    if (!area || b.dataset.busy) return;
+    const done = !b.classList.contains("task-done");
+    const show = (on) => { b.classList.toggle("task-done", on); b.setAttribute("aria-checked", on); };
+    b.dataset.busy = "1";
+    show(done);
+    try {
+      const res = await post("/files/task/", { target: area.dataset.tasks, index: b.dataset.task, done: done ? "1" : "0" });
+      if (!res.ok) {
+        show(!done);
+        const data = await res.json().catch(() => ({}));
+        if (await window.noesisConfirm(data.error || res.statusText, PT ? "Recarregar" : "Reload")) location.reload();
+      }
+    } catch (err) {
+      show(!done);
+    } finally {
+      delete b.dataset.busy;
+    }
+  }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-tasks] .task-box[role=checkbox]");
+    if (b) { ev.preventDefault(); toggleTask(b); }
+  });
+  document.addEventListener("keydown", (ev) => {
+    const b = ev.target.closest && ev.target.closest("[data-tasks] .task-box[role=checkbox]");
+    if (b && (ev.key === " " || ev.key === "Enter")) { ev.preventDefault(); toggleTask(b); }
+  });
+
   /* ---------------------------------------------------------- reminder times */
   // "Tomorrow 08:00" and the other quick choices fill in the date and time field.
   document.addEventListener("click", (ev) => {
@@ -505,6 +549,7 @@
   /* ---------------------------------------------------------- boot */
   function boot(scope) {
     $$("[data-md-editor]", scope).forEach(setupEditor);
+    setupTasks(scope);
     applyShowIf();
   }
   document.addEventListener("DOMContentLoaded", () => {

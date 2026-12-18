@@ -75,7 +75,7 @@
       <h2 class="ficha-head"><span class="ficha-num">4</span>{% translate "Reason for the request" %}</h2>
       <div class="ficha-body">
       <p class="text-sm"><span class="badge">{% if t.category == "other" and t.category_other %}{{ t.category_other }}{% else %}{{ t.get_category_display }}{% endif %}</span></p>
-      <div class="prose-md mt-3 text-sm">{{ t.description|md|default:"—" }}</div>
+      <div class="prose-md mt-3 text-sm"{% if not t.is_closed %} data-tasks="description:{{ t.number }}"{% endif %}>{{ t.description|md|default:"—" }}</div>
       </div>
     </section>
 

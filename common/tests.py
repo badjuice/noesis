@@ -67,8 +67,8 @@ class MarkdownTests(TestCase):
 
     def test_checklists(self):
         html = render("- [ ] call supplier\n- [x] order toner\n- plain")
-        self.assertIn('<li class="task"><span class="task-box"><span class="sr-only">', html)
-        self.assertIn('<span class="task-box task-done">', html)
+        self.assertIn('<li class="task"><span class="task-box" data-task="0"><span class="sr-only">', html)
+        self.assertIn('<span class="task-box task-done" data-task="1">', html)
         self.assertIn("<li>plain</li>", html)
         # Classes typed by people are not kept.
         self.assertNotIn("evil", render('<span class="evil">x</span>'))
@@ -78,3 +78,64 @@ class MarkdownTests(TestCase):
         self.assertNotIn("<script", html)
         self.assertNotIn("javascript:", html)
         self.assertNotIn("onerror", html)
+
+
+class ChecklistToggleTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("tech", password="x-pass-12345")
+        self.client.force_login(self.user)
+
+    def toggle(self, target, index, done):
+        return self.client.post("/files/task/", {"target": target, "index": index, "done": "1" if done else "0"})
+
+    def test_set_task_counts_like_the_page(self):
+        from .markdown import set_task
+
+        text = "- [ ] one\n```\n- [ ] in code\n```\n> - [x] quoted\n1. [ ] numbered\n- [ ]\n- [ ]   spaced"
+        html = render(text)
+        # The numbered line joins the quoted item above it: no box, and the boxes keep their own line numbers.
+        self.assertEqual([int(n) for n in __import__("re").findall(r'data-task="([0-9]+)"', html)], [0, 1, 3])
+        self.assertNotIn("\ue000", html)
+        self.assertIn("1. [x] numbered", set_task(text, 2, True))
+        self.assertIn("> - [ ] quoted", set_task(text, 1, False))
+        self.assertIn("- [x]   spaced", set_task(text, 3, True))
+        self.assertIn("```\n- [ ] in code", set_task(text, 0, True))
+        self.assertIsNone(set_task(text, 4, True))
+        self.assertEqual(set_task("a\r\n- [ ] b\r\n", 0, True), "a\r\n- [x] b\r\n")
+
+    def test_open_ticket_log_and_description(self):
+        from tickets.models import Ticket, WorkLogEntry
+
+        t = Ticket.objects.create(number=1, title="x", req_name="y", description="- [ ] a\n- [ ] b")
+        e = WorkLogEntry.objects.create(ticket=t, text="- [x] done")
+        self.assertEqual(self.toggle("description:1", 1, True).status_code, 200)
+        self.assertEqual(self.toggle(f"log:{e.pk}", 0, False).status_code, 200)
+        t.refresh_from_db(), e.refresh_from_db()
+        self.assertEqual((t.description, e.text, e.history), ("- [ ] a\n- [x] b", "- [ ] done", []))
+        self.assertEqual(self.toggle("description:1", 5, True).status_code, 409)
+        self.assertContains(self.client.get(t.get_absolute_url()), 'data-tasks="description:1"')
+
+    def test_closed_ticket_stays_as_it_is(self):
+        from django.utils import timezone
+
+        from tickets.models import Ticket
+
+        t = Ticket.objects.create(number=2, title="x", req_name="y", description="- [ ] a", status="solved", closed_at=timezone.now())
+        self.assertEqual(self.toggle("description:2", 0, True).status_code, 403)
+        t.refresh_from_db()
+        self.assertEqual(t.description, "- [ ] a")
+        self.assertNotContains(self.client.get(t.get_absolute_url()), "data-tasks=")
+
+    def test_article_history_and_private_reminders(self):
+        from django.utils import timezone
+
+        from knowledge.models import Article
+        from reminders.models import Reminder
+
+        a = Article.objects.create(title="x", body="- [ ] step")
+        self.toggle(f"article:{a.pk}", 0, True)
+        a.refresh_from_db()
+        self.assertEqual((a.body, a.revisions.first().body, a.updated_by), ("- [x] step", "- [x] step", self.user))
+        theirs = Reminder.objects.create(owner=User.objects.create_user("other"), text="- [ ] x", due_at=timezone.now())
+        self.assertEqual(self.toggle(f"reminder:{theirs.pk}", 0, True).status_code, 404)
+        self.assertEqual(self.toggle("nothing:1", 0, True).status_code, 400)

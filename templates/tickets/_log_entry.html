@@ -10,6 +10,6 @@
       <button type="button" class="btn btn-ghost btn-sm -my-1 ml-auto" hx-get="{% url 'ticket_edit_log' t.number e.pk %}" hx-target="#log-{{ e.pk }}" hx-swap="outerHTML">{% translate "Edit" %}</button>
       {% endif %}
     </div>
-    <div class="prose-md text-sm">{{ e.text|md }}</div>
+    <div class="prose-md text-sm"{% if not e.is_event and not t.is_closed %} data-tasks="log:{{ e.pk }}"{% endif %}>{{ e.text|md }}</div>
   </div>
 </li>

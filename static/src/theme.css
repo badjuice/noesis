@@ -125,3 +125,7 @@ html.dark .st-replacement   { --st: #fb8a4c; }
 .prose-md .task-done { background: var(--primary); border-color: var(--primary); }
 .prose-md .task-done::after { content: ""; position: absolute; left: 0.27rem; top: 0.07rem; width: 0.28rem; height: 0.55rem; border: solid var(--primary-foreground); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .prose-md li.task:has(> .task-done), .prose-md li.task:has(> p > .task-done) { color: var(--muted-foreground); }
+/* A box that can be ticked (saved text that can still change). */
+.prose-md .task-box[role=checkbox] { cursor: pointer; }
+.prose-md .task-box[role=checkbox]::before { content: ""; position: absolute; inset: -0.35rem; }  /* a bigger target */
+.prose-md .task-box[role=checkbox]:not(.task-done):hover { border-color: var(--link); }

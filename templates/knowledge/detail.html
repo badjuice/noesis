@@ -17,7 +17,7 @@
 
 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
   <article class="card min-w-0 self-start px-6 py-5">
-    <div class="prose-md prose-article">{{ a.body|md }}</div>
+    <div class="prose-md prose-article" data-tasks="article:{{ a.pk }}">{{ a.body|md }}</div>
   </article>
 
   <aside class="space-y-4 text-sm">

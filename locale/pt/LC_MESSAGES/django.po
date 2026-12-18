@@ -362,7 +362,7 @@ msgstr "E-mail"
 msgid "e-mail"
 msgstr "e-mail"
 
-#: templates/contacts/form.html
+#: templates/contacts/detail.html
 msgid "E-mails"
 msgstr "E-mails"
 
@@ -806,11 +806,11 @@ msgstr "Novo"
 msgid "New article"
 msgstr "Novo artigo"
 
-#: templates/contacts/form.html
+#: templates/contacts/list.html
 msgid "New contact"
 msgstr "Novo contacto"
 
-#: templates/inventory/form.html
+#: templates/inventory/list.html
 msgid "New equipment"
 msgstr "Novo equipamento"
 
@@ -1462,6 +1462,10 @@ msgstr "O problema, o que o causa e os passos que o resolvem."
 msgid "The result could not be changed."
 msgstr "Não foi possível alterar o resultado."
 
+#: common/views.py
+msgid "The text changed. Reload the page."
+msgstr "O texto mudou entretanto. Recarregue a página."
+
 #: knowledge/views.py
 msgid "The version of %(date)s is back."
 msgstr "A versão de %(date)s foi reposta."
@@ -1486,7 +1490,7 @@ msgstr "É a ficha assinada"
 msgid "This ticket is closed and can't be edited. Create a related ticket instead."
 msgstr "Este ticket está fechado e não pode ser editado. Crie um ticket relacionado."
 
-#: tickets/views.py
+#: common/views.py
 msgid "This ticket is closed."
 msgstr "Este ticket está fechado."
 
