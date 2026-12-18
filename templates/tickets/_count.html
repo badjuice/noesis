@@ -1,0 +1,2 @@
+{% load i18n %}<span class="tabular-nums">{% if count == 1 %}{% translate "1 ticket" %}{% else %}{% blocktranslate %}{{ count }} tickets{% endblocktranslate %}{% endif %}</span>
+{% if filtered %}<a class="link" href="{% url 'ticket_list' %}">{% translate "Clear filters" %}</a>{% endif %}

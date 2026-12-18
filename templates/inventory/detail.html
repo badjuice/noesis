@@ -33,7 +33,7 @@
   </section>
 
   <section class="card lg:col-span-2">
-    <header class="card-head"><h2 class="font-semibold">{% translate "Ticket history" %}</h2></header>
+    <header class="card-head"><h2 class="font-semibold">{% translate "Ticket history" %}</h2>{% if tickets and e.asset_code or tickets and e.serial %}<a class="link text-sm" href="{% url 'ticket_list' %}?equipment={{ e.asset_code|default:e.serial|urlencode }}">{% translate "Filter the ticket list" %}</a>{% endif %}</header>
     <ul class="divide-y divide-border text-sm">
       {% for t in tickets %}
       <li><a href="{{ t.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-muted">

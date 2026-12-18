@@ -15,7 +15,8 @@ def make_ticket(number, **kw):
     kw.setdefault("title", f"Ticket {number}")
     kw.setdefault("req_name", "Someone")
     kw.setdefault("category", "fault")
-    return Ticket.objects.create(number=number, opened_at=timezone.now(), **kw)
+    kw.setdefault("opened_at", timezone.now())
+    return Ticket.objects.create(number=number, **kw)
 
 
 def form_data(**kw):
@@ -350,6 +351,43 @@ class ListTests(Base):
         self.assertEqual(self.numbers(q="T-0003"), [3])
         self.assertEqual(self.numbers(q="#2"), [2])
         self.assertEqual(self.numbers(q="cms-0203"), [3])
+
+    def test_requester_equipment_technician_and_dates(self):
+        from datetime import datetime, timedelta
+        marta = Collaborator.objects.create(name="Marta Silva")
+        pc = Equipment.objects.create(kind="desktop", model="OptiPlex 7010", asset_code="CMS-0087")
+        make_ticket(5, req_name="Marta Silva", requester=marta, equipment=pc, eq_asset_code="CMS-0087",
+                    opened_at=timezone.make_aware(datetime(2026, 3, 2, 23, 30)))
+        make_ticket(6, req_name="Rui", eq_model="OptiPlex 7010", opened_at=timezone.now() - timedelta(days=400))
+        self.assertEqual(self.numbers(requester="marta"), [5])
+        self.assertEqual(self.numbers(requester="  Marta   Silva "), [5])
+        self.assertEqual(self.numbers(equipment="cms-0087"), [5])
+        self.assertEqual(self.numbers(equipment="CMS-0203"), [3])
+        self.assertEqual(self.numbers(equipment="optiplex"), [5, 6])
+        self.assertEqual(self.numbers(tech=self.user.pk), [1, 4])
+        self.assertEqual(self.numbers(tech="none"), [3, 5, 6])
+        # Both ends are included, and the day is the local one.
+        self.assertEqual(self.numbers(**{"from": "2026-03-02", "to": "2026-03-02"}), [5])
+        self.assertEqual(self.numbers(**{"from": "2026-03-03", "to": "2026-03-03"}), [])  # 00:30 UTC
+        self.assertEqual(self.numbers(**{"from": "2026-03-02", "to": "2026-03-01"}), [5])  # swapped
+        self.assertEqual(self.numbers(**{"from": "not a date"}), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(self.numbers(f="mine", equipment="optiplex"), [])
+
+    def test_count_and_clear_link(self):
+        page = self.client.get(reverse("ticket_list")).content.decode()
+        self.assertIn("4 tickets", page)
+        self.assertNotIn("Clear filters", page)
+        part = self.client.get(reverse("ticket_list"), {"f": "open", "requester": "x"}, HTTP_HX_REQUEST="true")
+        html = part.content.decode()
+        self.assertIn("0 tickets", html)
+        self.assertIn("Clear filters", html)
+        self.assertIn('id="more-count" hx-swap-oob="innerHTML">· 1', html)
+
+    def test_technician_filter_only_for_teams(self):
+        page = lambda: self.client.get(reverse("ticket_list")).content.decode()  # noqa: E731
+        self.assertIn('name="tech"', page())
+        User.objects.filter(username="other").update(is_active=False)
+        self.assertNotIn('name="tech"', page())
 
     def test_sidebar_marks_only_current_section(self):
         r = self.client.get(reverse("ticket_list"))

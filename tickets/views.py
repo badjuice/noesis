@@ -3,24 +3,27 @@ import re
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone, translation
+from django.utils.dateparse import parse_date
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from common.markdown import attachment_ids
 from common.models import Attachment
-from common.suggest import suggestions
+from common.suggest import suggestions, unique_values
 from contacts.models import Collaborator
-from inventory.models import Equipment
+from inventory.models import Equipment, normalize_code
 
 from .forms import LogEntryForm, ObservationsForm, TicketForm
 from .models import FINAL_STATUSES, OPEN_STATUSES, STATUSES, Ticket, TicketLink, WorkLogEntry
 
 STATUS_LABELS = dict(STATUSES)
+User = get_user_model()
 
 
 def _filters():
@@ -75,10 +78,26 @@ def dashboard(request):
 
 # ---------------------------------------------------------------- list
 
+def _day(value):
+    """A date from the filter bar, or None when it is empty or not a real date."""
+    try:
+        return parse_date(value or "")
+    except ValueError:
+        return None
+
+
 def ticket_list(request):
-    f = request.GET.get("f", "all")
-    result = request.GET.get("result", "")
-    q = request.GET.get("q", "").strip()
+    g = request.GET
+    f = g.get("f", "all")
+    result = g.get("result", "")
+    q = g.get("q", "").strip()
+    requester = " ".join(g.get("requester", "").split())
+    device = " ".join(g.get("equipment", "").split())
+    tech = g.get("tech", "")
+    since, until = _day(g.get("from")), _day(g.get("to"))
+    if since and until and since > until:
+        since, until = until, since
+
     qs = Ticket.objects.select_related("assignee").annotate(
         star_count=Count("starred_by", filter=Q(starred_by=request.user)))
     qs = {
@@ -99,10 +118,43 @@ def ticket_list(request):
         if num.isdigit():
             cond |= Q(number=int(num))
         qs = qs.filter(cond)
-    context = {"tickets": qs.distinct(), "filters": _filters(), "active": f, "q": q, "result": result,
-               "statuses": STATUSES}
-    template = "tickets/_rows.html" if request.headers.get("HX-Request") else "tickets/list.html"
-    return render(request, template, context)
+    if requester:
+        qs = qs.filter(Q(req_name__icontains=requester) | Q(requester__name__icontains=requester))
+    if device:
+        code = normalize_code(device)
+        qs = qs.filter(Q(eq_asset_code__icontains=code) | Q(eq_serial__icontains=code)
+                       | Q(equipment__asset_code__icontains=code) | Q(equipment__serial__icontains=code)
+                       | Q(eq_model__icontains=device) | Q(eq_brand__icontains=device)
+                       | Q(equipment__model__icontains=device) | Q(equipment__brand__icontains=device))
+    if tech == "none":
+        qs = qs.filter(assignee__isnull=True)
+    elif tech.isdigit():
+        qs = qs.filter(assignee_id=int(tech))
+    # Dates are the day the ticket was opened, in local time, both ends included.
+    if since:
+        qs = qs.filter(opened_at__date__gte=since)
+    if until:
+        qs = qs.filter(opened_at__date__lte=until)
+    tickets = qs.distinct()
+
+    more = {"requester": requester, "equipment": device, "tech": tech,
+            "from": since.isoformat() if since else "", "to": until.isoformat() if until else ""}
+    context = {
+        "tickets": tickets, "count": tickets.count(), "filters": _filters(), "active": f, "q": q, "result": result,
+        "statuses": STATUSES, "more": more, "more_on": sum(bool(v) for v in more.values()),
+        "filtered": f != "all" or bool(result or q) or any(more.values()),
+    }
+    if request.headers.get("HX-Request"):
+        return render(request, "tickets/_results.html", context)
+    techs = User.objects.filter(is_active=True).order_by("display_name", "first_name", "username")
+    context.update(
+        techs=techs if techs.count() > 1 or tech else [],
+        known_requesters=unique_values(Collaborator.objects.filter(archived=False).values_list("name", flat=True),
+                                   Ticket.objects.order_by().values_list("req_name", flat=True).distinct()),
+        known_devices=Equipment.objects.filter(archived=False).exclude(asset_code="").order_by("asset_code")
+        .values_list("asset_code", "brand", "model"),
+    )
+    return render(request, "tickets/list.html", context)
 
 
 # ---------------------------------------------------------------- create / edit
