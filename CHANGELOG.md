@@ -8,6 +8,9 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ### Added
 - Checklist boxes in saved text can be ticked and unticked with a click (or Space), which changes the `- [ ]` / `- [x]` in the text: open tickets' description and work log, articles (kept in their history), your reminders, and contact and device notes. Closed tickets stay as they are.
 
+### Fixed
+- On the ticket list and the knowledge base, every sidebar item showed the reminders badge with the number of results.
+
 ## 0.2.0 — 2026-12-18
 
 Completes the v0.2 "Knowledge" step of the roadmap.
