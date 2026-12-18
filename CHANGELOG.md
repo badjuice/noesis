@@ -3,7 +3,7 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
-## Unreleased
+## 0.1.5 — 2026-12-18
 
 ### Added
 - `DESIGN.md`: the design language (colors, type, spacing, components, and what to avoid). New screens follow it.
