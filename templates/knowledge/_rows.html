@@ -1,0 +1,18 @@
+{% load i18n noesis %}{% for a in articles %}
+<li><a href="{{ a.get_absolute_url }}" class="block px-4 py-3 hover:bg-muted">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <span class="font-medium">{{ a.title }}</span>
+    <span class="ml-auto text-xs text-muted-foreground">{% blocktranslate with date=a.updated_at|date:"d M Y" %}Updated {{ date }}{% endblocktranslate %}</span>
+  </div>
+  <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">{{ a.body|md|striptags|truncatechars:240 }}</p>
+  {% if a.tags.all or a.category or a.model_list %}
+  <div class="mt-2 flex flex-wrap gap-1.5">
+    {% if a.category %}<span class="badge">{{ a.get_category_display }}</span>{% endif %}
+    {% for m in a.model_list %}<span class="badge">{% icon "monitor" "h-3 w-3" %}{{ m }}</span>{% endfor %}
+    {% for t in a.tags.all %}<span class="badge text-muted-foreground">{% icon "tag" "h-3 w-3" %}{{ t.name }}</span>{% endfor %}
+  </div>
+  {% endif %}
+</a></li>
+{% empty %}
+<li class="px-4 py-10 text-center text-sm text-muted-foreground">{% translate "No articles match." %}</li>
+{% endfor %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'article_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Knowledge base" %}</span></a>
+
+<div class="mt-2 flex flex-wrap items-start gap-3">
+  <h1 class="page-title min-w-0 flex-1">{{ a.title }}</h1>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="{% url 'article_history' a.pk %}" class="btn btn-ghost btn-sm">{% icon "refresh" %} {% translate "History" %}{% if revisions > 1 %} <span class="tabular-nums text-muted-foreground">{{ revisions }}</span>{% endif %}</a>
+    <a href="{% url 'article_edit' a.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>
+  </div>
+</div>
+<p class="mt-1 text-sm text-muted-foreground">
+  {% blocktranslate with who=a.created_by.name|default:"—" date=a.created_at|date:"d M Y" %}Written by {{ who }}, {{ date }}{% endblocktranslate %}{% if revisions > 1 %} · {% blocktranslate with who=a.updated_by.name|default:"—" date=a.updated_at|date:"d M Y, H:i" %}last edited by {{ who }}, {{ date }}{% endblocktranslate %}{% endif %}
+</p>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+  <article class="card min-w-0 self-start px-6 py-5">
+    <div class="prose-md prose-article">{{ a.body|md }}</div>
+  </article>
+
+  <aside class="space-y-4 text-sm">
+    {% if a.category or a.model_list or a.tags.all %}
+    <section class="card p-4 space-y-3">
+      {% if a.category %}<div><h2 class="text-xs text-muted-foreground">{% translate "Type of request" %}</h2><p class="mt-0.5 font-medium">{{ a.get_category_display }}</p></div>{% endif %}
+      {% if a.model_list %}<div><h2 class="text-xs text-muted-foreground">{% translate "Equipment models" %}</h2>
+        <div class="mt-1 flex flex-wrap gap-1.5">{% for m in a.model_list %}<a class="badge hover:bg-muted" href="{% url 'ticket_list' %}?equipment={{ m|urlencode }}" title="{% translate 'Tickets for this model' %}">{% icon "monitor" "h-3 w-3" %}{{ m }}</a>{% endfor %}</div></div>{% endif %}
+      {% if a.tags.all %}<div><h2 class="text-xs text-muted-foreground">{% translate "Tags" %}</h2>
+        <div class="mt-1 flex flex-wrap gap-1.5">{% for t in a.tags.all %}<a class="badge hover:bg-muted" href="{% url 'article_list' %}?tag={{ t.name|urlencode }}">{% icon "tag" "h-3 w-3" %}{{ t.name }}</a>{% endfor %}</div></div>{% endif %}
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <header class="card-head"><h2 class="font-semibold">{% translate "Tickets" %}</h2></header>
+      <ul class="divide-y divide-border">
+        {% for t in tickets %}
+        <li><a href="{{ t.get_absolute_url }}" class="block px-4 py-2.5 hover:bg-muted">
+          <span class="flex gap-2"><span class="tabular-nums text-muted-foreground">{{ t.code }}</span><span class="min-w-0 flex-1 truncate">{{ t.title }}</span></span>
+          <span class="mt-1 block text-xs">{% include "tickets/_badge.html" %}</span></a></li>
+        {% empty %}<li class="px-4 py-3 text-muted-foreground">{% translate "Not linked to a ticket yet. Link it from a ticket page." %}</li>{% endfor %}
+      </ul>
+    </section>
+
+    {% if a.source_list %}
+    <section class="card">
+      <header class="card-head"><h2 class="font-semibold">{% translate "Sources" %}</h2></header>
+      <ul class="space-y-2 px-4 py-3">
+        {% for s in a.source_list %}
+        <li>{% if s.url %}<a class="link wrap-anywhere" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.label }} {% icon "external" "inline h-3 w-3 align-[-1px]" %}</a>{% else %}{{ s.label }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

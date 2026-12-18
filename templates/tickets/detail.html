@@ -19,6 +19,7 @@
     <a href="{% url 'ticket_print' t.number %}" target="_blank" class="btn btn-outline btn-sm">{% icon "printer" %} {% translate "Print form" %}</a>
     {% if not t.is_closed %}<a href="{% url 'ticket_edit' t.number %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>{% endif %}
     <a href="{% url 'ticket_new' %}?from={{ t.number }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New related ticket" %}</a>
+    <a href="{% url 'article_new' %}?ticket={{ t.number }}" class="btn btn-outline btn-sm" title="{% translate 'Start a knowledge base article from this ticket' %}">{% icon "file-text" %} {% translate "Turn into article" %}</a>
   </div>
 </div>
 
@@ -155,6 +156,35 @@
         <input name="other" class="input max-w-[9rem]" placeholder="T-0001" required aria-label="{% translate 'Ticket code' %}">
         <button class="btn btn-outline">{% icon "link" %}{% translate "Link" %}</button>
       </form>
+    </section>
+
+    <section class="card p-5" id="articles">
+      <h2 class="section-title">{% translate "Knowledge base" %}</h2>
+      <ul class="mt-3 space-y-1 text-sm">
+        {% for a in articles %}
+        <li class="flex items-center gap-2">{% icon "book" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ a.get_absolute_url }}">{{ a.title }}</a>
+          <form method="post" action="{% url 'ticket_unlink_article' t.number a.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Unlink article' %}" aria-label="{% translate 'Unlink article' %}">{% icon "x" %}</button></form></li>
+        {% empty %}
+        <li class="text-muted-foreground">{% translate "No linked articles." %}</li>
+        {% endfor %}
+      </ul>
+      {% if suggested %}
+      <h3 class="mt-4 text-xs text-muted-foreground">{% translate "Might help: same model or type of request" %}</h3>
+      <ul class="mt-1.5 space-y-1 text-sm">
+        {% for a in suggested %}
+        <li class="flex items-center gap-2">{% icon "sparkles" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ a.get_absolute_url }}">{{ a.title }}</a>
+          <form method="post" action="{% url 'ticket_link_article' t.number %}" class="ml-auto">{% csrf_token %}<input type="hidden" name="article" value="{{ a.pk }}"><button class="btn btn-ghost btn-sm">{% icon "link" "h-3.5 w-3.5" %}{% translate "Link" %}</button></form></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if other_articles %}
+      <form method="post" action="{% url 'ticket_link_article' t.number %}" class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        {% csrf_token %}
+        <input name="article" list="kb-articles" class="input max-w-xs" placeholder="{% translate 'Article title' %}" required autocomplete="off" aria-label="{% translate 'Article title' %}">
+        <datalist id="kb-articles">{% for a in other_articles %}<option value="{{ a.pk }} · {{ a.title }}"></option>{% endfor %}</datalist>
+        <button class="btn btn-outline">{% icon "link" %}{% translate "Link" %}</button>
+      </form>
+      {% endif %}
     </section>
   </div>
 

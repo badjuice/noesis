@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{% if a.pk %}{% translate "Edit article" %}{% else %}{% translate "New article" %}{% endif %}{% endblock %}
+{% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
+{% block content %}
+{% if a.pk %}{% url 'article_detail' a.pk as back %}{% elif source %}{% url 'ticket_detail' source.number as back %}{% else %}{% url 'article_list' as back %}{% endif %}
+<a href="{{ back }}" class="back-link">{% icon "arrow-left" %}<span>{% if a.pk %}{{ a.title }}{% elif source %}{{ source.code }}{% else %}{% translate "Knowledge base" %}{% endif %}</span></a>
+<h1 class="mt-2 page-title">{% if a.pk %}{% translate "Edit article" %}{% else %}{% translate "New article" %}{% endif %}</h1>
+
+{% if source %}
+<div class="mt-4 flex gap-3 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
+  {% icon "sparkles" "mt-0.5 h-4 w-4 shrink-0 text-link" %}
+  <p>{% blocktranslate with code=source.code %}Started from <strong>{{ code }}</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to {{ code }}.{% endblocktranslate %}</p>
+</div>
+{% endif %}
+
+<form method="post" class="mt-6 space-y-4">
+  {% csrf_token %}
+  {% if source %}<input type="hidden" name="ticket" value="{{ source.number }}">{% endif %}
+  {% include "components/suggestions.html" %}
+  <section class="card grid gap-4 p-5 sm:grid-cols-2">
+    {% include "components/field.html" with f=form.title class="sm:col-span-2" %}
+    {% include "components/field.html" with f=form.category %}
+    {% include "components/field.html" with f=form.applies_to %}
+    <div class="field sm:col-span-2">
+      <label for="{{ form.tags_text.id_for_label }}">{{ form.tags_text.label }}</label>
+      {{ form.tags_text }}
+      <p class="mt-1 text-xs text-muted-foreground">{{ form.tags_text.help_text }}</p>
+      {% if known_tags %}
+      <div class="mt-2 flex flex-wrap items-center gap-1.5" data-tag-picks>
+        <span class="text-xs text-muted-foreground">{% translate "Used before:" %}</span>
+        {% for t in known_tags %}<button type="button" class="badge cursor-pointer hover:bg-muted" data-add-tag="{{ t.name }}">{% icon "plus" "h-3 w-3" %}{{ t.name }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      {{ form.tags_text.errors }}
+    </div>
+  </section>
+
+  <section class="card p-5">
+    {% md_editor form.body rows=18 placeholder=_("The problem, what causes it and the steps that solve it.") %}
+  </section>
+
+  <section class="card p-5">
+    {% include "components/field.html" with f=form.sources %}
+  </section>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button class="btn btn-primary">{% if a.pk %}{% translate "Save article" %}{% else %}{% translate "Create article" %}{% endif %}</button>
+    <a href="{{ back }}" class="btn btn-ghost">{% translate "Cancel" %}</a>
+  </div>
+</form>
+
+{% if a.pk %}
+<form method="post" action="{% url 'article_delete' a.pk %}" class="mt-10 border-t border-border pt-4">
+  {% csrf_token %}
+  <button class="btn btn-danger btn-sm" data-confirm="{% translate 'Delete this article and its history? Tickets stay as they are.' %}">{% icon "trash" "h-3.5 w-3.5" %}{% translate "Delete article" %}</button>
+</form>
+{% endif %}
+
+<script>
+  // "Used before" tags: add one to the list (once, ignoring case).
+  document.querySelectorAll("[data-add-tag]").forEach((b) => b.addEventListener("click", () => {
+    const input = document.getElementById("{{ form.tags_text.id_for_label }}");
+    const tags = input.value.split(",").map((t) => t.trim()).filter(Boolean);
+    if (!tags.some((t) => t.toLowerCase() === b.dataset.addTag.toLowerCase())) tags.push(b.dataset.addTag);
+    input.value = tags.join(", ");
+    b.disabled = true; b.classList.add("opacity-50");
+    input.focus();
+  }));
+</script>
+{% endblock %}

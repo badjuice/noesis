@@ -1,6 +1,6 @@
 # Noesis — help desk specification (draft)
 
-Spec version: 0.9.0 (2026-12-17). Name: **Noesis** (Greek for pure intellect or understanding; fits an app that remembers every intervention).
+Spec version: 0.10.0 (2026-12-18). Name: **Noesis** (Greek for pure intellect or understanding; fits an app that remembers every intervention).
 
 A self-hosted help desk for an IT/service desk team: support tickets with signed sign-off, an equipment inventory, a contacts list and a knowledge base. It starts as a one-person tool and grows into a small-team tool.
 
@@ -99,9 +99,11 @@ Notes:
 
 ### Knowledge base article
 - Title, body (Markdown), tags
-- **Sources**: optional list of `label + URL` (or free-text citation)
-- Linked tickets / equipment models
-- Created/updated by and at; edit history
+- **Sources**: optional list of `label + URL` (or free-text citation), one per line
+- Linked tickets / equipment models, and an optional type of request
+- Created/updated by and at; edit history (every saved version, which can be brought back)
+- **Turn into article:** any ticket, open or closed, can start an article. It brings the title, type of request, equipment model, the problem, the work log steps (numbered, without the lines the app writes) and the observations, and links the ticket. The technician removes what only applied to that ticket.
+- The ticket page lists linked articles and suggests up to three that **might help**: the same equipment model first, then the same type of request. Linking an article to a closed ticket is allowed: the link is kept on the article, so the archived record doesn't change.
 
 ### Supporting entities
 - **Attachment**: file on disk + metadata (owner record, filename, type, size, hash)
@@ -285,6 +287,7 @@ Answered (2026-12-16): stack is Django + HTMX; both color themes are kept and sw
 
 ## Changelog
 
+- **0.10.0 — 2026-12-18**: the knowledge base as built: sources one per line, an optional type of request, edit history with restore, "Turn into article" from any ticket, and suggested articles on the ticket page.
 - **0.9.0 — 2026-12-17**: written down what v0.1 does where the build settled details. Requesters typed by hand get a "Save to contacts" checkbox (ticked by default), mirroring "Track in inventory", instead of a "＋ New" pop-up. New "Needs signed form" filter. N.º Património and serial numbers are compared without regard to case or spaces. Printing uses the browser's print / save as PDF for now. The language defaults to the server setting, not the browser. Closed filter now names all three final results.
 
 - **0.8.1 — 2026-12-16**: "Track in inventory" is ticked by default.

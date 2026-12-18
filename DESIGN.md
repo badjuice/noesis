@@ -71,6 +71,8 @@ Text needs a contrast of at least 4.5:1 in both modes.
 | `.status` | A ticket's result, and nothing else (`tickets/_badge.html`) |
 | `.flash` | Message after an action |
 | `components/field.html` | Every form field: label above, help below, error in red with a red border |
+| `.prose-md` | Markdown written by people (work log, observations, notes) |
+| `.prose-md` + `.prose-article` | A knowledge base article: a little larger, with a shorter line for reading |
 
 Icons come from `components/icon.html`, 16px, in the color of the text. No emoji.
 
