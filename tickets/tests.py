@@ -376,11 +376,12 @@ class ListTests(Base):
     def test_count_and_clear_link(self):
         page = self.client.get(reverse("ticket_list")).content.decode()
         self.assertIn("4 tickets", page)
-        self.assertNotIn("Clear filters", page)
+        clear = '<a class="link" href="/tickets/">'
+        self.assertNotIn(clear, page)
         part = self.client.get(reverse("ticket_list"), {"f": "open", "requester": "x"}, HTTP_HX_REQUEST="true")
         html = part.content.decode()
         self.assertIn("0 tickets", html)
-        self.assertIn("Clear filters", html)
+        self.assertIn(clear, html)
         self.assertIn('id="more-count" hx-swap-oob="innerHTML">· 1', html)
 
     def test_technician_filter_only_for_teams(self):
