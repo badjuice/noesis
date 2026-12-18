@@ -17,6 +17,22 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.2.1",
+        "date": "2026-12-18",
+        "notes": [
+            ("added", "A pesquisa no topo encontra também artigos, contactos e equipamentos. Escrever T-0003 e premir Enter abre o ticket; a tecla / leva à pesquisa.",
+             "The search at the top also finds articles, contacts and equipment. Typing T-0003 and pressing Enter opens the ticket; the / key jumps to the search."),
+            ("added", "Na página do ticket, “Atribuir a mim” ou “Remover técnico”. Cada mudança fica no registo de trabalho.",
+             "On the ticket page, “Assign to me” or “Unassign”. Each change is noted in the work log."),
+            ("added", "As caixas das listas de verificação marcam-se com um clique e ficam guardadas no texto.",
+             "Checklist boxes can be ticked with a click, and stay ticked in the text."),
+            ("fixed", "No telemóvel, um nome longo já não alarga o painel para lá do ecrã.",
+             "On a phone, a long name no longer makes the dashboard wider than the screen."),
+            ("fixed", "A contagem na barra lateral aparece só em Lembretes.",
+             "The count in the sidebar shows only on Reminders."),
+        ],
+    },
+    {
         "version": "0.2.0",
         "date": "2026-12-18",
         "notes": [
