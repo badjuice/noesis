@@ -546,6 +546,60 @@
     }
   });
 
+  /* ---------------------------------------------------------- top-bar search */
+  // Results drop down as you type. Arrows pick one, Enter opens it (or the search page), Escape closes.
+  // "/" anywhere outside a field jumps to the search box.
+  (function setupSearch() {
+    const form = $("[data-search]");
+    if (!form) return;
+    const input = $("input[name=q]", form), pop = $("#search-pop", form);
+    let active = -1;
+    const hits = () => $$(".search-hit, .search-all", pop);
+    const pick = (i) => {
+      const list = hits();
+      active = list.length ? Math.max(-1, Math.min(i, list.length - 1)) : -1;
+      list.forEach((a, n) => a.setAttribute("aria-selected", n === active ? "true" : "false"));
+      if (active >= 0) {
+        input.setAttribute("aria-activedescendant", list[active].id);
+        list[active].scrollIntoView({ block: "nearest" });
+      } else input.removeAttribute("aria-activedescendant");
+    };
+    const show = (on) => {
+      pop.hidden = !on;
+      input.setAttribute("aria-expanded", on ? "true" : "false");
+      if (!on) pick(-1);
+    };
+    document.body.addEventListener("htmx:afterSwap", (ev) => {
+      if (ev.target !== pop) return;
+      hits().forEach((a, n) => { a.id = "search-hit-" + n; a.setAttribute("role", "option"); a.tabIndex = -1; });
+      show(input.value.trim() !== "" && pop.innerHTML.trim() !== "");
+      pick(-1);
+    });
+    input.addEventListener("input", () => { if (!input.value.trim()) { pop.innerHTML = ""; show(false); } });
+    input.addEventListener("focus", () => { if (input.value.trim() && pop.innerHTML.trim()) show(true); });
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        if (pop.hidden) return;
+        ev.preventDefault();
+        pick(active + (ev.key === "ArrowDown" ? 1 : -1));
+      } else if (ev.key === "Enter" && !pop.hidden && active >= 0) {
+        ev.preventDefault();
+        hits()[active].click();
+      } else if (ev.key === "Escape" && !pop.hidden) {
+        ev.preventDefault();
+        show(false);
+      }
+    });
+    document.addEventListener("click", (ev) => { if (!form.contains(ev.target)) show(false); });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.target.closest && ev.target.closest("input, textarea, select, [contenteditable=true]")) return;
+      ev.preventDefault();
+      input.focus();
+      input.select();
+    });
+  })();
+
   /* ---------------------------------------------------------- boot */
   function boot(scope) {
     $$("[data-md-editor]", scope).forEach(setupEditor);

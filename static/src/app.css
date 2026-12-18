@@ -49,7 +49,7 @@
 @layer components {
   .page-title { @apply text-2xl font-semibold tracking-tight; }
   .section-title { @apply text-sm font-semibold; }
-  .card { @apply rounded-lg border border-border bg-card; }
+  .card { @apply min-w-0 rounded-lg border border-border bg-card; }
   .card-head { @apply flex items-center justify-between gap-3 border-b border-border px-4 py-3; }
   .thead { @apply border-b border-border text-left text-xs text-muted-foreground; }
   .thead th { @apply font-medium; }
@@ -82,6 +82,16 @@
   .md-toolbar { @apply flex flex-wrap items-center border-b border-border px-1.5 py-1; }
   .md-tool { @apply grid h-7 w-6 cursor-pointer place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-expanded:bg-muted aria-expanded:text-foreground; }
   .md-sep { @apply mx-1 h-4 w-px bg-border; }
+  /* Top-bar search: results dropdown and the search page */
+  .search-pop { @apply absolute left-0 right-0 top-11 z-40 max-h-[min(32rem,calc(100vh-5rem))] overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg; }
+  .search-group + .search-group { @apply border-t border-border; }
+  .search-head { @apply flex items-center gap-2 px-3 pb-1 pt-2.5 text-xs font-medium text-muted-foreground; }
+  .search-head a { @apply text-primary hover:underline; }
+  .search-hit { @apply flex items-center gap-3 px-3 py-2 text-sm outline-none hover:bg-muted focus-visible:bg-muted; }
+  .search-pop .search-hit[aria-selected="true"] { @apply bg-muted; }
+  .search-code { @apply w-[4.75rem] shrink-0 whitespace-nowrap tabular-nums text-muted-foreground; }
+  .search-all { @apply flex items-center justify-between border-t border-border px-3 py-2 text-sm text-primary hover:bg-muted; }
+  .search-all kbd { @apply rounded border border-border px-1 text-xs text-muted-foreground; }
   .md-pop { @apply absolute left-1.5 top-10 z-30 w-[min(20rem,calc(100%-0.75rem))] rounded-md border border-border bg-card p-2 shadow-lg; }
   .flash { @apply flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium; }
 

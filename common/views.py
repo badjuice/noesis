@@ -1,8 +1,11 @@
+import re
 from pathlib import Path
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -110,3 +113,47 @@ def toggle_task(request):
         if after:
             after()
     return JsonResponse({"done": done})
+
+
+TICKET_CODE = re.compile(r"^(?:T-|#)0*([0-9]+)$", re.I)
+
+
+def search(request):
+    """One search for tickets, articles, contacts and devices: a dropdown under the top bar, or a page."""
+    from contacts.models import Collaborator
+    from contacts.views import search_contacts
+    from inventory.models import Equipment
+    from inventory.views import search_equipment
+    from knowledge.models import Article
+    from knowledge.views import search_articles
+    from tickets.models import Ticket
+
+    q = request.GET.get("q", "").strip()
+    quick = bool(request.headers.get("HX-Request"))
+    if q and not quick:
+        m = TICKET_CODE.match(q)
+        ticket = m and Ticket.objects.filter(number=int(m.group(1))).first()
+        if ticket:
+            return redirect(ticket)
+    groups = []
+    if q:
+        per_group = 4 if quick else 8
+        sources = [
+            ("tickets", _("Help desk"), "ticket", "ticket_list",
+             Ticket.objects.search(q).select_related("assignee").order_by("-opened_at")),
+            ("articles", _("Knowledge base"), "book", "article_list",
+             search_articles(Article.objects.all(), q).order_by("-updated_at")),
+            ("contacts", _("Contacts"), "users", "contact_list",
+             search_contacts(Collaborator.objects.filter(archived=False), q).order_by("name")),
+            ("devices", _("Inventory"), "box", "equipment_list",
+             search_equipment(Equipment.objects.filter(archived=False).select_related("assigned_to"), q)
+             .order_by("asset_code")),
+        ]
+        for key, label, icon, list_name, qs in sources:
+            total = qs.count()
+            if total:
+                groups.append({"key": key, "label": label, "icon": icon, "total": total,
+                               "items": list(qs[:per_group]), "more": total > per_group,
+                               "list_url": f"{reverse(list_name)}?{urlencode({'q': q})}"})
+    context = {"q": q, "groups": groups, "total": sum(g["total"] for g in groups)}
+    return render(request, "common/_search_pop.html" if quick else "common/search.html", context)

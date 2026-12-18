@@ -7,8 +7,10 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ### Added
 - Checklist boxes in saved text can be ticked and unticked with a click (or Space), which changes the `- [ ]` / `- [x]` in the text: open tickets' description and work log, articles (kept in their history), your reminders, and contact and device notes. Closed tickets stay as they are.
+- The search box at the top finds articles, contacts and equipment as well as tickets. Results drop down as you type (arrows to pick, Enter to open, Escape to close), and Enter without picking opens a results page with every kind. Typing a ticket code such as T-0003 and pressing Enter opens that ticket. Press `/` anywhere to jump to the search box.
 
 ### Fixed
+- On a phone, a long requester name made the dashboard wider than the screen.
 - On the ticket list and the knowledge base, every sidebar item showed the reminders badge with the number of results.
 
 ## 0.2.0 — 2026-12-18

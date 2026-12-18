@@ -3,6 +3,7 @@ import tempfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from PIL import Image
 
 from accounts.models import User
@@ -139,3 +140,57 @@ class ChecklistToggleTests(TestCase):
         theirs = Reminder.objects.create(owner=User.objects.create_user("other"), text="- [ ] x", due_at=timezone.now())
         self.assertEqual(self.toggle(f"reminder:{theirs.pk}", 0, True).status_code, 404)
         self.assertEqual(self.toggle("nothing:1", 0, True).status_code, 400)
+
+
+class SearchTests(TestCase):
+    def setUp(self):
+        from contacts.models import Collaborator
+        from inventory.models import Equipment
+        from knowledge.models import Article
+        from tickets.models import Ticket
+
+        self.user = User.objects.create_user("tech", password="x-pass-12345")
+        self.client.force_login(self.user)
+        self.ticket = Ticket.objects.create(number=3, title="Impressora Kyocera encrava", req_name="Rui", category="fault",
+                                            opened_at=timezone.now())
+        Article.objects.create(title="Kyocera: papel A3", body="Abrir a gaveta.", created_by=self.user, updated_by=self.user)
+        Collaborator.objects.create(name="Carla Kyocera-Fortes", department="Urbanismo")
+        Collaborator.objects.create(name="Old Kyocera contact", archived=True)
+        Equipment.objects.create(kind="printer", brand="Kyocera", model="TASKalfa 3253ci", asset_code="CMS-0203")
+
+    def test_finds_every_kind(self):
+        page = self.client.get("/search/", {"q": "kyocera"})
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual([g["key"] for g in page.context["groups"]], ["tickets", "articles", "contacts", "devices"])
+        self.assertEqual(page.context["total"], 4)  # the archived contact is left out
+        html = page.content.decode()
+        for text in ("T-0003", "Kyocera: papel A3", "Carla Kyocera-Fortes", "CMS-0203"):
+            self.assertIn(text, html)
+        self.assertNotIn("Old Kyocera contact", html)
+
+    def test_dropdown_is_a_fragment(self):
+        page = self.client.get("/search/", {"q": "kyocera"}, HTTP_HX_REQUEST="true")
+        self.assertTemplateUsed(page, "common/_search_pop.html")
+        self.assertNotContains(page, "<html")
+        self.assertContains(page, 'href="/search/?q=kyocera"')
+
+    def test_ticket_code_opens_the_ticket(self):
+        for q in ("T-0003", "t-3", "#3"):
+            self.assertRedirects(self.client.get("/search/", {"q": q}), self.ticket.get_absolute_url())
+        # In the dropdown the ticket is listed instead, and an unknown code just finds nothing.
+        self.assertEqual(self.client.get("/search/", {"q": "T-0003"}, HTTP_HX_REQUEST="true").status_code, 200)
+        self.assertEqual(self.client.get("/search/", {"q": "T-0999"}).context["total"], 0)
+
+    def test_more_links_to_the_filtered_list(self):
+        from tickets.models import Ticket
+
+        for n in range(10, 20):
+            Ticket.objects.create(number=n, title=f"Kyocera {n}", req_name="Rui", category="fault", opened_at=timezone.now())
+        tickets = self.client.get("/search/", {"q": "kyocera"}).context["groups"][0]
+        self.assertEqual((tickets["total"], len(tickets["items"]), tickets["more"]), (11, 8, True))
+        self.assertEqual(tickets["list_url"], "/tickets/?q=kyocera")
+
+    def test_empty_query(self):
+        page = self.client.get("/search/")
+        self.assertEqual(page.context["groups"], [])
+        self.assertNotContains(page, "Nothing found")

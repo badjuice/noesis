@@ -14,9 +14,17 @@ msgstr "%(count)s artigos"
 msgid "%(count)s tickets"
 msgstr "%(count)s tickets"
 
+#: templates/common/search.html
+msgid "%(n)s results"
+msgstr "%(n)s resultados"
+
 #: templates/knowledge/_count.html
 msgid "1 article"
 msgstr "1 artigo"
+
+#: templates/common/search.html
+msgid "1 result"
+msgstr "1 resultado"
 
 #: templates/tickets/_count.html
 msgid "1 ticket"
@@ -53,6 +61,10 @@ msgstr "Adicionado"
 #: templates/knowledge/list.html
 msgid "All"
 msgstr "Todos"
+
+#: templates/common/_search_pop.html
+msgid "All %(n)s"
+msgstr "Todos (%(n)s)"
 
 #: templates/tickets/detail.html
 msgid "All reminders"
@@ -362,7 +374,7 @@ msgstr "E-mail"
 msgid "e-mail"
 msgstr "e-mail"
 
-#: templates/contacts/detail.html
+#: templates/contacts/form.html
 msgid "E-mails"
 msgstr "E-mails"
 
@@ -546,7 +558,7 @@ msgstr "O ponto da situação de hoje."
 msgid "High"
 msgstr "Alta"
 
-#: templates/knowledge/detail.html
+#: templates/knowledge/history.html
 msgid "History"
 msgstr "Histórico"
 
@@ -930,6 +942,10 @@ msgstr "Notas para si, para mais tarde. Só você as vê; as que chegam à hora 
 msgid "Nothing else planned."
 msgstr "Nada mais planeado."
 
+#: templates/common/_search_pop.html
+msgid "Nothing found for “%(q)s”."
+msgstr "Nada encontrado para “%(q)s”."
+
 #: templates/tickets/detail.html
 msgid "Nothing logged yet."
 msgstr "Nada registado ainda."
@@ -1234,6 +1250,10 @@ msgstr "Resultado guardado."
 msgid "Result → **%(status)s**"
 msgstr "Resultado → **%(status)s**"
 
+#: templates/base.html
+msgid "Results"
+msgstr "Resultados"
+
 #: inventory/models.py
 msgid "Retired"
 msgstr "Abatido"
@@ -1287,16 +1307,16 @@ msgid "Search"
 msgstr "Pesquisar"
 
 #: templates/base.html
-msgid "Search tickets"
-msgstr "Pesquisar tickets"
-
-#: templates/base.html
-msgid "Search tickets: T-0003, a name, N.º Património…"
-msgstr "Pesquisar tickets: T-0003, um nome, N.º Património…"
+msgid "Search tickets, articles, contacts and equipment"
+msgstr "Pesquisar tickets, artigos, contactos e equipamentos"
 
 #: templates/components/md_editor.html
 msgid "Search what you wrote before…"
 msgstr "Pesquisar o que já escreveu…"
+
+#: templates/base.html
+msgid "Search: T-0003, a name, N.º Património, an article…"
+msgstr "Pesquisar: T-0003, um nome, N.º Património, um artigo…"
 
 #: tickets/models.py
 msgid "Security"
@@ -1305,6 +1325,14 @@ msgstr "Segurança"
 #: templates/tickets/dashboard.html
 msgid "See all"
 msgstr "Ver todos"
+
+#: templates/common/search.html
+msgid "See all %(n)s"
+msgstr "Ver todos (%(n)s)"
+
+#: templates/common/_search_pop.html
+msgid "See all results"
+msgstr "Ver todos os resultados"
 
 #: tickets/models.py
 msgid "Sent to repair"
@@ -1430,7 +1458,11 @@ msgstr "Sistema"
 msgid "System / Application"
 msgstr "Sistema / Aplicação"
 
-#: templates/knowledge/detail.html
+#: templates/common/search.html
+msgid "T-0003, a name, N.º Património, an article…"
+msgstr "T-0003, um nome, N.º Património, um artigo…"
+
+#: templates/knowledge/list.html
 msgid "Tags"
 msgstr "Etiquetas"
 

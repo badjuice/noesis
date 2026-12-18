@@ -1,6 +1,6 @@
 # Noesis — help desk specification (draft)
 
-Spec version: 0.11.0 (2026-12-18). Name: **Noesis** (Greek for pure intellect or understanding; fits an app that remembers every intervention).
+Spec version: 0.12.0 (2026-12-18). Name: **Noesis** (Greek for pure intellect or understanding; fits an app that remembers every intervention).
 
 A self-hosted help desk for an IT/service desk team: support tickets with signed sign-off, an equipment inventory, a contacts list and a knowledge base. It starts as a one-person tool and grows into a small-team tool.
 
@@ -235,7 +235,7 @@ Plus search, and filters by requester, equipment, technician and date range.
 
 ```
 ┌──────────────────────────────────────────────────────┐
-│ Top bar: search · new ticket · notifications         │
+│ Top bar: search (everything) · new ticket            │
 ├──────────────┬───────────────────────────────────────┤
 │ Dashboard    │                                       │
 │ Overview     │   Content                             │
@@ -289,6 +289,7 @@ Answered (2026-12-16): stack is Django + HTMX; both color themes are kept and sw
 
 ## Changelog
 
+- **0.12.0 — 2026-12-18**: the top-bar search covers tickets, articles, contacts and equipment, as a dropdown while typing and a results page on Enter; an exact ticket code opens the ticket. Checklist boxes in saved text can be ticked.
 - **0.11.0 — 2026-12-18**: v0.2 as built: reminders (private, optional ticket, snooze), "mentioned in" sources, the Markdown toolbar, and a Reminders item in the sidebar with the due count.
 - **0.10.0 — 2026-12-18**: the knowledge base as built: sources one per line, an optional type of request, edit history with restore, "Turn into article" from any ticket, and suggested articles on the ticket page.
 - **0.9.0 — 2026-12-17**: written down what v0.1 does where the build settled details. Requesters typed by hand get a "Save to contacts" checkbox (ticked by default), mirroring "Track in inventory", instead of a "＋ New" pop-up. New "Needs signed form" filter. N.º Património and serial numbers are compared without regard to case or spaces. Printing uses the browser's print / save as PDF for now. The language defaults to the server setting, not the browser. Closed filter now names all three final results.

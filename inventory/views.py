@@ -14,7 +14,7 @@ from .forms import EquipmentForm, LinkFormSet
 from .models import KINDS, Equipment
 
 
-def _search(qs, q):
+def search_equipment(qs, q):
     if not q:
         return qs
     return qs.filter(
@@ -28,7 +28,7 @@ def equipment_list(request):
     kind = request.GET.get("kind", "")
     status = request.GET.get("status", "")
     archived = request.GET.get("archived") == "1"
-    qs = _search(Equipment.objects.filter(archived=archived).select_related("assigned_to"), q)
+    qs = search_equipment(Equipment.objects.filter(archived=archived).select_related("assigned_to"), q)
     if kind:
         qs = qs.filter(kind=kind)
     if status:
@@ -74,7 +74,7 @@ def equipment_picker(request):
     requester = request.GET.get("requester") or None
     qs = Equipment.objects.filter(archived=False).select_related("assigned_to").prefetch_related("assigned_to__phones", "assigned_to__emails")
     if q:
-        qs = _search(qs, q)
+        qs = search_equipment(qs, q)
     elif requester:
         qs = qs.filter(assigned_to_id=requester)
     else:

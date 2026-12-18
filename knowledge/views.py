@@ -34,13 +34,17 @@ def draft_from_ticket(t):
     return "\n\n".join(parts) + "\n"
 
 
+def search_articles(qs, q):
+    if not q:
+        return qs
+    return qs.filter(Q(title__icontains=q) | Q(body__icontains=q) | Q(tags__name__icontains=q)
+                     | Q(applies_to__icontains=q) | Q(sources__icontains=q)).distinct()
+
+
 def article_list(request):
     q = request.GET.get("q", "").strip()
     tag = request.GET.get("tag", "").strip()
-    qs = Article.objects.prefetch_related("tags")
-    if q:
-        qs = qs.filter(Q(title__icontains=q) | Q(body__icontains=q) | Q(tags__name__icontains=q)
-                       | Q(applies_to__icontains=q) | Q(sources__icontains=q))
+    qs = search_articles(Article.objects.prefetch_related("tags"), q)
     if tag:
         qs = qs.filter(tags__name__iexact=tag)
     articles = qs.distinct()

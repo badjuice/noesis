@@ -126,13 +126,7 @@ def ticket_list(request):
     }.get(f, qs)
     if result:
         qs = qs.filter(status=result) if result != "none" else qs.filter(status="")
-    if q:
-        num = q.upper().removeprefix("#").removeprefix("T-").lstrip("0")
-        cond = (Q(title__icontains=q) | Q(req_name__icontains=q) | Q(req_department__icontains=q)
-                | Q(eq_asset_code__icontains=q) | Q(eq_serial__icontains=q) | Q(order_number__icontains=q))
-        if num.isdigit():
-            cond |= Q(number=int(num))
-        qs = qs.filter(cond)
+    qs = qs.search(q)
     if requester:
         qs = qs.filter(Q(req_name__icontains=requester) | Q(requester__name__icontains=requester))
     if device:
