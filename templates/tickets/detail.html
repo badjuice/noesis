@@ -39,7 +39,24 @@
         <div><dt>{% translate "Opened" %}</dt><dd>{{ t.opened_at|date:"d M Y, H:i" }}</dd></div>
         <div><dt>{% translate "Intervention" %}</dt><dd>{{ t.intervention_date|date:"d M Y"|default:"—" }}{% if t.start_time %} · {{ t.start_time|time:"H:i" }}{% endif %}{% if t.end_time %}–{{ t.end_time|time:"H:i" }}{% endif %}</dd></div>
         <div><dt>{% translate "Priority" %}</dt><dd class="prio-{{ t.priority }}">{{ t.get_priority_display }}</dd></div>
-        <div><dt>{% translate "Technician" %}</dt><dd>{{ t.assignee.name|default:_("Unassigned") }}</dd></div>
+        <div><dt>{% translate "Technician" %}</dt><dd>
+          {% if t.is_closed %}{{ t.assignee.name|default:_("Unassigned") }}
+          {% else %}
+          <form method="post" action="{% url 'ticket_assign' t.number %}" class="assign">
+            {% csrf_token %}
+            {% if techs %}
+            <select name="assignee" class="input assign-pick" data-autosubmit aria-label="{% translate 'Technician' %}">
+              <option value=""{% if not t.assignee %} selected{% endif %}>{% translate "Unassigned" %}</option>
+              {% for u in techs %}<option value="{{ u.pk }}"{% if u.pk == t.assignee_id %} selected{% endif %}>{{ u.name }}{% if u.pk == user.pk %} ({% translate "me" %}){% endif %}</option>{% endfor %}
+            </select>
+            {% else %}
+            <span{% if not t.assignee %} class="italic text-muted-foreground"{% endif %}>{{ t.assignee.name|default:_("Unassigned") }}</span>
+            {% endif %}
+            {% if t.assignee_id != user.pk %}<button name="to" value="me" class="assign-btn">{% translate "Assign to me" %}</button>
+            {% elif not techs %}<button name="to" value="" class="assign-btn">{% translate "Unassign" %}</button>{% endif %}
+          </form>
+          {% endif %}
+        </dd></div>
       </dl>
     </section>
 
