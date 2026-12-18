@@ -17,6 +17,26 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.1.5",
+        "date": "2026-12-18",
+        "notes": [
+            ("added", "Ao escrever um ticket, a pesquisa de contactos mostra-os todos logo ao clicar; escrever um nome já guardado preenche o resto.",
+             "On the ticket form, the contact search lists everyone as soon as you click; typing a saved name fills in the rest."),
+            ("added", "Escolher um equipamento preenche quem o usa, e departamento, cargo, marca, modelo e local sugerem valores já usados.",
+             "Picking a device fills in who uses it, and department, role, brand, model and location suggest values used before."),
+            ("added", "“Reutilizar texto” no registo de trabalho e nas observações: insira algo que já escreveu antes.",
+             "“Reuse text” in the work log and observations: insert something you wrote before."),
+            ("added", "Mais filtros na lista de tickets: solicitante, equipamento, técnico e datas, com o número de tickets encontrados.",
+             "More filters on the ticket list: requester, equipment, technician and dates, with the number of tickets found."),
+            ("changed", "Aspeto novo e mais calmo; a página e o formulário do ticket seguem as secções numeradas da ficha em papel.",
+             "A new, quieter look; the ticket page and form follow the numbered sections of the paper form."),
+            ("changed", "A ficha impressa segue a ficha oficial em papel.",
+             "The printed form follows the official paper form."),
+            ("fixed", "No painel, os tickets críticos aparecem primeiro.",
+             "On the dashboard, critical tickets come first."),
+        ],
+    },
+    {
         "version": "0.1.4",
         "date": "2026-12-17",
         "notes": [
