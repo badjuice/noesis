@@ -546,6 +546,12 @@
     }
   });
 
+  /* ---------------------------------------------------------- selects that save on change */
+  document.addEventListener("change", (ev) => {
+    const sel = ev.target.closest && ev.target.closest("select[data-autosubmit]");
+    if (sel && sel.form) sel.form.requestSubmit ? sel.form.requestSubmit() : sel.form.submit();
+  });
+
   /* ---------------------------------------------------------- top-bar search */
   // Results drop down as you type. Arrows pick one, Enter opens it (or the search page), Escape closes.
   // "/" anywhere outside a field jumps to the search box.

@@ -57,6 +57,17 @@ def apply_status(ticket, status, user):
                                 text=_("Result → **%(status)s**") % {"status": STATUS_LABELS[status]})
 
 
+def log_assignee(ticket, old, user):
+    """Record a technician change in the work log. `old` is the previous assignee (or None)."""
+    if ticket.assignee_id == (old.pk if old else None):
+        return
+    if ticket.assignee:
+        text = _("Technician → **%(name)s**") % {"name": ticket.assignee.name}
+    else:
+        text = _("Technician removed (was %(name)s)") % {"name": old.name}
+    WorkLogEntry.objects.create(ticket=ticket, author=user, is_event=True, text=text)
+
+
 # ---------------------------------------------------------------- dashboard
 
 DASHBOARD_REMINDERS = 5
@@ -203,11 +214,14 @@ def ticket_edit(request, number=None):
                 "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location")})
 
     old_status = ticket.status if ticket else ""
+    old_assignee = ticket.assignee if ticket else None
     form = TicketForm(request.POST or None, instance=ticket or Ticket(), initial=initial)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             new_status = form.cleaned_data.get("status", "")
             t = form.save_with_records(request.user)
+            if ticket:
+                log_assignee(t, old_assignee, request.user)
             if new_status != old_status:
                 t.status = old_status
                 apply_status(t, new_status, request.user)
@@ -253,7 +267,18 @@ def ticket_detail(request, number):
         "mentions": mentioned_in(t, request.user),
         "my_reminders": t.reminders.filter(owner=request.user).pending(),
         "reminder_form": new_reminder_form(t),
+        "techs": _other_techs(t),
     })
+
+
+def _other_techs(t):
+    """The technicians to pick from on the ticket page; none when there is only one (then the buttons do)."""
+    if t.is_closed:
+        return []
+    techs = list(User.objects.filter(is_active=True).order_by("display_name", "first_name", "username"))
+    if t.assignee and t.assignee not in techs:
+        techs.append(t.assignee)  # an account switched off since keeps showing as the current one
+    return techs if len(techs) > 1 else []
 
 
 @require_POST
@@ -370,6 +395,34 @@ def edit_log(request, number, pk):
             entry = new
         return render(request, "tickets/_log_entry.html", {"e": entry, "t": t})
     return render(request, "tickets/_log_edit.html", {"e": entry, "t": t, "form": LogEntryForm(instance=entry)})
+
+
+@require_POST
+def assign(request, number):
+    """Assign to me, to another technician, or to nobody, from the ticket page."""
+    t = get_object_or_404(Ticket.objects.select_related("assignee"), number=number)
+    value = request.POST.get("to", request.POST.get("assignee", ""))
+    if value == "me":
+        new = request.user
+    elif value == "":
+        new = None
+    else:
+        new = User.objects.filter(is_active=True, pk=value).first() if value.isdigit() else None
+        if new is None:
+            return HttpResponseBadRequest(_("That technician could not be found."))
+    if t.is_closed:
+        return HttpResponseBadRequest(_("A closed ticket can't change technician."))
+    old = t.assignee
+    if (new.pk if new else None) != t.assignee_id:
+        with transaction.atomic():
+            t.assignee = new
+            t.save(update_fields=["assignee"])
+            log_assignee(t, old, request.user)
+        if new:
+            messages.success(request, _("Assigned to %(name)s.") % {"name": new.name})
+        else:
+            messages.success(request, _("No technician now."))
+    return redirect(t)
 
 
 @require_POST

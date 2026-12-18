@@ -30,6 +30,10 @@ msgstr "1 resultado"
 msgid "1 ticket"
 msgstr "1 ticket"
 
+#: tickets/views.py
+msgid "A closed ticket can't change technician."
+msgstr "Um ticket fechado não pode mudar de técnico."
+
 #: templates/reminders/edit.html
 msgid "About"
 msgstr "Sobre"
@@ -114,9 +118,17 @@ msgstr "Artigo guardado."
 msgid "Article title"
 msgstr "Título do artigo"
 
+#: templates/tickets/detail.html
+msgid "Assign to me"
+msgstr "Atribuir a mim"
+
 #: tickets/views.py
 msgid "Assigned"
 msgstr "Atribuídos"
+
+#: tickets/views.py
+msgid "Assigned to %(name)s."
+msgstr "Atribuído a %(name)s."
 
 #: knowledge/forms.py
 msgid "At most %(n)s tags."
@@ -706,6 +718,10 @@ msgstr "Marcar como por fazer"
 msgid "Markdown supported. Paste or drop screenshots and files here."
 msgstr "Aceita Markdown. Cole ou arraste capturas de ecrã e ficheiros para aqui."
 
+#: templates/tickets/detail.html
+msgid "me"
+msgstr "eu"
+
 #: templates/components/md_editor.html
 msgid "Mention a ticket"
 msgstr "Mencionar um ticket"
@@ -897,6 +913,10 @@ msgstr "Sem resultado"
 #: templates/contacts/_picker.html
 msgid "No saved contact matches. Fill in the fields below; it will be saved as a new contact."
 msgstr "Nenhum contacto corresponde. Preencha os campos abaixo; será guardado como contacto novo."
+
+#: tickets/views.py
+msgid "No technician now."
+msgstr "O ticket ficou sem técnico."
 
 #: templates/tickets/_rows.html
 msgid "No tickets match."
@@ -1479,6 +1499,18 @@ msgid "technician"
 msgstr "técnico"
 
 #: tickets/views.py
+msgid "Technician removed (was %(name)s)"
+msgstr "Técnico removido (era %(name)s)"
+
+#: tickets/views.py
+msgid "Technician → **%(name)s**"
+msgstr "Técnico → **%(name)s**"
+
+#: tickets/views.py
+msgid "That technician could not be found."
+msgstr "Esse técnico não foi encontrado."
+
+#: tickets/views.py
 msgid "The entry could not be saved."
 msgstr "Não foi possível guardar o registo."
 
@@ -1625,6 +1657,10 @@ msgstr "Tipo de solicitação"
 #: tickets/models.py
 msgid "type of request"
 msgstr "tipo de solicitação"
+
+#: templates/tickets/detail.html
+msgid "Unassign"
+msgstr "Remover técnico"
 
 #: templates/tickets/_rows.html
 msgid "Unassigned"

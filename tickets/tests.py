@@ -410,3 +410,66 @@ class LogTests(Base):
         self.assertEqual(entry.text, "Installed Windows 11")
         self.assertEqual(entry.history[0]["text"], "Installed Windows 10")
         self.assertIsNotNone(entry.edited_at)
+
+
+class AssignTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.t = make_ticket(1)
+        self.url = reverse("ticket_assign", args=[1])
+
+    def events(self):
+        return list(self.t.log.filter(is_event=True).order_by("pk").values_list("text", flat=True))
+
+    def test_assign_to_me_and_unassign(self):
+        page = self.client.get(self.t.get_absolute_url())
+        self.assertContains(page, 'value="me"')
+        self.assertNotContains(page, 'name="assignee"')  # only one technician: buttons, no list
+
+        self.client.post(self.url, {"to": "me"})
+        self.t.refresh_from_db()
+        self.assertEqual(self.t.assignee, self.user)
+        self.assertContains(self.client.get(self.t.get_absolute_url()), "Unassign")
+
+        self.client.post(self.url, {"to": ""})
+        self.t.refresh_from_db()
+        self.assertIsNone(self.t.assignee)
+        self.assertEqual(self.events(), ["Technician → **Tech**", "Technician removed (was Tech)"])
+
+    def test_pick_another_technician(self):
+        ana = User.objects.create_user("ana", password="x-pass-12345", display_name="Ana")
+        User.objects.create_user("gone", password="x-pass-12345", is_active=False)
+        page = self.client.get(self.t.get_absolute_url())
+        self.assertContains(page, f'<option value="{ana.pk}">Ana</option>', html=True)
+        self.assertNotContains(page, "gone")
+
+        self.client.post(self.url, {"assignee": ana.pk})
+        self.t.refresh_from_db()
+        self.assertEqual(self.t.assignee, ana)
+        self.assertEqual(self.events(), ["Technician → **Ana**"])
+        # Choosing the same one again changes nothing and logs nothing.
+        self.client.post(self.url, {"assignee": ana.pk})
+        self.assertEqual(len(self.events()), 1)
+
+    def test_bad_values(self):
+        gone = User.objects.create_user("gone", password="x-pass-12345", is_active=False)
+        for value in ("abc", "9999", str(gone.pk)):
+            self.assertEqual(self.client.post(self.url, {"assignee": value}).status_code, 400)
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_closed_ticket_is_left_alone(self):
+        self.t.status = "solved"
+        self.t.closed_at = timezone.now()
+        self.t.save()
+        self.assertEqual(self.client.post(self.url, {"to": "me"}).status_code, 400)
+        self.t.refresh_from_db()
+        self.assertIsNone(self.t.assignee)
+        self.assertNotContains(self.client.get(self.t.get_absolute_url()), reverse("ticket_assign", args=[1]))
+
+    def test_edit_form_logs_a_change_but_not_creation(self):
+        self.client.post(reverse("ticket_new"), form_data(number="2", assignee=self.user.pk))
+        self.assertFalse(Ticket.objects.get(number=2).log.filter(is_event=True).exists())
+        ana = User.objects.create_user("ana", password="x-pass-12345", display_name="Ana")
+        self.client.post(reverse("ticket_edit", args=[2]), form_data(number="2", assignee=ana.pk))
+        self.assertEqual(list(Ticket.objects.get(number=2).log.filter(is_event=True).values_list("text", flat=True)),
+                         ["Technician → **Ana**"])

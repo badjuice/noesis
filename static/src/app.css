@@ -82,6 +82,10 @@
   .md-toolbar { @apply flex flex-wrap items-center border-b border-border px-1.5 py-1; }
   .md-tool { @apply grid h-7 w-6 cursor-pointer place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-expanded:bg-muted aria-expanded:text-foreground; }
   .md-sep { @apply mx-1 h-4 w-px bg-border; }
+  /* Technician control in section 1 of the ticket page */
+  .assign { @apply flex flex-wrap items-center gap-x-2 gap-y-1; }
+  .assign-pick { @apply h-7 w-auto max-w-full py-0 pl-2 pr-7 text-sm; }
+  .assign-btn { @apply rounded text-xs font-medium text-link hover:underline; }
   /* Top-bar search: results dropdown and the search page */
   .search-pop { @apply absolute left-0 right-0 top-11 z-40 max-h-[min(32rem,calc(100vh-5rem))] overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg; }
   .search-group + .search-group { @apply border-t border-border; }

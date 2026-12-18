@@ -8,6 +8,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ### Added
 - Checklist boxes in saved text can be ticked and unticked with a click (or Space), which changes the `- [ ]` / `- [x]` in the text: open tickets' description and work log, articles (kept in their history), your reminders, and contact and device notes. Closed tickets stay as they are.
 - The search box at the top finds articles, contacts and equipment as well as tickets. Results drop down as you type (arrows to pick, Enter to open, Escape to close), and Enter without picking opens a results page with every kind. Typing a ticket code such as T-0003 and pressing Enter opens that ticket. Press `/` anywhere to jump to the search box.
+- The technician can be changed right on the ticket page, in section 1: "Assign to me", "Unassign", or a list of technicians when there is more than one. Each change is noted in the work log ("Technician → Ana"), also when made in the edit form.
 
 ### Fixed
 - On a phone, a long requester name made the dashboard wider than the screen.
