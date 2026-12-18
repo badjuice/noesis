@@ -1,8 +1,10 @@
 import json
 
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext
 
 from accounts.models import User
 from contacts.models import Collaborator
@@ -412,6 +414,12 @@ class LogTests(Base):
         self.assertIsNotNone(entry.edited_at)
 
 
+def said(message, **values):
+    """A message as the app writes it: in the default language, the one pages use in tests."""
+    with translation.override(settings.LANGUAGE_CODE):
+        return gettext(message) % values
+
+
 class AssignTests(Base):
     def setUp(self):
         super().setUp()
@@ -429,12 +437,13 @@ class AssignTests(Base):
         self.client.post(self.url, {"to": "me"})
         self.t.refresh_from_db()
         self.assertEqual(self.t.assignee, self.user)
-        self.assertContains(self.client.get(self.t.get_absolute_url()), "Unassign")
+        self.assertContains(self.client.get(self.t.get_absolute_url()), 'name="to" value=""')
 
         self.client.post(self.url, {"to": ""})
         self.t.refresh_from_db()
         self.assertIsNone(self.t.assignee)
-        self.assertEqual(self.events(), ["Technician → **Tech**", "Technician removed (was Tech)"])
+        self.assertEqual(self.events(), [said("Technician → **%(name)s**", name="Tech"),
+                                         said("Technician removed (was %(name)s)", name="Tech")])
 
     def test_pick_another_technician(self):
         ana = User.objects.create_user("ana", password="x-pass-12345", display_name="Ana")
@@ -446,7 +455,7 @@ class AssignTests(Base):
         self.client.post(self.url, {"assignee": ana.pk})
         self.t.refresh_from_db()
         self.assertEqual(self.t.assignee, ana)
-        self.assertEqual(self.events(), ["Technician → **Ana**"])
+        self.assertEqual(self.events(), [said("Technician → **%(name)s**", name="Ana")])
         # Choosing the same one again changes nothing and logs nothing.
         self.client.post(self.url, {"assignee": ana.pk})
         self.assertEqual(len(self.events()), 1)
@@ -472,4 +481,4 @@ class AssignTests(Base):
         ana = User.objects.create_user("ana", password="x-pass-12345", display_name="Ana")
         self.client.post(reverse("ticket_edit", args=[2]), form_data(number="2", assignee=ana.pk))
         self.assertEqual(list(Ticket.objects.get(number=2).log.filter(is_event=True).values_list("text", flat=True)),
-                         ["Technician → **Ana**"])
+                         [said("Technician → **%(name)s**", name="Ana")])
