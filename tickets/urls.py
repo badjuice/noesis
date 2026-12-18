@@ -16,6 +16,8 @@ urlpatterns = [
     path("tickets/<int:number>/star/", views.toggle_star, name="ticket_star"),
     path("tickets/<int:number>/links/", views.add_link, name="ticket_add_link"),
     path("tickets/<int:number>/links/<int:pk>/remove/", views.remove_link, name="ticket_remove_link"),
+    path("tickets/<int:number>/articles/", views.link_article, name="ticket_link_article"),
+    path("tickets/<int:number>/articles/<int:pk>/remove/", views.unlink_article, name="ticket_unlink_article"),
     path("tickets/<int:number>/files/", views.upload_file, name="ticket_upload"),
     path("tickets/<int:number>/files/<int:pk>/delete/", views.delete_file, name="ticket_delete_file"),
 ]

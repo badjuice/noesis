@@ -3,6 +3,18 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
+## Unreleased
+
+### Added
+- Knowledge base: articles with Markdown text, a type of request, equipment models, tags and sources. Search and tag filters on the list.
+- "Turn into article" on every ticket: starts an article with the ticket's problem, its work log steps and its observations, and links the ticket.
+- The ticket page lists its articles and suggests up to three that might help (same equipment model first, then the same type of request), each one link away.
+- Article history: every saved version, with who saved it and when, and "Bring this version back".
+- Screenshots and files pasted into an article belong to it.
+
+### Changed
+- Headings, quotes, images and tables written in Markdown now have their own styles everywhere.
+
 ## 0.1.5 — 2026-12-18
 
 ### Added

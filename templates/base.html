@@ -14,7 +14,7 @@
       {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") icon="home" match_name="dashboard" %}
       {% include "components/nav.html" with label=_("Overview") icon="chart" soon=1 %}
       {% url 'ticket_list' as u %}{% include "components/nav.html" with href=u label=_("Help desk") icon="ticket" match_path="/tickets/" %}
-      {% include "components/nav.html" with label=_("Knowledge base") icon="book" soon=1 %}
+      {% url 'article_list' as u %}{% include "components/nav.html" with href=u label=_("Knowledge base") icon="book" match_path="/kb/" %}
       {% url 'contact_list' as u %}{% include "components/nav.html" with href=u label=_("Contacts") icon="users" match_path="/contacts/" %}
       {% url 'equipment_list' as u %}{% include "components/nav.html" with href=u label=_("Inventory") icon="box" match_path="/inventory/" %}
     </nav>

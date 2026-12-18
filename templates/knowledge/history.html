@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{% translate "History" %} · {{ a.title }}{% endblock %}
+{% block content %}
+<a href="{{ a.get_absolute_url }}" class="back-link">{% icon "arrow-left" %}<span>{{ a.title }}</span></a>
+<h1 class="mt-2 page-title">{% translate "History" %}</h1>
+<p class="mt-1 text-sm text-muted-foreground">{% translate "Every saved version of this article. Open one to read it or bring it back." %}</p>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+  <ol class="card h-fit divide-y divide-border text-sm">
+    {% for r in revisions %}
+    <li><a href="?rev={{ r.pk }}" class="flex flex-col px-4 py-2.5 hover:bg-muted {% if shown == r %}bg-muted{% endif %}"{% if shown == r %} aria-current="true"{% endif %}>
+      <span class="font-medium tabular-nums">{{ r.edited_at|date:"d M Y, H:i" }}{% if forloop.first %} <span class="badge ml-1">{% translate "current" %}</span>{% endif %}</span>
+      <span class="text-xs text-muted-foreground">{{ r.edited_by.name|default:"—" }}{% if forloop.last %} · {% translate "first version" %}{% endif %}</span>
+    </a></li>
+    {% endfor %}
+  </ol>
+
+  <div class="min-w-0">
+    {% if shown %}
+    <div class="flex flex-wrap items-center gap-3">
+      <h2 class="min-w-0 flex-1 text-lg font-semibold">{{ shown.title }}</h2>
+      {% if not is_current %}
+      <form method="post" action="{% url 'article_restore' a.pk shown.pk %}">{% csrf_token %}
+        <button class="btn btn-outline btn-sm" data-confirm="{% translate 'Make this version the current one? The current text stays in the history.' %}">{% icon "refresh" %} {% translate "Bring this version back" %}</button>
+      </form>
+      {% endif %}
+    </div>
+    <article class="card mt-3 px-6 py-5"><div class="prose-md prose-article">{{ shown.body|md }}</div></article>
+    {% if shown.sources %}<p class="mt-3 whitespace-pre-line text-sm text-muted-foreground">{{ shown.sources }}</p>{% endif %}
+    {% else %}
+    <div class="card grid min-h-40 place-items-center px-6 text-center text-sm text-muted-foreground">{% translate "Choose a version on the left." %}</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

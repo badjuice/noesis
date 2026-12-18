@@ -18,6 +18,7 @@ from common.models import Attachment
 from common.suggest import suggestions, unique_values
 from contacts.models import Collaborator
 from inventory.models import Equipment, normalize_code
+from knowledge.models import Article
 
 from .forms import LogEntryForm, ObservationsForm, TicketForm
 from .models import FINAL_STATUSES, OPEN_STATUSES, STATUSES, Ticket, TicketLink, WorkLogEntry
@@ -238,7 +239,33 @@ def ticket_detail(request, number):
         "open_statuses": [(s, STATUS_LABELS[s]) for s in OPEN_STATUSES],
         "final_statuses": [(s, STATUS_LABELS[s]) for s, _l in STATUSES if s in FINAL_STATUSES],
         "link_kinds": TicketLink.KINDS,
+        "articles": t.articles.all(),
+        "suggested": Article.suggested_for(t),
+        "other_articles": Article.objects.exclude(tickets=t).only("pk", "title").order_by("title"),
     })
+
+
+@require_POST
+def link_article(request, number):
+    """Link a knowledge base article ("12 · Title" from the list, or the exact title). Closed tickets too:
+    the link is kept on the article, the ticket's record doesn't change."""
+    t = get_object_or_404(Ticket, number=number)
+    value = request.POST.get("article", "").strip()
+    pk = re.match(r"(\d+)\b", value)
+    a = (Article.objects.filter(pk=int(pk.group(1))).first() if pk else None) \
+        or Article.objects.filter(title__iexact=value).first()
+    if a:
+        a.tickets.add(t)
+    elif value:
+        messages.error(request, _("No article called “%(title)s”.") % {"title": value})
+    return redirect(t.get_absolute_url() + "#articles")
+
+
+@require_POST
+def unlink_article(request, number, pk):
+    t = get_object_or_404(Ticket, number=number)
+    get_object_or_404(Article, pk=pk).tickets.remove(t)
+    return redirect(t.get_absolute_url() + "#articles")
 
 
 REUSE_LIMIT = 30

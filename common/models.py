@@ -13,7 +13,7 @@ CONVERTIBLE = {"PNG", "JPEG", "BMP", "TIFF"}
 
 
 class Attachment(models.Model):
-    """A file uploaded into a Markdown field, a ticket, or a piece of equipment.
+    """A file uploaded into a Markdown field, a ticket, a piece of equipment or an article.
 
     The bytes live on disk under MEDIA_ROOT/attachments/<hash>; identical files are stored once.
     """
@@ -29,6 +29,7 @@ class Attachment(models.Model):
     kind = models.CharField(max_length=20, choices=KINDS, default="file")
     ticket = models.ForeignKey("tickets.Ticket", null=True, blank=True, on_delete=models.CASCADE, related_name="attachments")
     equipment = models.ForeignKey("inventory.Equipment", null=True, blank=True, on_delete=models.CASCADE, related_name="attachments")
+    article = models.ForeignKey("knowledge.Article", null=True, blank=True, on_delete=models.CASCADE, related_name="attachments")
     uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 

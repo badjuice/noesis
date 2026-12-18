@@ -18,5 +18,6 @@ urlpatterns = [
     path("", include("accounts.urls")),
     path("contacts/", include("contacts.urls")),
     path("inventory/", include("inventory.urls")),
+    path("kb/", include("knowledge.urls")),
     path("files/", include("common.urls")),
 ]

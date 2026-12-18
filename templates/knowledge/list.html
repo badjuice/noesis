@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{% translate "Knowledge base" %}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">{% translate "Knowledge base" %}</h1>
+    <p class="mt-1 text-sm text-muted-foreground">{% translate "Fixes written once, to find again instead of working them out again." %}</p>
+  </div>
+  <a href="{% url 'article_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New article" %}</a>
+</div>
+
+{% if total %}
+<form id="kb-filters" class="mt-4 space-y-3" hx-get="{% url 'article_list' %}" hx-target="#articles" hx-trigger="input changed delay:300ms, submit" hx-push-url="true">
+  <input type="hidden" name="tag" value="{{ tag }}" id="kb-tag">
+  <div class="flex flex-wrap items-center gap-2">
+    <input type="search" name="q" value="{{ q }}" class="input max-w-sm" placeholder="{% translate 'Title, text, tag, model…' %}" aria-label="{% translate 'Search' %}">
+    <div id="kb-count" class="ml-auto flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">{% include "knowledge/_count.html" %}</div>
+  </div>
+  {% if tags %}
+  <div class="flex flex-wrap gap-1.5" role="group" aria-label="{% translate 'Tags' %}">
+    <button type="button" class="chip {% if not tag %}chip-on{% endif %}" data-tag="" aria-pressed="{% if not tag %}true{% else %}false{% endif %}">{% translate "All" %}</button>
+    {% for t in tags %}
+    <button type="button" class="chip {% if t.name|lower == tag|lower %}chip-on{% endif %}" data-tag="{{ t.name }}" aria-pressed="{% if t.name|lower == tag|lower %}true{% else %}false{% endif %}">{{ t.name }} <span class="tabular-nums text-muted-foreground">{{ t.n }}</span></button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</form>
+<script>
+  document.querySelectorAll("[data-tag]").forEach((b) => b.addEventListener("click", () => {
+    document.getElementById("kb-tag").value = b.dataset.tag;
+    document.querySelectorAll("[data-tag]").forEach((o) => { o.classList.toggle("chip-on", o === b); o.setAttribute("aria-pressed", o === b); });
+    htmx.trigger("#kb-filters", "submit");
+  }));
+</script>
+
+<ul id="articles" class="card mt-4 divide-y divide-border">{% include "knowledge/_rows.html" %}</ul>
+{% else %}
+<div class="card mt-6 px-6 py-10 text-center">
+  <span class="mx-auto grid h-10 w-10 place-items-center rounded-full bg-muted text-muted-foreground">{% icon "book" "h-5 w-5" %}</span>
+  <h2 class="mt-3 font-semibold">{% translate "No articles yet" %}</h2>
+  <p class="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{% translate "Write how you solved a problem, so the next time takes minutes. The quickest start is “Turn into article” on a solved ticket: it brings the problem, the steps of the work log and the observations." %}</p>
+  <a href="{% url 'article_new' %}" class="btn btn-outline mt-4">{% icon "plus" %} {% translate "New article" %}</a>
+</div>
+{% endif %}
+{% endblock %}
