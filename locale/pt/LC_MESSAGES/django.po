@@ -6,6 +6,14 @@ msgstr ""
 "Language: pt\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: templates/tickets/_count.html
+msgid "%(count)s tickets"
+msgstr "%(count)s tickets"
+
+#: templates/tickets/_count.html
+msgid "1 ticket"
+msgstr "1 ticket"
+
 #: tickets/models.py
 msgid "Access"
 msgstr "Acesso"
@@ -45,6 +53,10 @@ msgstr "Qualquer resultado"
 #: templates/inventory/list.html
 msgid "Any status"
 msgstr "Qualquer estado"
+
+#: templates/tickets/list.html
+msgid "Anyone"
+msgstr "Todos os técnicos"
 
 #: templates/accounts/preferences.html
 msgid "Appearance and language"
@@ -121,6 +133,10 @@ msgstr "Escolher um resultado…"
 #: tickets/forms.py
 msgid "Choose the type of equipment to track it in the inventory."
 msgstr "Escolha o tipo de equipamento para o registar no inventário."
+
+#: templates/tickets/_count.html
+msgid "Clear filters"
+msgstr "Limpar filtros"
 
 #: tickets/models.py
 msgid "closed"
@@ -297,6 +313,10 @@ msgstr "Ficheiro anexado."
 #: common/views.py
 msgid "File is larger than %(mb)s MB."
 msgstr "O ficheiro tem mais de %(mb)s MB."
+
+#: templates/contacts/detail.html
+msgid "Filter the ticket list"
+msgstr "Ver na lista de tickets"
 
 #: templates/tickets/list.html
 msgid "Filters"
@@ -490,6 +510,10 @@ msgstr "modelo"
 msgid "Monitor"
 msgstr "Monitor"
 
+#: templates/tickets/list.html
+msgid "More filters"
+msgstr "Mais filtros"
+
 #: accounts/models.py
 msgid "Município do Sal logo"
 msgstr "Logótipo do Município do Sal"
@@ -517,6 +541,10 @@ msgstr "N.º Património"
 #: inventory/models.py
 msgid "N.º Património / Inventário"
 msgstr "N.º Património / Inventário"
+
+#: templates/tickets/list.html
+msgid "N.º Património, serial, model"
+msgstr "N.º Património, n.º de série, modelo"
 
 #: templates/inventory/list.html
 msgid "N.º Património, serial, model, location…"
@@ -693,6 +721,14 @@ msgstr "Aberto"
 #: tickets/models.py
 msgid "opened"
 msgstr "data de abertura"
+
+#: templates/tickets/list.html
+msgid "Opened from"
+msgstr "Aberto desde"
+
+#: templates/tickets/list.html
+msgid "Opened until"
+msgstr "Aberto até"
 
 #: templates/inventory/detail.html
 msgid "Operating system"

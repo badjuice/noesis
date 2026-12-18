@@ -14,12 +14,16 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - Department, role, office, brand, model, operating system and location suggest values used before. Choosing a known model fills in its brand and type.
 - "Reuse text" on the work log and the observations: insert something written before, with tickets of the same type first. Observations also offer this ticket's own work log.
 - Observations can be written beside the result on the ticket page.
+- Ticket list: "More filters" for requester, equipment (N.º Património, serial number or model), technician and the date a ticket was opened. The number of filters in use shows on the button, and the panel stays open while any is set.
+- Ticket list: the number of matching tickets, and "Clear filters" whenever anything is filtered.
+- Contact and device pages link to the ticket list filtered to that person or device.
 
 ### Changed
 - New look across the app: neutral white / grey (or near-black) screens with thin borders, where the theme's blue marks the main button, links and focus. Design tokens use shadcn/ui names.
 - The ticket page and ticket form show their numbered sections as ruled boxes, like the paper *Ficha de Assistência Técnica*. The requester section now labels each detail.
 - Ticket results are a colored mark beside plain text: a ring keeps the ticket open, a filled dot is final.
 - The smallest text is 13px.
+- The technician filter appears only when there is more than one technician; "Mine" and "Unassigned" already cover one.
 - The printed form follows the official paper form: two even columns, light blue section bars (printed even when the browser skips backgrounds), serif type, and lines to fill in by hand where a date, time or name is missing.
 - Portuguese names now match the paper form: "Parcialmente resolvido", "Encaminhado para reparação", "A aguardar peça / material" and "Acesso".
 
