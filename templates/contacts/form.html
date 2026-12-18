@@ -2,6 +2,7 @@
 {% load noesis %}
 {% load i18n %}
 {% block title %}{% if c.pk %}{% translate "Edit contact" %}{% else %}{% translate "New contact" %}{% endif %}{% endblock %}
+{% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
 <a href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contact_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if c.pk %}{{ c.name }}{% else %}{% translate "Contacts" %}{% endif %}</span></a>
 <h1 class="mt-2 page-title">{% if c.pk %}{% translate "Edit contact" %}{% else %}{% translate "New contact" %}{% endif %}</h1>
@@ -15,7 +16,7 @@
     {% include "components/field.html" with f=form.role %}
     {% include "components/field.html" with f=form.department %}
     {% include "components/field.html" with f=form.office %}
-    {% include "components/field.html" with f=form.notes class="sm:col-span-2" %}
+    <div class="sm:col-span-2">{% md_editor form.notes rows=4 %}</div>
   </section>
 
   {% include "contacts/_formset.html" with fs=phones title=_("Phone numbers") prefix="phones" value_field="number" add_label=_("Add phone") %}

@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone, translation
@@ -19,8 +19,11 @@ from common.suggest import suggestions, unique_values
 from contacts.models import Collaborator
 from inventory.models import Equipment, normalize_code
 from knowledge.models import Article
+from reminders.models import Reminder
+from reminders.views import new_form as new_reminder_form
 
 from .forms import LogEntryForm, ObservationsForm, TicketForm
+from .mentions import mentioned_in
 from .models import FINAL_STATUSES, OPEN_STATUSES, STATUSES, Ticket, TicketLink, WorkLogEntry
 
 STATUS_LABELS = dict(STATUSES)
@@ -56,6 +59,15 @@ def apply_status(ticket, status, user):
 
 # ---------------------------------------------------------------- dashboard
 
+DASHBOARD_REMINDERS = 5
+
+
+def _dashboard_reminders(user):
+    """Every due reminder, then the next ones up to five."""
+    mine = Reminder.objects.filter(owner=user).pending().select_related("ticket")
+    due = list(mine.filter(due_at__lte=timezone.now()))
+    return due + list(mine.filter(due_at__gt=timezone.now())[:max(DASHBOARD_REMINDERS - len(due), 0)])
+
 def dashboard(request):
     me = request.user
     open_qs = Ticket.objects.open()
@@ -73,6 +85,8 @@ def dashboard(request):
         "stats": stats,
         "avg_hours": avg,
         "my_open": open_qs.filter(assignee=me).by_priority()[:8],
+        "starred": Ticket.objects.filter(starred_by=me).select_related("assignee").order_by(F("closed_at").asc(nulls_first=True), "-number")[:6],
+        "reminders": _dashboard_reminders(me),
         "recent": WorkLogEntry.objects.select_related("ticket", "author")[:8],
     })
 
@@ -242,6 +256,9 @@ def ticket_detail(request, number):
         "articles": t.articles.all(),
         "suggested": Article.suggested_for(t),
         "other_articles": Article.objects.exclude(tickets=t).only("pk", "title").order_by("title"),
+        "mentions": mentioned_in(t, request.user),
+        "my_reminders": t.reminders.filter(owner=request.user).pending(),
+        "reminder_form": new_reminder_form(t),
     })
 
 
@@ -266,6 +283,25 @@ def unlink_article(request, number, pk):
     t = get_object_or_404(Ticket, number=number)
     get_object_or_404(Article, pk=pk).tickets.remove(t)
     return redirect(t.get_absolute_url() + "#articles")
+
+
+MENTION_LIMIT = 8
+
+
+def ticket_mention(request):
+    """Tickets to mention from a Markdown editor (#T-0001): the most recently changed first, until something is typed."""
+    q = request.GET.get("q", "").strip()
+    qs = Ticket.objects.order_by("-updated_at")
+    number = request.GET.get("ticket", "")
+    if number.isdigit():
+        qs = qs.exclude(number=int(number))
+    if q:
+        num = q.upper().removeprefix("#").removeprefix("T-").lstrip("0")
+        cond = Q(title__icontains=q) | Q(req_name__icontains=q) | Q(eq_asset_code__icontains=q)
+        if num.isdigit():
+            cond |= Q(number=int(num))
+        qs = qs.filter(cond).order_by("-number")
+    return render(request, "tickets/_mention.html", {"tickets": qs[:MENTION_LIMIT], "q": q})
 
 
 REUSE_LIMIT = 30

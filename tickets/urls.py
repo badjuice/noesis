@@ -7,6 +7,7 @@ urlpatterns = [
     path("tickets/", views.ticket_list, name="ticket_list"),
     path("tickets/new/", views.ticket_edit, name="ticket_new"),
     path("tickets/reuse/", views.reuse_text, name="ticket_reuse"),
+    path("tickets/mention/", views.ticket_mention, name="ticket_mention"),
     path("tickets/<int:number>/", views.ticket_detail, name="ticket_detail"),
     path("tickets/<int:number>/edit/", views.ticket_edit, name="ticket_edit"),
     path("tickets/<int:number>/print/", views.print_form, name="ticket_print"),

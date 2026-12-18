@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{% translate "Reminders" %}{% endblock %}
+{% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
+{% block content %}
+<h1 class="page-title">{% translate "Reminders" %}</h1>
+<p class="mt-1 text-sm text-muted-foreground">{% translate "Notes to yourself for later. Only you see them; the ones that are due show on the dashboard." %}</p>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <div class="min-w-0 space-y-4">
+    {% if overdue %}
+    <section class="card">
+      <header class="card-head"><h2 class="font-semibold">{% translate "Due" %} <span class="tabular-nums text-muted-foreground">{{ overdue|length }}</span></h2></header>
+      <ul class="divide-y divide-border">{% for r in overdue %}{% include "reminders/_item.html" %}{% endfor %}</ul>
+    </section>
+    {% endif %}
+    <section class="card">
+      <header class="card-head"><h2 class="font-semibold">{% translate "Coming up" %}</h2></header>
+      <ul class="divide-y divide-border">
+        {% for r in upcoming %}{% include "reminders/_item.html" %}
+        {% empty %}<li class="px-4 py-8 text-center text-sm text-muted-foreground">{% if overdue %}{% translate "Nothing else planned." %}{% else %}{% translate "No reminders. Set one on the right, or from a ticket." %}{% endif %}</li>{% endfor %}
+      </ul>
+    </section>
+    {% if done %}
+    <details class="card group">
+      <summary class="card-head cursor-pointer list-none border-b-0 group-open:border-b [&::-webkit-details-marker]:hidden"><h2 class="font-semibold">{% translate "Done" %} <span class="tabular-nums text-muted-foreground">{{ done|length }}</span></h2>{% icon "chevrons" "h-4 w-4 text-muted-foreground" %}</summary>
+      <ul class="divide-y divide-border">{% for r in done %}{% include "reminders/_item.html" %}{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </div>
+  <section class="card h-fit p-5">
+    <h2 class="font-semibold">{% translate "New reminder" %}</h2>
+    <div class="mt-3">{% include "reminders/_form.html" %}</div>
+  </section>
+</div>
+{% endblock %}

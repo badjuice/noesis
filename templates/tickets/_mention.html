@@ -1,0 +1,10 @@
+{% load i18n %}<ul class="max-h-64 overflow-y-auto text-sm" role="listbox" aria-label="{% translate 'Tickets' %}">
+  {% for t in tickets %}
+  <li><button type="button" role="option" class="flex w-full items-baseline gap-2 rounded px-2 py-1.5 text-left hover:bg-muted focus-visible:bg-muted" data-mention="{{ t.code }}">
+    <span class="shrink-0 tabular-nums text-muted-foreground">{{ t.code }}</span>
+    <span class="min-w-0 flex-1 truncate">{{ t.title }}</span>
+  </button></li>
+  {% empty %}
+  <li class="px-2 py-1.5 text-muted-foreground">{% if q %}{% translate "No tickets match." %}{% else %}{% translate "No tickets yet." %}{% endif %}</li>
+  {% endfor %}
+</ul>

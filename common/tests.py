@@ -57,7 +57,21 @@ class AttachmentTests(TestCase):
 
 class MarkdownTests(TestCase):
     def test_ticket_mentions_become_links(self):
-        self.assertIn('href="/tickets/12/"', render("see #T-0012"))
+        from tickets.models import Ticket
+
+        Ticket.objects.create(number=12, title='Printer "HP" jams', req_name="X")
+        html = render("see #T-0012 and #T-0099")
+        self.assertIn('<a href="/tickets/12/" title="Printer \'HP\' jams"', html)
+        self.assertIn("and #T-0099</p>", html)  # no such ticket: plain text
+        self.assertNotIn("<h1", render("#T-0099"))
+
+    def test_checklists(self):
+        html = render("- [ ] call supplier\n- [x] order toner\n- plain")
+        self.assertIn('<li class="task"><span class="task-box"><span class="sr-only">', html)
+        self.assertIn('<span class="task-box task-done">', html)
+        self.assertIn("<li>plain</li>", html)
+        # Classes typed by people are not kept.
+        self.assertNotIn("evil", render('<span class="evil">x</span>'))
 
     def test_scripts_are_removed(self):
         html = render('<script>alert(1)</script> [x](javascript:alert(1)) <img src=x onerror=alert(1)>')

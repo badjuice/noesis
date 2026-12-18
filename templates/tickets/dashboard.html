@@ -35,20 +35,34 @@
     </ul>
   </section>
 
-  <section class="card">
-    <header class="card-head"><h2 class="font-semibold">{% translate "Average time to close" %}</h2></header>
-    <div class="p-4">
-      {% if avg_hours is not None %}
-      <div class="text-3xl font-semibold tabular-nums">{{ avg_hours|floatformat:1 }} h</div>
-      <p class="mt-1 text-xs text-muted-foreground">{% translate "From opening to a final result, calendar hours. Working-hours timing comes in a later version." %}</p>
-      {% else %}
-      <p class="text-sm text-muted-foreground">{% translate "No closed tickets yet." %}</p>
-      {% endif %}
-    </div>
-  </section>
+  <div class="space-y-4">
+    <section class="card">
+      <header class="card-head">
+        <h2 class="font-semibold">{% translate "Reminders" %}</h2>
+        <a href="{% url 'reminder_list' %}" class="btn btn-ghost btn-sm">{% icon "plus" %}{% translate "New" %}</a>
+      </header>
+      <ul class="divide-y divide-border">
+        {% for r in reminders %}{% include "reminders/_item.html" with compact=1 %}
+        {% empty %}<li class="px-4 py-6 text-center text-sm text-muted-foreground">{% translate "No reminders." %}</li>{% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <header class="card-head"><h2 class="font-semibold">{% translate "Average time to close" %}</h2></header>
+      <div class="p-4">
+        {% if avg_hours is not None %}
+        <div class="text-3xl font-semibold tabular-nums">{{ avg_hours|floatformat:1 }} h</div>
+        <p class="mt-1 text-xs text-muted-foreground">{% translate "From opening to a final result, calendar hours. Working-hours timing comes in a later version." %}</p>
+        {% else %}
+        <p class="text-sm text-muted-foreground">{% translate "No closed tickets yet." %}</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
 </div>
 
-<section class="card mt-6">
+<div class="mt-6 grid gap-4 lg:grid-cols-3">
+<section class="card lg:col-span-2">
   <header class="card-head"><h2 class="font-semibold">{% translate "Recent work" %}</h2></header>
   <ul class="divide-y divide-border text-sm">
     {% for e in recent %}
@@ -63,4 +77,21 @@
     {% endfor %}
   </ul>
 </section>
+
+<section class="card h-fit">
+  <header class="card-head">
+    <h2 class="font-semibold">{% translate "Starred" %}</h2>
+    {% if starred %}<a href="{% url 'ticket_list' %}?f=starred" class="btn btn-ghost btn-sm">{% translate "See all" %}</a>{% endif %}
+  </header>
+  <ul class="divide-y divide-border text-sm">
+    {% for t in starred %}
+    <li><a href="{{ t.get_absolute_url }}" class="block px-4 py-2.5 hover:bg-muted">
+      <span class="flex gap-2"><span class="tabular-nums text-muted-foreground">{{ t.code }}</span><span class="min-w-0 flex-1 truncate">{{ t.title }}</span></span>
+      <span class="mt-1 block text-xs">{% include "tickets/_badge.html" %}</span></a></li>
+    {% empty %}
+    <li class="flex items-center justify-center gap-1.5 px-4 py-6 text-center text-muted-foreground">{% translate "Star a ticket to keep it here." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+</div>
 {% endblock %}

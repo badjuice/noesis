@@ -17,6 +17,24 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.2.0",
+        "date": "2026-12-18",
+        "notes": [
+            ("added", "Base de conhecimento: escreva uma solução uma vez e encontre-a de novo. “Transformar em artigo” num ticket já traz o problema, os passos e as observações.",
+             "Knowledge base: write a fix once and find it again. “Turn into article” on a ticket brings the problem, the steps and the observations."),
+            ("added", "Os tickets sugerem artigos do mesmo modelo ou tipo de solicitação.",
+             "Tickets suggest articles for the same model or type of request."),
+            ("added", "Barra de formatação em todos os campos de texto: títulos, negrito, itálico, listas, listas de verificação, ligações e menções de tickets.",
+             "A formatting bar on every text field: headings, bold, italic, lists, checklists, links and ticket mentions."),
+            ("added", "Cada ticket mostra onde foi mencionado (#T-0001).",
+             "Each ticket shows where it was mentioned (#T-0001)."),
+            ("added", "Lembretes, também a partir de um ticket. Os que chegam à hora aparecem no painel e na barra lateral.",
+             "Reminders, also from a ticket. The ones that are due show on the dashboard and in the sidebar."),
+            ("added", "O painel mostra os tickets com estrela.",
+             "The dashboard shows your starred tickets."),
+        ],
+    },
+    {
         "version": "0.1.5",
         "date": "2026-12-18",
         "notes": [

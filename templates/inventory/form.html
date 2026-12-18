@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n noesis %}
 {% block title %}{% if e.pk %}{% translate "Edit equipment" %}{% else %}{% translate "New equipment" %}{% endif %}{% endblock %}
+{% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
 <a href="{% if e.pk %}{{ e.get_absolute_url }}{% else %}{% url 'equipment_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if e.pk %}{{ e }}{% else %}{% translate "Inventory" %}{% endif %}</span></a>
 <h1 class="mt-2 page-title">{% if e.pk %}{% translate "Edit equipment" %}{% else %}{% translate "New equipment" %}{% endif %}</h1>
@@ -21,7 +22,7 @@
     {% include "components/field.html" with f=form.operating_system id="os-field" %}
     {% include "components/field.html" with f=form.location %}
     {% include "components/field.html" with f=form.assigned_to %}
-    {% include "components/field.html" with f=form.notes class="sm:col-span-2 lg:col-span-3" %}
+    <div class="sm:col-span-2 lg:col-span-3">{% md_editor form.notes rows=4 %}</div>
   </section>
 
   <section class="card p-5">
