@@ -1,6 +1,6 @@
 # Noesis — help desk specification (draft)
 
-Spec version: 0.10.0 (2026-12-18). Name: **Noesis** (Greek for pure intellect or understanding; fits an app that remembers every intervention).
+Spec version: 0.11.0 (2026-12-18). Name: **Noesis** (Greek for pure intellect or understanding; fits an app that remembers every intervention).
 
 A self-hosted help desk for an IT/service desk team: support tickets with signed sign-off, an equipment inventory, a contacts list and a knowledge base. It starts as a one-person tool and grows into a small-team tool.
 
@@ -109,7 +109,7 @@ Notes:
 - **Attachment**: file on disk + metadata (owner record, filename, type, size, hash)
 - **TimeEntry**: technician, ticket, start, end (v0.4)
 - **CalendarDay**: date, type (holiday / day off / vacation), optional technician (v0.4)
-- **Reminder**: owner, due at, text (Markdown, can mention `#T-0001`)
+- **Reminder**: owner, due at, text (Markdown, can mention `#T-0001`), optional ticket (then the text may be empty), done at. Private to its owner. Snooze moves it to tomorrow at the same time.
 - **ActivityEvent**: who, what, when, which record (v0.3)
 - **Notification**: recipient, event, read/unread (v0.3)
 
@@ -155,7 +155,8 @@ Closed tickets are never reopened. They are signed archive records.
 
 - **"New related ticket"** on any ticket creates a new code (e.g. `T-0042`) that links to the old one and copies its requester, equipment and description. You then edit only what changed.
 - Link types: *follow-up of*, *related to*, *duplicate of*.
-- Writing `#T-0001` in any Markdown field creates a clickable link, and the mentioned ticket lists "mentioned in".
+- Writing `#T-0001` in any Markdown field creates a clickable link (showing the ticket's summary on hover; a code with no ticket stays plain text), and the mentioned ticket lists "mentioned in": other tickets, articles, contact and device notes, and the user's own reminders.
+- Every Markdown field has a formatting toolbar (heading, bold, italic, lists, checklist, quote, code, link, mention, attach) and the shortcuts Ctrl+B / I / K and Ctrl+Enter to save.
 
 ## 5a. Legacy forms
 
@@ -240,6 +241,7 @@ Plus search, and filters by requester, equipment, technician and date range.
 │ Overview     │   Content                             │
 │ Help desk    │   (Dashboard: stat cards, shortcut    │
 │ Knowledge    │    cards, reminders, my open tickets) │
+│ Reminders    │                                       │
 │ Contacts     │                                       │
 │ Inventory    │                                       │
 │              │                                       │
@@ -287,6 +289,7 @@ Answered (2026-12-16): stack is Django + HTMX; both color themes are kept and sw
 
 ## Changelog
 
+- **0.11.0 — 2026-12-18**: v0.2 as built: reminders (private, optional ticket, snooze), "mentioned in" sources, the Markdown toolbar, and a Reminders item in the sidebar with the due count.
 - **0.10.0 — 2026-12-18**: the knowledge base as built: sources one per line, an optional type of request, edit history with restore, "Turn into article" from any ticket, and suggested articles on the ticket page.
 - **0.9.0 — 2026-12-17**: written down what v0.1 does where the build settled details. Requesters typed by hand get a "Save to contacts" checkbox (ticked by default), mirroring "Track in inventory", instead of a "＋ New" pop-up. New "Needs signed form" filter. N.º Património and serial numbers are compared without regard to case or spaces. Printing uses the browser's print / save as PDF for now. The language defaults to the server setting, not the browser. Closed filter now names all three final results.
 

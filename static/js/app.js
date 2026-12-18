@@ -81,17 +81,123 @@
   document.addEventListener("change", (ev) => { if (ev.target.matches("select")) applyShowIf(); });
 
   /* ---------------------------------------------------------- Markdown editor */
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const PT = root.lang === "pt";
+  const SAMPLE = PT
+    ? { bold: "texto em negrito", italic: "texto em itálico", code: "código", link: "texto do link" }
+    : { bold: "bold text", italic: "italic text", code: "code", link: "link text" };
+
+  // Replace part of a textarea the way typing does, so the browser's undo (Ctrl+Z) still works.
+  function replaceRange(ta, start, end, text, selStart, selEnd) {
+    ta.focus();
+    ta.setSelectionRange(start, end);
+    let done = false;
+    try { done = document.execCommand(text ? "insertText" : "delete", false, text); } catch (e) { done = false; }
+    if (!done || ta.value.slice(start, start + text.length) !== text) {
+      ta.setRangeText(text, start, end, "end");
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    const a = selStart ?? start + text.length;
+    ta.setSelectionRange(a, selEnd ?? a);
+  }
   function insertAtCursor(ta, text) {
-    const s = ta.selectionStart, e = ta.selectionEnd;
-    ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
-    ta.selectionStart = ta.selectionEnd = s + text.length;
-    ta.dispatchEvent(new Event("input", { bubbles: true }));
+    replaceRange(ta, ta.selectionStart, ta.selectionEnd, text);
+  }
+
+  // **bold**, _italic_, `code`: wrap the selection, or take the markers off when they are already there.
+  function wrap(ta, before, after, sample) {
+    const v = ta.value;
+    let s = ta.selectionStart, e = ta.selectionEnd;
+    while (e > s && /\s/.test(v[e - 1])) e--;  // a double-click can take the space after a word
+    while (s < e && /\s/.test(v[s])) s++;
+    const sel = v.slice(s, e);
+    if (v.slice(s - before.length, s) === before && v.slice(e, e + after.length) === after) {
+      return replaceRange(ta, s - before.length, e + after.length, sel, s - before.length, e - before.length);
+    }
+    if (sel.length >= before.length + after.length && sel.startsWith(before) && sel.endsWith(after)) {
+      const inner = sel.slice(before.length, sel.length - after.length);
+      return replaceRange(ta, s, e, inner, s, s + inner.length);
+    }
+    const inner = sel || sample;
+    replaceRange(ta, s, e, before + inner + after, s + before.length, s + before.length + inner.length);
+  }
+
+  // The whole lines the selection touches.
+  function selectedLines(ta) {
+    const v = ta.value;
+    const s = v.lastIndexOf("\n", ta.selectionStart - 1) + 1;
+    let e = ta.selectionEnd;
+    if (e > s && e > ta.selectionStart && v[e - 1] === "\n") e--;  // a selection ending at a line start leaves that line out
+    const nl = v.indexOf("\n", e);
+    return { s, e: nl === -1 ? v.length : nl, lines: v.slice(s, nl === -1 ? v.length : nl).split("\n") };
+  }
+  const MARKER = /^(?:[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> ?|#{1,6} )/;
+  const IS_LIST = /^\s*(?:[-*+] |\d+[.)] )/;
+  const LINE_KINDS = {
+    heading: { has: /^(\s*)#{1,6} /, mark: () => "## " },
+    bullets: { has: /^(\s*)[-*+] (?!\[[ xX]\] )/, mark: () => "- ", list: true },
+    numbers: { has: /^(\s*)\d+[.)] /, mark: (i) => `${i + 1}. `, list: true },
+    tasks: { has: /^(\s*)[-*+] \[[ xX]\] /, mark: () => "- [ ] ", list: true },
+    quote: { has: /^(\s*)> ?/, mark: () => "> " },
+  };
+  // Headings, lists and quotes: add the marker to every line, or take it off when all lines have it.
+  function toggleLines(ta, kind) {
+    const k = LINE_KINDS[kind], v = ta.value;
+    const { s, e, lines } = selectedLines(ta);
+    const filled = lines.filter((l) => l.trim());
+    const remove = filled.length > 0 && filled.every((l) => k.has.test(l));
+    let n = 0;
+    const out = lines.map((l) => {
+      if (remove) return l.replace(k.has, "$1");
+      if (!l.trim() && lines.length > 1) return l;
+      const indent = l.match(/^\s*/)[0];
+      return indent + k.mark(n++) + l.slice(indent.length).replace(MARKER, "");
+    });
+    let text = out.join("\n"), lead = "", tail = "";
+    if (k.list && !remove) {
+      // Markdown only starts a list after an empty line, and text right after a list joins its last item.
+      const prev = v.slice(v.lastIndexOf("\n", s - 2) + 1, Math.max(s - 1, 0));
+      const next = v.slice(e + 1, v.indexOf("\n", e + 1) === -1 ? v.length : v.indexOf("\n", e + 1));
+      if (s > 0 && prev.trim() && !IS_LIST.test(prev)) lead = "\n";
+      if (e < v.length && next.trim() && !IS_LIST.test(next)) tail = "\n";
+    }
+    text = lead + text + tail;
+    if (lines.length === 1) {
+      const c = s + lead.length + out[0].length - (lines[0].length - (ta.selectionEnd - s));
+      const at = Math.min(Math.max(c, s + lead.length), s + lead.length + out[0].length);
+      return replaceRange(ta, s, e, text, at);
+    }
+    replaceRange(ta, s, e, text, s + lead.length, s + lead.length + out.join("\n").length);
+  }
+
+  function code(ta) {
+    const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+    if (!sel.includes("\n")) return wrap(ta, "`", "`", SAMPLE.code);
+    const { s, e } = selectedLines(ta), block = ta.value.slice(s, e);
+    replaceRange(ta, s, e, "```\n" + block + "\n```", s + 4, s + 4 + block.length);
+  }
+
+  function link(ta) {
+    const s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e).trim();
+    if (/^https?:\/\/\S+$/.test(sel)) {
+      return replaceRange(ta, s, e, `[${SAMPLE.link}](${sel})`, s + 1, s + 1 + SAMPLE.link.length);
+    }
+    const label = sel || SAMPLE.link, url = "https://";
+    const at = s + label.length + 3;
+    replaceRange(ta, s, e, `[${label}](${url})`, sel ? at : s + 1, sel ? at + url.length : s + 1 + label.length);
+  }
+
+  function mention(ta, codeText) {
+    const s = ta.selectionStart, before = ta.value[s - 1];
+    const after = ta.value[ta.selectionEnd];
+    const text = (s > 0 && before && !/\s/.test(before) ? " " : "") + "#" + codeText + (after && /\s/.test(after) ? "" : " ");
+    insertAtCursor(ta, text);
   }
 
   async function uploadInto(editor, files) {
     const ta = $("textarea", editor), status = $("[data-md-status]", editor);
     for (const file of files) {
-      status.textContent = (root.lang === "pt" ? "A enviar " : "Uploading ") + file.name + "…";
+      status.textContent = (PT ? "A enviar " : "Uploading ") + file.name + "…";
       const fd = new FormData();
       fd.append("file", file, file.name || "pasted.png");
       try {
@@ -111,17 +217,108 @@
     if (editor.dataset.ready) return;
     editor.dataset.ready = "1";
     const ta = $("textarea", editor), preview = $("[data-md-preview]", editor);
+    const tools = $$(".md-tool", editor), picker = $("[data-md-file]", editor);
+    const pop = $("[data-md-mention]", editor), popInput = $("input", pop), mentionBtn = $("[data-md-cmd=mention]", editor);
+    if (isMac) tools.forEach((b) => { b.title = b.title.replace("Ctrl+", "⌘"); });
+
+    const run = (cmd) => {
+      if (cmd === "bold") wrap(ta, "**", "**", SAMPLE.bold);
+      else if (cmd === "italic") wrap(ta, "_", "_", SAMPLE.italic);
+      else if (cmd === "code") code(ta);
+      else if (cmd === "link") link(ta);
+      else if (cmd === "mention") (pop.classList.contains("is-hidden") ? openMention() : closeMention(true));
+      else if (cmd === "attach") picker.click();
+      else if (LINE_KINDS[cmd]) toggleLines(ta, cmd);
+    };
+
+    /* Toolbar: one Tab stop; the arrow keys move between the buttons. */
+    tools.forEach((b, i) => { b.tabIndex = i === 0 ? 0 : -1; });
+    const bar = $(".md-toolbar", editor);
+    bar.addEventListener("mousedown", (ev) => { if (ev.target.closest(".md-tool")) ev.preventDefault(); });  // keep the selection
+    bar.addEventListener("click", (ev) => {
+      const b = ev.target.closest(".md-tool");
+      if (b) run(b.dataset.mdCmd);
+    });
+    bar.addEventListener("keydown", (ev) => {
+      const i = tools.indexOf(document.activeElement);
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tools.length - 1 }[ev.key];
+      if (i < 0 || j === undefined) return;
+      ev.preventDefault();
+      const to = tools[(j + tools.length) % tools.length];
+      tools.forEach((b) => { b.tabIndex = b === to ? 0 : -1; });
+      to.focus();
+    });
+
+    /* Ticket mention: search, then insert #T-0001 where the cursor was. */
+    function openMention() {
+      pop.classList.remove("is-hidden");
+      const shell = pop.parentElement;
+      pop.style.left = Math.max(6, Math.min(mentionBtn.offsetLeft, shell.clientWidth - pop.offsetWidth - 6)) + "px";
+      pop.style.top = mentionBtn.offsetTop + mentionBtn.offsetHeight + 4 + "px";
+      mentionBtn.setAttribute("aria-expanded", "true");
+      popInput.value = "";
+      popInput.focus();
+      htmx.trigger(popInput, "md-open");
+    }
+    function closeMention(focusText) {
+      if (pop.classList.contains("is-hidden")) return;
+      pop.classList.add("is-hidden");
+      mentionBtn.setAttribute("aria-expanded", "false");
+      if (focusText) ta.focus();
+    }
+    const options = () => $$("[data-mention]", pop);
+    pop.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-mention]");
+      if (!b) return;
+      closeMention(true);
+      mention(ta, b.dataset.mention);
+    });
+    pop.addEventListener("keydown", (ev) => {
+      const list = options(), i = list.indexOf(document.activeElement);
+      if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); closeMention(true); }
+      else if (ev.key === "Enter" && ev.target === popInput) { ev.preventDefault(); if (list[0]) list[0].click(); }
+      else if (ev.key === "ArrowDown") { ev.preventDefault(); (list[i + 1] || list[0])?.focus(); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); i <= 0 ? popInput.focus() : list[i - 1].focus(); }
+    });
+    document.addEventListener("click", (ev) => { if (!pop.contains(ev.target) && !mentionBtn.contains(ev.target)) closeMention(false); });
+
+    /* Shortcuts, and lists that carry on when Enter is pressed. */
+    ta.addEventListener("keydown", (ev) => {
+      if (ev.isComposing) return;
+      const mod = isMac ? ev.metaKey : ev.ctrlKey;
+      if (mod && !ev.altKey && !ev.shiftKey && ["b", "i", "k"].includes(ev.key.toLowerCase())) {
+        ev.preventDefault();
+        return run({ b: "bold", i: "italic", k: "link" }[ev.key.toLowerCase()]);
+      }
+      if (mod && ev.key === "Enter" && ta.form) {
+        ev.preventDefault();
+        return ta.form.requestSubmit ? ta.form.requestSubmit() : ta.form.submit();
+      }
+      if (ev.key !== "Enter" || mod || ev.shiftKey || ev.altKey || ta.selectionStart !== ta.selectionEnd) return;
+      const v = ta.value, pos = ta.selectionStart, ls = v.lastIndexOf("\n", pos - 1) + 1;
+      const le = v.indexOf("\n", pos) === -1 ? v.length : v.indexOf("\n", pos);
+      const m = v.slice(ls, pos).match(/^(\s*)([-*+] \[[ xX]\] |[-*+] |(\d+)([.)]) |> )(.*)$/);
+      if (!m) return;
+      ev.preventDefault();
+      if (!m[5].trim() && !v.slice(pos, le).trim()) return replaceRange(ta, ls, le, "");  // Enter on an empty item ends the list
+      const next = m[3] ? `${Number(m[3]) + 1}${m[4]} ` : m[2].replace(/\[[xX]\]/, "[ ]");
+      insertAtCursor(ta, "\n" + m[1] + next);
+    });
 
     $$("[data-md-tab]", editor).forEach((tab) => tab.addEventListener("click", async () => {
       const write = tab.dataset.mdTab === "write";
-      $$("[data-md-tab]", editor).forEach((t) => t.classList.toggle("bg-muted", t === tab));
+      $$("[data-md-tab]", editor).forEach((t) => {
+        t.classList.toggle("bg-muted", t === tab);
+        t.setAttribute("aria-pressed", t === tab);
+      });
+      tools.forEach((b) => { b.disabled = !write; });
+      closeMention(false);
       ta.classList.toggle("is-hidden", !write);
       preview.classList.toggle("is-hidden", write);
-      if (!write) {
-        preview.textContent = "…";
-        const res = await post("/files/preview/", { text: ta.value });
-        preview.innerHTML = await res.text();
-      }
+      if (write) return ta.focus();
+      preview.textContent = "…";
+      const res = await post("/files/preview/", { text: ta.value });
+      preview.innerHTML = await res.text();
     }));
 
     ta.addEventListener("paste", (ev) => {
@@ -142,7 +339,6 @@
       editor.classList.remove("ring-2", "ring-primary/40");
       if (ev.dataTransfer.files.length) { ev.preventDefault(); uploadInto(editor, Array.from(ev.dataTransfer.files)); }
     });
-    const picker = $("[data-md-file]", editor);
     picker.addEventListener("change", () => { uploadInto(editor, Array.from(picker.files)); picker.value = ""; });
   }
 
@@ -246,6 +442,21 @@
     const before = ta.value.slice(0, ta.selectionStart);
     insertAtCursor(ta, (before && !before.endsWith("\n") ? "\n" : "") + item.dataset.reuseText);
     ta.focus();
+  });
+
+  /* ---------------------------------------------------------- reminder times */
+  // "Tomorrow 08:00" and the other quick choices fill in the date and time field.
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-due-value]");
+    if (!b) return;
+    const box = b.closest("[data-due]"), input = $("input", box);
+    input.value = b.dataset.dueValue;
+    $$("[data-due-value]", box).forEach((o) => o.classList.toggle("chip-on", o === b));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  document.addEventListener("input", (ev) => {
+    const box = ev.target.closest("[data-due]");
+    if (box) $$("[data-due-value]", box).forEach((o) => o.classList.remove("chip-on"));
   });
 
   /* ---------------------------------------------------------- inline formsets (phones, e-mails, links) */

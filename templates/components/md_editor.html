@@ -1,15 +1,38 @@
 {% load noesis %}{% load i18n %}<div class="field md-editor" data-md-editor>
-  <div class="mb-1 flex items-center gap-1 text-xs">
+  <div class="mb-1.5 flex items-center gap-1 text-xs">
     <label for="{{ field.id_for_label }}" class="!mb-0 mr-auto whitespace-nowrap">{{ field.label|capfirst }}{% if field.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
-    <button type="button" class="btn btn-ghost btn-sm bg-muted" data-md-tab="write">{% translate "Write" %}</button>
-    <button type="button" class="btn btn-ghost btn-sm" data-md-tab="preview">{% translate "Preview" %}</button>
+    <button type="button" class="btn btn-ghost btn-sm bg-muted" data-md-tab="write" aria-pressed="true">{% translate "Write" %}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-md-tab="preview" aria-pressed="false">{% translate "Preview" %}</button>
   </div>
-  <textarea name="{{ field.html_name }}" id="{{ field.id_for_label }}" rows="{{ rows }}" placeholder="{{ placeholder }}"
-            {% if field.field.required %}required{% endif %}>{{ field.value|default_if_none:'' }}</textarea>
-  <div class="prose-md is-hidden min-h-24 rounded-md border border-border bg-background p-3 text-sm" data-md-preview></div>
+  <div class="md-shell">
+    <div class="md-toolbar" role="toolbar" aria-label="{% translate 'Formatting' %}" aria-controls="{{ field.id_for_label }}">
+      <button type="button" class="md-tool" data-md-cmd="heading" title="{% translate 'Heading' %}" aria-label="{% translate 'Heading' %}">{% icon "heading" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="bold" title="{% translate 'Bold' %} (Ctrl+B)" aria-label="{% translate 'Bold' %}" aria-keyshortcuts="Control+B">{% icon "bold" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="italic" title="{% translate 'Italic' %} (Ctrl+I)" aria-label="{% translate 'Italic' %}" aria-keyshortcuts="Control+I">{% icon "italic" %}</button>
+      <span class="md-sep" aria-hidden="true"></span>
+      <button type="button" class="md-tool" data-md-cmd="bullets" title="{% translate 'Bulleted list' %}" aria-label="{% translate 'Bulleted list' %}">{% icon "list" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="numbers" title="{% translate 'Numbered list' %}" aria-label="{% translate 'Numbered list' %}">{% icon "list-ordered" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="tasks" title="{% translate 'Checklist' %}" aria-label="{% translate 'Checklist' %}">{% icon "list-checks" %}</button>
+      <span class="md-sep" aria-hidden="true"></span>
+      <button type="button" class="md-tool" data-md-cmd="quote" title="{% translate 'Quote' %}" aria-label="{% translate 'Quote' %}">{% icon "quote" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="code" title="{% translate 'Code' %}" aria-label="{% translate 'Code' %}">{% icon "code" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="link" title="{% translate 'Link' %} (Ctrl+K)" aria-label="{% translate 'Link' %}" aria-keyshortcuts="Control+K">{% icon "link" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="mention" title="{% translate 'Mention a ticket' %} (#T-0001)" aria-label="{% translate 'Mention a ticket' %}" aria-expanded="false">{% icon "hash" %}</button>
+      <span class="md-sep" aria-hidden="true"></span>
+      <button type="button" class="md-tool" data-md-cmd="attach" title="{% translate 'Attach file' %}" aria-label="{% translate 'Attach file' %}">{% icon "paperclip" %}</button>
+      <input type="file" class="hidden" data-md-file multiple tabindex="-1" aria-hidden="true">
+    </div>
+    <div class="md-pop is-hidden" data-md-mention>
+      <input type="search" name="q" form="picker-only" autocomplete="off" class="input h-8" placeholder="{% translate 'Code, summary or requester…' %}" aria-label="{% translate 'Find a ticket to mention' %}"
+             hx-get="{% url 'ticket_mention' %}{% if ticket.number %}?ticket={{ ticket.number }}{% endif %}" hx-trigger="input changed delay:150ms, md-open" hx-target="next [data-mention-list]" hx-swap="innerHTML" hx-sync="this:replace">
+      <div data-mention-list class="mt-1"></div>
+    </div>
+    <textarea name="{{ field.html_name }}" id="{{ field.id_for_label }}" rows="{{ rows }}" placeholder="{{ placeholder }}"
+              {% if field.field.required %}required{% endif %}{% if field.errors %} aria-invalid="true"{% endif %}>{{ field.value|default_if_none:'' }}</textarea>
+    <div class="prose-md is-hidden min-h-24 p-3 text-sm" data-md-preview></div>
+  </div>
   <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
     <span>{% translate "Markdown supported. Paste or drop screenshots and files here." %}</span>
-    <label class="btn btn-ghost btn-sm !mb-0 !inline-flex cursor-pointer !text-xs !text-foreground">{% icon "paperclip" "h-3.5 w-3.5" %}{% translate "Attach file" %}<input type="file" class="hidden" data-md-file multiple></label>
     {% if reuse %}
     <details class="open:basis-full" data-menu data-reuse>
       <summary class="btn btn-ghost btn-sm list-none text-foreground [&::-webkit-details-marker]:hidden">{% icon "refresh" "h-3.5 w-3.5" %}{% translate "Reuse text" %}</summary>
@@ -19,7 +42,7 @@
       <div data-reuse-list></div>
     </details>
     {% endif %}
-    <span data-md-status class="ml-auto"></span>
+    <span data-md-status class="ml-auto" role="status"></span>
   </div>
   {{ field.errors }}
 </div>

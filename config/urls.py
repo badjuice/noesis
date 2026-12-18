@@ -19,5 +19,6 @@ urlpatterns = [
     path("contacts/", include("contacts.urls")),
     path("inventory/", include("inventory.urls")),
     path("kb/", include("knowledge.urls")),
+    path("reminders/", include("reminders.urls")),
     path("files/", include("common.urls")),
 ]

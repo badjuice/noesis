@@ -76,6 +76,13 @@
   .seg { @apply flex h-10 cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium transition-colors hover:bg-muted has-checked:border-link has-checked:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-link/25; }
   .back-link { @apply -ml-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground; }
   .file-input, .field input[type=file] { @apply max-w-full text-sm text-muted-foreground file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-border file:bg-card file:px-3 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted; }
+  /* Markdown editor: toolbar, text and preview share one bordered box (components/md_editor.html). */
+  .md-shell { @apply relative rounded-md border border-border bg-card focus-within:border-link focus-within:ring-3 focus-within:ring-link/25 has-[[aria-invalid=true]]:border-destructive; }
+  .field .md-shell textarea { @apply rounded-none rounded-b-md border-0 bg-transparent focus:ring-0; }
+  .md-toolbar { @apply flex flex-wrap items-center border-b border-border px-1.5 py-1; }
+  .md-tool { @apply grid h-7 w-6 cursor-pointer place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-expanded:bg-muted aria-expanded:text-foreground; }
+  .md-sep { @apply mx-1 h-4 w-px bg-border; }
+  .md-pop { @apply absolute left-1.5 top-10 z-30 w-[min(20rem,calc(100%-0.75rem))] rounded-md border border-border bg-card p-2 shadow-lg; }
   .flash { @apply flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium; }
 
   /* The paper form on screen: only for the numbered sections of the Ficha de Assistência Técnica.

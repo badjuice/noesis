@@ -3,9 +3,20 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
-## Unreleased
+## 0.2.0 — 2026-12-18
+
+Completes the v0.2 "Knowledge" step of the roadmap.
 
 ### Added
+- Formatting toolbar on every Markdown field: heading, bold, italic, bulleted, numbered and checklist lists, quote, code, link, ticket mention and attach file. Buttons take their markers off when pressed again, and Ctrl+Z undoes them.
+- Shortcuts in Markdown fields: Ctrl+B, Ctrl+I, Ctrl+K (⌘ on a Mac), and Ctrl+Enter to save. Enter carries a list on (numbers count up, a ticked box comes back unticked); Enter on an empty item ends the list. The toolbar is one Tab stop, with the arrow keys moving between buttons.
+- Checklists ("- [ ] to do", "- [x] done") show as boxes.
+- "Mention a ticket" searches tickets and inserts `#T-0001`. A mention shows the ticket's summary when the pointer rests on it.
+- "Mentioned in" on the ticket page: other tickets (description, observations, work log), articles, contact and device notes, and your reminders that mention it.
+- Reminders: notes to yourself for a date and time, optionally about a ticket. Quick choices (in an hour, tomorrow 08:00, Monday 08:00, in a week), done, "Snooze" to tomorrow at the same time, edit and delete. Each person sees only their own.
+- "Remind me about this ticket" on the ticket page; without text, the reminder shows the ticket.
+- The sidebar shows how many reminders are due. The dashboard lists them, followed by the next ones, and the starred tickets.
+- Contact and device notes use the Markdown editor.
 - Knowledge base: articles with Markdown text, a type of request, equipment models, tags and sources. Search and tag filters on the list.
 - "Turn into article" on every ticket: starts an article with the ticket's problem, its work log steps and its observations, and links the ticket.
 - The ticket page lists its articles and suggests up to three that might help (same equipment model first, then the same type of request), each one link away.
@@ -14,6 +25,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ### Changed
 - Headings, quotes, images and tables written in Markdown now have their own styles everywhere.
+- A `#T-0001` mention of a ticket that doesn't exist stays plain text instead of a broken link.
 
 ## 0.1.5 — 2026-12-18
 

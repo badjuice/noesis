@@ -1,0 +1,20 @@
+{% load i18n noesis reminders %}<li class="flex items-start gap-3 px-4 py-3{% if r.done_at %} text-muted-foreground{% endif %}">
+  <form method="post" action="{% url 'reminder_done' r.pk %}" class="pt-0.5">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="grid h-5 w-5 cursor-pointer place-items-center rounded-full border-[1.5px] {% if r.done_at %}border-primary bg-primary text-primary-foreground{% else %}border-muted-foreground hover:bg-muted{% endif %}"
+            title="{% if r.done_at %}{% translate 'Mark as not done' %}{% else %}{% translate 'Mark as done' %}{% endif %}" aria-label="{% if r.done_at %}{% translate 'Mark as not done' %}{% else %}{% translate 'Mark as done' %}{% endif %}">{% if r.done_at %}{% icon "check" "h-3 w-3" %}{% endif %}</button>
+  </form>
+  <div class="min-w-0 flex-1 text-sm">
+    {% if r.text %}<div class="prose-md{% if r.done_at %} line-through{% endif %}">{{ r.text|md }}</div>{% elif hide_ticket %}<p class="font-medium">{% translate "Follow up this ticket" %}</p>{% endif %}
+    {% if r.ticket and not hide_ticket %}<a href="{{ r.ticket.get_absolute_url }}" class="{% if r.text %}mt-0.5 text-xs text-muted-foreground hover:text-foreground{% else %}font-medium hover:underline{% endif %} block truncate"><span class="tabular-nums">{{ r.ticket.code }}</span> · {{ r.ticket.title }}</a>{% endif %}
+    <p class="mt-0.5 flex items-center gap-1 text-xs {% if r.is_due %}font-medium text-warning{% else %}text-muted-foreground{% endif %}">
+      {% icon "clock" "h-3 w-3" %}{% if r.done_at %}{% blocktranslate with when=r.done_at|when %}Done {{ when }}{% endblocktranslate %}{% else %}{{ r.due_at|when }}{% if r.is_due %} · {% translate "due" %}{% endif %}{% endif %}
+    </p>
+  </div>
+  {% if not r.done_at %}
+  <div class="flex shrink-0 items-center">
+    <form method="post" action="{% url 'reminder_snooze' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn-ghost btn-sm" title="{% translate 'Tomorrow, same time' %}">{% icon "clock" "h-3.5 w-3.5" %}{% translate "Snooze" %}</button></form>
+    {% if not compact %}<a href="{% url 'reminder_edit' r.pk %}" class="btn btn-ghost btn-sm" title="{% translate 'Edit' %}" aria-label="{% translate 'Edit' %}">{% icon "pencil" "h-3.5 w-3.5" %}</a>{% endif %}
+  </div>
+  {% endif %}
+</li>

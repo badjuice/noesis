@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "inventory",
     "tickets",
     "knowledge",
+    "reminders",
 ]
 
 MIDDLEWARE = [

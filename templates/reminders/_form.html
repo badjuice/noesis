@@ -1,0 +1,8 @@
+{% load i18n noesis reminders %}<form method="post" action="{% url 'reminder_list' %}" class="space-y-3">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if ticket %}<input type="hidden" name="ticket" value="{{ ticket.number }}">{% endif %}
+  {% md_editor form.text rows=2 placeholder=placeholder|default:_("e.g. Call the supplier about the toner") %}
+  {% due_field form.due_at %}
+  <button class="btn btn-primary">{% icon "bell" %} {% translate "Set reminder" %}</button>
+</form>

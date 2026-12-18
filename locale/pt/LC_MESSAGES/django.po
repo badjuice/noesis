@@ -22,6 +22,10 @@ msgstr "1 artigo"
 msgid "1 ticket"
 msgstr "1 ticket"
 
+#: templates/reminders/edit.html
+msgid "About"
+msgstr "Sobre"
+
 #: tickets/models.py
 msgid "Access"
 msgstr "Acesso"
@@ -49,6 +53,10 @@ msgstr "Adicionado"
 #: templates/knowledge/list.html
 msgid "All"
 msgstr "Todos"
+
+#: templates/tickets/detail.html
+msgid "All reminders"
+msgstr "Todos os lembretes"
 
 #: templates/inventory/list.html
 msgid "All types"
@@ -78,7 +86,7 @@ msgstr "Arquivar"
 msgid "archived"
 msgstr "arquivado"
 
-#: knowledge/models.py
+#: templates/tickets/detail.html
 msgid "article"
 msgstr "artigo"
 
@@ -122,6 +130,10 @@ msgstr "Tempo médio até fechar"
 msgid "Awaiting part / material"
 msgstr "A aguardar peça / material"
 
+#: templates/components/md_editor.html
+msgid "Bold"
+msgstr "Negrito"
+
 #: inventory/models.py
 msgid "brand"
 msgstr "marca"
@@ -133,6 +145,10 @@ msgstr "Marca / modelo"
 #: templates/knowledge/history.html
 msgid "Bring this version back"
 msgstr "Repor esta versão"
+
+#: templates/components/md_editor.html
+msgid "Bulleted list"
+msgstr "Lista com marcas"
 
 #: templates/tickets/detail.html
 msgid "by %(who)s"
@@ -154,6 +170,10 @@ msgstr "Alterar palavra-passe"
 msgid "Changed"
 msgstr "Alterado"
 
+#: templates/components/md_editor.html
+msgid "Checklist"
+msgstr "Lista de verificação"
+
 #: tickets/views.py
 msgid "Choose a file first."
 msgstr "Escolha primeiro um ficheiro."
@@ -169,6 +189,10 @@ msgstr "Escolha uma versão à esquerda."
 #: tickets/forms.py
 msgid "Choose the type of equipment to track it in the inventory."
 msgstr "Escolha o tipo de equipamento para o registar no inventário."
+
+#: reminders/forms.py
+msgid "Choose when."
+msgstr "Escolha quando."
 
 #: templates/tickets/_count.html
 msgid "Clear filters"
@@ -186,9 +210,13 @@ msgstr "Fechados"
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
 msgstr "Fechado a %(date)s. Este registo é só de leitura; trabalho posterior vai num novo ticket relacionado."
 
-#: templates/tickets/list.html
+#: templates/components/md_editor.html
 msgid "Code"
 msgstr "Código"
+
+#: templates/components/md_editor.html
+msgid "Code, summary or requester…"
+msgstr "Código, resumo ou solicitante…"
 
 #: templates/tickets/list.html
 msgid "Code, summary, requester, N.º Património…"
@@ -202,6 +230,10 @@ msgstr "tema de cores"
 msgid "Coming in a later version"
 msgstr "Chega numa versão futura"
 
+#: templates/reminders/list.html
+msgid "Coming up"
+msgstr "Próximos"
+
 #: tickets/models.py
 msgid "contact / extension"
 msgstr "contacto / extensão"
@@ -209,6 +241,10 @@ msgstr "contacto / extensão"
 #: contacts/views.py
 msgid "Contact archived."
 msgstr "Contacto arquivado."
+
+#: templates/tickets/detail.html
+msgid "contact notes"
+msgstr "notas do contacto"
 
 #: contacts/views.py
 msgid "Contact restored."
@@ -254,9 +290,17 @@ msgstr "Painel"
 msgid "Delete article"
 msgstr "Eliminar artigo"
 
+#: templates/reminders/edit.html
+msgid "Delete reminder"
+msgstr "Eliminar lembrete"
+
 #: templates/knowledge/form.html
 msgid "Delete this article and its history? Tickets stay as they are."
 msgstr "Eliminar este artigo e o seu histórico? Os tickets ficam como estão."
+
+#: templates/reminders/edit.html
+msgid "Delete this reminder?"
+msgstr "Eliminar este lembrete?"
 
 #: templates/contacts/list.html
 msgid "Department"
@@ -266,6 +310,10 @@ msgstr "Departamento"
 msgid "department / service"
 msgstr "departamento / serviço"
 
+#: templates/tickets/detail.html
+msgid "description"
+msgstr "descrição"
+
 #: tickets/models.py
 msgid "description of the problem / request"
 msgstr "descrição do problema / solicitação"
@@ -274,9 +322,33 @@ msgstr "descrição do problema / solicitação"
 msgid "Desktop"
 msgstr "Desktop"
 
+#: templates/tickets/detail.html
+msgid "device notes"
+msgstr "notas do equipamento"
+
 #: templates/inventory/form.html
 msgid "documentation, drivers, manuals"
 msgstr "documentação, drivers, manuais"
+
+#: templates/reminders/list.html
+msgid "Done"
+msgstr "Feitos"
+
+#: common/markdown.py
+msgid "done"
+msgstr "feito"
+
+#: templates/reminders/_item.html
+msgid "Done %(when)s"
+msgstr "Feito: %(when)s"
+
+#: templates/base.html
+msgid "due"
+msgstr "em atraso"
+
+#: templates/reminders/list.html
+msgid "Due"
+msgstr "Em atraso"
 
 #: tickets/models.py
 msgid "Duplicate of"
@@ -293,6 +365,10 @@ msgstr "e-mail"
 #: templates/contacts/form.html
 msgid "E-mails"
 msgstr "E-mails"
+
+#: templates/reminders/_form.html
+msgid "e.g. Call the supplier about the toner"
+msgstr "p. ex. Ligar ao fornecedor por causa do toner"
 
 #: knowledge/forms.py
 msgid "e.g. HP support page — https://support.hp.com/…"
@@ -317,6 +393,10 @@ msgstr "Editar contacto"
 #: templates/inventory/form.html
 msgid "Edit equipment"
 msgstr "Editar equipamento"
+
+#: templates/reminders/edit.html
+msgid "Edit reminder"
+msgstr "Editar lembrete"
 
 #: templates/tickets/_log_entry.html
 msgid "edited"
@@ -402,6 +482,10 @@ msgstr "Procurar um contacto guardado"
 msgid "Find a saved contact by name, department, phone…"
 msgstr "Procurar contacto por nome, departamento, telefone…"
 
+#: templates/components/md_editor.html
+msgid "Find a ticket to mention"
+msgstr "Procurar um ticket para mencionar"
+
 #: templates/tickets/form.html
 msgid "Find in the inventory"
 msgstr "Procurar no inventário"
@@ -426,13 +510,25 @@ msgstr "Corrigido"
 msgid "Fixes written once, to find again instead of working them out again."
 msgstr "Soluções escritas uma vez, para encontrar de novo em vez de as descobrir outra vez."
 
+#: templates/reminders/_item.html
+msgid "Follow up this ticket"
+msgstr "Dar seguimento a este ticket"
+
 #: tickets/models.py
 msgid "Follow-up of"
 msgstr "Seguimento de"
 
+#: templates/components/md_editor.html
+msgid "Formatting"
+msgstr "Formatação"
+
 #: templates/tickets/dashboard.html
 msgid "From opening to a final result, calendar hours. Working-hours timing comes in a later version."
 msgstr "Da abertura ao resultado final, em horas de calendário. A contagem em horário de trabalho chega numa versão futura."
+
+#: templates/components/md_editor.html
+msgid "Heading"
+msgstr "Título"
 
 #: templates/tickets/dashboard.html
 msgid "Hello, %(name)s"
@@ -453,6 +549,14 @@ msgstr "Alta"
 #: templates/knowledge/detail.html
 msgid "History"
 msgstr "Histórico"
+
+#: reminders/templatetags/reminders.py
+msgid "In a week"
+msgstr "Daqui a uma semana"
+
+#: reminders/templatetags/reminders.py
+msgid "In an hour"
+msgstr "Daqui a uma hora"
 
 #: inventory/models.py
 msgid "In repair"
@@ -485,6 +589,10 @@ msgstr "data da intervenção"
 #: templates/base.html
 msgid "Inventory"
 msgstr "Inventário"
+
+#: templates/components/md_editor.html
+msgid "Italic"
+msgstr "Itálico"
 
 #: templates/tickets/detail.html
 msgid "Keeps the ticket open"
@@ -522,7 +630,7 @@ msgstr "Claro"
 msgid "light / dark"
 msgstr "claro / escuro"
 
-#: templates/tickets/detail.html
+#: templates/components/md_editor.html
 msgid "Link"
 msgstr "Ligar"
 
@@ -574,9 +682,25 @@ msgstr "Manutenção"
 msgid "Make this version the current one? The current text stays in the history."
 msgstr "Tornar esta versão a atual? O texto atual fica no histórico."
 
+#: templates/reminders/_item.html
+msgid "Mark as done"
+msgstr "Marcar como feito"
+
+#: templates/reminders/_item.html
+msgid "Mark as not done"
+msgstr "Marcar como por fazer"
+
 #: templates/components/md_editor.html
 msgid "Markdown supported. Paste or drop screenshots and files here."
 msgstr "Aceita Markdown. Cole ou arraste capturas de ecrã e ficheiros para aqui."
+
+#: templates/components/md_editor.html
+msgid "Mention a ticket"
+msgstr "Mencionar um ticket"
+
+#: templates/tickets/detail.html
+msgid "Mentioned in (#%(code)s)"
+msgstr "Mencionado em (#%(code)s)"
 
 #: templates/base.html
 msgid "Menu"
@@ -598,6 +722,10 @@ msgstr "Telemóvel"
 msgid "model"
 msgstr "modelo"
 
+#: reminders/templatetags/reminders.py
+msgid "Monday 08:00"
+msgstr "Segunda 08:00"
+
 #: inventory/models.py
 msgid "Monitor"
 msgstr "Monitor"
@@ -605,6 +733,10 @@ msgstr "Monitor"
 #: templates/tickets/list.html
 msgid "More filters"
 msgstr "Mais filtros"
+
+#: reminders/views.py
+msgid "Moved to tomorrow."
+msgstr "Passou para amanhã."
 
 #: accounts/models.py
 msgid "Município do Sal logo"
@@ -666,7 +798,11 @@ msgstr "Rede"
 msgid "Network / Internet"
 msgstr "Rede / Internet"
 
-#: templates/knowledge/list.html
+#: templates/tickets/dashboard.html
+msgid "New"
+msgstr "Novo"
+
+#: templates/knowledge/form.html
 msgid "New article"
 msgstr "Novo artigo"
 
@@ -681,6 +817,10 @@ msgstr "Novo equipamento"
 #: templates/tickets/detail.html
 msgid "New related ticket"
 msgstr "Novo ticket relacionado"
+
+#: templates/reminders/list.html
+msgid "New reminder"
+msgstr "Novo lembrete"
 
 #: templates/base.html
 msgid "New ticket"
@@ -730,6 +870,14 @@ msgstr "Sem artigos ligados."
 msgid "No linked tickets."
 msgstr "Sem tickets ligados."
 
+#: templates/tickets/dashboard.html
+msgid "No reminders."
+msgstr "Sem lembretes."
+
+#: templates/reminders/list.html
+msgid "No reminders. Set one on the right, or from a ticket."
+msgstr "Sem lembretes. Crie um à direita, ou a partir de um ticket."
+
 #: templates/tickets/_badge.html
 msgid "No result yet"
 msgstr "Sem resultado"
@@ -774,6 +922,14 @@ msgstr "Notas"
 msgid "notes"
 msgstr "notas"
 
+#: templates/reminders/list.html
+msgid "Notes to yourself for later. Only you see them; the ones that are due show on the dashboard."
+msgstr "Notas para si, para mais tarde. Só você as vê; as que chegam à hora aparecem no painel."
+
+#: templates/reminders/list.html
+msgid "Nothing else planned."
+msgstr "Nada mais planeado."
+
 #: templates/tickets/detail.html
 msgid "Nothing logged yet."
 msgstr "Nada registado ainda."
@@ -797,6 +953,14 @@ msgstr "Nada do que escreveu antes corresponde."
 #: contacts/models.py
 msgid "number"
 msgstr "número"
+
+#: templates/components/md_editor.html
+msgid "Numbered list"
+msgstr "Lista numerada"
+
+#: templates/tickets/detail.html
+msgid "observations"
+msgstr "observações"
 
 #: templates/tickets/detail.html
 msgid "Observations / recommendations"
@@ -861,6 +1025,10 @@ msgstr "sistema operativo"
 #: templates/contacts/_formset.html
 msgid "optional"
 msgstr "opcional"
+
+#: templates/tickets/detail.html
+msgid "Optional: what to do. Without text, the reminder shows this ticket."
+msgstr "Opcional: o que fazer. Sem texto, o lembrete mostra este ticket."
 
 #: contacts/models.py
 msgid "Other"
@@ -962,6 +1130,10 @@ msgstr "Perfil"
 msgid "profile picture"
 msgstr "foto de perfil"
 
+#: templates/components/md_editor.html
+msgid "Quote"
+msgstr "Citação"
+
 #: templates/tickets/form.html
 msgid "Reason for the request"
 msgstr "Motivo da solicitação"
@@ -977,6 +1149,30 @@ msgstr "Relacionado com"
 #: templates/tickets/form.html
 msgid "Related to %(code)s: details copied from it. Change only what's different."
 msgstr "Relacionado com %(code)s: dados copiados desse ticket. Altere só o que for diferente."
+
+#: templates/tickets/detail.html
+msgid "Remind me about this ticket"
+msgstr "Lembrar-me deste ticket"
+
+#: reminders/models.py
+msgid "reminder"
+msgstr "lembrete"
+
+#: reminders/views.py
+msgid "Reminder deleted."
+msgstr "Lembrete eliminado."
+
+#: reminders/views.py
+msgid "Reminder saved."
+msgstr "Lembrete guardado."
+
+#: reminders/views.py
+msgid "Reminder set for %(when)s."
+msgstr "Lembrete marcado para %(when)s."
+
+#: templates/base.html
+msgid "Reminders"
+msgstr "Lembretes"
 
 #: templates/contacts/_formset_row.html
 msgid "remove"
@@ -1066,6 +1262,10 @@ msgstr "Guardar contacto"
 msgid "Save equipment"
 msgstr "Guardar equipamento"
 
+#: templates/reminders/edit.html
+msgid "Save reminder"
+msgstr "Guardar lembrete"
+
 #: templates/tickets/detail.html
 msgid "Save result"
 msgstr "Guardar resultado"
@@ -1126,6 +1326,10 @@ msgstr "N.º de série"
 msgid "serial number"
 msgstr "n.º de série"
 
+#: templates/reminders/_form.html
+msgid "Set reminder"
+msgstr "Criar lembrete"
+
 #: templates/contacts/list.html
 msgid "Show archived"
 msgstr "Mostrar arquivados"
@@ -1141,6 +1345,10 @@ msgstr "Ficha assinada"
 #: tickets/views.py
 msgid "Signed form attached."
 msgstr "Ficha assinada anexada."
+
+#: templates/reminders/_item.html
+msgid "Snooze"
+msgstr "Adiar"
 
 #: tickets/models.py
 msgid "Software"
@@ -1174,7 +1382,11 @@ msgstr "fontes"
 msgid "Star"
 msgstr "Estrela"
 
-#: tickets/views.py
+#: templates/tickets/dashboard.html
+msgid "Star a ticket to keep it here."
+msgstr "Marque um ticket com estrela para o ter aqui."
+
+#: templates/tickets/dashboard.html
 msgid "Starred"
 msgstr "Com estrela"
 
@@ -1218,7 +1430,7 @@ msgstr "Sistema"
 msgid "System / Application"
 msgstr "Sistema / Aplicação"
 
-#: templates/knowledge/list.html
+#: templates/knowledge/detail.html
 msgid "Tags"
 msgstr "Etiquetas"
 
@@ -1334,6 +1546,26 @@ msgstr "título"
 msgid "Title, text, tag, model…"
 msgstr "Título, texto, etiqueta, modelo…"
 
+#: common/markdown.py
+msgid "to do"
+msgstr "por fazer"
+
+#: reminders/templatetags/reminders.py
+msgid "Today, %(time)s"
+msgstr "Hoje, %(time)s"
+
+#: reminders/templatetags/reminders.py
+msgid "Tomorrow 08:00"
+msgstr "Amanhã 08:00"
+
+#: reminders/templatetags/reminders.py
+msgid "Tomorrow, %(time)s"
+msgstr "Amanhã, %(time)s"
+
+#: templates/reminders/_item.html
+msgid "Tomorrow, same time"
+msgstr "Adiar para amanhã, à mesma hora"
+
 #: tickets/forms.py
 msgid "Track in inventory"
 msgstr "Registar no inventário"
@@ -1438,6 +1670,18 @@ msgstr "O que foi feito, passo a passo."
 msgid "What's new"
 msgstr "Novidades"
 
+#: templates/reminders/_due.html
+msgid "When"
+msgstr "Quando"
+
+#: reminders/models.py
+msgid "when"
+msgstr "quando"
+
+#: templates/tickets/detail.html
+msgid "work log"
+msgstr "registo de trabalho"
+
 #: templates/tickets/detail.html
 msgid "Work log"
 msgstr "Registo de trabalho"
@@ -1450,9 +1694,17 @@ msgstr "Escrever"
 msgid "Write how you solved a problem, so the next time takes minutes. The quickest start is “Turn into article” on a solved ticket: it brings the problem, the steps of the work log and the observations."
 msgstr "Escreva como resolveu um problema, para que da próxima vez leve minutos. A forma mais rápida de começar é “Transformar em artigo” num ticket resolvido: traz o problema, os passos do registo de trabalho e as observações."
 
+#: reminders/forms.py
+msgid "Write what to remember."
+msgstr "Escreva o que quer lembrar."
+
 #: templates/knowledge/detail.html
 msgid "Written by %(who)s, %(date)s"
 msgstr "Escrito por %(who)s, %(date)s"
+
+#: reminders/templatetags/reminders.py
+msgid "Yesterday, %(time)s"
+msgstr "Ontem, %(time)s"
 
 #: templates/whats_new.html
 msgid "You're using Noesis %(version)s."
@@ -1461,6 +1713,10 @@ msgstr "Está a usar o Noesis %(version)s."
 #: accounts/forms.py
 msgid "Your name"
 msgstr "O seu nome"
+
+#: templates/tickets/detail.html
+msgid "your reminder"
+msgstr "o seu lembrete"
 
 #: tickets/forms.py
 msgid "“%(name)s” is already in your contacts. Use the saved contact, or untick “Save to contacts” to keep these details on this ticket only."

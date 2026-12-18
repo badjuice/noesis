@@ -1,0 +1,8 @@
+{% load i18n %}<div class="field">
+  <label for="{{ field.id_for_label }}">{% translate "When" %} <span class="text-destructive">*</span></label>
+  <div class="flex flex-wrap items-center gap-1.5" data-due>
+    {{ field }}
+    {% for label, value in choices %}<button type="button" class="chip h-7 border border-border px-2 text-xs" data-due-value="{{ value }}">{{ label }}</button>{% endfor %}
+  </div>
+  {{ field.errors }}
+</div>

@@ -150,6 +150,21 @@
         {% endfor %}
         {% if not links_out and not links_in %}<li class="text-muted-foreground">{% translate "No linked tickets." %}</li>{% endif %}
       </ul>
+      {% if mentions %}
+      <h3 class="mt-4 text-xs text-muted-foreground">{% blocktranslate with code=t.code %}Mentioned in (#{{ code }}){% endblocktranslate %}</h3>
+      <ul class="mt-1.5 space-y-1 text-sm">
+        {% for m in mentions %}
+        <li class="flex items-center gap-2">
+          {% if m.kind == "ticket" %}{% icon "ticket" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link tabular-nums" href="{{ m.obj.get_absolute_url }}">{{ m.obj.code }}</a> <span class="min-w-0 truncate text-muted-foreground">{{ m.obj.title }}</span>
+          {% elif m.kind == "article" %}{% icon "book" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ m.obj.get_absolute_url }}">{{ m.obj.title }}</a>
+          {% elif m.kind == "contact" %}{% icon "users" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ m.obj.get_absolute_url }}">{{ m.obj.name }}</a>
+          {% elif m.kind == "equipment" %}{% icon "box" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ m.obj.get_absolute_url }}">{{ m.obj }}</a>
+          {% else %}{% icon "bell" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ m.obj.get_absolute_url }}">{{ m.obj.text|truncatechars:60 }}</a>{% endif %}
+          <span class="ml-auto shrink-0 text-xs text-muted-foreground">{% if m.where == "log" %}{% translate "work log" %}{% elif m.where == "description" %}{% translate "description" %}{% elif m.where == "observations" %}{% translate "observations" %}{% elif m.kind == "article" %}{% translate "article" %}{% elif m.kind == "contact" %}{% translate "contact notes" %}{% elif m.kind == "equipment" %}{% translate "device notes" %}{% else %}{% translate "your reminder" %}{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
       <form method="post" action="{% url 'ticket_add_link' t.number %}" class="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {% csrf_token %}
         <select name="kind" class="input max-w-[12rem]" aria-label="{% translate 'Link type' %}">{% for k, l in link_kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
@@ -185,6 +200,16 @@
         <button class="btn btn-outline">{% icon "link" %}{% translate "Link" %}</button>
       </form>
       {% endif %}
+    </section>
+
+    <section class="card" id="reminders">
+      <header class="card-head"><h2 class="section-title">{% translate "Reminders" %}</h2>
+        <a href="{% url 'reminder_list' %}" class="text-xs text-muted-foreground hover:text-foreground">{% translate "All reminders" %}</a></header>
+      {% if my_reminders %}<ul class="divide-y divide-border border-b border-border">{% for r in my_reminders %}{% include "reminders/_item.html" with hide_ticket=1 compact=1 %}{% endfor %}</ul>{% endif %}
+      <details class="group px-5 py-3">
+        <summary class="btn btn-outline btn-sm list-none group-open:mb-3 [&::-webkit-details-marker]:hidden">{% icon "bell" %} {% translate "Remind me about this ticket" %}</summary>
+        {% with next=request.get_full_path|add:"#reminders" %}{% include "reminders/_form.html" with form=reminder_form ticket=t placeholder=_("Optional: what to do. Without text, the reminder shows this ticket.") %}{% endwith %}
+      </details>
     </section>
   </div>
 

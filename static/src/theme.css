@@ -116,3 +116,12 @@ html.dark .st-replacement   { --st: #fb8a4c; }
 .prose-article p { margin: 0.6rem 0; }
 .prose-article h2 { font-size: 1.125rem; margin-top: 1.75rem; }
 .prose-md > :last-child { margin-bottom: 0; }
+
+/* Checklists ("- [ ] to do", "- [x] done"): a box in place of the bullet. */
+.prose-md li.task { list-style: none; position: relative; }
+.prose-md ul:has(> li.task) { padding-left: 1.5rem; }
+.prose-md .task-box { position: absolute; left: -1.4rem; top: 0.25em; width: 0.95rem; height: 0.95rem; border: 1.5px solid var(--muted-foreground); border-radius: 3px; }
+.prose-article .task-box { top: 0.35em; }
+.prose-md .task-done { background: var(--primary); border-color: var(--primary); }
+.prose-md .task-done::after { content: ""; position: absolute; left: 0.27rem; top: 0.07rem; width: 0.28rem; height: 0.55rem; border: solid var(--primary-foreground); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.prose-md li.task:has(> .task-done), .prose-md li.task:has(> p > .task-done) { color: var(--muted-foreground); }
