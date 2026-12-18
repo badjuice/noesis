@@ -17,7 +17,7 @@ from .models import Collaborator
 PICKER_LIMIT = 50
 
 
-def _search(qs, q):
+def search_contacts(qs, q):
     if not q:
         return qs
     return qs.filter(
@@ -29,7 +29,7 @@ def _search(qs, q):
 def contact_list(request):
     q = request.GET.get("q", "").strip()
     archived = request.GET.get("archived") == "1"
-    qs = _search(Collaborator.objects.filter(archived=archived), q).prefetch_related("phones", "emails")
+    qs = search_contacts(Collaborator.objects.filter(archived=archived), q).prefetch_related("phones", "emails")
     qs = qs.annotate(open_tickets=Count("tickets", filter=~Q(tickets__status__in=FINAL_STATUSES), distinct=True))
     template = "contacts/_rows.html" if request.headers.get("HX-Request") else "contacts/list.html"
     return render(request, template, {"contacts": qs, "q": q, "archived": archived})
@@ -74,6 +74,6 @@ def contact_archive(request, pk):
 def contact_picker(request):
     """Results for the ticket form's requester picker: every contact until something is typed."""
     q = request.GET.get("q", "").strip()
-    qs = _search(Collaborator.objects.filter(archived=False), q).prefetch_related("phones", "emails")[:PICKER_LIMIT]
+    qs = search_contacts(Collaborator.objects.filter(archived=False), q).prefetch_related("phones", "emails")[:PICKER_LIMIT]
     items = [(c, json.dumps(c.form_data())) for c in qs]
     return render(request, "contacts/_picker.html", {"items": items, "q": q})

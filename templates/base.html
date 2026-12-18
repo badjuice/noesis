@@ -46,8 +46,11 @@
     <!-- Top bar -->
     <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-card/90 px-3 backdrop-blur md:px-6">
       <button type="button" class="btn btn-ghost btn-sm md:hidden" data-toggle-sidebar aria-label="{% translate 'Menu' %}">{% icon "menu" %}</button>
-      <form action="{% url 'ticket_list' %}" class="max-w-md flex-1" role="search">
-        <input name="q" class="input" placeholder="{% translate 'Search tickets: T-0003, a name, N.º Património…' %}" aria-label="{% translate 'Search tickets' %}">
+      <form action="{% url 'search' %}" class="relative max-w-md flex-1" role="search" data-search>
+        <input type="search" name="q" class="input" autocomplete="off" placeholder="{% translate 'Search: T-0003, a name, N.º Património, an article…' %}" aria-label="{% translate 'Search tickets, articles, contacts and equipment' %}"
+               role="combobox" aria-expanded="false" aria-controls="search-pop" aria-autocomplete="list"
+               hx-get="{% url 'search' %}" hx-trigger="input changed delay:200ms" hx-target="#search-pop" hx-sync="this:replace">
+        <div id="search-pop" class="search-pop" role="listbox" aria-label="{% translate 'Results' %}" hidden></div>
       </form>
       <div class="ml-auto flex items-center gap-1.5">
         <a href="{% url 'ticket_new' %}" class="btn btn-primary">{% icon "plus" %}<span class="hidden sm:inline">{% translate "New ticket" %}</span></a>

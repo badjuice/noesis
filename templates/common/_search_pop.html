@@ -1,0 +1,11 @@
+{% load i18n noesis %}{% if q %}
+{% for g in groups %}
+<div class="search-group" role="group" aria-label="{{ g.label }}">
+  <div class="search-head">{% icon g.icon %}<span>{{ g.label }}</span>{% if g.more %}<a href="{{ g.list_url }}" class="ml-auto">{% blocktranslate with n=g.total %}All {{ n }}{% endblocktranslate %}</a>{% endif %}</div>
+  {% for it in g.items %}{% include "common/_search_item.html" %}{% endfor %}
+</div>
+{% empty %}
+<p class="px-3 py-4 text-sm text-muted-foreground">{% blocktranslate %}Nothing found for “{{ q }}”.{% endblocktranslate %}</p>
+{% endfor %}
+{% if groups %}<a href="{% url 'search' %}?q={{ q|urlencode }}" class="search-all">{% translate "See all results" %} <kbd>Enter</kbd></a>{% endif %}
+{% endif %}

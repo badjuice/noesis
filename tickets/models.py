@@ -46,6 +46,18 @@ class TicketQuerySet(models.QuerySet):
                            default=0, output_field=models.IntegerField())
         return self.order_by(rank.desc(), "-number")
 
+    def search(self, q):
+        """Code (T-0003, #3, 0003), summary, requester, department, N.º Património, serial or order number."""
+        q = (q or "").strip()
+        if not q:
+            return self
+        num = q.upper().removeprefix("#").removeprefix("T-").lstrip("0")
+        cond = (models.Q(title__icontains=q) | models.Q(req_name__icontains=q) | models.Q(req_department__icontains=q)
+                | models.Q(eq_asset_code__icontains=q) | models.Q(eq_serial__icontains=q) | models.Q(order_number__icontains=q))
+        if num.isdigit():
+            cond |= models.Q(number=int(num))
+        return self.filter(cond)
+
     def open(self):
         return self.exclude(status__in=FINAL_STATUSES)
 

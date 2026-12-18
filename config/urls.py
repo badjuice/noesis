@@ -14,6 +14,7 @@ def healthz(request):
 urlpatterns = [
     path("healthz", healthz),
     path("whats-new/", common_views.whats_new, name="whats_new"),
+    path("search/", common_views.search, name="search"),
     path("", include("tickets.urls")),
     path("", include("accounts.urls")),
     path("contacts/", include("contacts.urls")),
