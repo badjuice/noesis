@@ -76,6 +76,13 @@ class ReminderTests(Base):
         self.assertIn("Later thing", page)
         self.assertRegex(page, r'bg-primary px-1.5[^>]*>1<span class="sr-only">')
 
+    def test_badge_only_on_reminders(self):
+        # Pages with their own "count" (ticket list, knowledge base) must not put it on every sidebar item.
+        self.add(text="x", due_at=timezone.now() - timedelta(minutes=5))
+        for name in ("ticket_list", "article_list", "dashboard"):
+            page = self.client.get(reverse(name)).content.decode()
+            self.assertEqual(page.count('bg-primary px-1.5'), 1, name)
+
     def test_quick_choices(self):
         thursday = timezone.make_aware(datetime(2026, 12, 17, 15, 40))
         values = [v.strftime("%a %d %H:%M") for _label, v in due_choices(thursday)]

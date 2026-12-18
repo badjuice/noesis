@@ -6,6 +6,6 @@
 {% else %}
 <a href="{{ href }}" class="relative flex items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 hover:bg-sidebar-accent {% if nav_on %}bg-sidebar-accent font-semibold{% else %}font-medium text-muted-foreground{% endif %}"{% if nav_on %} aria-current="page"{% endif %}>
   {% include "components/icon.html" with name=icon %}<span class="min-w-0 truncate">{{ label }}</span>
-  {% if count %}<span class="ml-auto shrink-0 rounded-full bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground tabular-nums">{{ count }}<span class="sr-only"> {{ count_label }}</span></span>{% endif %}
+  {% if nav_badge %}<span class="ml-auto shrink-0 rounded-full bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground tabular-nums">{{ nav_badge }}<span class="sr-only"> {{ nav_badge_label }}</span></span>{% endif %}
 </a>
 {% endif %}
