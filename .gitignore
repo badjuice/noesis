@@ -8,3 +8,4 @@ staticfiles/
 static/build/
 static/vendor/
 .devdata/
+.env
