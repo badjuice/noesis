@@ -6,6 +6,8 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.files.storage import default_storage
+from django.db import transaction
 from django.http import FileResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -13,9 +15,10 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
+from common.models import Attachment
 from contacts.models import Collaborator
 from inventory.models import Equipment
-from knowledge.models import Article
+from knowledge.models import Article, Tag
 from reminders.models import Reminder
 from tickets.models import Ticket
 
@@ -44,7 +47,37 @@ def _sections(request):
 
 
 def data_page(request):
-    return render(request, "transfer/index.html", {"sections": _sections(request)})
+    return render(request, "transfer/index.html", {"sections": _sections(request), "clear_word": _("DELETE")})
+
+
+@require_POST
+def data_clear(request):
+    """Delete every ticket, contact, device, article and the person's reminders, with their attached files.
+
+    For starting again after trying the app out. Accounts, passwords, preferences and profile photos stay.
+    Asks for a typed word and the password, so a stray click (or a page left open) can't do it.
+    """
+    word = _("DELETE")
+    typed = request.POST.get("confirm", "").strip()
+    if typed.casefold() != word.casefold() or not request.user.check_password(request.POST.get("password", "")):
+        messages.error(request, _("Nothing was deleted. To confirm, type %(word)s and your password.") % {"word": word})
+        return redirect("data")
+    files = set(Attachment.objects.values_list("file", flat=True))
+    with transaction.atomic():
+        Attachment.objects.all().delete()
+        Ticket.objects.all().delete()  # with their work log and links
+        Article.objects.all().delete()  # with their history
+        Tag.objects.all().delete()
+        Collaborator.objects.all().delete()  # with their phones and e-mails
+        Equipment.objects.all().delete()  # with their links
+        Reminder.objects.filter(owner=request.user).delete()
+    for name in files:
+        try:
+            default_storage.delete(name)
+        except OSError:
+            pass  # already gone
+    messages.success(request, _("All data was deleted. Accounts and preferences were kept."))
+    return redirect("data")
 
 
 def data_export(request):

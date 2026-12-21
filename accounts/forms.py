@@ -5,6 +5,7 @@ from django import forms
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from .models import User
@@ -31,6 +32,18 @@ class PreferencesForm(forms.ModelForm):
         model = User
         fields = ("display_name", "email", "avatar", "language", "theme", "color_mode", "date_format", "time_format", "week_start")
         widgets = {"avatar": forms.ClearableFileInput(attrs={"accept": "image/*", "class": "sr-only", "data-avatar-input": ""})}
+
+    # The options say the pattern (dd/mm/aaaa), with an example beside it: "12/11/2026" alone could be read both ways.
+    DATE_PATTERNS = {"dmy": (_("dd/mm/yyyy"), "21/12/2026"), "mdy": (_("mm/dd/yyyy"), "12/21/2026"),
+                     "ymd": (_("yyyy-mm-dd"), "2026-12-21")}
+    TIME_PATTERNS = {"24": ("hh:mm", "14:30"), "12": ("hh:mm AM/PM", "2:30 PM")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, patterns in (("date_format", self.DATE_PATTERNS), ("time_format", self.TIME_PATTERNS)):
+            self.fields[name].choices = [
+                (value, format_html('{}<span class="ml-auto font-normal text-muted-foreground">{}</span>', *patterns[value]))
+                for value, _label in self.fields[name].choices if value in patterns]
 
     def clean_avatar(self):
         """Whatever arrives (cropped in the browser or not) is stored as a 512 × 512 square WebP,

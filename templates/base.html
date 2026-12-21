@@ -23,8 +23,8 @@
     <!-- Profile: preferences, what's new and log out live in this menu -->
     <details class="group relative border-t border-border" data-menu>
       <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-4 hover:bg-sidebar-accent [&::-webkit-details-marker]:hidden">
-        {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover">
-        {% else %}<span class="avatar avatar-nav {{ user.name|avatar_hue }}" aria-hidden="true">{{ user.initials }}</span>{% endif %}
+        {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="avatar-ring h-9 w-9 shrink-0 rounded-full object-cover">
+        {% else %}<span class="avatar avatar-nav avatar-ring {{ user.name|avatar_hue }}" aria-hidden="true">{{ user.initials }}</span>{% endif %}
         <div class="min-w-0 flex-1 text-sm">
           <div class="truncate font-medium">{{ user.name }}</div>
           <div class="truncate text-xs text-muted-foreground">{{ user.email|default:user.username }}</div>

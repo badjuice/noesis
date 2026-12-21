@@ -7,4 +7,5 @@ urlpatterns = [
     path("export/", views.data_export, name="data_export"),
     path("import/", views.data_import, name="data_import"),
     path("import/confirm/", views.data_import_confirm, name="data_import_confirm"),
+    path("clear/", views.data_clear, name="data_clear"),
 ]
