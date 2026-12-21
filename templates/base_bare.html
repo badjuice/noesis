@@ -1,4 +1,4 @@
-{% load static i18n %}{% get_current_language as LANG %}<!doctype html>
+{% load static i18n noesis %}{% get_current_language as LANG %}<!doctype html>
 <html lang="{{ LANG }}" data-theme="{{ user.theme|default:'flag' }}" data-mode="{{ user.color_mode|default:'system' }}">
 <head>
   <meta charset="utf-8">
@@ -17,7 +17,7 @@
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body class="min-h-screen antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="min-h-screen antialiased" {% picker_attrs %} hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% block body %}{% endblock %}
 </body>
 </html>

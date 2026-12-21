@@ -49,11 +49,11 @@
     {% endif %}
     <div class="field">
       <label for="flt-from">{% translate "Opened from" %}</label>
-      <input type="date" id="flt-from" name="from" value="{{ more.from }}">
+      <input type="text" data-picker="date" autocomplete="off" id="flt-from" name="from" value="{{ more.from }}">
     </div>
     <div class="field">
       <label for="flt-to">{% translate "Opened until" %}</label>
-      <input type="date" id="flt-to" name="to" value="{{ more.to }}">
+      <input type="text" data-picker="date" autocomplete="off" id="flt-to" name="to" value="{{ more.to }}">
     </div>
   </div>
 </form>

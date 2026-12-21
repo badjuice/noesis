@@ -3,6 +3,8 @@ from django.utils.safestring import mark_safe
 
 from common import markdown
 
+from common import formats
+
 register = template.Library()
 
 
@@ -81,3 +83,35 @@ def avatar_hue(name):
     """A stable color for a person, picked from their name: av-0 … av-7."""
     n = sum(ord(ch) * (i + 1) for i, ch in enumerate((name or "").strip().casefold()))
     return f"av-{n % AVATAR_HUES}"
+
+
+# Dates and times in the technician's chosen format (common/formats.py).
+@register.filter
+def day(value, style="long"):
+    """21 Dez 2026 · Dez 21, 2026 · 2026-12-21. style: long, short (no year) or num."""
+    return formats.date(value, style)
+
+
+@register.filter
+def stamp(value, style="long"):
+    """Date and time: 21 Dez 2026, 14:30."""
+    return formats.datetime(value, style)
+
+
+@register.filter
+def clock(value):
+    """14:30 or 2:30 PM."""
+    return formats.time(value)
+
+
+@register.simple_tag
+def picker_attrs():
+    """data-* attributes on <body> that the date pickers read."""
+    from django.utils.html import format_html
+    p = formats.picker()
+    from django.utils.translation import gettext as _
+    return format_html('data-date-format="{}" data-time-format="{}" data-time-24="{}" data-week-start="{}" '
+                       'data-now-label="{}" data-today-label="{}" data-year-letters="{}"',
+                       p["date"], p["time"], "1" if p["h24"] else "0", p["week"], _("Now"), _("Today"),
+                       # placeholder letters: dd/mm/yyyy, in Portuguese dd/mm/aaaa
+                       _("yyyy"))

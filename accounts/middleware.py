@@ -3,6 +3,8 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import translation
 
+from common import formats
+
 from .models import User
 
 
@@ -38,6 +40,7 @@ class UserPreferencesMiddleware:
             language = user.language
         translation.activate(language)
         request.LANGUAGE_CODE = language
+        formats.activate(user)
         response = self.get_response(request)
         response.headers.setdefault("Content-Language", language)
         return response

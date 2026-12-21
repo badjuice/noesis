@@ -12,7 +12,7 @@
   </div>
 </div>
 <p class="mt-1 text-sm text-muted-foreground">
-  {% blocktranslate with who=a.created_by.name|default:"—" date=a.created_at|date:"d M Y" %}Written by {{ who }}, {{ date }}{% endblocktranslate %}{% if revisions > 1 %} · {% blocktranslate with who=a.updated_by.name|default:"—" date=a.updated_at|date:"d M Y, H:i" %}last edited by {{ who }}, {{ date }}{% endblocktranslate %}{% endif %}
+  {% blocktranslate with who=a.created_by.name|default:"—" date=a.created_at|day %}Written by {{ who }}, {{ date }}{% endblocktranslate %}{% if revisions > 1 %} · {% blocktranslate with who=a.updated_by.name|default:"—" date=a.updated_at|date:"d M Y, H:i" %}last edited by {{ who }}, {{ date }}{% endblocktranslate %}{% endif %}
 </p>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">

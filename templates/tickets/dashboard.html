@@ -67,9 +67,9 @@
   <ul class="divide-y divide-border text-sm">
     {% for e in recent %}
     <li class="flex items-baseline gap-3 px-4 py-2.5">
-      <span class="w-28 shrink-0 text-xs text-muted-foreground">{{ e.created_at|date:"d M, H:i" }}</span>
+      <span class="w-28 shrink-0 text-xs text-muted-foreground">{{ e.created_at|stamp:"short" }}</span>
       <a href="{{ e.ticket.get_absolute_url }}" class="whitespace-nowrap tabular-nums text-link">{{ e.ticket.code }}</a>
-      <span class="min-w-0 flex-1 truncate">{{ e.text|striptags|cut:"**"|cut:"`"|truncatechars:110 }}</span>
+      <span class="min-w-0 flex-1 truncate{% if e.is_event %} text-muted-foreground{% endif %}">{{ e.display_text|md|striptags|truncatechars:110 }}</span>
       <span class="hidden text-xs text-muted-foreground sm:inline">{{ e.author.name }}</span>
     </li>
     {% empty %}

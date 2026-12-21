@@ -23,7 +23,7 @@ def make_ticket(number, **kw):
 
 def form_data(**kw):
     """A valid POST for the ticket form, with the checkboxes ticked like the browser sends them."""
-    data = {"number": "", "title": "Printer jams", "opened_at": "2026-12-17T09:00", "priority": "normal",
+    data = {"number": "", "title": "Printer jams", "opened_date": "2026-12-17", "opened_time": "09:00", "priority": "normal",
             "req_name": "Marta Silva", "category": "fault", "save_contact": "on", "track_inventory": "on"}
     data.update(kw)
     return {k: v for k, v in data.items() if v is not None}
@@ -98,6 +98,33 @@ class ReadOnlyTests(Base):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         return d.name
+
+
+class DateTimeFieldTests(Base):
+    """Opening and conclusion are each typed as a date and a time side by side."""
+
+    def test_opening_is_saved_from_date_and_time(self):
+        self.client.post(reverse("ticket_new"), form_data(number="1", end_date="2026-12-18", end_time="10:15"))
+        t = Ticket.objects.get(number=1)
+        opened = timezone.localtime(t.opened_at)
+        self.assertEqual((opened.date().isoformat(), opened.strftime("%H:%M")), ("2026-12-17", "09:00"))
+        self.assertEqual((t.end_date.isoformat(), t.end_time.strftime("%H:%M")), ("2026-12-18", "10:15"))
+
+    def test_conclusion_before_opening_is_refused(self):
+        r = self.client.post(reverse("ticket_new"), form_data(number="1", end_date="2026-12-16"))
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Ticket.objects.exists())
+
+    def test_conclusion_time_needs_a_date(self):
+        self.client.post(reverse("ticket_new"), form_data(number="1", end_time="10:00"))
+        self.assertFalse(Ticket.objects.exists())
+
+    def test_edit_shows_the_saved_opening(self):
+        from datetime import datetime
+        t = make_ticket(5, opened_at=timezone.make_aware(datetime(2026, 3, 2, 23, 30)))
+        r = self.client.get(reverse("ticket_edit", args=[t.number]))
+        self.assertContains(r, 'value="2026-03-02"')
+        self.assertContains(r, 'value="23:30"')
 
 
 class FormTests(Base):
@@ -427,7 +454,7 @@ class AssignTests(Base):
         self.url = reverse("ticket_assign", args=[1])
 
     def events(self):
-        return list(self.t.log.filter(is_event=True).order_by("pk").values_list("text", flat=True))
+        return [(e.event, e.event_data) for e in self.t.log.filter(is_event=True).order_by("pk")]
 
     def test_assign_to_me_and_unassign(self):
         page = self.client.get(self.t.get_absolute_url())
@@ -442,8 +469,7 @@ class AssignTests(Base):
         self.client.post(self.url, {"to": ""})
         self.t.refresh_from_db()
         self.assertIsNone(self.t.assignee)
-        self.assertEqual(self.events(), [said("Technician → **%(name)s**", name="Tech"),
-                                         said("Technician removed (was %(name)s)", name="Tech")])
+        self.assertEqual(self.events(), [("assigned", {"name": "Tech"}), ("unassigned", {"name": "Tech"})])
 
     def test_pick_another_technician(self):
         ana = User.objects.create_user("ana", password="x-pass-12345", display_name="Ana")
@@ -455,7 +481,7 @@ class AssignTests(Base):
         self.client.post(self.url, {"assignee": ana.pk})
         self.t.refresh_from_db()
         self.assertEqual(self.t.assignee, ana)
-        self.assertEqual(self.events(), [said("Technician → **%(name)s**", name="Ana")])
+        self.assertEqual(self.events(), [("assigned", {"name": "Ana"})])
         # Choosing the same one again changes nothing and logs nothing.
         self.client.post(self.url, {"assignee": ana.pk})
         self.assertEqual(len(self.events()), 1)
@@ -480,5 +506,34 @@ class AssignTests(Base):
         self.assertFalse(Ticket.objects.get(number=2).log.filter(is_event=True).exists())
         ana = User.objects.create_user("ana", password="x-pass-12345", display_name="Ana")
         self.client.post(reverse("ticket_edit", args=[2]), form_data(number="2", assignee=ana.pk))
-        self.assertEqual(list(Ticket.objects.get(number=2).log.filter(is_event=True).values_list("text", flat=True)),
-                         [said("Technician → **%(name)s**", name="Ana")])
+        self.assertEqual(list(Ticket.objects.get(number=2).log.filter(is_event=True).values_list("event", "event_data")),
+                         [("assigned", {"name": "Ana"})])
+
+
+class EventSentenceTests(Base):
+    """Events read as plain sentences, in the language of whoever looks."""
+
+    def test_sentences(self):
+        t = make_ticket(1)
+        e = WorkLogEntry.log_event(t, self.user, "status", status="awaiting_part")
+        with translation.override("en"):
+            self.assertEqual(e.display_text, "Result changed to **Awaiting part / material**")
+            self.assertEqual(WorkLogEntry.sentence("status", {"status": "solved"}), "Ticket closed: **Solved**")
+            self.assertEqual(WorkLogEntry.sentence("assigned", {"name": "Rui"}, "Ana"), "Assigned to **Rui**")
+            self.assertEqual(WorkLogEntry.sentence("assigned", {"name": "Ana"}, "Ana"), "Took on the ticket")
+            self.assertEqual(WorkLogEntry.sentence("unassigned", {"name": "Rui"}), "Rui is no longer the technician")
+        with translation.override("pt"):
+            self.assertEqual(e.display_text, "Resultado alterado para **A aguardar peça / material**")
+
+    def test_old_entries_are_recognised(self):
+        import importlib
+        from django.apps import apps
+        t = make_ticket(1)
+        old = [WorkLogEntry.objects.create(ticket=t, author=self.user, is_event=True, text=x) for x in
+               ("Result → **Solved**", "Resultado → **Pendente**", "Técnico → **Rui**",
+                "Technician removed (was Rui)", "Ficha assinada anexada.", "Something else")]
+        importlib.import_module("tickets.migrations.0003_work_log_events").forwards(apps, None)
+        got = [(e.event, e.event_data) for e in WorkLogEntry.objects.filter(pk__in=[o.pk for o in old]).order_by("pk")]
+        self.assertEqual(got, [("status", {"status": "solved"}), ("status", {"status": "pending"}),
+                               ("assigned", {"name": "Rui"}), ("unassigned", {"name": "Rui"}),
+                               ("signed_form", {}), ("", {})])

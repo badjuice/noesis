@@ -8,7 +8,8 @@ class ReminderForm(forms.ModelForm):
     class Meta:
         model = Reminder
         fields = ("text", "due_at")
-        widgets = {"due_at": forms.DateTimeInput(attrs={"type": "datetime-local", "class": "!w-auto"}, format="%Y-%m-%dT%H:%M")}
+        widgets = {"due_at": forms.DateTimeInput(attrs={"data-picker": "datetime", "data-no-now": "", "autocomplete": "off",
+                                                          "class": "!w-auto"}, format="%Y-%m-%dT%H:%M")}
         error_messages = {"due_at": {"required": _("Choose when.")}}
 
     def __init__(self, *args, ticket=None, **kwargs):

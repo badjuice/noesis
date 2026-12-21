@@ -1,4 +1,7 @@
+from datetime import datetime, time
+
 from django import forms
+from django.utils import timezone
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
@@ -8,8 +11,22 @@ from inventory.models import Equipment, normalize_code
 
 from .models import Ticket, WorkLogEntry
 
+class DateWidget(forms.DateInput):
+    """A date typed as 2026-12-21, or picked in the calendar (data-picker)."""
+
+    def __init__(self, attrs=None):
+        super().__init__({"data-picker": "date", "autocomplete": "off", **(attrs or {})},
+                         format="%Y-%m-%d")
+
+
+class TimeWidget(forms.TimeInput):
+    def __init__(self, attrs=None):
+        super().__init__({"data-picker": "time", "autocomplete": "off", **(attrs or {})},
+                         format="%H:%M")
+
+
 TICKET_FIELDS = (
-    "number", "order_number", "title", "opened_at", "intervention_date", "start_time", "end_time", "priority", "assignee",
+    "number", "order_number", "title", "end_date", "end_time", "priority", "assignee",
     "req_name", "req_role", "req_department", "req_phone", "req_email",
     "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location",
     "category", "category_other", "description", "status", "observations",
@@ -23,15 +40,17 @@ class TicketForm(forms.ModelForm):
     equipment_id = forms.IntegerField(required=False, widget=forms.HiddenInput)
     save_contact = forms.BooleanField(label=_("Save to contacts"), required=False, initial=True)
     track_inventory = forms.BooleanField(label=_("Track in inventory"), required=False, initial=True)
+    # opened_at is typed as a date and a time side by side, like the conclusion.
+    opened_date = forms.DateField(label=_("Opening date"), widget=DateWidget())
+    opened_time = forms.TimeField(label=_("Opening time"), widget=TimeWidget())
 
     class Meta:
         model = Ticket
         fields = TICKET_FIELDS
         widgets = {
-            "opened_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
-            "intervention_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "start_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
-            "end_time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+            # Date pickers (static/js/app.js) show these in the technician's format; the values stay ISO.
+            "end_date": DateWidget(),
+            "end_time": TimeWidget(),
             # Suggestions from what was typed before: templates/components/suggestions.html
             "req_role": forms.TextInput(attrs={"list": "known-roles"}),
             "req_department": forms.TextInput(attrs={"list": "known-departments"}),
@@ -48,6 +67,11 @@ class TicketForm(forms.ModelForm):
         self.fields["number"].required = False  # blank = the next free number
         self.duplicate = None  # an inventory record matching the typed equipment
         self.same_name = []  # saved contacts with the typed name but other details
+        opened = self.initial.get("opened_at") or (self.instance.opened_at if self.instance.pk else None)
+        if opened:
+            opened = timezone.localtime(opened) if timezone.is_aware(opened) else opened
+            self.initial.setdefault("opened_date", opened.date())
+            self.initial.setdefault("opened_time", opened.time().replace(second=0, microsecond=0))
         if self.instance.pk:
             self.fields["requester_id"].initial = self.instance.requester_id
             self.fields["equipment_id"].initial = self.instance.equipment_id
@@ -57,6 +81,15 @@ class TicketForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        day, at = data.get("opened_date"), data.get("opened_time")
+        if day and at:
+            self.instance.opened_at = timezone.make_aware(datetime.combine(day, at))
+            if data.get("end_date"):
+                end = datetime.combine(data["end_date"], data.get("end_time") or time.max)
+                if timezone.make_aware(end) < self.instance.opened_at:
+                    self.add_error("end_date", _("The conclusion can't be before the opening."))
+        if data.get("end_time") and not data.get("end_date"):
+            self.add_error("end_date", _("Fill in the conclusion date too."))
         rid, eid = data.get("requester_id"), data.get("equipment_id")
         self.collaborator = Collaborator.objects.filter(pk=rid).first() if rid else None
         self.equipment_obj = Equipment.objects.filter(pk=eid).first() if eid else None

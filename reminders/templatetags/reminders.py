@@ -4,6 +4,8 @@ from django import template
 from django.utils import formats, timezone
 from django.utils.translation import gettext as _
 
+from common import formats as noesis_formats
+
 register = template.Library()
 
 START_OF_DAY = time(8, 0)  # the working day starts at 08:00 (SPEC §8)
@@ -34,11 +36,11 @@ def when(value):
     """"Today, 14:00", "Tomorrow, 08:00", "Yesterday, 09:30", or the date."""
     local = timezone.localtime(value)
     days = (local.date() - timezone.localdate()).days
-    hour = local.strftime("%H:%M")
+    hour = noesis_formats.time(local)
     if days == 0:
         return _("Today, %(time)s") % {"time": hour}
     if days == 1:
         return _("Tomorrow, %(time)s") % {"time": hour}
     if days == -1:
         return _("Yesterday, %(time)s") % {"time": hour}
-    return formats.date_format(local, "d M Y" if local.year != timezone.localdate().year else "d M") + ", " + hour
+    return noesis_formats.date(local, "long" if local.year != timezone.localdate().year else "short") + ", " + hour

@@ -21,7 +21,7 @@ class PreferencesForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ("display_name", "email", "avatar", "language", "theme", "color_mode")
+        fields = ("display_name", "email", "avatar", "language", "theme", "color_mode", "date_format", "time_format", "week_start")
 
 
 class LoginForm(AuthenticationForm):
