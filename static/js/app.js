@@ -842,9 +842,18 @@
     const prefix = add.dataset.formsetAdd;
     const total = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
     const tpl = document.getElementById(`${prefix}-empty`);
-    const html = tpl.innerHTML.replace(/__prefix__/g, total.value);
-    document.getElementById(`${prefix}-rows`).insertAdjacentHTML("beforeend", html);
+    const rows = document.getElementById(`${prefix}-rows`);
+    const typed = (row) => $$("input[type=text], input[type=tel], input[type=email], input[type=url]", row);
+    // One empty row at a time: while a row is still blank, the button takes you to it instead of adding another.
+    const blank = Array.from(rows.children).find((row) => {
+      const inputs = typed(row);
+      return inputs.length && inputs.every((i) => !i.value.trim());
+    });
+    if (blank) return typed(blank)[0].focus();
+    rows.insertAdjacentHTML("beforeend", tpl.innerHTML.replace(/__prefix__/g, total.value));
     total.value = Number(total.value) + 1;
+    const first = typed(rows.lastElementChild)[0];
+    if (first) first.focus();
   });
 
   /* ---------------------------------------------------------- confirm before a final result */

@@ -25,6 +25,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Colors and icons** say what things are at a glance. Each part of the app has its own color and icon, the same in the sidebar, page titles, the dashboard and search. Equipment shows its type (desktop, laptop, printer…), tickets show the type of request beside the summary, priority has an arrow (high in amber, critical in red), equipment status has a colored dot, and people get their initials on a color of their own, the same everywhere.
 
 ### Fixed
+- **Add phone**, **Add e-mail** and **Add link** kept adding blank rows. While a row is still blank, the button now takes you to it instead of adding another.
 - A form sent from an out-of-date page (left open across a login, logout or restart, or sent again with the back button) showed Django's bare "Forbidden (403)". It now shows a "Page expired" page with a button to open the page again; a login sent again while already signed in just goes on into the app; an out-of-date HTMX action reloads the page.
 - Noesis's cookies have their own names (`noesis_session`, `noesis_csrftoken`), so another app running on the same computer can no longer overwrite them and break every form. Everyone is signed out once after updating.
 
