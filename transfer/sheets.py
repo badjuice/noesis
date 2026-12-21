@@ -120,12 +120,11 @@ def _tickets_sheets(user):
 
 
 def _knowledge_sheet(user):
-    heads = [_("Title"), _("Type of request"), _("Tags"), _("Equipment models"), _("Sources"), _("Article"),
+    heads = [_("Title"), _("Tags"), _("Sources"), _("Article"),
              _("Tickets"), _("Updated"), _("By")]
     rows = []
     for a in Article.objects.select_related("updated_by").prefetch_related("tags", "tickets"):
-        rows.append([a.title, a.get_category_display() if a.category else "", ", ".join(t.name for t in a.tags.all()),
-                     a.applies_to, a.sources, a.body, ", ".join(t.code for t in a.tickets.all()), a.updated_at,
+        rows.append([a.title, ", ".join(t.name for t in a.tags.all()), a.sources, a.body, ", ".join(t.code for t in a.tickets.all()), a.updated_at,
                      a.updated_by.name if a.updated_by else ""])
     return heads, rows
 

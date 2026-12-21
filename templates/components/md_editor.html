@@ -1,8 +1,10 @@
 {% load noesis %}{% load i18n %}<div class="field md-editor" data-md-editor>
   <div class="mb-1.5 flex items-center gap-1 text-xs">
     <label for="{{ field.id_for_label }}" class="!mb-0 mr-auto whitespace-nowrap">{{ field.label|capfirst }}{% if field.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
-    <button type="button" class="btn btn-ghost btn-sm bg-muted" data-md-tab="write" aria-pressed="true">{% translate "Write" %}</button>
-    <button type="button" class="btn btn-ghost btn-sm" data-md-tab="preview" aria-pressed="false">{% translate "Preview" %}</button>
+    <span class="md-views" role="group" aria-label="{% translate 'View' %}">
+      <button type="button" class="btn btn-ghost btn-sm bg-muted" data-md-tab="plain" aria-pressed="true" title="{% translate 'The text as it is saved, with its Markdown marks' %}">{% icon "code" "h-3.5 w-3.5" %}{% translate "Plain text" %}</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-md-tab="rich" aria-pressed="false" title="{% translate 'The text as it will look. You can type here too.' %}">{% icon "eye" "h-3.5 w-3.5" %}Markdown</button>
+    </span>
   </div>
   <div class="md-shell">
     <div class="md-toolbar" role="toolbar" aria-label="{% translate 'Formatting' %}" aria-controls="{{ field.id_for_label }}">
@@ -17,19 +19,19 @@
       <button type="button" class="md-tool" data-md-cmd="quote" title="{% translate 'Quote' %}" aria-label="{% translate 'Quote' %}">{% icon "quote" %}</button>
       <button type="button" class="md-tool" data-md-cmd="code" title="{% translate 'Code' %}" aria-label="{% translate 'Code' %}">{% icon "code" %}</button>
       <button type="button" class="md-tool" data-md-cmd="link" title="{% translate 'Link' %} (Ctrl+K)" aria-label="{% translate 'Link' %}" aria-keyshortcuts="Control+K">{% icon "link" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="mention" title="{% translate 'Mention a ticket' %} (#T-0001)" aria-label="{% translate 'Mention a ticket' %}" aria-expanded="false">{% icon "hash" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="mention" title="{% translate 'Refer to a ticket or article' %} (#T-0001)" aria-label="{% translate 'Refer to a ticket or article' %}" aria-expanded="false">{% icon "hash" %}</button>
       <span class="md-sep" aria-hidden="true"></span>
       <button type="button" class="md-tool" data-md-cmd="attach" title="{% translate 'Attach file' %}" aria-label="{% translate 'Attach file' %}">{% icon "paperclip" %}</button>
       <input type="file" class="hidden" data-md-file multiple tabindex="-1" aria-hidden="true">
     </div>
     <div class="md-pop is-hidden" data-md-mention>
-      <input type="search" name="q" form="picker-only" autocomplete="off" class="input h-8" placeholder="{% translate 'Code, summary or requester…' %}" aria-label="{% translate 'Find a ticket to mention' %}"
+      <input type="search" name="q" form="picker-only" autocomplete="off" class="input h-8" placeholder="{% translate 'Ticket, summary, article…' %}" aria-label="{% translate 'Find a ticket or article' %}"
              hx-get="{% url 'ticket_mention' %}{% if ticket.number %}?ticket={{ ticket.number }}{% endif %}" hx-trigger="input changed delay:150ms, md-open" hx-target="next [data-mention-list]" hx-swap="innerHTML" hx-sync="this:replace">
       <div data-mention-list class="mt-1"></div>
     </div>
     <textarea name="{{ field.html_name }}" id="{{ field.id_for_label }}" rows="{{ rows }}" placeholder="{{ placeholder }}"
               {% if field.field.required %}required{% endif %}{% if field.errors %} aria-invalid="true"{% endif %}>{{ field.value|default_if_none:'' }}</textarea>
-    <div class="prose-md is-hidden min-h-24 p-3 text-sm" data-md-preview></div>
+    <div class="prose-md md-rich is-hidden" data-md-rich role="textbox" aria-multiline="true" aria-label="{{ field.label|capfirst }}" spellcheck="true"></div>
   </div>
   <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
     <span>{% translate "Markdown supported. Paste or drop screenshots and files here." %}</span>

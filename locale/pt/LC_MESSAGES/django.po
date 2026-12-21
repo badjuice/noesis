@@ -314,10 +314,6 @@ msgstr "Fechado a %(date)s. Este registo é só de leitura; trabalho posterior v
 msgid "Code"
 msgstr "Código"
 
-#: templates/components/md_editor.html
-msgid "Code, summary or requester…"
-msgstr "Código, resumo ou solicitante…"
-
 #: templates/tickets/list.html
 msgid "Code, summary, requester, N.º Património…"
 msgstr "Código, resumo, solicitante, N.º Património…"
@@ -570,14 +566,6 @@ msgstr "Equipamento"
 msgid "Equipment archived."
 msgstr "Equipamento arquivado."
 
-#: templates/knowledge/detail.html
-msgid "Equipment models"
-msgstr "Modelos de equipamento"
-
-#: knowledge/models.py
-msgid "equipment models"
-msgstr "modelos de equipamento"
-
 #: inventory/views.py
 msgid "Equipment restored."
 msgstr "Equipamento reposto."
@@ -651,8 +639,8 @@ msgid "Find a saved contact by name, department, phone…"
 msgstr "Procurar contacto por nome, departamento, telefone…"
 
 #: templates/components/md_editor.html
-msgid "Find a ticket to mention"
-msgstr "Procurar um ticket para mencionar"
+msgid "Find a ticket or article"
+msgstr "Procurar um ticket ou artigo"
 
 #: templates/tickets/form.html
 msgid "Find in the inventory"
@@ -782,13 +770,13 @@ msgstr "Base de conhecimento"
 msgid "label"
 msgstr "nome"
 
-#: accounts/forms.py
-msgid "Language"
-msgstr "Idioma"
-
 #: accounts/models.py
 msgid "language"
 msgstr "idioma"
+
+#: accounts/forms.py
+msgid "Language"
+msgstr "Idioma"
 
 #: inventory/models.py
 msgid "Laptop"
@@ -822,7 +810,7 @@ msgstr "Tickets ligados"
 msgid "Links"
 msgstr "Ligações"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Location"
 msgstr "Localização"
 
@@ -873,10 +861,6 @@ msgstr "Aceita Markdown. Cole ou arraste capturas de ecrã e ficheiros para aqui
 #: templates/tickets/detail.html
 msgid "me"
 msgstr "eu"
-
-#: templates/components/md_editor.html
-msgid "Mention a ticket"
-msgstr "Mencionar um ticket"
 
 #: templates/tickets/detail.html
 msgid "Mentioned in (#%(code)s)"
@@ -950,7 +934,7 @@ msgstr "N.º de Ordem / Ticket"
 msgid "N.º Ficha"
 msgstr "N.º Ficha"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "N.º Património"
 msgstr "N.º Património"
 
@@ -1098,9 +1082,13 @@ msgstr "Nenhum contacto corresponde. Preencha os campos abaixo; será guardado c
 msgid "No technician now."
 msgstr "O ticket ficou sem técnico."
 
-#: templates/tickets/_mention.html
+#: templates/tickets/_rows.html
 msgid "No tickets match."
 msgstr "Nenhum ticket corresponde."
+
+#: templates/tickets/_mention.html
+msgid "No tickets or articles yet."
+msgstr "Ainda não há tickets nem artigos."
 
 #: templates/contacts/detail.html
 msgid "No tickets yet."
@@ -1157,6 +1145,10 @@ msgstr "Nada é guardado antes de ver o que o ficheiro acrescenta e confirmar."
 #: templates/tickets/detail.html
 msgid "Nothing logged yet."
 msgstr "Nada registado ainda."
+
+#: templates/tickets/_mention.html
+msgid "Nothing matches."
+msgstr "Nada corresponde."
 
 #: templates/transfer/preview.html
 msgid "Nothing new: everything in this file is already in Noesis."
@@ -1342,6 +1334,10 @@ msgstr "Telefones"
 msgid "Photo position: drag, or use the arrow keys"
 msgstr "Posição da foto: arraste, ou use as setas"
 
+#: templates/components/md_editor.html
+msgid "Plain text"
+msgstr "Texto simples"
+
 #: config/settings.py
 msgid "Português"
 msgstr "Português"
@@ -1353,10 +1349,6 @@ msgstr "Preferências"
 #: accounts/views.py
 msgid "Preferences saved."
 msgstr "Preferências guardadas."
-
-#: templates/components/md_editor.html
-msgid "Preview"
-msgstr "Pré-visualizar"
 
 #: templates/contacts/_formset_row.html
 msgid "primary"
@@ -1421,6 +1413,10 @@ msgstr "registo adicionado"
 #: templates/transfer/preview.html
 msgid "records added"
 msgstr "registos adicionados"
+
+#: templates/components/md_editor.html
+msgid "Refer to a ticket or article"
+msgstr "Referir um ticket ou artigo"
 
 #: tickets/models.py
 msgid "Related to"
@@ -1623,12 +1619,8 @@ msgid "Sent to repair"
 msgstr "Encaminhado para reparação"
 
 #: knowledge/forms.py
-msgid "Separated by commas, e.g. printer, network."
-msgstr "Separadas por vírgulas, p. ex. impressora, rede."
-
-#: knowledge/models.py
-msgid "Separated by commas. Tickets for these models suggest this article."
-msgstr "Separados por vírgulas. Os tickets destes modelos sugerem este artigo."
+msgid "Separated by commas, e.g. printer, network, LaserJet M404. Tickets that mention a tag suggest the article."
+msgstr "Separadas por vírgulas, p. ex. impressora, rede, LaserJet M404. Os tickets que mencionam uma etiqueta sugerem o artigo."
 
 #: templates/inventory/detail.html
 msgid "Serial number"
@@ -1714,7 +1706,7 @@ msgstr "Começar um artigo da base de conhecimento a partir deste ticket"
 msgid "Started from <strong>%(code)s</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to %(code)s."
 msgstr "Começado a partir de <strong>%(code)s</strong>: o problema, os passos do registo de trabalho e as observações. Retire nomes e o que só dizia respeito a esse ticket, para que sirva a qualquer pessoa. O artigo fica ligado a %(code)s."
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Status"
 msgstr "Estado"
 
@@ -1805,6 +1797,14 @@ msgstr "Não foi possível alterar o resultado."
 #: templates/transfer/index.html
 msgid "The spreadsheet is for reading or sharing: one sheet per kind of data, without the attached files."
 msgstr "A folha de cálculo é para ler ou partilhar: uma folha por tipo de dados, sem os ficheiros anexados."
+
+#: templates/components/md_editor.html
+msgid "The text as it is saved, with its Markdown marks"
+msgstr "O texto como fica guardado, com as marcas de Markdown"
+
+#: templates/components/md_editor.html
+msgid "The text as it will look. You can type here too."
+msgstr "O texto como vai aparecer. Também pode escrever aqui."
 
 #: common/views.py
 msgid "The text changed. Reload the page."
@@ -1910,6 +1910,10 @@ msgstr "Histórico de tickets"
 msgid "Ticket not found."
 msgstr "Ticket não encontrado."
 
+#: templates/components/md_editor.html
+msgid "Ticket, summary, article…"
+msgstr "Ticket, resumo, artigo…"
+
 #: templates/contacts/detail.html
 msgid "Tickets"
 msgstr "Tickets"
@@ -1918,9 +1922,9 @@ msgstr "Tickets"
 msgid "tickets"
 msgstr "tickets"
 
-#: templates/knowledge/detail.html
-msgid "Tickets for this model"
-msgstr "Tickets deste modelo"
+#: templates/tickets/_mention.html
+msgid "Tickets and articles"
+msgstr "Tickets e artigos"
 
 #: accounts/models.py
 msgid "time format"
@@ -1994,13 +1998,13 @@ msgstr "Tipo"
 msgid "type"
 msgstr "tipo"
 
-#: templates/knowledge/detail.html
-msgid "Type of request"
-msgstr "Tipo de solicitação"
-
 #: tickets/models.py
 msgid "type of request"
 msgstr "tipo de solicitação"
+
+#: transfer/sheets.py
+msgid "Type of request"
+msgstr "Tipo de solicitação"
 
 #: templates/tickets/detail.html
 msgid "Unassign"
@@ -2058,7 +2062,7 @@ msgstr "Usar esta foto"
 msgid "Used before:"
 msgstr "Já usadas:"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Used by"
 msgstr "Utilizado por"
 
@@ -2073,6 +2077,10 @@ msgstr "Ligações úteis"
 #: accounts/forms.py
 msgid "Username or e-mail"
 msgstr "Utilizador ou e-mail"
+
+#: templates/components/md_editor.html
+msgid "View"
+msgstr "Vista"
 
 #: accounts/models.py
 msgid "week starts on"
@@ -2129,10 +2137,6 @@ msgstr "registo de trabalho"
 #: templates/tickets/detail.html
 msgid "Work log"
 msgstr "Registo de trabalho"
-
-#: templates/components/md_editor.html
-msgid "Write"
-msgstr "Escrever"
 
 #: templates/knowledge/list.html
 msgid "Write how you solved a problem, so the next time takes minutes. The quickest start is “Turn into article” on a solved ticket: it brings the problem, the steps of the work log and the observations."

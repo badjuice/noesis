@@ -38,7 +38,7 @@ def search_articles(qs, q):
     if not q:
         return qs
     return qs.filter(Q(title__icontains=q) | Q(body__icontains=q) | Q(tags__name__icontains=q)
-                     | Q(applies_to__icontains=q) | Q(sources__icontains=q)).distinct()
+                     | Q(sources__icontains=q)).distinct()
 
 
 def article_list(request):
@@ -73,8 +73,9 @@ def article_edit(request, pk=None):
         source = Ticket.objects.filter(number=number).first() if number.isdigit() else None
     initial = {}
     if source and request.method != "POST":
-        initial = {"title": source.title, "category": source.category if source.category != "other" else "",
-                   "applies_to": source.eq_model, "body": draft_from_ticket(source)}
+        tags = [str(source.get_category_display()) if source.category not in ("", "other") else "", source.eq_model]
+        initial = {"title": source.title, "tags_text": ", ".join(t.strip() for t in tags if t.strip()),
+                   "body": draft_from_ticket(source)}
 
     form = ArticleForm(request.POST or None, instance=a, initial=initial)
     if request.method == "POST" and form.is_valid():

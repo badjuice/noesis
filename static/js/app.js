@@ -194,6 +194,56 @@
     insertAtCursor(ta, text);
   }
 
+  // Text from the rendered view back to Markdown. Written so that text read and not changed comes back as it was:
+  // single line breaks (the app renders them), "- " lists, checklists, #T-0001 mentions, tables.
+  const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  let richTd = null;
+  function richTurndown() {
+    if (richTd || !window.TurndownService) return richTd;
+    const td = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-", emDelimiter: "_",
+                                     strongDelimiter: "**", hr: "---", br: "" });
+    td.escape = (s) => s
+      .replace(/\\(?=[\\`*_{}\[\]()#+\-.!|>~])/g, "\\\\")
+      .replace(/[*`[\]]/g, "\\$&")
+      .replace(/(^|[^\p{L}\p{N}])_|_(?=[^\p{L}\p{N}]|$)/gu, (m) => m.replace("_", "\\_"))  // snake_case stays as it is
+      .replace(/^(#{1,6} |>|[-+] )/gm, "\\$1")
+      .replace(/^(\d+)([.)]) /gm, "$1\\$2 ");
+    td.remove(["script", "style", "meta"]);
+    td.addRule("mention", {
+      filter: (n) => n.nodeName === "A" && /^#T-\d{4,}$/.test(n.textContent.trim()) && /^\/tickets\/\d+\/$/.test(n.getAttribute("href") || ""),
+      replacement: (c, n) => n.textContent.trim(),
+    });
+    td.addRule("taskBox", { filter: (n) => n.nodeName === "SPAN" && n.classList.contains("task-box"), replacement: () => "" });
+    td.addRule("listItem", {
+      filter: "li",
+      replacement(content, node, options) {
+        let prefix = options.bulletListMarker + " ";
+        const parent = node.parentNode;
+        if (parent.nodeName === "OL") {
+          const start = parent.getAttribute("start"), i = Array.prototype.indexOf.call(parent.children, node);
+          prefix = (start ? Number(start) + i : i + 1) + ". ";
+        }
+        const box = node.querySelector(":scope > .task-box, :scope > p > .task-box");
+        if (box) prefix += box.classList.contains("task-done") ? "[x] " : "[ ] ";
+        else if (node.classList.contains("task")) prefix += "[ ] ";
+        content = content.replace(/^\n+/, "").replace(/\n+$/, "\n").replace(/\n/gm, "\n    ");  // 4 spaces: nested lists
+        return prefix + content + (node.nextSibling && !/\n$/.test(content) ? "\n" : "");
+      },
+    });
+    td.addRule("table", {
+      filter: "table",
+      replacement(c, node) {
+        const rows = Array.from(node.rows).map((r) => Array.from(r.cells).map((cell) =>
+          td.turndown(cell.innerHTML).replace(/\n+/g, " ").replace(/\|/g, "\\|").trim()));
+        if (!rows.length) return "";
+        const w = Math.max(...rows.map((r) => r.length));
+        const line = (r) => "| " + Array.from({ length: w }, (_, i) => r[i] || "").join(" | ") + " |";
+        return "\n\n" + [line(rows[0]), "|" + " --- |".repeat(w), ...rows.slice(1).map(line)].join("\n") + "\n\n";
+      },
+    });
+    return (richTd = td);
+  }
+
   async function uploadInto(editor, files) {
     const ta = $("textarea", editor), status = $("[data-md-status]", editor);
     for (const file of files) {
@@ -205,7 +255,10 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || res.statusText);
         const label = data.name.replace(/[\[\]]/g, "");
-        insertAtCursor(ta, (data.is_image ? `![${label}](${data.url})` : `[${label}](${data.url})`) + "\n");
+        const md = data.is_image ? `![${label}](${data.url})` : `[${label}](${data.url})`;
+        const html = data.is_image ? `<img src="${escHtml(data.url)}" alt="${escHtml(label)}">` : `<a href="${escHtml(data.url)}">${escHtml(label)}</a>`;
+        if (editor._rich && editor._rich()) editor._insertHtml(html);
+        else insertAtCursor(ta, md + "\n");
         status.textContent = "";
       } catch (err) {
         status.textContent = err.message;
@@ -216,18 +269,196 @@
   function setupEditor(editor) {
     if (editor.dataset.ready) return;
     editor.dataset.ready = "1";
-    const ta = $("textarea", editor), preview = $("[data-md-preview]", editor);
+    const ta = $("textarea", editor), rich = $("[data-md-rich]", editor);
     const tools = $$(".md-tool", editor), picker = $("[data-md-file]", editor);
     const pop = $("[data-md-mention]", editor), popInput = $("input", pop), mentionBtn = $("[data-md-cmd=mention]", editor);
     if (isMac) tools.forEach((b) => { b.title = b.title.replace("Ctrl+", "⌘"); });
 
+    /* The two views. Plain text is the Markdown itself; Markdown shows it rendered, and both can be typed in.
+       The textarea is what the form sends: the rendered view writes back to it as it changes. */
+    let mode = "plain", syncing = false, syncTimer = 0, lastRange = null, renderSeq = 0;
+    const isRich = () => mode === "rich";
+    editor._rich = isRich;
+    const ex = (c, v) => { try { return document.execCommand(c, false, v); } catch (e) { return false; } };
+    rich.dataset.placeholder = ta.placeholder || "";
+
+    function inRich(node) { return node && (node === rich || rich.contains(node)); }
+    document.addEventListener("selectionchange", () => {
+      const sel = getSelection();
+      if (isRich() && sel.rangeCount && inRich(sel.anchorNode)) lastRange = sel.getRangeAt(0).cloneRange();
+    });
+    function restoreRange() {
+      rich.focus();
+      const sel = getSelection();
+      if (lastRange && inRich(lastRange.startContainer)) { sel.removeAllRanges(); sel.addRange(lastRange); return; }
+      const r = document.createRange();  // nowhere yet: the end of the text
+      r.selectNodeContents(rich);
+      r.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+    function closest(tags) {
+      const sel = getSelection();
+      for (let n = sel.rangeCount ? sel.anchorNode : null; n && n !== rich; n = n.parentNode) {
+        if (n.nodeType === 1 && tags.includes(n.nodeName)) return n;
+      }
+      return null;
+    }
+    function unwrap(el) {
+      el.replaceWith(...el.childNodes);
+    }
+    function addBox(li) {
+      const box = document.createElement("span");
+      box.className = "task-box";
+      box.contentEditable = "false";
+      (li.firstElementChild && li.firstElementChild.nodeName === "P" ? li.firstElementChild : li).prepend(box);
+    }
+    function tidyRich() {
+      $$("li.task", rich).forEach((li) => { if (!li.querySelector(":scope > .task-box, :scope > p > .task-box")) addBox(li); });
+      $$(".task-box", rich).forEach((b) => { b.contentEditable = "false"; $$(".sr-only", b).forEach((s) => s.remove()); });
+      rich.classList.toggle("is-empty", !rich.textContent.trim() && !rich.querySelector("img, li, hr, table"));
+    }
+    function syncNow() {
+      clearTimeout(syncTimer);
+      if (!isRich() || !rich.dataset.dirty) return;
+      delete rich.dataset.dirty;
+      const td = richTurndown();
+      if (!td) return;
+      const md = td.turndown(rich).replace(/\n{3,}/g, "\n\n").trim();
+      if (md === ta.value.trim()) return;
+      syncing = true;
+      ta.value = md;
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+      syncing = false;
+    }
+    function changed() {
+      rich.dataset.dirty = "1";
+      tidyRich();
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncNow, 200);
+    }
+    async function render() {
+      const seq = ++renderSeq;
+      const text = ta.value;
+      let html = "";
+      if (text.trim()) {
+        rich.setAttribute("aria-busy", "true");
+        const res = await post("/files/preview/", { text });
+        html = await res.text();
+        rich.removeAttribute("aria-busy");
+      }
+      if (seq !== renderSeq || !isRich()) return;
+      rich.innerHTML = html || "<p><br></p>";
+      delete rich.dataset.dirty;
+      tidyRich();
+    }
+    // Markdown put in by the app (reused text, pasted rich text) is rendered first, then inserted where the cursor is.
+    async function insertMarkdown(md) {
+      const res = await post("/files/preview/", { text: md });
+      editor._insertHtml(await res.text());
+    }
+    editor._insertHtml = (html) => {
+      restoreRange();
+      ex("insertHTML", html);
+      changed();
+    };
+    editor._insertMarkdown = (md) => (isRich() ? insertMarkdown(md) : insertAtCursor(ta, md));
+
+    function setMode(next, focus) {
+      if (next === mode) return;
+      if (isRich()) syncNow();
+      const height = ta.offsetHeight;
+      mode = next;
+      try { localStorage.setItem("noesis-md-view", next); } catch (e) { /* private mode */ }
+      $$("[data-md-tab]", editor).forEach((t) => {
+        const on = t.dataset.mdTab === next;
+        t.classList.toggle("bg-muted", on);
+        t.setAttribute("aria-pressed", on);
+      });
+      closeMention(false);
+      ta.classList.toggle("is-hidden", isRich());
+      rich.classList.toggle("is-hidden", !isRich());
+      rich.contentEditable = isRich() ? "true" : "false";
+      if (height) rich.style.minHeight = height + "px";
+      if (!isRich()) return focus && ta.focus();
+      lastRange = null;
+      render().then(() => { if (focus) restoreRange(); });
+    }
+    $$("[data-md-tab]", editor).forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mdTab, true)));
+
+    // Text changed by something else (reused text, a reply filled in by the page): show it again.
+    ta.addEventListener("input", () => { if (isRich() && !syncing) render(); });
+    // A required field left empty: the browser can't point at a hidden textarea, so show it.
+    ta.addEventListener("invalid", () => { if (isRich()) setMode("plain", true); });
+    rich.addEventListener("input", changed);
+    rich.addEventListener("focusout", syncNow);
+    rich.addEventListener("click", (ev) => {
+      const box = ev.target.closest(".task-box");
+      if (box && inRich(box)) { box.classList.toggle("task-done"); changed(); }
+      const a = ev.target.closest("a");
+      if (a && inRich(a) && (ev.ctrlKey || ev.metaKey)) window.open(a.href, "_blank", "noopener");  // Ctrl+click opens a link
+    });
+    if (ta.form) ta.form.addEventListener("submit", syncNow, true);
+    try { ex("defaultParagraphSeparator", "p"); } catch (e) { /* older browsers */ }
+
+    function richCmd(cmd) {
+      if (cmd === "bold") ex("bold");
+      else if (cmd === "italic") ex("italic");
+      else if (cmd === "heading") ex("formatBlock", closest(["H1", "H2", "H3", "H4", "H5", "H6"]) ? "<p>" : "<h2>");
+      else if (cmd === "bullets" || cmd === "numbers") {
+        const li = closest(["LI"]);
+        if (li && li.classList.contains("task")) $$(":scope > li", li.parentNode).forEach((i) => {
+          i.classList.remove("task");
+          $$(":scope > .task-box, :scope > p > .task-box", i).forEach((b) => b.remove());
+        });
+        ex(cmd === "bullets" ? "insertUnorderedList" : "insertOrderedList");
+      } else if (cmd === "tasks") {
+        const li = closest(["LI"]);
+        if (li && li.classList.contains("task")) {
+          $$(":scope > li", li.parentNode).forEach((i) => {
+            i.classList.remove("task");
+            $$(":scope > .task-box, :scope > p > .task-box", i).forEach((b) => b.remove());
+          });
+        } else {
+          if (!li || li.parentNode.nodeName !== "UL") ex("insertUnorderedList");
+          const sel = getSelection(), range = sel.rangeCount && sel.getRangeAt(0);
+          $$("li", rich).filter((i) => range && range.intersectsNode(i) && !i.querySelector("li"))
+            .forEach((i) => i.classList.add("task"));
+        }
+      } else if (cmd === "quote") {
+        const q = closest(["BLOCKQUOTE"]);
+        if (q) unwrap(q); else ex("formatBlock", "<blockquote>");
+      } else if (cmd === "code") {
+        const c = closest(["CODE"]);
+        if (c) unwrap(c.parentNode.nodeName === "PRE" ? c.parentNode : c);
+        else {
+          const text = getSelection().toString() || SAMPLE.code;
+          ex("insertHTML", text.includes("\n") ? `<pre><code>${escHtml(text)}</code></pre><p><br></p>` : `<code>${escHtml(text)}</code>&#8203;`);
+        }
+      } else if (cmd === "link") {
+        const a = closest(["A"]);
+        const saved = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : null;
+        const url = window.prompt(PT ? "Endereço do link:" : "Link address:", a ? a.getAttribute("href") : "https://");
+        if (saved) { lastRange = saved; restoreRange(); }
+        if (url === null) return;
+        if (a) { if (url.trim()) a.setAttribute("href", url.trim()); else unwrap(a); }
+        else if (url.trim() && url.trim() !== "https://") {
+          const text = getSelection().toString() || url.trim();
+          ex("insertHTML", `<a href="${escHtml(url.trim())}">${escHtml(text)}</a>`);
+        }
+      }
+      tidyRich();
+      changed();
+    }
+
     const run = (cmd) => {
+      if (cmd === "mention") return pop.classList.contains("is-hidden") ? openMention() : closeMention(true);
+      if (cmd === "attach") return picker.click();
+      if (isRich()) return richCmd(cmd);
       if (cmd === "bold") wrap(ta, "**", "**", SAMPLE.bold);
       else if (cmd === "italic") wrap(ta, "_", "_", SAMPLE.italic);
       else if (cmd === "code") code(ta);
       else if (cmd === "link") link(ta);
-      else if (cmd === "mention") (pop.classList.contains("is-hidden") ? openMention() : closeMention(true));
-      else if (cmd === "attach") picker.click();
       else if (LINE_KINDS[cmd]) toggleLines(ta, cmd);
     };
 
@@ -264,14 +495,24 @@
       if (pop.classList.contains("is-hidden")) return;
       pop.classList.add("is-hidden");
       mentionBtn.setAttribute("aria-expanded", "false");
-      if (focusText) ta.focus();
+      if (focusText) (isRich() ? restoreRange() : ta.focus());
     }
-    const options = () => $$("[data-mention]", pop);
+    const options = () => $$("[data-mention], [data-mention-article]", pop);
     pop.addEventListener("click", (ev) => {
-      const b = ev.target.closest("[data-mention]");
+      const b = ev.target.closest("[data-mention], [data-mention-article]");
       if (!b) return;
       closeMention(true);
-      mention(ta, b.dataset.mention);
+      const title = (b.dataset.title || "").replace(/[\[\]]/g, "");
+      if (isRich()) {
+        const html = b.dataset.mention ? escHtml("#" + b.dataset.mention)
+          : `<a href="${escHtml(b.dataset.mentionArticle)}">${escHtml(title)}</a>`;
+        editor._insertHtml(html + "&nbsp;");
+      } else if (b.dataset.mention) mention(ta, b.dataset.mention);
+      else {
+        const s = ta.selectionStart, before = ta.value[s - 1], after = ta.value[ta.selectionEnd];
+        insertAtCursor(ta, (s > 0 && before && !/\s/.test(before) ? " " : "") + `[${title}](${b.dataset.mentionArticle})`
+          + (after && /\s/.test(after) ? "" : " "));
+      }
     });
     pop.addEventListener("keydown", (ev) => {
       const list = options(), i = list.indexOf(document.activeElement);
@@ -283,17 +524,26 @@
     document.addEventListener("click", (ev) => { if (!pop.contains(ev.target) && !mentionBtn.contains(ev.target)) closeMention(false); });
 
     /* Shortcuts, and lists that carry on when Enter is pressed. */
-    ta.addEventListener("keydown", (ev) => {
-      if (ev.isComposing) return;
+    const shortcuts = (ev) => {
+      if (ev.isComposing) return false;
       const mod = isMac ? ev.metaKey : ev.ctrlKey;
       if (mod && !ev.altKey && !ev.shiftKey && ["b", "i", "k"].includes(ev.key.toLowerCase())) {
         ev.preventDefault();
-        return run({ b: "bold", i: "italic", k: "link" }[ev.key.toLowerCase()]);
+        run({ b: "bold", i: "italic", k: "link" }[ev.key.toLowerCase()]);
+        return true;
       }
       if (mod && ev.key === "Enter" && ta.form) {
         ev.preventDefault();
-        return ta.form.requestSubmit ? ta.form.requestSubmit() : ta.form.submit();
+        syncNow();
+        ta.form.requestSubmit ? ta.form.requestSubmit() : ta.form.submit();
+        return true;
       }
+      return false;
+    };
+    rich.addEventListener("keydown", shortcuts);
+    ta.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || shortcuts(ev)) return;
+      const mod = isMac ? ev.metaKey : ev.ctrlKey;
       if (ev.key !== "Enter" || mod || ev.shiftKey || ev.altKey || ta.selectionStart !== ta.selectionEnd) return;
       const v = ta.value, pos = ta.selectionStart, ls = v.lastIndexOf("\n", pos - 1) + 1;
       const le = v.indexOf("\n", pos) === -1 ? v.length : v.indexOf("\n", pos);
@@ -304,22 +554,6 @@
       const next = m[3] ? `${Number(m[3]) + 1}${m[4]} ` : m[2].replace(/\[[xX]\]/, "[ ]");
       insertAtCursor(ta, "\n" + m[1] + next);
     });
-
-    $$("[data-md-tab]", editor).forEach((tab) => tab.addEventListener("click", async () => {
-      const write = tab.dataset.mdTab === "write";
-      $$("[data-md-tab]", editor).forEach((t) => {
-        t.classList.toggle("bg-muted", t === tab);
-        t.setAttribute("aria-pressed", t === tab);
-      });
-      tools.forEach((b) => { b.disabled = !write; });
-      closeMention(false);
-      ta.classList.toggle("is-hidden", !write);
-      preview.classList.toggle("is-hidden", write);
-      if (write) return ta.focus();
-      preview.textContent = "…";
-      const res = await post("/files/preview/", { text: ta.value });
-      preview.innerHTML = await res.text();
-    }));
 
     ta.addEventListener("paste", (ev) => {
       const files = Array.from(ev.clipboardData.files || []);
@@ -333,6 +567,26 @@
         insertAtCursor(ta, md);
       }
     });
+    rich.addEventListener("paste", (ev) => {
+      const files = Array.from(ev.clipboardData.files || []);
+      ev.preventDefault();
+      if (files.length) return uploadInto(editor, files);
+      const html = ev.clipboardData.getData("text/html"), text = ev.clipboardData.getData("text/plain");
+      if (html && window.TurndownService) {
+        lastRange = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : lastRange;
+        const md = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" })
+          .remove(["script", "style", "meta"]).turndown(html);
+        return insertMarkdown(md);
+      }
+      ex("insertText", text);
+      changed();
+    });
+
+    // The view chosen last time, in every editor.
+    let saved = "plain";
+    try { saved = localStorage.getItem("noesis-md-view") || "plain"; } catch (e) { /* private mode */ }
+    if (saved === "rich") setMode("rich", false);
+
     editor.addEventListener("dragover", (ev) => { ev.preventDefault(); editor.classList.add("ring-2", "ring-primary/40"); });
     editor.addEventListener("dragleave", () => editor.classList.remove("ring-2", "ring-primary/40"));
     editor.addEventListener("drop", (ev) => {
@@ -437,8 +691,8 @@
     const item = ev.target.closest("[data-reuse-text]");
     if (!item) return;
     const editor = item.closest("[data-md-editor]"), ta = $("textarea", editor);
-    $("[data-md-tab=write]", editor).click();
     item.closest("details").open = false;
+    if (editor._rich && editor._rich()) return editor._insertMarkdown(item.dataset.reuseText);
     const before = ta.value.slice(0, ta.selectionStart);
     insertAtCursor(ta, (before && !before.endsWith("\n") ? "\n" : "") + item.dataset.reuseText);
     ta.focus();

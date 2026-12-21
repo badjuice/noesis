@@ -21,11 +21,8 @@
   </article>
 
   <aside class="space-y-4 text-sm">
-    {% if a.category or a.model_list or a.tags.all %}
+    {% if a.tags.all %}
     <section class="card p-4 space-y-3">
-      {% if a.category %}<div><h2 class="text-xs text-muted-foreground">{% translate "Type of request" %}</h2><p class="mt-0.5 font-medium">{{ a.get_category_display }}</p></div>{% endif %}
-      {% if a.model_list %}<div><h2 class="text-xs text-muted-foreground">{% translate "Equipment models" %}</h2>
-        <div class="mt-1 flex flex-wrap gap-1.5">{% for m in a.model_list %}<a class="badge hover:bg-muted" href="{% url 'ticket_list' %}?equipment={{ m|urlencode }}" title="{% translate 'Tickets for this model' %}">{% icon "monitor" "h-3 w-3" %}{{ m }}</a>{% endfor %}</div></div>{% endif %}
       {% if a.tags.all %}<div><h2 class="text-xs text-muted-foreground">{% translate "Tags" %}</h2>
         <div class="mt-1 flex flex-wrap gap-1.5">{% for t in a.tags.all %}<a class="badge hover:bg-muted" href="{% url 'article_list' %}?tag={{ t.name|urlencode }}">{% icon "tag" "h-3 w-3" %}{{ t.name }}</a>{% endfor %}</div></div>{% endif %}
     </section>

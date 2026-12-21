@@ -37,7 +37,7 @@ from contacts.models import Collaborator, Email, Phone
 from inventory.models import Equipment, EquipmentLink, normalize_code
 from knowledge.models import Article, Revision, Tag
 from reminders.models import Reminder
-from tickets.models import Ticket, TicketLink, WorkLogEntry
+from tickets.models import CATEGORIES, Ticket, TicketLink, WorkLogEntry
 
 FORMAT = 1
 SECTIONS = ["contacts", "inventory", "tickets", "knowledge", "reminders"]  # also the import order
@@ -140,8 +140,7 @@ def _export_knowledge(user):
     for a in articles:
         revisions = sorted(a.revisions.all(), key=lambda r: (r.edited_at, r.pk))
         rows.append({
-            "id": a.pk, "title": a.title, "body": a.body, "category": a.category, "applies_to": a.applies_to,
-            "sources": a.sources, "tags": [t.name for t in a.tags.all()],
+            "id": a.pk, "title": a.title, "body": a.body, "sources": a.sources, "tags": [t.name for t in a.tags.all()],
             "tickets": sorted(t.number for t in a.tickets.all()),
             "created_by": _username(a.created_by), "created_at": _iso(a.created_at),
             "updated_by": _username(a.updated_by), "updated_at": _iso(a.updated_at),
@@ -521,7 +520,7 @@ class Importer:
 
     def knowledge_section(self, rows):
         titles = {fold(a.title) for a in Article.objects.only("title")}
-        categories = dict(Article._meta.get_field("category").choices)
+        categories = dict(CATEGORIES)
         for r in rows:
             title = _text(r.get("title"), 200).strip()
             if not title:
@@ -532,11 +531,20 @@ class Importer:
             created_at = _dt(r.get("created_at")) or timezone.now()
             a = Article.objects.create(
                 title=title, body=self.text(r.get("body")),
-                category=r.get("category") if r.get("category") in categories else "",
-                applies_to=_text(r.get("applies_to"), 300), sources=_text(r.get("sources")),
+                sources=_text(r.get("sources")),
                 created_by=self.person(r.get("created_by")), created_at=created_at,
                 updated_by=self.person(r.get("updated_by")), updated_at=_dt(r.get("updated_at")) or created_at)
-            a.tags.set([Tag.get(name) for name in (r.get("tags") or [])[:10] if isinstance(name, str) and name.strip()])
+            names = [name for name in (r.get("tags") or []) if isinstance(name, str) and name.strip()]
+            # Backups from before 0.3 had a type of request and equipment models: they become tags.
+            if r.get("category") in categories and r.get("category") != "other":
+                names.append(str(categories[r["category"]]))
+            names += _text(r.get("applies_to"), 300).split(",")
+            tags = {}
+            for name in names:
+                if name.strip():
+                    tag = Tag.get(name)
+                    tags.setdefault(tag.pk, tag)
+            a.tags.set(list(tags.values())[:10])
             a.tickets.set(Ticket.objects.filter(number__in=[n for n in r.get("tickets") or [] if isinstance(n, int)]))
             for rev in r.get("revisions") or []:
                 if isinstance(rev, dict):
