@@ -4,7 +4,7 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="page-title">{% translate "Knowledge base" %}</h1>
+    <h1 class="page-title flex items-center gap-3"><span class="tile hue-knowledge">{% icon "book" "h-[18px] w-[18px]" %}</span>{% translate "Knowledge base" %}</h1>
     <p class="mt-1 text-sm text-muted-foreground">{% translate "Fixes written once, to find again instead of working them out again." %}</p>
   </div>
   <a href="{% url 'article_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New article" %}</a>
@@ -37,7 +37,7 @@
 <ul id="articles" class="card mt-4 divide-y divide-border">{% include "knowledge/_rows.html" %}</ul>
 {% else %}
 <div class="card mt-6 px-6 py-10 text-center">
-  <span class="mx-auto grid h-10 w-10 place-items-center rounded-full bg-muted text-muted-foreground">{% icon "book" "h-5 w-5" %}</span>
+  <span class="tile tile-lg hue-knowledge mx-auto">{% icon "book" "h-5 w-5" %}</span>
   <h2 class="mt-3 font-semibold">{% translate "No articles yet" %}</h2>
   <p class="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{% translate "Write how you solved a problem, so the next time takes minutes. The quickest start is “Turn into article” on a solved ticket: it brings the problem, the steps of the work log and the observations." %}</p>
   <a href="{% url 'article_new' %}" class="btn btn-outline mt-4">{% icon "plus" %} {% translate "New article" %}</a>

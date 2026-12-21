@@ -37,3 +37,47 @@ def query(context, **kwargs):
 def icon(name, cls="h-4 w-4"):
     """Inline SVG icon from components/icon.html: {% icon "plus" %}."""
     return {"name": name, "cls": cls}
+
+
+# What each kind of thing looks like: one icon per equipment type and type of request,
+# so a row says what it is before it is read. Colors are in theme.css (.hue-*, .prio-*, .eq-*).
+KIND_ICONS = {"desktop": "desktop", "laptop": "laptop", "printer": "printer", "scanner": "scanner",
+              "monitor": "monitor", "network": "router", "phone": "phone"}
+CATEGORY_ICONS = {"fault": "zap", "software": "app", "network": "wifi", "printing": "printer", "email": "mail",
+                  "system": "layers", "install": "download", "maintenance": "wrench", "security": "shield",
+                  "access": "key"}
+PRIORITY_ICONS = {"low": "arrow-down", "normal": "equal", "high": "arrow-up", "critical": "alert"}
+AVATAR_HUES = 8
+
+
+@register.filter
+def kind_icon(kind):
+    """Icon for an equipment type (inventory.models.KINDS)."""
+    return KIND_ICONS.get(kind, "box")
+
+
+@register.filter
+def category_icon(category):
+    """Icon for a type of request (tickets.models.CATEGORIES)."""
+    return CATEGORY_ICONS.get(category, "tag")
+
+
+@register.filter
+def priority_icon(priority):
+    return PRIORITY_ICONS.get(priority, "equal")
+
+
+@register.filter
+def initials(name):
+    """"Ana Maria Lopes" -> "AL": first and last word."""
+    words = [w for w in (name or "").split() if w[:1].isalpha()]
+    if not words:
+        return "?"
+    return (words[0][0] + (words[-1][0] if len(words) > 1 else "")).upper()
+
+
+@register.filter
+def avatar_hue(name):
+    """A stable color for a person, picked from their name: av-0 … av-7."""
+    n = sum(ord(ch) * (i + 1) for i, ch in enumerate((name or "").strip().casefold()))
+    return f"av-{n % AVATAR_HUES}"

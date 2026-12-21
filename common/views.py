@@ -116,6 +116,8 @@ def toggle_task(request):
     return JsonResponse({"done": done})
 
 
+# Each kind of record keeps its color from the sidebar (theme.css .hue-*).
+SEARCH_HUES = {"tickets": "hue-tickets", "articles": "hue-knowledge", "contacts": "hue-contacts", "devices": "hue-inventory"}
 TICKET_CODE = re.compile(r"^(?:T-|#)0*([0-9]+)$", re.I)
 
 
@@ -153,7 +155,7 @@ def search(request):
         for key, label, icon, list_name, qs in sources:
             total = qs.count()
             if total:
-                groups.append({"key": key, "label": label, "icon": icon, "total": total,
+                groups.append({"key": key, "label": label, "icon": icon, "hue": SEARCH_HUES[key], "total": total,
                                "items": list(qs[:per_group]), "more": total > per_group,
                                "list_url": f"{reverse(list_name)}?{urlencode({'q': q})}"})
     context = {"q": q, "groups": groups, "total": sum(g["total"] for g in groups)}

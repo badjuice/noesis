@@ -3,7 +3,7 @@
 {% block title %}{% translate "Reminders" %}{% endblock %}
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
-<h1 class="page-title">{% translate "Reminders" %}</h1>
+<h1 class="page-title flex items-center gap-3"><span class="tile hue-reminders">{% icon "bell" "h-[18px] w-[18px]" %}</span>{% translate "Reminders" %}</h1>
 <p class="mt-1 text-sm text-muted-foreground">{% translate "Notes to yourself for later. Only you see them; the ones that are due show on the dashboard." %}</p>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">

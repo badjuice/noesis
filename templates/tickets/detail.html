@@ -38,7 +38,7 @@
       <dl class="ficha-cells">
         <div><dt>{% translate "Opened" %}</dt><dd>{{ t.opened_at|date:"d M Y, H:i" }}</dd></div>
         <div><dt>{% translate "Intervention" %}</dt><dd>{{ t.intervention_date|date:"d M Y"|default:"—" }}{% if t.start_time %} · {{ t.start_time|time:"H:i" }}{% endif %}{% if t.end_time %}–{{ t.end_time|time:"H:i" }}{% endif %}</dd></div>
-        <div><dt>{% translate "Priority" %}</dt><dd class="prio-{{ t.priority }}">{{ t.get_priority_display }}</dd></div>
+        <div><dt>{% translate "Priority" %}</dt><dd><span class="prio prio-{{ t.priority }}">{% icon t.priority|priority_icon "h-3.5 w-3.5" %}{{ t.get_priority_display }}</span></dd></div>
         <div><dt>{% translate "Technician" %}</dt><dd>
           {% if t.is_closed %}{{ t.assignee.name|default:_("Unassigned") }}
           {% else %}
@@ -75,7 +75,7 @@
       <h2 class="ficha-head"><span class="ficha-num">3</span>{% translate "Equipment" %}</h2>
       {% if t.has_equipment %}
       <dl class="ficha-cells">
-        <div><dt>{% translate "Type" %}</dt><dd>{{ t.eq_kind_label|default:"—" }}</dd></div>
+        <div><dt>{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% endif %}</dd></div>
         <div><dt>{% translate "Brand / model" %}</dt><dd>{% if t.equipment %}<a class="link" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_brand }} {{ t.eq_model }}</a>{% else %}{{ t.eq_brand }} {{ t.eq_model }}{% endif %}</dd></div>
         <div><dt>{% translate "N.º Património" %}</dt><dd class="font-mono">{{ t.eq_asset_code|default:"—" }}</dd></div>
         <div><dt>{% translate "Serial number" %}</dt><dd class="font-mono">{{ t.eq_serial|default:"—" }}</dd></div>
@@ -91,7 +91,7 @@
     <section class="ficha-sec">
       <h2 class="ficha-head"><span class="ficha-num">4</span>{% translate "Reason for the request" %}</h2>
       <div class="ficha-body">
-      <p class="text-sm"><span class="badge">{% if t.category == "other" and t.category_other %}{{ t.category_other }}{% else %}{{ t.get_category_display }}{% endif %}</span></p>
+      <p class="text-sm"><span class="badge">{% icon t.category|category_icon "h-3.5 w-3.5" %}{% if t.category == "other" and t.category_other %}{{ t.category_other }}{% else %}{{ t.get_category_display }}{% endif %}</span></p>
       <div class="prose-md mt-3 text-sm"{% if not t.is_closed %} data-tasks="description:{{ t.number }}"{% endif %}>{{ t.description|md|default:"—" }}</div>
       </div>
     </section>

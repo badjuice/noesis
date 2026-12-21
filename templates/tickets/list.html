@@ -2,7 +2,7 @@
 {% load i18n noesis %}
 {% block title %}{% translate "Help desk" %}{% endblock %}
 {% block content %}
-<h1 class="page-title">{% translate "Help desk" %}</h1>
+<h1 class="page-title flex items-center gap-3"><span class="tile hue-tickets">{% icon "ticket" "h-[18px] w-[18px]" %}</span>{% translate "Help desk" %}</h1>
 
 <form id="ticket-filters" class="mt-4 space-y-3" hx-get="{% url 'ticket_list' %}" hx-target="#rows"
       hx-trigger="input changed delay:300ms, change[target.tagName=='SELECT'], submit" hx-push-url="true">

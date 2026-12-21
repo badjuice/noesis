@@ -2,7 +2,7 @@
 {% load i18n noesis %}
 {% block title %}{% translate "Search" %}{% endblock %}
 {% block content %}
-<h1 class="page-title">{% translate "Search" %}</h1>
+<h1 class="page-title flex items-center gap-3"><span class="tile hue-neutral">{% icon "search" "h-[18px] w-[18px]" %}</span>{% translate "Search" %}</h1>
 <form action="{% url 'search' %}" class="mt-4 flex max-w-xl gap-2" role="search">
   <input type="search" name="q" value="{{ q }}" class="input" placeholder="{% translate 'T-0003, a name, N.º Património, an article…' %}" aria-label="{% translate 'Search' %}" autofocus>
   <button class="btn btn-outline">{% translate "Search" %}</button>
@@ -12,7 +12,7 @@
 <div class="mt-4 grid gap-4 lg:grid-cols-2">
   {% for g in groups %}
   <section class="card">
-    <header class="card-head"><h2 class="flex items-center gap-2 font-semibold"><span class="text-muted-foreground">{% icon g.icon %}</span>{{ g.label }} <span class="tabular-nums font-normal text-muted-foreground">{{ g.total }}</span></h2>
+    <header class="card-head"><h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm {{ g.hue }}">{% icon g.icon "h-3.5 w-3.5" %}</span>{{ g.label }} <span class="tabular-nums font-normal text-muted-foreground">{{ g.total }}</span></h2>
       {% if g.more %}<a href="{{ g.list_url }}" class="text-sm text-primary hover:underline">{% blocktranslate with n=g.total %}See all {{ n }}{% endblocktranslate %}</a>{% endif %}</header>
     <div class="divide-y divide-border">{% for it in g.items %}{% include "common/_search_item.html" %}{% endfor %}</div>
   </section>

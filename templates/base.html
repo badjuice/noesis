@@ -11,20 +11,20 @@
       <div class="text-xs text-muted-foreground">{{ org_name }}</div>
     </a>
     <nav class="flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 text-sm" aria-label="{% translate 'Main' %}">
-      {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") icon="home" match_name="dashboard" %}
+      {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") icon="home" hue="hue-home" match_name="dashboard" %}
       {% include "components/nav.html" with label=_("Overview") icon="chart" soon=1 %}
-      {% url 'ticket_list' as u %}{% include "components/nav.html" with href=u label=_("Help desk") icon="ticket" match_path="/tickets/" %}
-      {% url 'article_list' as u %}{% include "components/nav.html" with href=u label=_("Knowledge base") icon="book" match_path="/kb/" %}
-      {% url 'reminder_list' as u %}{% include "components/nav.html" with href=u label=_("Reminders") icon="bell" match_path="/reminders/" nav_badge=reminders_due nav_badge_label=_("due") %}
-      {% url 'contact_list' as u %}{% include "components/nav.html" with href=u label=_("Contacts") icon="users" match_path="/contacts/" %}
-      {% url 'equipment_list' as u %}{% include "components/nav.html" with href=u label=_("Inventory") icon="box" match_path="/inventory/" %}
+      {% url 'ticket_list' as u %}{% include "components/nav.html" with href=u label=_("Help desk") icon="ticket" hue="hue-tickets" match_path="/tickets/" %}
+      {% url 'article_list' as u %}{% include "components/nav.html" with href=u label=_("Knowledge base") icon="book" hue="hue-knowledge" match_path="/kb/" %}
+      {% url 'reminder_list' as u %}{% include "components/nav.html" with href=u label=_("Reminders") icon="bell" hue="hue-reminders" match_path="/reminders/" nav_badge=reminders_due nav_badge_label=_("due") %}
+      {% url 'contact_list' as u %}{% include "components/nav.html" with href=u label=_("Contacts") icon="users" hue="hue-contacts" match_path="/contacts/" %}
+      {% url 'equipment_list' as u %}{% include "components/nav.html" with href=u label=_("Inventory") icon="box" hue="hue-inventory" match_path="/inventory/" %}
     </nav>
     <a href="{% url 'whats_new' %}" class="block px-5 pb-2 text-xs text-muted-foreground hover:text-foreground" title="{% translate "What's new" %}">Noesis v{{ app_version }}</a>
     <!-- Profile: preferences, what's new and log out live in this menu -->
     <details class="group relative border-t border-border" data-menu>
       <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-4 hover:bg-sidebar-accent [&::-webkit-details-marker]:hidden">
         {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover">
-        {% else %}<div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{{ user.initials }}</div>{% endif %}
+        {% else %}<span class="avatar avatar-nav {{ user.name|avatar_hue }}" aria-hidden="true">{{ user.initials }}</span>{% endif %}
         <div class="min-w-0 flex-1 text-sm">
           <div class="truncate font-medium">{{ user.name }}</div>
           <div class="truncate text-xs text-muted-foreground">{{ user.email|default:user.username }}</div>

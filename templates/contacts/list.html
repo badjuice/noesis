@@ -3,7 +3,7 @@
 {% block title %}{% translate "Contacts" %}{% endblock %}
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-3">
-  <h1 class="page-title">{% translate "Contacts" %}</h1>
+  <h1 class="page-title flex items-center gap-3"><span class="tile hue-contacts">{% icon "users" "h-[18px] w-[18px]" %}</span>{% translate "Contacts" %}</h1>
   <a href="{% url 'contact_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New contact" %}</a>
 </div>
 <form class="mt-4 flex flex-wrap items-center gap-3" hx-get="{% url 'contact_list' %}" hx-target="#rows" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
