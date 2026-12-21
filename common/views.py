@@ -6,6 +6,7 @@ from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -157,3 +158,22 @@ def search(request):
                                "list_url": f"{reverse(list_name)}?{urlencode({'q': q})}"})
     context = {"q": q, "groups": groups, "total": sum(g["total"] for g in groups)}
     return render(request, "common/_search_pop.html" if quick else "common/search.html", context)
+
+
+def csrf_failure(request, reason=""):
+    """A form was sent with a stale or missing security token: usually a page left open across a
+    login, logout or restart, or sent again with the back button. Say so and offer a reload,
+    instead of Django's bare "403 Forbidden"."""
+    if request.headers.get("HX-Request"):
+        # An HTMX action from an out-of-date page: reload it, which brings a fresh token.
+        return HttpResponse(status=403, headers={"HX-Refresh": "true"})
+    if request.user.is_authenticated and request.path in (reverse("login"), reverse("setup")):
+        # Already signed in (a second tab, or the back button after logging in): just go on.
+        nxt = request.POST.get("next") or request.GET.get("next")
+        ok = nxt and url_has_allowed_host_and_scheme(nxt, {request.get_host()}, request.is_secure())
+        return redirect(nxt if ok else "dashboard")
+    retry = request.get_full_path()
+    referer = request.headers.get("Referer", "")
+    if referer and url_has_allowed_host_and_scheme(referer, {request.get_host()}, request.is_secure()):
+        retry = referer
+    return render(request, "403_csrf.html", {"retry": retry}, status=403)

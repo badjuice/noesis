@@ -1,0 +1,12 @@
+{% extends "accounts/auth_layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Page expired" %}{% endblock %}
+{% block card %}
+<h1 class="text-lg font-semibold">{% translate "Page expired" %}</h1>
+<p class="mt-2 text-sm text-muted-foreground">{% translate "This page was open from before you signed in, signed out or Noesis restarted, so it couldn't be sent. Nothing was saved." %}</p>
+<p class="mt-2 text-sm text-muted-foreground">{% translate "Open it again and repeat what you were doing." %}</p>
+<div class="mt-4 flex flex-col gap-2">
+  <a class="btn btn-primary w-full" href="{{ retry }}">{% translate "Open the page again" %}</a>
+  <a class="btn btn-outline w-full" href="{% url 'dashboard' %}">{% translate "Go to the start page" %}</a>
+</div>
+{% endblock %}

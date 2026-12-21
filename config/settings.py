@@ -158,6 +158,12 @@ IMAGE_WEBP_QUALITY = int(env("IMAGE_WEBP_QUALITY", "82"))
 ORG_NAME = env("ORG_NAME", "Gabinete de Informática")
 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
+# Own cookie names: browsers share cookies between ports of one host, so another Django app on
+# localhost would otherwise overwrite Noesis's "csrftoken" and every form would fail with 403.
+SESSION_COOKIE_NAME = "noesis_session"
+CSRF_COOKIE_NAME = "noesis_csrftoken"
+# A form whose security token went stale shows "page expired" instead of Django's bare 403.
+CSRF_FAILURE_VIEW = "common.views.csrf_failure"
 SESSION_COOKIE_SECURE = env_bool("SECURE_COOKIES", False)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if env_bool("BEHIND_PROXY", False) else None

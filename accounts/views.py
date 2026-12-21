@@ -5,6 +5,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import translation
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .forms import PreferencesForm, SetupForm
@@ -12,6 +13,7 @@ from .models import User
 
 
 @login_not_required
+@never_cache
 def setup(request):
     """First-run screen: create the admin account. Gone once any account exists."""
     if User.objects.exists():
