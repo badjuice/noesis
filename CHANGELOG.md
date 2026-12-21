@@ -11,6 +11,10 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
   - A **spreadsheet (.xlsx)** with one sheet per kind of data (tickets also get a work log sheet), for reading or sharing. Contacts and inventory can be imported from a spreadsheet (.xlsx or .csv), with column names in Portuguese or English.
   - `manage.py noesis_export` and `noesis_import` do the same from the command line, for scheduled backups.
 
+### Fixed
+- A form sent from an out-of-date page (left open across a login, logout or restart, or sent again with the back button) showed Django's bare "Forbidden (403)". It now shows a "Page expired" page with a button to open the page again; a login sent again while already signed in just goes on into the app; an out-of-date HTMX action reloads the page.
+- Noesis's cookies have their own names (`noesis_session`, `noesis_csrftoken`), so another app running on the same computer can no longer overwrite them and break every form. Everyone is signed out once after updating.
+
 ## 0.2.1 — 2026-12-18
 
 ### Added

@@ -194,3 +194,47 @@ class SearchTests(TestCase):
         page = self.client.get("/search/")
         self.assertEqual(page.context["groups"], [])
         self.assertNotContains(page, "Nothing found")
+
+
+class CsrfFailureTests(TestCase):
+    """A stale form gets a "page expired" page, not Django's bare 403."""
+
+    def setUp(self):
+        self.c = self.client_class(enforce_csrf_checks=True)
+        self.user = User.objects.create_user("ana", password="pw-123456")
+
+    def test_expired_form_shows_friendly_page(self):
+        self.c.force_login(self.user)
+        r = self.c.post("/preferences/", {"x": "1"}, HTTP_REFERER="http://testserver/preferences/")
+        self.assertEqual(r.status_code, 403)
+        self.assertTemplateUsed(r, "403_csrf.html")
+        self.assertContains(r, 'href="http://testserver/preferences/"', status_code=403)
+
+    def test_foreign_referer_is_not_offered(self):
+        self.c.force_login(self.user)
+        r = self.c.post("/preferences/", {}, HTTP_REFERER="https://evil.example/x")
+        self.assertContains(r, 'href="/preferences/"', status_code=403)
+        self.assertNotContains(r, "evil.example", status_code=403)
+
+    def test_login_resent_while_signed_in_goes_on(self):
+        self.c.force_login(self.user)
+        r = self.c.post("/login/", {"username": "ana", "password": "pw-123456", "next": "/tickets/"})
+        self.assertRedirects(r, "/tickets/", fetch_redirect_response=False)
+        r = self.c.post("/login/", {"next": "https://evil.example/"})
+        self.assertRedirects(r, "/", fetch_redirect_response=False)
+
+    def test_stale_login_when_signed_out(self):
+        r = self.c.post("/login/", {"username": "ana", "password": "pw-123456"})
+        self.assertContains(r, 'href="/login/"', status_code=403)
+
+    def test_htmx_action_reloads_the_page(self):
+        self.c.force_login(self.user)
+        r = self.c.post("/preferences/appearance/", {}, HTTP_HX_REQUEST="true")
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(r["HX-Refresh"], "true")
+
+    def test_valid_token_still_works(self):
+        self.c.get("/login/")
+        token = self.c.cookies["noesis_csrftoken"].value
+        r = self.c.post("/login/", {"username": "ana", "password": "pw-123456", "csrfmiddlewaretoken": token})
+        self.assertEqual(r.status_code, 302)

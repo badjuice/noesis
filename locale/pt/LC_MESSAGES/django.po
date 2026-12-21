@@ -642,6 +642,10 @@ msgstr "Formatação"
 msgid "From opening to a final result, calendar hours. Working-hours timing comes in a later version."
 msgstr "Da abertura ao resultado final, em horas de calendário. A contagem em horário de trabalho chega numa versão futura."
 
+#: templates/403_csrf.html
+msgid "Go to the start page"
+msgstr "Ir para a página inicial"
+
 #: templates/components/md_editor.html
 msgid "Heading"
 msgstr "Título"
@@ -1170,6 +1174,14 @@ msgstr "Só um pode ser o principal."
 msgid "Open"
 msgstr "Abertos"
 
+#: templates/403_csrf.html
+msgid "Open it again and repeat what you were doing."
+msgstr "Abra-a de novo e repita o que estava a fazer."
+
+#: templates/403_csrf.html
+msgid "Open the page again"
+msgstr "Abrir a página de novo"
+
 #: templates/contacts/list.html
 msgid "Open tickets"
 msgstr "Tickets abertos"
@@ -1229,6 +1241,10 @@ msgstr "outro tipo de solicitação"
 #: templates/base.html
 msgid "Overview"
 msgstr "Visão geral"
+
+#: templates/403_csrf.html
+msgid "Page expired"
+msgstr "Página expirada"
 
 #: tickets/models.py
 msgid "Partially solved"
@@ -1757,6 +1773,10 @@ msgstr "É a ficha assinada"
 #: transfer/backup.py
 msgid "This isn't a ZIP file."
 msgstr "Isto não é um ficheiro ZIP."
+
+#: templates/403_csrf.html
+msgid "This page was open from before you signed in, signed out or Noesis restarted, so it couldn't be sent. Nothing was saved."
+msgstr "Esta página estava aberta desde antes de entrar, sair ou de o Noesis reiniciar, por isso não pôde ser enviada. Nada foi guardado."
 
 #: transfer/sheets.py
 msgid "This spreadsheet can't be read. Save it as .xlsx or .csv and try again."
