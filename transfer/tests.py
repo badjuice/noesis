@@ -311,3 +311,32 @@ class PageTests(Base):
         self.assertRedirects(r, reverse("data"))
         r = self.client.post(reverse("data_import"), {"file": SimpleUploadedFile("x.zip", b"nope")})
         self.assertRedirects(r, reverse("data"))
+
+
+class ClearTests(Base):
+    """Delete all data: only with the typed word and the password; accounts and preferences stay."""
+
+    def test_needs_the_word_and_the_password(self):
+        self.seed()
+        for data in ({"confirm": "APAGAR", "password": "wrong"}, {"confirm": "apaga", "password": "x-pass-12345"}, {}):
+            r = self.client.post(reverse("data_clear"), data, follow=True)
+            self.assertContains(r, "Nada foi apagado")
+        self.assertEqual(Ticket.objects.count(), 2)
+        self.assertEqual(self.client.get(reverse("data_clear")).status_code, 405)
+
+    def test_deletes_everything_but_accounts(self):
+        self.seed()
+        path = Path(self.att.file.path)
+        self.assertTrue(path.exists())
+        self.user.theme = "logo"
+        self.user.save()
+        r = self.client.post(reverse("data_clear"), {"confirm": " apagar ", "password": "x-pass-12345"}, follow=True)
+        self.assertContains(r, "Todos os dados foram apagados")
+        for model in (Collaborator, Phone, Email, Equipment, EquipmentLink, Ticket, WorkLogEntry, TicketLink,
+                      Article, Tag, Attachment):
+            self.assertFalse(model.objects.exists(), model.__name__)
+        self.assertFalse(path.exists())  # the attached file is gone from the disk too
+        self.assertEqual(list(Reminder.objects.values_list("text", flat=True)), ["Privado do Rui"])  # only yours
+        self.assertEqual(User.objects.count(), 2)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.theme, "logo")

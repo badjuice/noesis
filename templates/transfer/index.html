@@ -49,5 +49,31 @@
       </ul>
     </form>
   </section>
+
+  <section class="card border-destructive/40 lg:col-span-2" aria-labelledby="clear-title">
+    <header class="card-head"><h2 id="clear-title" class="flex items-center gap-2 font-semibold text-destructive">{% icon "trash" %}{% translate "Delete all data" %}</h2></header>
+    <form method="post" action="{% url 'data_clear' %}" class="grid gap-4 p-4 md:grid-cols-2">
+      {% csrf_token %}
+      <div class="space-y-2 text-sm">
+        <p>{% translate "For starting again after trying Noesis out. This deletes, with their attached files:" %}</p>
+        <ul class="list-disc space-y-0.5 pl-5">
+          {% for s in sections %}<li>{{ s.label }} <span class="tabular-nums text-muted-foreground">({{ s.count }})</span></li>{% endfor %}
+        </ul>
+        <p class="text-muted-foreground">{% translate "Accounts, passwords, preferences and profile photos are kept. This can't be undone: take a backup first if you may want any of it." %}</p>
+        <a class="btn btn-outline btn-sm" href="{% url 'data_export' %}?format=zip{% for s in sections %}&amp;section={{ s.key }}{% endfor %}">{% icon "download" %} {% translate "Download a backup first" %}</a>
+      </div>
+      <div class="space-y-3">
+        <div class="field">
+          <label for="clear-confirm">{% blocktranslate with word=clear_word %}Type {{ word }} to confirm{% endblocktranslate %}</label>
+          <input id="clear-confirm" name="confirm" autocomplete="off" spellcheck="false" required class="input">
+        </div>
+        <div class="field">
+          <label for="clear-password">{% translate "Your password" %}</label>
+          <input id="clear-password" name="password" type="password" autocomplete="current-password" required class="input">
+        </div>
+        <button class="btn btn-danger" data-confirm="{% translate 'Delete all tickets, contacts, equipment, articles and your reminders? This cannot be undone.' %}">{% icon "trash" %} {% translate "Delete all data" %}</button>
+      </div>
+    </form>
+  </section>
 </div>
 {% endblock %}

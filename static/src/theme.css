@@ -128,6 +128,8 @@ html.dark .avatar { background: color-mix(in srgb, var(--hue, #a5b4fc) 22%, tran
 .avatar-md { width: 1.75rem; height: 1.75rem; }
 .avatar-nav { width: 2.25rem; height: 2.25rem; font-size: 0.875rem; }
 .avatar-lg { width: 3rem; height: 3rem; font-size: 1rem; }
+/* The profile card: a thin ring, with a gap of the sidebar's color, so a photo stands out from the panel. */
+.avatar-ring { box-shadow: 0 0 0 2px var(--sidebar), 0 0 0 3.5px var(--border-strong, color-mix(in srgb, var(--foreground) 28%, transparent)); }
 .av-0 { --hue: #4338ca; } .av-1 { --hue: #be185d; } .av-2 { --hue: #0f766e; } .av-3 { --hue: #b45309; }
 .av-4 { --hue: #7e22ce; } .av-5 { --hue: #1d4ed8; } .av-6 { --hue: #15803d; } .av-7 { --hue: #c2410c; }
 html.dark .av-0 { --hue: #a5b4fc; } html.dark .av-1 { --hue: #f9a8d4; } html.dark .av-2 { --hue: #5eead4; } html.dark .av-3 { --hue: #fcd34d; }

@@ -70,6 +70,10 @@ msgstr "Sobre"
 msgid "Access"
 msgstr "Acesso"
 
+#: templates/transfer/index.html
+msgid "Accounts, passwords, preferences and profile photos are kept. This can't be undone: take a backup first if you may want any of it."
+msgstr "As contas, palavras-passe, preferências e fotos de perfil ficam. Não se pode desfazer: faça antes uma cópia de segurança se puder vir a precisar de alguma coisa."
+
 #: templates/contacts/form.html
 msgid "Add e-mail"
 msgstr "Adicionar e-mail"
@@ -97,6 +101,10 @@ msgstr "Todos"
 #: templates/common/_search_pop.html
 msgid "All %(n)s"
 msgstr "Todos (%(n)s)"
+
+#: transfer/views.py
+msgid "All data was deleted. Accounts and preferences were kept."
+msgstr "Todos os dados foram apagados. As contas e preferências ficaram."
 
 #: templates/tickets/detail.html
 msgid "All reminders"
@@ -422,6 +430,22 @@ msgstr "Data e hora"
 msgid "date format"
 msgstr "formato da data"
 
+#: accounts/forms.py
+msgid "dd/mm/yyyy"
+msgstr "dd/mm/aaaa"
+
+#: transfer/views.py
+msgid "DELETE"
+msgstr "APAGAR"
+
+#: templates/transfer/index.html
+msgid "Delete all data"
+msgstr "Apagar todos os dados"
+
+#: templates/transfer/index.html
+msgid "Delete all tickets, contacts, equipment, articles and your reminders? This cannot be undone."
+msgstr "Apagar todos os tickets, contactos, equipamentos, artigos e os seus lembretes? Não se pode desfazer."
+
 #: templates/knowledge/form.html
 msgid "Delete article"
 msgstr "Eliminar artigo"
@@ -485,6 +509,10 @@ msgstr "feito"
 #: templates/reminders/_item.html
 msgid "Done %(when)s"
 msgstr "Feito: %(when)s"
+
+#: templates/transfer/index.html
+msgid "Download a backup first"
+msgstr "Descarregar antes uma cópia de segurança"
 
 #: templates/accounts/preferences.html
 msgid "Drag to move it, zoom to fit. The circle is how it will look."
@@ -674,6 +702,10 @@ msgstr "Dar seguimento a este ticket"
 msgid "Follow-up of"
 msgstr "Seguimento de"
 
+#: templates/transfer/index.html
+msgid "For starting again after trying Noesis out. This deletes, with their attached files:"
+msgstr "Para começar de novo depois de experimentar o Noesis. Apaga, com os ficheiros anexados:"
+
 #: templates/components/md_editor.html
 msgid "Formatting"
 msgstr "Formatação"
@@ -706,7 +738,7 @@ msgstr "O ponto da situação de hoje."
 msgid "High"
 msgstr "Alta"
 
-#: templates/knowledge/detail.html
+#: templates/knowledge/history.html
 msgid "History"
 msgstr "Histórico"
 
@@ -882,6 +914,10 @@ msgstr "Meus"
 msgid "Minutes"
 msgstr "Minutos"
 
+#: accounts/forms.py
+msgid "mm/dd/yyyy"
+msgstr "mm/dd/aaaa"
+
 #: contacts/models.py
 msgid "Mobile"
 msgstr "Telemóvel"
@@ -978,7 +1014,7 @@ msgstr "Rede / Internet"
 msgid "New"
 msgstr "Novo"
 
-#: templates/knowledge/form.html
+#: templates/knowledge/list.html
 msgid "New article"
 msgstr "Novo artigo"
 
@@ -1165,6 +1201,10 @@ msgstr "Nada para pré-visualizar."
 #: templates/tickets/_reuse.html
 msgid "Nothing to reuse yet. What you write will show up here."
 msgstr "Ainda não há texto para reutilizar. O que escrever aparece aqui."
+
+#: transfer/views.py
+msgid "Nothing was deleted. To confirm, type %(word)s and your password."
+msgstr "Nada foi apagado. Para confirmar, escreva %(word)s e a sua palavra-passe."
 
 #: transfer/views.py
 msgid "Nothing was imported: no kind of data was ticked."
@@ -1998,6 +2038,10 @@ msgstr "Tipo"
 msgid "type"
 msgstr "tipo"
 
+#: templates/transfer/index.html
+msgid "Type %(word)s to confirm"
+msgstr "Escreva %(word)s para confirmar"
+
 #: tickets/models.py
 msgid "type of request"
 msgstr "tipo de solicitação"
@@ -2170,6 +2214,10 @@ msgstr "Está a usar o Noesis %(version)s."
 msgid "Your name"
 msgstr "O seu nome"
 
+#: templates/transfer/index.html
+msgid "Your password"
+msgstr "A sua palavra-passe"
+
 #: templates/tickets/detail.html
 msgid "your reminder"
 msgstr "o seu lembrete"
@@ -2181,6 +2229,10 @@ msgstr "Os seus lembretes"
 #: common/templatetags/noesis.py
 msgid "yyyy"
 msgstr "aaaa"
+
+#: accounts/forms.py
+msgid "yyyy-mm-dd"
+msgstr "aaaa-mm-dd"
 
 #: templates/accounts/preferences.html
 msgid "Zoom"

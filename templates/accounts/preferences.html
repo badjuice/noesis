@@ -76,7 +76,7 @@
           {% for value, label in f.field.choices %}
           <label class="seg">
             <input type="radio" name="{{ f.html_name }}" value="{{ value }}" class="sr-only" {% if f.value == value %}checked{% endif %}>
-            <span class="tabular-nums">{{ label }}</span>
+            <span class="flex flex-1 items-baseline gap-2 tabular-nums">{{ label }}</span>
           </label>
           {% endfor %}
         </div>
