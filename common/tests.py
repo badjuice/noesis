@@ -238,3 +238,30 @@ class CsrfFailureTests(TestCase):
         token = self.c.cookies["noesis_csrftoken"].value
         r = self.c.post("/login/", {"username": "ana", "password": "pw-123456", "csrfmiddlewaretoken": token})
         self.assertEqual(r.status_code, 302)
+
+
+class LookTests(TestCase):
+    """Icons and colors that say what things are (DESIGN.md, "What a thing is")."""
+
+    def test_initials(self):
+        from .templatetags.noesis import initials
+        self.assertEqual(initials("Ana Maria Lopes"), "AL")
+        self.assertEqual(initials("joão"), "J")
+        self.assertEqual(initials("  "), "?")
+        self.assertEqual(initials("Dr. (Rui) Monteiro"), "DM")
+
+    def test_avatar_hue_is_stable(self):
+        from .templatetags.noesis import avatar_hue
+        self.assertEqual(avatar_hue("Ana Lopes"), avatar_hue(" ana lopes "))
+        self.assertRegex(avatar_hue("Rui Monteiro"), r"^av-[0-7]$")
+        self.assertGreater(len({avatar_hue(n) for n in ["Ana", "Rui", "Marta Silva", "João Tavares", "Lina", "Pedro Gomes"]}), 2)
+
+    def test_every_choice_has_a_drawn_icon(self):
+        from inventory.models import KINDS
+        from tickets.models import CATEGORIES, PRIORITIES
+        from .templatetags.noesis import category_icon, kind_icon, priority_icon
+        from django.template.loader import render_to_string
+        for names, fn in ((KINDS, kind_icon), (CATEGORIES, category_icon), (PRIORITIES, priority_icon)):
+            for value, _label in names:
+                svg = render_to_string("components/icon.html", {"name": fn(value), "cls": ""})
+                self.assertRegex(svg, r"<(path|rect|circle)", f"no icon drawn for {value}")

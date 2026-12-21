@@ -4,6 +4,7 @@
 {% block content %}
 <a href="{% url 'contact_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Contacts" %}</span></a>
 <div class="mt-2 flex flex-wrap items-start gap-3">
+  <span class="avatar avatar-lg {{ c.name|avatar_hue }}" aria-hidden="true">{{ c.name|initials }}</span>
   <div class="min-w-0 flex-1">
     <h1 class="page-title">{{ c.name }}{% if c.archived %} <span class="badge align-middle">{% translate "archived" %}</span>{% endif %}</h1>
     <p class="text-sm text-muted-foreground">{{ c.role }}{% if c.role and c.department %} · {% endif %}{{ c.department }}{% if c.office %} · {{ c.office }}{% endif %}</p>
@@ -44,7 +45,7 @@
     <header class="card-head border-t"><h2 class="font-semibold">{% translate "Equipment used" %}</h2></header>
     <ul class="divide-y divide-border text-sm">
       {% for e in equipment %}
-      <li><a href="{{ e.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-muted"><span class="flex-1">{{ e }}</span><span class="text-xs text-muted-foreground">{{ e.kind_label }}</span></a></li>
+      <li><a href="{{ e.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-muted"><span class="tile tile-sm hue-inventory">{% icon e.kind|kind_icon "h-3.5 w-3.5" %}</span><span class="min-w-0 flex-1">{{ e }}</span><span class="text-xs text-muted-foreground">{{ e.kind_label }}</span></a></li>
       {% empty %}<li class="px-4 py-6 text-center text-muted-foreground">—</li>{% endfor %}
     </ul>
   </section>

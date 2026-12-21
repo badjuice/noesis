@@ -1,5 +1,5 @@
 {% load i18n noesis %}<li id="log-{{ e.pk }}" class="flex gap-3 px-4 py-3 {% if e.is_event %}bg-muted/60{% endif %}">
-  <div class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold {% if e.is_event %}border border-border bg-card text-muted-foreground{% else %}bg-primary text-primary-foreground{% endif %}">{{ e.author.initials|default:"?" }}</div>
+  {% if e.is_event %}<div class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground">{{ e.author.initials|default:"?" }}</div>{% else %}<span class="avatar avatar-md {{ e.author.name|avatar_hue }}" aria-hidden="true">{{ e.author.initials|default:"?" }}</span>{% endif %}
   <div class="min-w-0 flex-1">
     <div class="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
       <span class="font-medium text-foreground">{{ e.author.name|default:"—" }}</span>

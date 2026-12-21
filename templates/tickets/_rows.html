@@ -1,11 +1,11 @@
-{% load i18n %}{% for t in tickets %}
+{% load i18n noesis %}{% for t in tickets %}
 <tr class="cursor-pointer hover:bg-muted" onclick="if(!event.target.closest('button'))location.href='{{ t.get_absolute_url }}'">
   <td class="px-3 py-2.5 text-center">{% include "tickets/_star.html" with starred=t.star_count %}</td>
   <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-muted-foreground"><a href="{{ t.get_absolute_url }}">{{ t.code }}</a></td>
-  <td class="px-3 py-2.5 font-medium">{{ t.title }}</td>
-  <td class="hidden px-3 py-2.5 md:table-cell">{{ t.req_name }}<div class="text-xs text-muted-foreground">{{ t.req_department }}</div></td>
+  <td class="px-3 py-2.5 font-medium"><span class="flex items-center gap-2.5"><span class="text-muted-foreground" title="{% if t.category == 'other' and t.category_other %}{{ t.category_other }}{% else %}{{ t.get_category_display }}{% endif %}">{% icon t.category|category_icon %}</span><span class="min-w-0">{{ t.title }}</span></span></td>
+  <td class="hidden px-3 py-2.5 md:table-cell"><div class="flex items-center gap-2.5">{% if t.req_name %}<span class="avatar avatar-sm {{ t.req_name|avatar_hue }}" aria-hidden="true">{{ t.req_name|initials }}</span>{% endif %}<div class="min-w-0">{{ t.req_name }}<div class="text-xs text-muted-foreground">{{ t.req_department }}</div></div></div></td>
   <td class="hidden px-3 py-2.5 lg:table-cell">{% if t.assignee %}{{ t.assignee.name }}{% else %}<span class="italic text-muted-foreground">{% translate "Unassigned" %}</span>{% endif %}</td>
-  <td class="hidden px-3 py-2.5 sm:table-cell prio-{{ t.priority }}">{{ t.get_priority_display }}</td>
+  <td class="hidden px-3 py-2.5 sm:table-cell"><span class="prio prio-{{ t.priority }}">{% icon t.priority|priority_icon "h-3.5 w-3.5" %}{{ t.get_priority_display }}</span></td>
   <td class="px-3 py-2.5">{% include "tickets/_badge.html" %}</td>
 </tr>
 {% empty %}

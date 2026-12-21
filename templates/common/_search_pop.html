@@ -1,7 +1,7 @@
 {% load i18n noesis %}{% if q %}
 {% for g in groups %}
 <div class="search-group" role="group" aria-label="{{ g.label }}">
-  <div class="search-head">{% icon g.icon %}<span>{{ g.label }}</span>{% if g.more %}<a href="{{ g.list_url }}" class="ml-auto">{% blocktranslate with n=g.total %}All {{ n }}{% endblocktranslate %}</a>{% endif %}</div>
+  <div class="search-head"><span class="hue-icon {{ g.hue }}">{% icon g.icon "h-3.5 w-3.5" %}</span><span>{{ g.label }}</span>{% if g.more %}<a href="{{ g.list_url }}" class="ml-auto">{% blocktranslate with n=g.total %}All {{ n }}{% endblocktranslate %}</a>{% endif %}</div>
   {% for it in g.items %}{% include "common/_search_item.html" %}{% endfor %}
 </div>
 {% empty %}

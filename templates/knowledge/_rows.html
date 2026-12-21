@@ -7,7 +7,7 @@
   <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">{{ a.body|md|striptags|truncatechars:240 }}</p>
   {% if a.tags.all or a.category or a.model_list %}
   <div class="mt-2 flex flex-wrap gap-1.5">
-    {% if a.category %}<span class="badge">{{ a.get_category_display }}</span>{% endif %}
+    {% if a.category %}<span class="badge">{% icon a.category|category_icon "h-3 w-3" %}{{ a.get_category_display }}</span>{% endif %}
     {% for m in a.model_list %}<span class="badge">{% icon "monitor" "h-3 w-3" %}{{ m }}</span>{% endfor %}
     {% for t in a.tags.all %}<span class="badge text-muted-foreground">{% icon "tag" "h-3 w-3" %}{{ t.name }}</span>{% endfor %}
   </div>

@@ -2,14 +2,16 @@
 
 Chosen on 2026-12-17: **Quiet** for the whole app, with **Ficha** sections on the ticket page and the ticket form.
 
-- **Quiet** is close to stock shadcn/ui: neutral surfaces, thin borders, no shadows, very little color.
+- **Quiet** is close to stock shadcn/ui: neutral surfaces, thin borders, no shadows. Color goes on icons and small marks, never on surfaces.
+
+Updated on 2026-12-21: each kind of record got its own color and icon, so a screen says what things are before they are read.
 - **Ficha** is the paper *Ficha de Assistência Técnica* on screen: numbered headers, ruled lines, square corners.
 
 Noesis uses Django templates, so shadcn's React components can't be installed. We use its token names and its look, written as classes in `static/src/app.css`. The colors are in `static/src/theme.css`.
 
 ## Principles
 
-1. **Color means something.** Blue is for things you can act on. Other colors are for results, priority, warnings and errors.
+1. **Color means something.** Blue is for things you can act on. Each kind of record has a hue for its icon (below). Other colors are for results, priority, equipment status, warnings and errors.
 2. **Square and ruled means "this is on the paper form".** Everything else has rounded corners and light borders.
 3. **One main button per area.** The top bar always has "New ticket", so pages don't repeat it.
 4. **Reuse before inventing.** If a class below fits, use it. If none does, add one here and in `app.css`.
@@ -67,14 +69,43 @@ Text needs a contrast of at least 4.5:1 in both modes.
 | `.card`, `.card-head` | Any group that is not part of the paper form |
 | `.thead` | Table headers |
 | `.chip`, `.chip-on` | List filters |
-| `.badge` | A plain tag: type of request, archived, equipment status |
+| `.badge` | A plain tag: type of request (with its icon), archived. With `.eq`: equipment status |
 | `.status` | A ticket's result, and nothing else (`tickets/_badge.html`) |
 | `.flash` | Message after an action |
 | `components/field.html` | Every form field: label above, help below, error in red with a red border |
 | `.prose-md` | Markdown written by people (work log, observations, notes) |
 | `.prose-md` + `.prose-article` | A knowledge base article: a little larger, with a shorter line for reading |
 
-Icons come from `components/icon.html`, 16px, in the color of the text. No emoji.
+Icons come from `components/icon.html`, 16px, in the color of the text unless a rule below gives them one. No emoji.
+
+### Kinds of record
+
+Each kind of record has one hue and one icon, the same everywhere: sidebar, page title, dashboard, search, lists. The hue colors only the icon (`.hue-icon`) or a `.tile`, the icon on a light wash of the hue. Text stays in the text colors.
+
+| Kind | Icon | Class | Light | Dark |
+|---|---|---|---|---|
+| Help desk (tickets) | `ticket` | `.hue-tickets` | `#4f46e5` | `#a5b4fc` |
+| Knowledge base | `book` | `.hue-knowledge` | `#b45309` | `#fbbf24` |
+| Reminders | `bell` | `.hue-reminders` | `#0284c7` | `#7dd3fc` |
+| Contacts | `users` | `.hue-contacts` | `#db2777` | `#f9a8d4` |
+| Inventory | `box` | `.hue-inventory` | `#0d9488` | `#5eead4` |
+| Dashboard | `home` | `.hue-home` | `link` | `link` |
+
+`.hue-warning`, `.hue-danger`, `.hue-success` and `.hue-neutral` give a tile the color of a state, as on the dashboard figures.
+
+```html
+<h1 class="page-title flex items-center gap-3"><span class="tile hue-inventory">{% icon "box" "h-[18px] w-[18px]" %}</span>Inventory</h1>
+```
+
+Tiles: `.tile` 32px (list rows, page titles), `.tile-sm` 24px (card headers, search), `.tile-lg` 40px (a record's page, empty states).
+
+### What a thing is
+
+- **Equipment type:** `{% icon e.kind|kind_icon %}`, in an inventory tile. Desktop, laptop, printer, scanner, monitor, network (router), phone; anything else is a box.
+- **Type of request:** `{% icon t.category|category_icon %}` in the text color, beside the summary and on the badge. Fault ⚡ zap, software app, network wifi, printing printer, e-mail mail, system layers, installation download, maintenance wrench, security shield, access key, other tag.
+- **Priority:** `.prio .prio-<value>` with `{% icon t.priority|priority_icon %}`. Low ↓ and normal = are muted, high ↑ is amber, critical ⚠ is red and bold.
+- **Equipment status:** `.badge .eq .eq-<status>`, a dot: in use green, in stock blue, in repair amber, retired grey.
+- **People:** `.avatar {{ name|avatar_hue }}` with `{{ name|initials }}`. The color comes from the name, so a person looks the same in every list, on the work log and in the profile menu. Sizes: `.avatar-sm` 24px, `.avatar-md` 28px, `.avatar` 32px, `.avatar-nav` 36px, `.avatar-lg` 48px.
 
 ### Ticket results
 
@@ -116,6 +147,7 @@ The printed form has its own styles (`tickets/print.html`) and stays black on wh
 
 - Gradients, colored sidebars, shadows on cards, or cards that move on hover.
 - Colored text for decoration, or a result's color for anything but that result.
+- Colored backgrounds bigger than a tile or a badge, or a kind's hue on something that isn't that kind.
 - Ficha lines outside the ticket page and form.
 - Text that only fits in English: Portuguese labels are longer, so check both.
 

@@ -87,10 +87,12 @@ def dashboard(request):
     avg = sum(hours) / len(hours) if hours else None
     unsigned = Ticket.objects.closed().exclude(attachments__kind="signed_form").count()
     stats = [
-        (_("Open tickets"), open_qs.count(), "?f=open"),
-        (_("Unassigned"), open_qs.filter(assignee__isnull=True).count(), "?f=unassigned"),
-        (_("Awaiting part / material"), open_qs.filter(status="awaiting_part").count(), "?f=open&result=awaiting_part"),
-        (_("Needs signed form"), unsigned, "?f=unsigned"),
+        # label, figure, list filter, icon, color (theme.css .hue-*)
+        (_("Open tickets"), open_qs.count(), "?f=open", "ticket", "hue-tickets"),
+        (_("Unassigned"), open_qs.filter(assignee__isnull=True).count(), "?f=unassigned", "user-x", "hue-warning"),
+        (_("Awaiting part / material"), open_qs.filter(status="awaiting_part").count(), "?f=open&result=awaiting_part",
+         "package", "hue-warning"),
+        (_("Needs signed form"), unsigned, "?f=unsigned", "signature", "hue-danger"),
     ]
     return render(request, "tickets/dashboard.html", {
         "stats": stats,

@@ -1,7 +1,8 @@
-{% load i18n %}{% if items or q %}
+{% load i18n noesis %}{% if items or q %}
 <ul class="card max-h-72 overflow-y-auto py-1 text-sm shadow-lg" role="listbox">
   {% for e, data in items %}
-  <li><button type="button" class="flex w-full items-baseline gap-2 px-3 py-2 text-left hover:bg-muted" data-pick='{{ data }}' data-label="{{ e }}">
+  <li><button type="button" class="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-muted" data-pick='{{ data }}' data-label="{{ e }}">
+    <span class="tile tile-sm hue-inventory">{% icon e.kind|kind_icon "h-3.5 w-3.5" %}</span>
     <span class="font-medium">{{ e.brand }} {{ e.model }}</span>
     <span class="truncate text-xs text-muted-foreground">{{ e.kind_label }}{% if e.asset_code %} · {{ e.asset_code }}{% endif %}{% if e.assigned_to %} · {{ e.assigned_to }}{% endif %}</span>
   </button></li>
