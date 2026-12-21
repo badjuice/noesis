@@ -234,7 +234,7 @@ msgstr "Por"
 msgid "by %(who)s"
 msgstr "por %(who)s"
 
-#: templates/contacts/form.html
+#: templates/accounts/preferences.html
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -245,6 +245,10 @@ msgstr "Bandeira de Cabo Verde"
 #: templates/base.html
 msgid "Change password"
 msgstr "Alterar palavra-passe"
+
+#: templates/accounts/preferences.html
+msgid "Change photo"
+msgstr "Mudar foto"
 
 #: common/whatsnew.py
 msgid "Changed"
@@ -265,6 +269,10 @@ msgstr "Escolha primeiro um ficheiro."
 #: transfer/views.py
 msgid "Choose a Noesis backup (.zip) or a spreadsheet (.xlsx or .csv)."
 msgstr "Escolha uma cópia de segurança do Noesis (.zip) ou uma folha de cálculo (.xlsx ou .csv)."
+
+#: templates/accounts/preferences.html
+msgid "Choose a photo"
+msgstr "Escolher foto"
 
 #: templates/tickets/detail.html
 msgid "Choose a result…"
@@ -394,6 +402,10 @@ msgstr "Criar artigo"
 msgid "Critical"
 msgstr "Crítica"
 
+#: templates/accounts/preferences.html
+msgid "Crop the photo"
+msgstr "Recortar a foto"
+
 #: templates/whats_new.html
 msgid "current"
 msgstr "atual"
@@ -477,6 +489,10 @@ msgstr "feito"
 #: templates/reminders/_item.html
 msgid "Done %(when)s"
 msgstr "Feito: %(when)s"
+
+#: templates/accounts/preferences.html
+msgid "Drag to move it, zoom to fit. The circle is how it will look."
+msgstr "Arraste para mover e aproxime para ajustar. O círculo mostra como vai ficar."
 
 #: templates/base.html
 msgid "due"
@@ -702,7 +718,7 @@ msgstr "O ponto da situação de hoje."
 msgid "High"
 msgstr "Alta"
 
-#: templates/knowledge/history.html
+#: templates/knowledge/detail.html
 msgid "History"
 msgstr "Histórico"
 
@@ -806,7 +822,7 @@ msgstr "Tickets ligados"
 msgid "Links"
 msgstr "Ligações"
 
-#: templates/inventory/detail.html
+#: templates/inventory/list.html
 msgid "Location"
 msgstr "Localização"
 
@@ -934,7 +950,7 @@ msgstr "N.º de Ordem / Ticket"
 msgid "N.º Ficha"
 msgstr "N.º Ficha"
 
-#: templates/inventory/detail.html
+#: templates/inventory/list.html
 msgid "N.º Património"
 msgstr "N.º Património"
 
@@ -989,6 +1005,10 @@ msgstr "Novo contacto"
 #: templates/inventory/form.html
 msgid "New equipment"
 msgstr "Novo equipamento"
+
+#: templates/accounts/preferences.html
+msgid "New photo ready. Save to keep it."
+msgstr "Foto nova pronta. Guarde para a manter."
 
 #: templates/transfer/preview.html
 msgid "new record to add"
@@ -1318,6 +1338,10 @@ msgstr "Números de telefone"
 msgid "Phones"
 msgstr "Telefones"
 
+#: templates/accounts/preferences.html
+msgid "Photo position: drag, or use the arrow keys"
+msgstr "Posição da foto: arraste, ou use as setas"
+
 #: config/settings.py
 msgid "Português"
 msgstr "Português"
@@ -1382,7 +1406,7 @@ msgstr "foto de perfil"
 msgid "Quote"
 msgstr "Citação"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Reason for the request"
 msgstr "Motivo da solicitação"
 
@@ -1450,6 +1474,10 @@ msgstr "Remover"
 msgid "Remove link"
 msgstr "Remover ligação"
 
+#: templates/accounts/preferences.html
+msgid "Remove photo"
+msgstr "Remover foto"
+
 #: templates/tickets/_star.html
 msgid "Remove star"
 msgstr "Tirar estrela"
@@ -1466,11 +1494,11 @@ msgstr "Removido"
 msgid "Replacement necessary"
 msgstr "Substituição necessária"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Request"
 msgstr "Solicitação"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Requester"
 msgstr "Solicitante"
 
@@ -1494,7 +1522,7 @@ msgstr "Resultado alterado para **%(result)s**"
 msgid "Result cleared"
 msgstr "Resultado removido"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Result of the intervention"
 msgstr "Resultado da intervenção"
 
@@ -1686,7 +1714,7 @@ msgstr "Começar um artigo da base de conhecimento a partir deste ticket"
 msgid "Started from <strong>%(code)s</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to %(code)s."
 msgstr "Começado a partir de <strong>%(code)s</strong>: o problema, os passos do registo de trabalho e as observações. Retire nomes e o que só dizia respeito a esse ticket, para que sirva a qualquer pessoa. O artigo fica ligado a %(code)s."
 
-#: templates/inventory/detail.html
+#: templates/inventory/list.html
 msgid "Status"
 msgstr "Estado"
 
@@ -1722,7 +1750,7 @@ msgstr "Sistema / Aplicação"
 msgid "T-0003, a name, N.º Património, an article…"
 msgstr "T-0003, um nome, N.º Património, um artigo…"
 
-#: templates/knowledge/detail.html
+#: templates/knowledge/list.html
 msgid "Tags"
 msgstr "Etiquetas"
 
@@ -1805,6 +1833,10 @@ msgstr "Este equipamento já está no inventário como “%(item)s”. Use o reg
 #: templates/transfer/preview.html
 msgid "This file holds no data."
 msgstr "Este ficheiro não tem dados."
+
+#: accounts/forms.py
+msgid "This file isn't a picture Noesis can read."
+msgstr "Este ficheiro não é uma imagem que o Noesis consiga ler."
 
 #: templates/accounts/setup.html
 msgid "This is the first account, so it can do everything. This screen disappears once it exists."
@@ -2018,11 +2050,15 @@ msgstr "Usar o registo existente"
 msgid "Use the saved contact"
 msgstr "Usar o contacto guardado"
 
+#: templates/accounts/preferences.html
+msgid "Use this photo"
+msgstr "Usar esta foto"
+
 #: templates/knowledge/form.html
 msgid "Used before:"
 msgstr "Já usadas:"
 
-#: templates/inventory/detail.html
+#: templates/inventory/list.html
 msgid "Used by"
 msgstr "Utilizado por"
 
@@ -2141,6 +2177,18 @@ msgstr "Os seus lembretes"
 #: common/templatetags/noesis.py
 msgid "yyyy"
 msgstr "aaaa"
+
+#: templates/accounts/preferences.html
+msgid "Zoom"
+msgstr "Zoom"
+
+#: templates/accounts/preferences.html
+msgid "Zoom in"
+msgstr "Aproximar"
+
+#: templates/accounts/preferences.html
+msgid "Zoom out"
+msgstr "Afastar"
 
 #: tickets/forms.py
 msgid "“%(name)s” is already in your contacts. Use the saved contact, or untick “Save to contacts” to keep these details on this ticket only."

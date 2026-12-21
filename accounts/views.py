@@ -30,7 +30,8 @@ def setup(request):
 
 
 def preferences(request):
-    form = PreferencesForm(request.POST or None, request.FILES or None, instance=request.user)
+    # A copy: a form that doesn't validate must not change the user shown in the rest of the page.
+    form = PreferencesForm(request.POST or None, request.FILES or None, instance=User.objects.get(pk=request.user.pk))
     if request.method == "POST" and form.is_valid():
         user = form.save()
         translation.activate(user.language)

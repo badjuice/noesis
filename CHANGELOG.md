@@ -12,11 +12,13 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
   - `manage.py noesis_export` and `noesis_import` do the same from the command line, for scheduled backups.
 - **Date and time preferences** (Preferences → Date and time): date as 21/12/2026, 12/21/2026 or 2026-12-21, time as 14:30 or 2:30 PM, and the week starting on Monday or Sunday. Dates across the app and in the date pickers follow them; the printed form keeps dd/mm/yyyy.
 - **Date picker** on every date and time field, in your format and language, with an **Agora** / **Hoje** button.
+- **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
 - Ticket form: **Abertura** and **Conclusão** are each a date and a time side by side, with one **Agora** button for both. The intervention date became the conclusion date; the start time is gone, since the opening says when work began. Older backups import their intervention date as the conclusion date.
 - **Recent work** and the work log describe what the app did in plain words, in your language: "Resultado alterado para A aguardar peça / material", "Ticket fechado: Resolvido", "Atribuído a Rui Monteiro". Earlier entries are converted.
 - The equipment section of the ticket form no longer says "(optional)".
+- **More icons:** every search box has a magnifier; dropdowns show a mark for the chosen value (priority arrow, equipment type, type of request, result dot, technician, language); the ticket's numbered sections and other section titles have icons.
 - **Colors and icons** say what things are at a glance. Each part of the app has its own color and icon, the same in the sidebar, page titles, the dashboard and search. Equipment shows its type (desktop, laptop, printer…), tickets show the type of request beside the summary, priority has an arrow (high in amber, critical in red), equipment status has a colored dot, and people get their initials on a color of their own, the same everywhere.
 
 ### Fixed

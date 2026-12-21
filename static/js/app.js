@@ -489,6 +489,20 @@
   });
 
 
+
+  /* ---------------------------------------------------------- dropdowns with a mark */
+  // {% iconselect %} puts one mark per option beside the <select>; show the chosen one.
+  function setupIconSelects(scope) {
+    $$("[data-icon-select]", scope).forEach((box) => {
+      const select = $("select", box);
+      if (!select || select.dataset.iconReady) return;
+      select.dataset.iconReady = "1";
+      const show = () => $$(".select-mark > [data-v]", box).forEach((m) => { m.hidden = m.dataset.v !== select.value; });
+      select.addEventListener("change", show);
+      show();
+    });
+  }
+
   /* ---------------------------------------------------------- date and time pickers */
   // Inputs with data-picker="date|time|datetime" keep an ISO value for the server (2026-12-21, 14:30)
   // and show it in the technician's format (Preferences → Date and time, read from <body data-*>).
@@ -670,11 +684,127 @@
     });
   })();
 
+
+  /* ---------------------------------------------------------- profile photo crop */
+  // Preferences: a chosen photo opens in a square crop (the avatar's shape). Drag to move, zoom with
+  // the slider, the wheel or +/-; "Use this photo" puts a 512 px square in the file input, and the
+  // preview shows it as the round avatar. The file's name is never shown.
+  (function setupAvatarCrop() {
+    const box = $("[data-avatar]");
+    const dialog = $("[data-crop]");
+    if (!box || !dialog) return;
+    const input = $("[data-avatar-input]", box), preview = $("[data-avatar-preview]", box);
+    const stage = $("[data-crop-stage]", dialog), img = $("[data-crop-img]", dialog), range = $("[data-crop-range]", dialog);
+    const SIZE = 512;
+    let st = null, chosen = null;  // st: {w, h, base, zoom, x, y}; x/y = image offset in stage pixels
+
+    // Measured while the dialog is open: once it closes the stage is hidden and measures 0.
+    function stageSize() { return stage.clientWidth || (st && st.S) || 0; }
+    function clamp() {
+      const S = stageSize(), k = st.base * st.zoom;
+      st.x = Math.min(0, Math.max(S - st.w * k, st.x));
+      st.y = Math.min(0, Math.max(S - st.h * k, st.y));
+    }
+    function draw() {
+      clamp();
+      img.style.transform = `translate(${st.x}px, ${st.y}px) scale(${st.base * st.zoom})`;
+    }
+    function zoomTo(z, cx, cy) {
+      const S = stageSize();
+      cx = cx ?? S / 2; cy = cy ?? S / 2;
+      const k0 = st.base * st.zoom;
+      st.zoom = Math.min(4, Math.max(1, z));
+      const k1 = st.base * st.zoom;
+      st.x = cx - (cx - st.x) * (k1 / k0);
+      st.y = cy - (cy - st.y) * (k1 / k0);
+      range.value = st.zoom;
+      draw();
+    }
+    function reset() { input.value = ""; chosen = null; }
+
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if (!file || chosen === file) return;
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        dialog.returnValue = "";
+        dialog.showModal();
+        const S = stageSize();
+        st = { w: img.naturalWidth, h: img.naturalHeight, zoom: 1, x: 0, y: 0 };
+        st.S = S;
+        st.base = Math.max(S / st.w, S / st.h);
+        st.x = (S - st.w * st.base) / 2;
+        st.y = (S - st.h * st.base) / 2;
+        range.value = 1;
+        draw();
+        stage.focus();
+      };
+      img.onerror = () => { reset(); URL.revokeObjectURL(url); };
+      img.src = url;
+    });
+
+    let drag = null;
+    stage.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX - st.x, y: ev.clientY - st.y }; stage.setPointerCapture(ev.pointerId); });
+    stage.addEventListener("pointermove", (ev) => { if (!drag) return; st.x = ev.clientX - drag.x; st.y = ev.clientY - drag.y; draw(); });
+    stage.addEventListener("pointerup", () => { drag = null; });
+    stage.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      const r = stage.getBoundingClientRect();
+      zoomTo(st.zoom * (ev.deltaY < 0 ? 1.08 : 1 / 1.08), ev.clientX - r.left, ev.clientY - r.top);
+    }, { passive: false });
+    stage.addEventListener("keydown", (ev) => {
+      const step = ev.shiftKey ? 20 : 5;
+      const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+      if (moves[ev.key]) { ev.preventDefault(); st.x += moves[ev.key][0]; st.y += moves[ev.key][1]; draw(); }
+      if (ev.key === "+" || ev.key === "=") zoomTo(st.zoom * 1.1);
+      if (ev.key === "-") zoomTo(st.zoom / 1.1);
+    });
+    range.addEventListener("input", () => zoomTo(+range.value));
+    $$("[data-crop-zoom]", dialog).forEach((b) => b.addEventListener("click", () => zoomTo(st.zoom * (b.dataset.cropZoom === "1" ? 1.15 : 1 / 1.15))));
+    $("[data-crop-ok]", dialog).addEventListener("click", () => dialog.close("ok"));
+    $("[data-crop-cancel]", dialog).addEventListener("click", () => dialog.close("cancel"));
+
+    dialog.addEventListener("close", () => {
+      if (dialog.returnValue !== "ok" || !st) { URL.revokeObjectURL(img.src); reset(); return; }
+      // The visible square, in the photo's own pixels, kept inside the photo: a source square
+      // even a fraction of a pixel outside it draws nothing in some browsers.
+      const k = st.base * st.zoom, S = stageSize();
+      const side = Math.min(S / k, st.w, st.h);
+      const sx = Math.max(0, Math.min(st.w - side, -st.x / k));
+      const sy = Math.max(0, Math.min(st.h - side, -st.y / k));
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = SIZE;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.drawImage(img, sx, sy, side, side, 0, 0, SIZE, SIZE);
+      URL.revokeObjectURL(img.src);
+      canvas.toBlob((blob) => {
+        if (!blob) { reset(); return; }
+        const file = new File([blob], "avatar.webp", { type: blob.type || "image/webp" });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        chosen = file;
+        input.files = dt.files;
+        const clear = $("[data-avatar-clear]", box);
+        if (clear) clear.checked = false;
+        const pic = document.createElement("img");
+        pic.className = "h-16 w-16 rounded-full object-cover";
+        pic.alt = "";
+        pic.src = URL.createObjectURL(blob);
+        preview.replaceChildren(pic);
+        const note = $("[data-avatar-note]", box);
+        if (note) note.classList.remove("hidden");
+      }, "image/webp", 0.92);
+    });
+  })();
+
   /* ---------------------------------------------------------- boot */
   function boot(scope) {
     $$("[data-md-editor]", scope).forEach(setupEditor);
     setupTasks(scope);
     setupPickers(scope);
+    setupIconSelects(scope);
     applyShowIf();
   }
   document.addEventListener("DOMContentLoaded", () => {

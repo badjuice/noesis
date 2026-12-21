@@ -72,3 +72,39 @@ class LoginTests(TestCase):
         self.assertEqual(r.status_code, 204)
         self.user.refresh_from_db()
         self.assertEqual((self.user.theme, self.user.color_mode), ("logo", "dark"))
+
+
+class AvatarTests(TestCase):
+    """The profile photo is stored as a square, the shape it is shown in."""
+
+    def test_photo_is_stored_square(self):
+        import io
+        import tempfile
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.test import override_settings
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (900, 400), "red").save(buf, "PNG")
+        with override_settings(MEDIA_ROOT=tempfile.mkdtemp(prefix="noesis-test-")):
+            user = User.objects.create_user("ana", password="pw-123456", language="en")
+            self.client.force_login(user)
+            r = self.client.post("/preferences/", {"display_name": "Ana", "language": "en", "theme": "flag", "color_mode": "system",
+                                                    "date_format": "dmy", "time_format": "24", "week_start": "mon",
+                                                    "avatar": SimpleUploadedFile("my holiday.png", buf.getvalue(), "image/png")})
+            self.assertEqual(r.status_code, 302)
+            user.refresh_from_db()
+            with Image.open(user.avatar.path) as img:
+                self.assertEqual((img.size, img.format), ((512, 512), "WEBP"))
+            self.assertNotIn("holiday", user.avatar.name)
+            page = self.client.get("/preferences/").content.decode()
+            self.assertNotIn("holiday", page)
+            self.assertIn("data-crop", page)
+
+    def test_not_a_picture(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        user = User.objects.create_user("ana", password="pw-123456", language="en")
+        self.client.force_login(user)
+        r = self.client.post("/preferences/", {"display_name": "Ana", "language": "en", "theme": "flag", "color_mode": "system",
+                                                "date_format": "dmy", "time_format": "24", "week_start": "mon",
+                                                "avatar": SimpleUploadedFile("x.png", b"not an image", "image/png")})
+        self.assertEqual(r.status_code, 200)

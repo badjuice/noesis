@@ -1,9 +1,10 @@
+import re
+
 from django import template
+from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
 
-from common import markdown
-
-from common import formats
+from common import formats, markdown
 
 register = template.Library()
 
@@ -115,3 +116,56 @@ def picker_attrs():
                        p["date"], p["time"], "1" if p["h24"] else "0", p["week"], _("Now"), _("Today"),
                        # placeholder letters: dd/mm/yyyy, in Portuguese dd/mm/aaaa
                        _("yyyy"))
+
+
+# Dropdowns with a mark for the chosen value: {% iconselect "priority" %}<select …>…</select>{% endiconselect %}
+# The mark sits inside the box on the left and follows the choice (static/js/app.js setupIconSelects).
+OPTION = re.compile(r'<option value="([^"]*)"([^>]*)>')
+STATIC_SELECT_ICONS = {"user": "user", "language": "globe", "link": "link", "result": "check-circle"}
+
+
+def _select_mark(kind, value):
+    from django.template.loader import render_to_string
+    from django.utils.html import format_html
+
+    def svg(name, cls="h-4 w-4"):
+        return render_to_string("components/icon.html", {"name": name, "cls": cls})
+
+    if kind == "priority":
+        return format_html('<span class="prio prio-{}">{}</span>', value or "normal", mark_safe(svg(priority_icon(value or "normal"))))
+    if kind == "eq_kind":
+        return format_html('<span class="hue-icon hue-inventory">{}</span>', mark_safe(svg(kind_icon(value))))
+    if kind == "category":
+        return mark_safe(svg(category_icon(value)))
+    if kind == "status":
+        return format_html('<span class="status st-{}"></span>', value or "none")
+    if kind == "eq_status":
+        return format_html('<span class="eq eq-{} inline-flex"></span>', value or "retired")
+    if kind == "user":
+        return mark_safe(svg("user-x" if value == "" else "user"))
+    return mark_safe(svg(STATIC_SELECT_ICONS.get(kind, "chevrons")))
+
+
+class IconSelectNode(template.Node):
+    def __init__(self, kind, nodelist):
+        self.kind, self.nodelist = kind, nodelist
+
+    def render(self, context):
+        kind = self.kind.resolve(context)
+        inner = self.nodelist.render(context)
+        if not kind:
+            return inner
+        options = OPTION.findall(inner)
+        chosen = next((v for v, rest in options if "selected" in rest), options[0][0] if options else "")
+        marks = "".join(
+            f'<span data-v="{conditional_escape(v)}"{"" if v == chosen else " hidden"}>{_select_mark(kind, v)}</span>'
+            for v in dict.fromkeys(v for v, _rest in options))
+        return mark_safe(f'<div class="icon-select" data-icon-select><span class="select-mark" aria-hidden="true">{marks}</span>{inner}</div>')
+
+
+@register.tag
+def iconselect(parser, token):
+    bits = token.split_contents()
+    nodelist = parser.parse(("endiconselect",))
+    parser.delete_first_token()
+    return IconSelectNode(parser.compile_filter(bits[1]), nodelist)
