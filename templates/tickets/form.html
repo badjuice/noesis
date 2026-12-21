@@ -36,10 +36,8 @@
       {% include "components/field.html" with f=form.priority %}
       {% include "components/field.html" with f=form.assignee %}
       {% include "components/field.html" with f=form.title class="sm:col-span-2 lg:col-span-4" %}
-      {% include "components/field.html" with f=form.opened_at %}
-      {% include "components/field.html" with f=form.intervention_date %}
-      {% include "components/field.html" with f=form.start_time %}
-      {% include "components/field.html" with f=form.end_time %}
+      {% translate "Opening" as l %}{% include "components/datetime_pair.html" with legend=l d=form.opened_date t=form.opened_time %}
+      {% translate "Conclusion" as l %}{% include "components/datetime_pair.html" with legend=l d=form.end_date t=form.end_time %}
     </div>
     </div>
   </section>
@@ -77,7 +75,7 @@
   <section class="ficha-sec" data-picker-group="equipment" data-id-field="{{ form.equipment_id.id_for_label }}"
            data-field-map='{"kind":"id_eq_kind","kind_other":"id_eq_kind_other","brand":"id_eq_brand","model":"id_eq_model","asset_code":"id_eq_asset_code","serial":"id_eq_serial","os":"id_eq_os","location":"id_eq_location"}'>
     <div class="ficha-head">
-      <span class="ficha-num">3</span><h2>{% translate "Equipment" %} <span class="font-normal text-muted-foreground">({% translate "optional" %})</span></h2>
+      <span class="ficha-num">3</span><h2>{% translate "Equipment" %}</h2>
       <div data-linked class="is-hidden ml-auto flex items-center gap-2 text-xs">
         {% icon "link" "h-3.5 w-3.5" %}<span data-linked-label>{{ linked.equipment|default:"" }}</span>
         <button type="button" class="btn btn-ghost btn-sm h-7" data-unlink>{% icon "x" "h-3.5 w-3.5" %}{% translate "Unlink" %}</button>

@@ -53,8 +53,7 @@ def apply_status(ticket, status, user):
         ticket.closed_at = timezone.now()
         ticket.closed_by = user
     ticket.save()
-    WorkLogEntry.objects.create(ticket=ticket, author=user, is_event=True,
-                                text=_("Result → **%(status)s**") % {"status": STATUS_LABELS[status]})
+    WorkLogEntry.log_event(ticket, user, "status", status=status)
 
 
 def log_assignee(ticket, old, user):
@@ -62,10 +61,9 @@ def log_assignee(ticket, old, user):
     if ticket.assignee_id == (old.pk if old else None):
         return
     if ticket.assignee:
-        text = _("Technician → **%(name)s**") % {"name": ticket.assignee.name}
+        WorkLogEntry.log_event(ticket, user, "assigned", name=ticket.assignee.name)
     else:
-        text = _("Technician removed (was %(name)s)") % {"name": old.name}
-    WorkLogEntry.objects.create(ticket=ticket, author=user, is_event=True, text=text)
+        WorkLogEntry.log_event(ticket, user, "unassigned", name=old.name)
 
 
 # ---------------------------------------------------------------- dashboard
@@ -495,7 +493,7 @@ def upload_file(request, number):
     else:
         Attachment.from_upload(f, request.user, ticket=t, kind=kind)
         if kind == "signed_form":
-            WorkLogEntry.objects.create(ticket=t, author=request.user, is_event=True, text=_("Signed form attached."))
+            WorkLogEntry.log_event(t, request.user, "signed_form")
         messages.success(request, _("File attached."))
     return redirect(t)
 

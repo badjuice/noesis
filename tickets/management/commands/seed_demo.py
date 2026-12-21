@@ -79,7 +79,7 @@ class Command(BaseCommand):
 
         def ticket(n, title, desc, cat, prio, req, e, who, status, opened, closed=None):
             t = Ticket(number=n, title=title, description=desc, category=cat, priority=prio, assignee=who,
-                       opened_at=opened, intervention_date=opened.date(), created_by=me)
+                       opened_at=opened, end_date=opened.date(), created_by=me)
             t.copy_requester(people[req])
             if e:
                 t.copy_equipment(eq[e])
@@ -103,15 +103,20 @@ class Command(BaseCommand):
         t3.starred_by.add(me)
 
         def log(t, who, text, d, h=0, minutes=None, event=False):
-            WorkLogEntry.objects.create(ticket=t, author=who, text=text, created_at=ago(d, h), minutes=minutes, is_event=event)
+            if event:  # text is the new result
+                e = WorkLogEntry.log_event(t, who, "status", status=text)
+                e.created_at = ago(d, h)
+                e.save(update_fields=["created_at"])
+                return
+            WorkLogEntry.objects.create(ticket=t, author=who, text=text, created_at=ago(d, h), minutes=minutes)
 
         log(t1, me, "Ligado o portátil ao projetor; testados áudio e câmara no Teams.", 27, 2, 20)
-        log(t1, me, "Result → **Solved**", 27, 1, event=True)
+        log(t1, me, "solved", 27, 1, event=True)
         log(t2, rui, "Limpo o percurso do papel e substituído o rolo de alimentação. Continua a encravar.", 19, 0, 45)
-        log(t2, rui, "Result → **Replacement necessary**", 18, event=True)
+        log(t2, rui, "replacement", 18, event=True)
         log(t3, me, "Cópia de segurança dos documentos do utilizador para o servidor.", 6, 0, 30)
         log(t3, me, "Teste SMART: **412 setores realocados**. O disco está a falhar.", 5, 20, 15)
-        log(t3, me, "Result → **Awaiting part / material**", 5, 19, event=True)
+        log(t3, me, "awaiting_part", 5, 19, event=True)
         log(t3, me, "Encomendado SSD de 512 GB. Entrega prevista para segunda-feira.", 5, 18)
         log(t4, me, "Verificados os grupos: o utilizador não está em `GG_Urbanismo`.", 1, 20, 10)
         self.stdout.write(self.style.SUCCESS(f"Demo data created. Log in as '{me.username}'."))

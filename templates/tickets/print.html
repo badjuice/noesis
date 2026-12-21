@@ -46,10 +46,10 @@
       <tr class="sec"><td colspan="2"><span class="no">N.º Ficha: {{ t.number }} ({{ t.code }})</span>1. Identificação da Solicitação</td></tr>
       <tr>
         <td>Data de Abertura: <span class="val">{{ t.opened_at|date:"d/m/Y" }}</span></td>
-        <td>Data da Intervenção: {% if t.intervention_date %}<span class="val">{{ t.intervention_date|date:"d/m/Y" }}</span>{% else %}____ / ____ / ______{% endif %}</td>
+        <td>Data da Intervenção: {% if t.end_date %}<span class="val">{{ t.end_date|date:"d/m/Y" }}</span>{% else %}____ / ____ / ______{% endif %}</td>
       </tr>
       <tr>
-        <td>Hora de Início: {% if t.start_time %}<span class="val">{{ t.start_time|time:"H:i" }}</span>{% else %}______ : ______{% endif %}</td>
+        <td>Hora de Início: {% if t.opened_at %}<span class="val">{{ t.opened_at|time:"H:i" }}</span>{% else %}______ : ______{% endif %}</td>
         <td>Hora de Conclusão: {% if t.end_time %}<span class="val">{{ t.end_time|time:"H:i" }}</span>{% else %}______ : ______{% endif %}</td>
       </tr>
       <tr>
@@ -105,7 +105,7 @@
     {% for e in entries %}
     <tbody class="keep">
       {% if forloop.first %}<tr class="sec"><td colspan="2">Trabalho realizado</td></tr>{% endif %}
-      <tr><td>{{ e.created_at|date:"d/m/Y H:i" }}{% if e.minutes %} ({{ e.minutes }} min){% endif %}</td><td><div class="md">{{ e.text|md }}</div></td></tr>
+      <tr><td>{{ e.created_at|date:"d/m/Y H:i" }}{% if e.minutes %} ({{ e.minutes }} min){% endif %}</td><td><div class="md">{{ e.display_text|md }}</div></td></tr>
     </tbody>
     {% endfor %}
   </table>

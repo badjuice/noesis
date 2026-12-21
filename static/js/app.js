@@ -488,13 +488,77 @@
     if (b && (ev.key === " " || ev.key === "Enter")) { ev.preventDefault(); toggleTask(b); }
   });
 
+
+  /* ---------------------------------------------------------- date and time pickers */
+  // Inputs with data-picker="date|time|datetime" keep an ISO value for the server (2026-12-21, 14:30)
+  // and show it in the technician's format (Preferences → Date and time, read from <body data-*>).
+  // Each gets a "Today"/"Now" button; a [data-now-group] (date + time side by side) gets one for both.
+  function pickerOptions(kind) {
+    const b = document.body.dataset, pt = document.documentElement.lang.startsWith("pt");
+    const base = (pt && window.flatpickr.l10ns.pt) || window.flatpickr.l10ns.default;
+    const locale = Object.assign({}, base, { firstDayOfWeek: +(b.weekStart || 1) });
+    const common = { altInput: true, allowInput: true, disableMobile: true, locale, time_24hr: b.time24 !== "0",
+                     minuteIncrement: 1, altInputClass: "input" };
+    if (kind === "time") return Object.assign(common, { enableTime: true, noCalendar: true, dateFormat: "H:i", altFormat: b.timeFormat || "H:i" });
+    if (kind === "datetime") return Object.assign(common, { enableTime: true, dateFormat: "Y-m-d\\TH:i",
+                                                             altFormat: (b.dateFormat || "d/m/Y") + " " + (b.timeFormat || "H:i") });
+    return Object.assign(common, { dateFormat: "Y-m-d", altFormat: b.dateFormat || "d/m/Y" });
+  }
+  function placeholderFor(fmt) {
+    const y = document.body.dataset.yearLetters || "yyyy";
+    const map = { d: "dd", m: "mm", Y: y, H: "hh", h: "hh", i: "mm", K: "AM" };
+    return fmt.split("").map((c) => map[c] || c).join("");
+  }
+  function nowButton(label, inputs) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-outline h-9 shrink-0 px-3";
+    btn.textContent = label;
+    btn.addEventListener("click", () => {
+      const now = new Date();
+      inputs.forEach((i) => i._flatpickr && i._flatpickr.setDate(now, true));
+    });
+    return btn;
+  }
+  function setupPickers(scope) {
+    if (!window.flatpickr) return;
+    const b = document.body.dataset;
+    $$("input[data-picker]", scope).forEach((input) => {
+      if (input._flatpickr) return;
+      const kind = input.dataset.picker, opts = pickerOptions(kind);
+      const fp = window.flatpickr(input, opts);
+      const alt = fp.altInput;
+      if (alt) {
+        // The visible box takes the field's id, so its <label> still points at it.
+        const id = input.id;
+        input.id = id + "-value";
+        alt.id = id;
+        alt.placeholder = placeholderFor(opts.altFormat);
+        if (input.getAttribute("aria-invalid")) alt.setAttribute("aria-invalid", "true");
+        if (input.className) alt.className = "input " + input.className;
+        alt.setAttribute("autocomplete", "off");
+      }
+      if (input.hasAttribute("data-no-now") || input.closest("[data-now-group]")) return;
+      const row = document.createElement("div");
+      row.className = "flex items-start gap-2";
+      (alt || input).before(row);
+      row.append(alt || input, nowButton(kind === "date" ? b.todayLabel : b.nowLabel, [input]));
+    });
+    $$("[data-now-group]", scope).forEach((g) => {
+      const slot = $("[data-now-slot]", g);
+      if (!slot || slot.childElementCount) return;
+      slot.append(nowButton(b.nowLabel, $$("input[data-picker]", g)));
+    });
+  }
+
   /* ---------------------------------------------------------- reminder times */
   // "Tomorrow 08:00" and the other quick choices fill in the date and time field.
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-due-value]");
     if (!b) return;
     const box = b.closest("[data-due]"), input = $("input", box);
-    input.value = b.dataset.dueValue;
+    if (input._flatpickr) input._flatpickr.setDate(b.dataset.dueValue, true, "Y-m-d\\TH:i");
+    else input.value = b.dataset.dueValue;
     $$("[data-due-value]", box).forEach((o) => o.classList.toggle("chip-on", o === b));
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
@@ -610,6 +674,7 @@
   function boot(scope) {
     $$("[data-md-editor]", scope).forEach(setupEditor);
     setupTasks(scope);
+    setupPickers(scope);
     applyShowIf();
   }
   document.addEventListener("DOMContentLoaded", () => {

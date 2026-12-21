@@ -1,6 +1,6 @@
 {% extends "base_bare.html" %}
 {% load static i18n noesis %}
-{% block head %}<script src="{% static 'js/app.js' %}" defer></script>{% block extra_head %}{% endblock %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/flatpickr.min.css' %}"><script src="{% static 'vendor/flatpickr.min.js' %}" defer></script><script src="{% static 'vendor/flatpickr-pt.js' %}" defer></script><script src="{% static 'js/app.js' %}" defer></script>{% block extra_head %}{% endblock %}{% endblock %}
 {% block body %}
 {% with url=request.resolver_match.url_name path=request.path %}
 <div class="flex min-h-screen">

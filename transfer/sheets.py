@@ -94,8 +94,8 @@ def _inventory_sheet(user):
 
 
 def _tickets_sheets(user):
-    heads = [_("Code"), _("N.º de Ordem / Ticket"), _("Summary"), _("Opened"), _("Intervention date"), _("Start time"),
-             _("End time"), _("Priority"), _("Technician"), _("Requester"), _("Role / function"),
+    heads = [_("Code"), _("N.º de Ordem / Ticket"), _("Summary"), _("Opened"), _("Conclusion date"),
+             _("Conclusion time"), _("Priority"), _("Technician"), _("Requester"), _("Role / function"),
              _("Department / service"), _("Contact / extension"), _("E-mail"), _("Equipment type"), _("Brand"),
              _("Model"), _("N.º Património / Inventário"), _("Serial number"), _("Operating system"),
              _("Location / office"), _("Type of request"), _("Description of the problem / request"), _("Result"),
@@ -107,13 +107,13 @@ def _tickets_sheets(user):
         minutes = sum(e.minutes or 0 for e in entries)
         category = t.category_other if t.category == "other" and t.category_other else t.get_category_display()
         kind = t.eq_kind_other if t.eq_kind == "other" and t.eq_kind_other else t.get_eq_kind_display()
-        rows.append([t.code, t.order_number, t.title, t.opened_at, t.intervention_date, t.start_time, t.end_time,
+        rows.append([t.code, t.order_number, t.title, t.opened_at, t.end_date, t.end_time,
                      t.get_priority_display(), t.assignee.name if t.assignee else "", t.req_name, t.req_role,
                      t.req_department, t.req_phone, t.req_email, kind, t.eq_brand, t.eq_model, t.eq_asset_code,
                      t.eq_serial, t.eq_os, t.eq_location, category, t.description,
                      t.get_status_display() if t.status else "", t.observations, t.closed_at, minutes or None])
         for e in entries:
-            log_rows.append([t.code, e.created_at, e.author.name if e.author else "", e.text, e.minutes,
+            log_rows.append([t.code, e.created_at, e.author.name if e.author else "", e.display_text, e.minutes,
                              _yes(e.is_event)])
     log_heads = [_("Ticket"), _("When"), _("Who"), _("What was done"), _("Minutes"), _("Written by the app")]
     return [(str(SHEET_NAMES["tickets"]), heads, rows), (_("Work log"), log_heads, log_rows)]

@@ -8,12 +8,18 @@ class User(AbstractUser):
 
     THEMES = [("flag", _("Cape Verde flag")), ("logo", _("Município do Sal logo"))]
     MODES = [("system", _("System")), ("light", _("Light")), ("dark", _("Dark"))]
+    DATE_FORMATS = [("dmy", "21/12/2026"), ("mdy", "12/21/2026"), ("ymd", "2026-12-21")]
+    TIME_FORMATS = [("24", "14:30"), ("12", "2:30 PM")]
+    WEEK_STARTS = [("mon", _("Monday")), ("sun", _("Sunday"))]
 
     display_name = models.CharField(_("name"), max_length=120, blank=True)
     avatar = models.ImageField(_("profile picture"), upload_to="avatars/", blank=True)
     language = models.CharField(_("language"), max_length=5, blank=True)
     theme = models.CharField(_("color theme"), max_length=10, choices=THEMES, default="flag")
     color_mode = models.CharField(_("light / dark"), max_length=10, choices=MODES, default="system")
+    date_format = models.CharField(_("date format"), max_length=3, choices=DATE_FORMATS, default="dmy")
+    time_format = models.CharField(_("time format"), max_length=2, choices=TIME_FORMATS, default="24")
+    week_start = models.CharField(_("week starts on"), max_length=3, choices=WEEK_STARTS, default="mon")
 
     def __str__(self):
         return self.name

@@ -2,7 +2,7 @@
 <li><a href="{{ a.get_absolute_url }}" class="block px-4 py-3 hover:bg-muted">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <span class="font-medium">{{ a.title }}</span>
-    <span class="ml-auto text-xs text-muted-foreground">{% blocktranslate with date=a.updated_at|date:"d M Y" %}Updated {{ date }}{% endblocktranslate %}</span>
+    <span class="ml-auto text-xs text-muted-foreground">{% blocktranslate with date=a.updated_at|day %}Updated {{ date }}{% endblocktranslate %}</span>
   </div>
   <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">{{ a.body|md|striptags|truncatechars:240 }}</p>
   {% if a.tags.all or a.category or a.model_list %}

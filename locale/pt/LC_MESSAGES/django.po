@@ -30,6 +30,10 @@ msgstr "%(n)s resultados"
 msgid "%(name)s in this backup is damaged."
 msgstr "%(name)s nesta cópia de segurança está danificado."
 
+#: tickets/models.py
+msgid "%(name)s is no longer the technician"
+msgstr "%(name)s deixou de ser o técnico"
+
 #: templates/transfer/preview.html
 msgid "1 already in Noesis, left as it is"
 msgstr "1 já no Noesis, fica como está"
@@ -161,6 +165,10 @@ msgstr "Atribuídos"
 #: tickets/views.py
 msgid "Assigned to %(name)s."
 msgstr "Atribuído a %(name)s."
+
+#: tickets/models.py
+msgid "Assigned to **%(name)s**"
+msgstr "Atribuído a **%(name)s**"
 
 #: knowledge/forms.py
 msgid "At most %(n)s tags."
@@ -318,6 +326,30 @@ msgstr "Chega numa versão futura"
 msgid "Coming up"
 msgstr "Próximos"
 
+#: templates/tickets/detail.html
+msgid "Concluded"
+msgstr "Concluído"
+
+#: templates/tickets/form.html
+msgid "Conclusion"
+msgstr "Conclusão"
+
+#: tickets/models.py
+msgid "conclusion date"
+msgstr "data de conclusão"
+
+#: transfer/sheets.py
+msgid "Conclusion date"
+msgstr "Data de conclusão"
+
+#: tickets/models.py
+msgid "conclusion time"
+msgstr "hora de conclusão"
+
+#: transfer/sheets.py
+msgid "Conclusion time"
+msgstr "Hora de conclusão"
+
 #: tickets/models.py
 msgid "contact / extension"
 msgstr "contacto / extensão"
@@ -373,6 +405,14 @@ msgstr "Escuro"
 #: templates/base.html
 msgid "Dashboard"
 msgstr "Painel"
+
+#: templates/accounts/preferences.html
+msgid "Date and time"
+msgstr "Data e hora"
+
+#: accounts/models.py
+msgid "date format"
+msgstr "formato da data"
 
 #: templates/knowledge/form.html
 msgid "Delete article"
@@ -502,14 +542,6 @@ msgstr "editado"
 msgid "Empty"
 msgstr "Vazio"
 
-#: tickets/models.py
-msgid "end time"
-msgstr "hora de conclusão"
-
-#: transfer/sheets.py
-msgid "End time"
-msgstr "Hora de fim"
-
 #: config/settings.py
 msgid "English"
 msgstr "English"
@@ -577,6 +609,10 @@ msgstr "Ficheiro anexado."
 #: common/views.py
 msgid "File is larger than %(mb)s MB."
 msgstr "O ficheiro tem mais de %(mb)s MB."
+
+#: tickets/forms.py
+msgid "Fill in the conclusion date too."
+msgstr "Preencha também a data de conclusão."
 
 #: templates/contacts/detail.html
 msgid "Filter the ticket list"
@@ -670,6 +706,10 @@ msgstr "Alta"
 msgid "History"
 msgstr "Histórico"
 
+#: templates/accounts/preferences.html
+msgid "How dates and times are shown and typed in the app. The printed form always uses dd/mm/yyyy."
+msgstr "Como as datas e horas aparecem e se escrevem na aplicação. A ficha impressa usa sempre dd/mm/aaaa."
+
 #: templates/transfer/index.html
 msgid "Import"
 msgstr "Importar"
@@ -705,18 +745,6 @@ msgstr "Instalação / Configuração"
 #: contacts/models.py
 msgid "Institutional"
 msgstr "Institucional"
-
-#: templates/tickets/detail.html
-msgid "Intervention"
-msgstr "Intervenção"
-
-#: tickets/models.py
-msgid "intervention date"
-msgstr "data da intervenção"
-
-#: transfer/sheets.py
-msgid "Intervention date"
-msgstr "Data da intervenção"
 
 #: templates/base.html
 msgid "Inventory"
@@ -778,7 +806,7 @@ msgstr "Tickets ligados"
 msgid "Links"
 msgstr "Ligações"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Location"
 msgstr "Localização"
 
@@ -866,6 +894,10 @@ msgstr "modelo"
 msgid "Model"
 msgstr "Modelo"
 
+#: accounts/models.py
+msgid "Monday"
+msgstr "Segunda-feira"
+
 #: reminders/templatetags/reminders.py
 msgid "Monday 08:00"
 msgstr "Segunda 08:00"
@@ -902,7 +934,7 @@ msgstr "N.º de Ordem / Ticket"
 msgid "N.º Ficha"
 msgstr "N.º Ficha"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "N.º Património"
 msgstr "N.º Património"
 
@@ -950,11 +982,11 @@ msgstr "Novo"
 msgid "New article"
 msgstr "Novo artigo"
 
-#: templates/contacts/list.html
+#: templates/contacts/form.html
 msgid "New contact"
 msgstr "Novo contacto"
 
-#: templates/inventory/list.html
+#: templates/inventory/form.html
 msgid "New equipment"
 msgstr "Novo equipamento"
 
@@ -1046,7 +1078,7 @@ msgstr "Nenhum contacto corresponde. Preencha os campos abaixo; será guardado c
 msgid "No technician now."
 msgstr "O ticket ficou sem técnico."
 
-#: templates/tickets/_rows.html
+#: templates/tickets/_mention.html
 msgid "No tickets match."
 msgstr "Nenhum ticket corresponde."
 
@@ -1130,6 +1162,10 @@ msgstr "Nada foi importado: nenhum tipo de dados estava marcado."
 msgid "Nothing you wrote before matches."
 msgstr "Nada do que escreveu antes corresponde."
 
+#: common/templatetags/noesis.py
+msgid "Now"
+msgstr "Agora"
+
 #: contacts/models.py
 msgid "number"
 msgstr "número"
@@ -1209,6 +1245,18 @@ msgstr "Aberto desde"
 #: templates/tickets/list.html
 msgid "Opened until"
 msgstr "Aberto até"
+
+#: templates/tickets/form.html
+msgid "Opening"
+msgstr "Abertura"
+
+#: tickets/forms.py
+msgid "Opening date"
+msgstr "Data de abertura"
+
+#: tickets/forms.py
+msgid "Opening time"
+msgstr "Hora de abertura"
 
 #: templates/inventory/detail.html
 msgid "Operating system"
@@ -1310,7 +1358,7 @@ msgstr "Impressora"
 msgid "Printing"
 msgstr "Impressão"
 
-#: templates/tickets/list.html
+#: templates/tickets/detail.html
 msgid "Priority"
 msgstr "Prioridade"
 
@@ -1430,13 +1478,21 @@ msgstr "Solicitante"
 msgid "Restore"
 msgstr "Repor"
 
-#: templates/tickets/list.html
+#: templates/tickets/detail.html
 msgid "Result"
 msgstr "Resultado"
 
 #: tickets/models.py
 msgid "result"
 msgstr "resultado"
+
+#: tickets/models.py
+msgid "Result changed to **%(result)s**"
+msgstr "Resultado alterado para **%(result)s**"
+
+#: tickets/models.py
+msgid "Result cleared"
+msgstr "Resultado removido"
 
 #: templates/tickets/form.html
 msgid "Result of the intervention"
@@ -1445,10 +1501,6 @@ msgstr "Resultado da intervenção"
 #: tickets/views.py
 msgid "Result saved."
 msgstr "Resultado guardado."
-
-#: tickets/views.py
-msgid "Result → **%(status)s**"
-msgstr "Resultado → **%(status)s**"
 
 #: templates/base.html
 msgid "Results"
@@ -1574,9 +1626,9 @@ msgstr "Assinaturas e ficheiros"
 msgid "Signed form"
 msgstr "Ficha assinada"
 
-#: tickets/views.py
-msgid "Signed form attached."
-msgstr "Ficha assinada anexada."
+#: tickets/models.py
+msgid "Signed form attached"
+msgstr "Ficha assinada anexada"
 
 #: templates/reminders/_item.html
 msgid "Snooze"
@@ -1630,19 +1682,11 @@ msgstr "Com estrela"
 msgid "Start a knowledge base article from this ticket"
 msgstr "Começar um artigo da base de conhecimento a partir deste ticket"
 
-#: tickets/models.py
-msgid "start time"
-msgstr "hora de início"
-
-#: transfer/sheets.py
-msgid "Start time"
-msgstr "Hora de início"
-
 #: templates/knowledge/form.html
 msgid "Started from <strong>%(code)s</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to %(code)s."
 msgstr "Começado a partir de <strong>%(code)s</strong>: o problema, os passos do registo de trabalho e as observações. Retire nomes e o que só dizia respeito a esse ticket, para que sirva a qualquer pessoa. O artigo fica ligado a %(code)s."
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Status"
 msgstr "Estado"
 
@@ -1663,6 +1707,10 @@ msgid "summary"
 msgstr "resumo"
 
 #: accounts/models.py
+msgid "Sunday"
+msgstr "Domingo"
+
+#: accounts/models.py
 msgid "System"
 msgstr "Sistema"
 
@@ -1674,7 +1722,7 @@ msgstr "Sistema / Aplicação"
 msgid "T-0003, a name, N.º Património, an article…"
 msgstr "T-0003, um nome, N.º Património, um artigo…"
 
-#: templates/knowledge/list.html
+#: templates/knowledge/detail.html
 msgid "Tags"
 msgstr "Etiquetas"
 
@@ -1686,21 +1734,13 @@ msgstr "etiquetas"
 msgid "Take a copy of your data, or bring data in from a backup or a spreadsheet."
 msgstr "Faça uma cópia dos seus dados, ou traga dados de uma cópia de segurança ou de uma folha de cálculo."
 
-#: templates/tickets/list.html
+#: templates/tickets/detail.html
 msgid "Technician"
 msgstr "Técnico"
 
 #: tickets/models.py
 msgid "technician"
 msgstr "técnico"
-
-#: tickets/views.py
-msgid "Technician removed (was %(name)s)"
-msgstr "Técnico removido (era %(name)s)"
-
-#: tickets/views.py
-msgid "Technician → **%(name)s**"
-msgstr "Técnico → **%(name)s**"
 
 #: transfer/views.py
 msgid "That import has expired. Choose the file again."
@@ -1713,6 +1753,10 @@ msgstr "Esse técnico não foi encontrado."
 #: templates/transfer/index.html
 msgid "The backup holds everything, attached files and images included, and can be imported back into Noesis."
 msgstr "A cópia de segurança guarda tudo, incluindo ficheiros anexados e imagens, e pode ser importada de volta para o Noesis."
+
+#: tickets/forms.py
+msgid "The conclusion can't be before the opening."
+msgstr "A conclusão não pode ser antes da abertura."
 
 #: tickets/views.py
 msgid "The entry could not be saved."
@@ -1818,6 +1862,10 @@ msgstr "Ticket %(code)s guardado."
 msgid "Ticket closed. Print the form, get it signed and attach the signed copy."
 msgstr "Ticket fechado. Imprima a ficha, recolha as assinaturas e anexe a cópia assinada."
 
+#: tickets/models.py
+msgid "Ticket closed: **%(result)s**"
+msgstr "Ticket fechado: **%(result)s**"
+
 #: templates/tickets/detail.html
 msgid "Ticket code"
 msgstr "Código do ticket"
@@ -1841,6 +1889,10 @@ msgstr "tickets"
 #: templates/knowledge/detail.html
 msgid "Tickets for this model"
 msgstr "Tickets deste modelo"
+
+#: accounts/models.py
+msgid "time format"
+msgstr "formato da hora"
 
 #: templates/tickets/detail.html
 msgid "time spent"
@@ -1870,6 +1922,10 @@ msgstr "Título, texto, etiqueta, modelo…"
 msgid "to do"
 msgstr "por fazer"
 
+#: common/templatetags/noesis.py
+msgid "Today"
+msgstr "Hoje"
+
 #: reminders/templatetags/reminders.py
 msgid "Today, %(time)s"
 msgstr "Hoje, %(time)s"
@@ -1885,6 +1941,10 @@ msgstr "Amanhã, %(time)s"
 #: templates/reminders/_item.html
 msgid "Tomorrow, same time"
 msgstr "Adiar para amanhã, à mesma hora"
+
+#: tickets/models.py
+msgid "Took on the ticket"
+msgstr "Ficou com o ticket"
 
 #: tickets/forms.py
 msgid "Track in inventory"
@@ -1962,7 +2022,7 @@ msgstr "Usar o contacto guardado"
 msgid "Used before:"
 msgstr "Já usadas:"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Used by"
 msgstr "Utilizado por"
 
@@ -1977,6 +2037,10 @@ msgstr "Ligações úteis"
 #: accounts/forms.py
 msgid "Username or e-mail"
 msgstr "Utilizador ou e-mail"
+
+#: accounts/models.py
+msgid "week starts on"
+msgstr "a semana começa à"
 
 #: accounts/views.py
 msgid "Welcome to Noesis! Your account is ready."
@@ -2073,6 +2137,10 @@ msgstr "o seu lembrete"
 #: transfer/views.py
 msgid "Your reminders"
 msgstr "Os seus lembretes"
+
+#: common/templatetags/noesis.py
+msgid "yyyy"
+msgstr "aaaa"
 
 #: tickets/forms.py
 msgid "“%(name)s” is already in your contacts. Use the saved contact, or untick “Save to contacts” to keep these details on this ticket only."

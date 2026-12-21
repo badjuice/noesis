@@ -48,6 +48,26 @@
 
     {% include "components/field.html" with f=form.language %}
   </section>
+
+  <section class="card space-y-4 p-5 md:col-span-2">
+    <h2 class="section-title">{% translate "Date and time" %}</h2>
+    <p class="text-xs text-muted-foreground">{% translate "How dates and times are shown and typed in the app. The printed form always uses dd/mm/yyyy." %}</p>
+    <div class="grid gap-4 md:grid-cols-3">
+      {% for f in form %}{% if f.name == "date_format" or f.name == "time_format" or f.name == "week_start" %}
+      <fieldset>
+        <legend class="mb-1.5 text-sm font-medium">{{ f.label|capfirst }}</legend>
+        <div class="grid gap-2">
+          {% for value, label in f.field.choices %}
+          <label class="seg">
+            <input type="radio" name="{{ f.html_name }}" value="{{ value }}" class="sr-only" {% if f.value == value %}checked{% endif %}>
+            <span class="tabular-nums">{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}{% endfor %}
+    </div>
+  </section>
   <div class="md:col-span-2"><button class="btn btn-primary">{% translate "Save" %}</button></div>
 </form>
 {% endblock %}

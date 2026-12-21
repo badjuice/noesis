@@ -265,3 +265,40 @@ class LookTests(TestCase):
             for value, _label in names:
                 svg = render_to_string("components/icon.html", {"name": fn(value), "cls": ""})
                 self.assertRegex(svg, r"<(path|rect|circle)", f"no icon drawn for {value}")
+
+
+class FormatTests(TestCase):
+    """Dates and times in each technician's format (Preferences → Date and time)."""
+
+    def test_formats_follow_the_preference(self):
+        from datetime import datetime, time
+        from django.utils import translation
+        from . import formats
+        user = User.objects.create_user("ana", password="pw-123456")
+        when = timezone.make_aware(datetime(2026, 12, 21, 14, 5))
+        with translation.override("en"):
+            formats.activate(user)
+            self.assertEqual(formats.date(when, "num"), "21/12/2026")
+            self.assertEqual(formats.datetime(when), "21 Dec 2026, 14:05")
+            user.date_format, user.time_format = "mdy", "12"
+            formats.activate(user)
+            self.assertEqual(formats.date(when, "num"), "12/21/2026")
+            self.assertEqual(formats.time(time(14, 5)), "2:05 PM")
+            user.date_format = "ymd"
+            formats.activate(user)
+            self.assertEqual(formats.date(when), "2026-12-21")
+            self.assertEqual(formats.picker()["date"], "Y-m-d")
+            formats.activate(None)
+
+    def test_preferences_save_the_formats(self):
+        user = User.objects.create_user("ana", password="pw-123456", language="en")
+        self.client.force_login(user)
+        r = self.client.post("/preferences/", {"display_name": "Ana", "language": "en", "theme": "flag",
+                                                "color_mode": "system", "date_format": "ymd", "time_format": "12",
+                                                "week_start": "sun"})
+        self.assertEqual(r.status_code, 302)
+        user.refresh_from_db()
+        self.assertEqual((user.date_format, user.time_format, user.week_start), ("ymd", "12", "sun"))
+        r = self.client.get("/")
+        self.assertContains(r, 'data-date-format="Y-m-d"')
+        self.assertContains(r, 'data-week-start="0"')

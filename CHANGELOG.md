@@ -10,8 +10,13 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
   - A **backup (.zip)** holds everything, attached files and images included, and imports back into Noesis. Before anything is saved, a preview shows what the file adds and what is already there; only new records are added (same ticket number, contact name, article title, N.º Património or serial number are left alone). Kinds of data can be unticked in the preview.
   - A **spreadsheet (.xlsx)** with one sheet per kind of data (tickets also get a work log sheet), for reading or sharing. Contacts and inventory can be imported from a spreadsheet (.xlsx or .csv), with column names in Portuguese or English.
   - `manage.py noesis_export` and `noesis_import` do the same from the command line, for scheduled backups.
+- **Date and time preferences** (Preferences → Date and time): date as 21/12/2026, 12/21/2026 or 2026-12-21, time as 14:30 or 2:30 PM, and the week starting on Monday or Sunday. Dates across the app and in the date pickers follow them; the printed form keeps dd/mm/yyyy.
+- **Date picker** on every date and time field, in your format and language, with an **Agora** / **Hoje** button.
 
 ### Changed
+- Ticket form: **Abertura** and **Conclusão** are each a date and a time side by side, with one **Agora** button for both. The intervention date became the conclusion date; the start time is gone, since the opening says when work began. Older backups import their intervention date as the conclusion date.
+- **Recent work** and the work log describe what the app did in plain words, in your language: "Resultado alterado para A aguardar peça / material", "Ticket fechado: Resolvido", "Atribuído a Rui Monteiro". Earlier entries are converted.
+- The equipment section of the ticket form no longer says "(optional)".
 - **Colors and icons** say what things are at a glance. Each part of the app has its own color and icon, the same in the sidebar, page titles, the dashboard and search. Equipment shows its type (desktop, laptop, printer…), tickets show the type of request beside the summary, priority has an arrow (high in amber, critical in red), equipment status has a colored dot, and people get their initials on a color of their own, the same everywhere.
 
 ### Fixed

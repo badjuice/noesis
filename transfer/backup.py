@@ -114,13 +114,13 @@ def _export_tickets(user):
         log = []
         for entry in sorted(t.log.all(), key=lambda x: (x.created_at, x.pk)):
             log.append({"author": _username(entry.author), "created_at": _iso(entry.created_at), "text": entry.text,
-                        "minutes": entry.minutes, "is_event": entry.is_event, "edited_at": _iso(entry.edited_at),
+                        "minutes": entry.minutes, "is_event": entry.is_event, "event": entry.event, "event_data": entry.event_data, "edited_at": _iso(entry.edited_at),
                         "history": entry.history})
             files |= attachment_ids(entry.text, *(h.get("text", "") for h in entry.history or []))
         rows.append({
             "number": t.number, **{f: getattr(t, f) for f in TICKET_FIELDS},
-            "opened_at": _iso(t.opened_at), "intervention_date": _iso(t.intervention_date),
-            "start_time": _iso(t.start_time), "end_time": _iso(t.end_time),
+            "opened_at": _iso(t.opened_at), "end_date": _iso(t.end_date),
+            "end_time": _iso(t.end_time),
             "closed_at": _iso(t.closed_at), "created_at": _iso(t.created_at), "updated_at": _iso(t.updated_at),
             "assignee": _username(t.assignee), "closed_by": _username(t.closed_by), "created_by": _username(t.created_by),
             "starred_by": [u.username for u in t.starred_by.all()],
@@ -485,8 +485,9 @@ class Importer:
                 number=number, **values,
                 description=self.text(r.get("description")), observations=self.text(r.get("observations")),
                 opened_at=_dt(r.get("opened_at")) or timezone.now(),
-                intervention_date=parse_date(r["intervention_date"]) if r.get("intervention_date") else None,
-                start_time=parse_time(r["start_time"]) if r.get("start_time") else None,
+                # Backups from before 0.3 call the conclusion date "intervention_date".
+                end_date=parse_date(r.get("end_date") or r.get("intervention_date") or "") if (
+                    r.get("end_date") or r.get("intervention_date")) else None,
                 end_time=parse_time(r["end_time"]) if r.get("end_time") else None,
                 closed_at=_dt(r.get("closed_at")),
                 assignee=self.person(r.get("assignee")), closed_by=self.person(r.get("closed_by")),
@@ -503,7 +504,8 @@ class Importer:
                 WorkLogEntry.objects.create(
                     ticket=t, author=self.person(entry.get("author")), created_at=_dt(entry.get("created_at")) or t.opened_at,
                     text=self.text(entry.get("text")), minutes=minutes if isinstance(minutes, int) and minutes >= 0 else None,
-                    is_event=bool(entry.get("is_event")), edited_at=_dt(entry.get("edited_at")), history=history)
+                    is_event=bool(entry.get("is_event")), event=_text(entry.get("event"), 20),
+                    event_data=entry.get("event_data") if isinstance(entry.get("event_data"), dict) else {}, edited_at=_dt(entry.get("edited_at")), history=history)
             self._dates(Ticket, t, r)
             self.new_tickets[number] = t
             existing.add(number)

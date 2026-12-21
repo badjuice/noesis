@@ -4,6 +4,7 @@ from django.db import models
 from django.db.models import Max
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from inventory.models import COMPUTER_KINDS, KINDS, normalize_code
@@ -71,9 +72,9 @@ class Ticket(models.Model):
     order_number = models.CharField(_("N.º de Ordem / Ticket"), max_length=60, blank=True)
     title = models.CharField(_("summary"), max_length=200)
     opened_at = models.DateTimeField(_("opened"), default=timezone.now)
-    intervention_date = models.DateField(_("intervention date"), null=True, blank=True)
-    start_time = models.TimeField(_("start time"), null=True, blank=True)
-    end_time = models.TimeField(_("end time"), null=True, blank=True)
+    # When the work was finished, typed by the technician. closed_at is set by the app instead.
+    end_date = models.DateField(_("conclusion date"), null=True, blank=True)
+    end_time = models.TimeField(_("conclusion time"), null=True, blank=True)
     priority = models.CharField(_("priority"), max_length=10, choices=PRIORITIES, default="normal")
     assignee = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name=_("technician"), null=True, blank=True,
                                  on_delete=models.SET_NULL, related_name="assigned_tickets")
@@ -198,11 +199,50 @@ class WorkLogEntry(models.Model):
     text = models.TextField(_("what was done"))
     minutes = models.PositiveIntegerField(_("time spent (minutes)"), null=True, blank=True)
     is_event = models.BooleanField(default=False)  # written by the app (status change, link, …)
+    # What the app recorded, so it reads as a sentence in the language of whoever looks:
+    # "status" {"status"}, "assigned" {"name"}, "unassigned" {"name"}, "signed_form" {}.
+    # `text` keeps the sentence as first written, for search, exports and older entries.
+    event = models.CharField(max_length=20, blank=True)
+    event_data = models.JSONField(default=dict, blank=True)
     edited_at = models.DateTimeField(null=True, blank=True)
     history = models.JSONField(default=list, blank=True)  # previous versions: [{"text", "edited_at"}]
 
     class Meta:
         ordering = ["-created_at", "-id"]
+
+    @staticmethod
+    def sentence(event, data, author_name=""):
+        """The event in plain words, in the active language. Markdown (bold) for the key part."""
+        data = data or {}
+        if event == "status":
+            status = data.get("status") or ""
+            label = dict(STATUSES).get(status)
+            if not label:
+                return gettext("Result cleared")
+            if status in FINAL_STATUSES:
+                return gettext("Ticket closed: **%(result)s**") % {"result": label}
+            return gettext("Result changed to **%(result)s**") % {"result": label}
+        if event == "assigned":
+            if data.get("name") and data.get("name") == author_name:
+                return gettext("Took on the ticket")
+            return gettext("Assigned to **%(name)s**") % {"name": data.get("name", "")}
+        if event == "unassigned":
+            return gettext("%(name)s is no longer the technician") % {"name": data.get("name", "")}
+        if event == "signed_form":
+            return gettext("Signed form attached")
+        return ""
+
+    @property
+    def display_text(self):
+        if self.event:
+            return self.sentence(self.event, self.event_data, self.author.name if self.author else "") or self.text
+        return self.text
+
+    @classmethod
+    def log_event(cls, ticket, user, event, **data):
+        """Record something the app did on a ticket."""
+        text = cls.sentence(event, data, user.name if user else "")
+        return cls.objects.create(ticket=ticket, author=user, is_event=True, event=event, event_data=data, text=text)
 
 
 class TicketLink(models.Model):
