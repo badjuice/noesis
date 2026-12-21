@@ -1,0 +1,150 @@
+"""The Export and import page."""
+import re
+import time
+import uuid
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib import messages
+from django.http import FileResponse
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.http import require_POST
+
+from contacts.models import Collaborator
+from inventory.models import Equipment
+from knowledge.models import Article
+from reminders.models import Reminder
+from tickets.models import Ticket
+
+from .backup import SECTIONS, BackupError, import_backup, import_records
+from .sheets import IMPORTABLE, export_workbook, read_spreadsheet
+
+LABELS = {
+    "contacts": (gettext_lazy("Contacts"), "users"),
+    "inventory": (gettext_lazy("Inventory"), "box"),
+    "tickets": (gettext_lazy("Tickets"), "ticket"),
+    "knowledge": (gettext_lazy("Knowledge base"), "book"),
+    "reminders": (gettext_lazy("Your reminders"), "bell"),
+}
+KEEP_UPLOADS = 24 * 3600  # an unconfirmed import file is removed after a day
+TOKEN = re.compile(r"^[0-9a-f]{32}\.(zip|xlsx|csv)$")
+
+
+def _sections(request):
+    counts = {
+        "contacts": Collaborator.objects.count(), "inventory": Equipment.objects.count(),
+        "tickets": Ticket.objects.count(), "knowledge": Article.objects.count(),
+        "reminders": Reminder.objects.filter(owner=request.user).count(),
+    }
+    return [{"key": k, "label": LABELS[k][0], "icon": LABELS[k][1], "count": counts[k],
+             "importable_from_sheet": k in IMPORTABLE} for k in SECTIONS]
+
+
+def data_page(request):
+    return render(request, "transfer/index.html", {"sections": _sections(request)})
+
+
+def data_export(request):
+    chosen = [s for s in request.GET.getlist("section") if s in SECTIONS]
+    fmt = request.GET.get("format", "zip")
+    if not chosen or fmt not in ("zip", "xlsx"):
+        messages.error(request, _("Choose at least one kind of data to export."))
+        return redirect("data")
+    part = "all" if len(chosen) == len(SECTIONS) else "-".join(chosen)
+    name = f"noesis-{timezone.localdate():%Y-%m-%d}-{part}.{fmt}"
+    if fmt == "zip":
+        from .backup import export_backup
+
+        out = export_backup(chosen, request.user)
+    else:
+        out = export_workbook(chosen, request.user)
+    return FileResponse(out, as_attachment=True, filename=name)
+
+
+def _uploads():
+    """Where uploaded files wait between the preview and the confirmation."""
+    return Path(settings.IMPORT_DIR)
+
+
+def _clean_uploads():
+    if _uploads().exists():
+        for f in _uploads().iterdir():
+            if f.is_file() and time.time() - f.stat().st_mtime > KEEP_UPLOADS:
+                f.unlink(missing_ok=True)
+
+
+def _run(path, user, sections, dry_run):
+    """Import (or preview) the uploaded file at `path`. Returns (report, manifest or None)."""
+    with open(path, "rb") as fh:
+        if path.suffix == ".zip":
+            return import_backup(fh, user, sections, dry_run)
+        data = read_spreadsheet(fh, path.name)
+        if sections is not None:
+            data = {k: v for k, v in data.items() if k in sections}
+        return import_records(data, user, dry_run), None
+
+
+def _sections_report(report, chosen=None):
+    out = []
+    for key in SECTIONS:
+        if key in report.sections:
+            s = report.sections[key]
+            out.append({"key": key, "label": LABELS[key][0], "icon": LABELS[key][1], "added": s["added"],
+                        "skipped": s["skipped"], "checked": chosen is None or key in chosen})
+    return out
+
+
+@require_POST
+def data_import(request):
+    """Step 1: upload a file and see what it would add. Nothing is saved yet."""
+    upload = request.FILES.get("file")
+    ext = (upload.name.rsplit(".", 1)[-1].lower() if upload and "." in upload.name else "")
+    if not upload or ext not in ("zip", "xlsx", "csv"):
+        messages.error(request, _("Choose a Noesis backup (.zip) or a spreadsheet (.xlsx or .csv)."))
+        return redirect("data")
+    _clean_uploads()
+    _uploads().mkdir(parents=True, exist_ok=True)
+    token = f"{uuid.uuid4().hex}.{ext}"
+    path = _uploads() / token
+    with open(path, "wb") as fh:
+        for chunk in upload.chunks():
+            fh.write(chunk)
+    try:
+        report, manifest = _run(path, request.user, None, dry_run=True)
+    except BackupError as e:
+        path.unlink(missing_ok=True)
+        messages.error(request, str(e))
+        return redirect("data")
+    return render(request, "transfer/preview.html", {
+        "token": token, "file_name": upload.name, "manifest": manifest, "report": report,
+        "sections": _sections_report(report),
+    })
+
+
+@require_POST
+def data_import_confirm(request):
+    """Step 2: import what the preview showed, for the sections still ticked."""
+    token = request.POST.get("token", "")
+    path = _uploads() / token
+    if not TOKEN.match(token) or not path.is_file():
+        messages.error(request, _("That import has expired. Choose the file again."))
+        return redirect("data")
+    chosen = [s for s in request.POST.getlist("section") if s in SECTIONS]
+    if not chosen:
+        messages.error(request, _("Nothing was imported: no kind of data was ticked."))
+        path.unlink(missing_ok=True)
+        return redirect("data")
+    try:
+        report, manifest = _run(path, request.user, chosen, dry_run=False)
+    except BackupError as e:
+        messages.error(request, str(e))
+        return redirect("data")
+    finally:
+        path.unlink(missing_ok=True)
+    return render(request, "transfer/preview.html", {
+        "done": True, "file_name": request.POST.get("file_name", ""), "manifest": manifest, "report": report,
+        "sections": _sections_report(report, chosen),
+    })

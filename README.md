@@ -15,6 +15,20 @@ Open http://localhost:8000 and create the first account. Everything Noesis store
 
 To reach it from other PCs, add the server's name or IP address to `NOESIS_ALLOWED_HOSTS` in `.env`. Every setting is explained in [.env.example](.env.example).
 
+## Export, import and backups
+
+In the app: profile menu → **Export and import**. Choose what to export (contacts, inventory, tickets, knowledge base, your reminders, or all of them):
+
+- **Backup (.zip)**: everything, attached files included, and can be imported back. Importing shows what the file adds before saving anything, and only adds new records: ones already there (same ticket number, contact name, article title, N.º Património or serial number) are left as they are.
+- **Spreadsheet (.xlsx)**: for reading or sharing. Contacts and inventory can also be imported from a spreadsheet (.xlsx or .csv) with the same column names, in Portuguese or English.
+
+From the command line, for scheduled backups:
+
+```sh
+docker compose exec noesis python manage.py noesis_export --user <your username> --out /data/backup.zip
+docker compose exec noesis python manage.py noesis_import /data/backup.zip --user <your username> --dry-run
+```
+
 ## Run it for development (Windows)
 
 Needs Python 3.13 and Node.js.

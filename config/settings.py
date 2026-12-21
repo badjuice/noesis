@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "tickets",
     "knowledge",
     "reminders",
+    "transfer",
 ]
 
 MIDDLEWARE = [
@@ -148,6 +149,7 @@ STORAGES = {
 
 # Uploaded files are never served directly: common.views.serve_attachment checks login.
 MEDIA_ROOT = DATA_DIR / "files"
+IMPORT_DIR = DATA_DIR / "imports"  # files waiting between an import preview and its confirmation
 MEDIA_URL = "/files/"
 UPLOAD_MAX_BYTES = int(float(env("UPLOAD_MAX_MB", "10")) * 1024 * 1024)
 DATA_UPLOAD_MAX_MEMORY_SIZE = UPLOAD_MAX_BYTES + 1024 * 1024

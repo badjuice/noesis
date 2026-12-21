@@ -21,5 +21,6 @@ urlpatterns = [
     path("inventory/", include("inventory.urls")),
     path("kb/", include("knowledge.urls")),
     path("reminders/", include("reminders.urls")),
+    path("data/", include("transfer.urls")),
     path("files/", include("common.urls")),
 ]

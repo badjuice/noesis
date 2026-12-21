@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{% if done %}{% translate "Imported" %}{% else %}{% translate "Import" %}{% endif %}{% endblock %}
+{% block content %}
+<a href="{% url 'data' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Export and import" %}</span></a>
+<h1 class="mt-2 page-title">{% if done %}{% translate "Imported" %}{% else %}{% translate "What this file adds" %}{% endif %}</h1>
+<p class="mt-1 text-sm text-muted-foreground">
+  {{ file_name }}{% if manifest %} · {% blocktranslate with date=manifest.exported_at|slice:":10" version=manifest.version %}Noesis {{ version }} backup from {{ date }}{% endblocktranslate %}{% endif %}
+</p>
+
+<form method="post" action="{% url 'data_import_confirm' %}" class="mt-6 space-y-4">
+  {% csrf_token %}
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="file_name" value="{{ file_name }}">
+  <div class="grid gap-4 md:grid-cols-2">
+    {% for s in sections %}
+    <section class="card">
+      <header class="card-head">
+        {% if done %}<h2 class="flex items-center gap-2 font-semibold"><span class="text-muted-foreground">{% icon s.icon %}</span>{{ s.label }}</h2>
+        {% else %}<label class="flex items-center gap-2 font-semibold"><input type="checkbox" name="section" value="{{ s.key }}" {% if s.checked %}checked{% endif %}><span class="text-muted-foreground">{% icon s.icon %}</span>{{ s.label }}</label>{% endif %}
+      </header>
+      <div class="space-y-1 p-4 text-sm">
+        <p><span class="text-2xl font-semibold tabular-nums">{{ s.added }}</span> {% if done %}{% if s.added == 1 %}{% translate "record added" %}{% else %}{% translate "records added" %}{% endif %}{% elif s.added == 1 %}{% translate "new record to add" %}{% else %}{% translate "new records to add" %}{% endif %}</p>
+        {% if s.skipped %}
+        <details>
+          <summary class="cursor-pointer text-muted-foreground">{% if s.skipped|length == 1 %}{% translate "1 already in Noesis, left as it is" %}{% else %}{% blocktranslate with n=s.skipped|length %}{{ n }} already in Noesis, left as they are{% endblocktranslate %}{% endif %}</summary>
+          <ul class="mt-2 max-h-48 list-disc space-y-0.5 overflow-y-auto pl-5 text-muted-foreground">{% for label in s.skipped %}<li>{{ label }}</li>{% endfor %}</ul>
+        </details>
+        {% endif %}
+      </div>
+    </section>
+    {% empty %}
+    <p class="text-sm text-muted-foreground">{% translate "This file holds no data." %}</p>
+    {% endfor %}
+  </div>
+
+  {% if report.files %}<p class="text-sm">{% icon "paperclip" "mr-1 inline h-4 w-4 align-[-2px]" %}{% if report.files == 1 %}{% translate "1 attached file comes along." %}{% else %}{% blocktranslate with n=report.files %}{{ n }} attached files come along.{% endblocktranslate %}{% endif %}</p>{% endif %}
+  {% if report.unknown_people %}
+  <p class="rounded-lg border border-warning px-4 py-3 text-sm">{% icon "alert" "mr-1 inline h-4 w-4 align-[-2px]" %}{% translate "These accounts don't exist here, so what they wrote or were assigned is kept without a name:" %} <strong>{{ report.unknown_people|join:", " }}</strong></p>
+  {% endif %}
+
+  {% if done %}
+  <a href="{% url 'data' %}" class="btn btn-outline">{% translate "Done" %}</a>
+  {% elif report.total_added %}
+  <div class="flex flex-wrap gap-2">
+    <button class="btn btn-primary">{% icon "upload" %} {% translate "Import" %}</button>
+    <a href="{% url 'data' %}" class="btn btn-outline">{% translate "Cancel" %}</a>
+  </div>
+  {% else %}
+  <p class="text-sm">{% translate "Nothing new: everything in this file is already in Noesis." %}</p>
+  <a href="{% url 'data' %}" class="btn btn-outline">{% translate "Back" %}</a>
+  {% endif %}
+</form>
+{% endblock %}

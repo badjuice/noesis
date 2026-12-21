@@ -1,0 +1,10 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.data_page, name="data"),
+    path("export/", views.data_export, name="data_export"),
+    path("import/", views.data_import, name="data_import"),
+    path("import/confirm/", views.data_import_confirm, name="data_import_confirm"),
+]
