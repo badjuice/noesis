@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{% translate "Export and import" %}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% translate "Export and import" %}</h1>
+<p class="mt-1 text-sm text-muted-foreground">{% translate "Take a copy of your data, or bring data in from a backup or a spreadsheet." %}</p>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <section class="card">
+    <header class="card-head"><h2 class="flex items-center gap-2 font-semibold">{% icon "download" %}{% translate "Export" %}</h2></header>
+    <form method="get" action="{% url 'data_export' %}" class="space-y-4 p-4">
+      <fieldset>
+        <legend class="text-sm font-medium">{% translate "What to export" %}</legend>
+        <div class="mt-2 grid gap-2 sm:grid-cols-2">
+          {% for s in sections %}
+          <label class="seg">
+            <input type="checkbox" name="section" value="{{ s.key }}" checked>
+            <span class="text-muted-foreground">{% icon s.icon %}</span>{{ s.label }}
+            <span class="ml-auto tabular-nums text-muted-foreground">{{ s.count }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="flex flex-wrap gap-2">
+        <button name="format" value="zip" class="btn btn-primary">{% icon "download" %} {% translate "Backup (.zip)" %}</button>
+        <button name="format" value="xlsx" class="btn btn-outline">{% icon "download" %} {% translate "Spreadsheet (.xlsx)" %}</button>
+      </div>
+      <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+        <li>{% translate "The backup holds everything, attached files and images included, and can be imported back into Noesis." %}</li>
+        <li>{% translate "The spreadsheet is for reading or sharing: one sheet per kind of data, without the attached files." %}</li>
+        <li>{% translate "Reminders are private: only yours are exported. Accounts and passwords are never exported." %}</li>
+      </ul>
+    </form>
+  </section>
+
+  <section class="card">
+    <header class="card-head"><h2 class="flex items-center gap-2 font-semibold">{% icon "upload" %}{% translate "Import" %}</h2></header>
+    <form method="post" action="{% url 'data_import' %}" enctype="multipart/form-data" class="space-y-4 p-4">
+      {% csrf_token %}
+      <div>
+        <label for="import-file" class="text-sm font-medium">{% translate "File" %}</label>
+        <input id="import-file" type="file" name="file" accept=".zip,.xlsx,.csv" required class="mt-2 block w-full text-sm file:mr-3 file:rounded-md file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-muted">
+      </div>
+      <button class="btn btn-primary">{% icon "upload" %} {% translate "Check the file" %}</button>
+      <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+        <li>{% translate "Nothing is saved until you have seen what the file adds and confirmed it." %}</li>
+        <li>{% translate "Only new records are added. Ones already in Noesis are left as they are: the same ticket number, contact name, article title, or N.º Património / serial number." %}</li>
+        <li>{% translate "A Noesis backup (.zip) can bring any kind of data. From a spreadsheet (.xlsx or .csv), contacts and inventory: the first row holds the column names, the same as in an exported spreadsheet." %}</li>
+      </ul>
+    </form>
+  </section>
+</div>
+{% endblock %}

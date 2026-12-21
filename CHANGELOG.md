@@ -3,6 +3,14 @@
 All notable changes to Noesis. Each version lists what was **Added**, **Changed**, **Removed** and **Fixed**.
 Versions follow [semantic versioning](https://semver.org/); the current version is in the `VERSION` file.
 
+## Unreleased
+
+### Added
+- **Export and import** (profile menu): contacts, inventory, tickets, the knowledge base and your reminders, each on its own or all together.
+  - A **backup (.zip)** holds everything, attached files and images included, and imports back into Noesis. Before anything is saved, a preview shows what the file adds and what is already there; only new records are added (same ticket number, contact name, article title, N.º Património or serial number are left alone). Kinds of data can be unticked in the preview.
+  - A **spreadsheet (.xlsx)** with one sheet per kind of data (tickets also get a work log sheet), for reading or sharing. Contacts and inventory can be imported from a spreadsheet (.xlsx or .csv), with column names in Portuguese or English.
+  - `manage.py noesis_export` and `noesis_import` do the same from the command line, for scheduled backups.
+
 ## 0.2.1 — 2026-12-18
 
 ### Added

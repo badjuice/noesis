@@ -34,6 +34,7 @@
       <div class="absolute inset-x-3 bottom-full mb-2 overflow-hidden rounded-lg border border-border bg-card py-1 text-sm text-foreground shadow-lg" role="menu">
         <a href="{% url 'preferences' %}" class="flex items-center gap-2.5 px-3 py-2 hover:bg-muted" role="menuitem">{% icon "settings" %}{% translate "Preferences" %}</a>
         <a href="{% url 'password_change' %}" class="flex items-center gap-2.5 px-3 py-2 hover:bg-muted" role="menuitem">{% icon "key" %}{% translate "Change password" %}</a>
+        <a href="{% url 'data' %}" class="flex items-center gap-2.5 px-3 py-2 hover:bg-muted" role="menuitem">{% icon "database" %}{% translate "Export and import" %}</a>
         <a href="{% url 'whats_new' %}" class="flex items-center gap-2.5 px-3 py-2 hover:bg-muted" role="menuitem">{% icon "sparkles" %}{% translate "What's new" %}</a>
         <form method="post" action="{% url 'logout' %}" class="border-t border-border">{% csrf_token %}
           <button class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-destructive hover:bg-muted" role="menuitem">{% icon "logout" %}{% translate "Log out" %}</button>

@@ -14,13 +14,33 @@ msgstr "%(count)s artigos"
 msgid "%(count)s tickets"
 msgstr "%(count)s tickets"
 
+#: templates/transfer/preview.html
+msgid "%(n)s already in Noesis, left as they are"
+msgstr "%(n)s já no Noesis, ficam como estão"
+
+#: templates/transfer/preview.html
+msgid "%(n)s attached files come along."
+msgstr "Vêm também %(n)s ficheiros anexados."
+
 #: templates/common/search.html
 msgid "%(n)s results"
 msgstr "%(n)s resultados"
 
+#: transfer/backup.py
+msgid "%(name)s in this backup is damaged."
+msgstr "%(name)s nesta cópia de segurança está danificado."
+
+#: templates/transfer/preview.html
+msgid "1 already in Noesis, left as it is"
+msgstr "1 já no Noesis, fica como está"
+
 #: templates/knowledge/_count.html
 msgid "1 article"
 msgstr "1 artigo"
+
+#: templates/transfer/preview.html
+msgid "1 attached file comes along."
+msgstr "Vem também 1 ficheiro anexado."
 
 #: templates/common/search.html
 msgid "1 result"
@@ -33,6 +53,10 @@ msgstr "1 ticket"
 #: tickets/views.py
 msgid "A closed ticket can't change technician."
 msgstr "Um ticket fechado não pode mudar de técnico."
+
+#: templates/transfer/index.html
+msgid "A Noesis backup (.zip) can bring any kind of data. From a spreadsheet (.xlsx or .csv), contacts and inventory: the first row holds the column names, the same as in an exported spreadsheet."
+msgstr "Uma cópia de segurança do Noesis (.zip) pode trazer qualquer tipo de dados. De uma folha de cálculo (.xlsx ou .csv), contactos e inventário: a primeira linha tem os nomes das colunas, iguais aos de uma folha exportada."
 
 #: templates/reminders/edit.html
 msgid "About"
@@ -102,9 +126,17 @@ msgstr "Arquivar"
 msgid "archived"
 msgstr "arquivado"
 
+#: transfer/sheets.py
+msgid "Archived"
+msgstr "Arquivado"
+
 #: templates/tickets/detail.html
 msgid "article"
 msgstr "artigo"
+
+#: transfer/sheets.py
+msgid "Article"
+msgstr "Artigo"
 
 #: knowledge/views.py
 msgid "Article deleted."
@@ -154,6 +186,14 @@ msgstr "Tempo médio até fechar"
 msgid "Awaiting part / material"
 msgstr "A aguardar peça / material"
 
+#: templates/transfer/preview.html
+msgid "Back"
+msgstr "Voltar"
+
+#: templates/transfer/index.html
+msgid "Backup (.zip)"
+msgstr "Cópia de segurança (.zip)"
+
 #: templates/components/md_editor.html
 msgid "Bold"
 msgstr "Negrito"
@@ -161,6 +201,10 @@ msgstr "Negrito"
 #: inventory/models.py
 msgid "brand"
 msgstr "marca"
+
+#: transfer/sheets.py
+msgid "Brand"
+msgstr "Marca"
 
 #: templates/tickets/detail.html
 msgid "Brand / model"
@@ -173,6 +217,10 @@ msgstr "Repor esta versão"
 #: templates/components/md_editor.html
 msgid "Bulleted list"
 msgstr "Lista com marcas"
+
+#: transfer/sheets.py
+msgid "By"
+msgstr "Por"
 
 #: templates/tickets/detail.html
 msgid "by %(who)s"
@@ -194,6 +242,10 @@ msgstr "Alterar palavra-passe"
 msgid "Changed"
 msgstr "Alterado"
 
+#: templates/transfer/index.html
+msgid "Check the file"
+msgstr "Verificar o ficheiro"
+
 #: templates/components/md_editor.html
 msgid "Checklist"
 msgstr "Lista de verificação"
@@ -202,6 +254,10 @@ msgstr "Lista de verificação"
 msgid "Choose a file first."
 msgstr "Escolha primeiro um ficheiro."
 
+#: transfer/views.py
+msgid "Choose a Noesis backup (.zip) or a spreadsheet (.xlsx or .csv)."
+msgstr "Escolha uma cópia de segurança do Noesis (.zip) ou uma folha de cálculo (.xlsx ou .csv)."
+
 #: templates/tickets/detail.html
 msgid "Choose a result…"
 msgstr "Escolher um resultado…"
@@ -209,6 +265,10 @@ msgstr "Escolher um resultado…"
 #: templates/knowledge/history.html
 msgid "Choose a version on the left."
 msgstr "Escolha uma versão à esquerda."
+
+#: transfer/views.py
+msgid "Choose at least one kind of data to export."
+msgstr "Escolha pelo menos um tipo de dados para exportar."
 
 #: tickets/forms.py
 msgid "Choose the type of equipment to track it in the inventory."
@@ -261,6 +321,10 @@ msgstr "Próximos"
 #: tickets/models.py
 msgid "contact / extension"
 msgstr "contacto / extensão"
+
+#: transfer/sheets.py
+msgid "Contact / extension"
+msgstr "Contacto / extensão"
 
 #: contacts/views.py
 msgid "Contact archived."
@@ -334,6 +398,10 @@ msgstr "Departamento"
 msgid "department / service"
 msgstr "departamento / serviço"
 
+#: transfer/sheets.py
+msgid "Department / service"
+msgstr "Departamento / serviço"
+
 #: templates/tickets/detail.html
 msgid "description"
 msgstr "descrição"
@@ -341,6 +409,10 @@ msgstr "descrição"
 #: tickets/models.py
 msgid "description of the problem / request"
 msgstr "descrição do problema / solicitação"
+
+#: transfer/sheets.py
+msgid "Description of the problem / request"
+msgstr "Descrição do problema / solicitação"
 
 #: inventory/models.py
 msgid "Desktop"
@@ -426,9 +498,17 @@ msgstr "Editar lembrete"
 msgid "edited"
 msgstr "editado"
 
+#: transfer/sheets.py
+msgid "Empty"
+msgstr "Vazio"
+
 #: tickets/models.py
 msgid "end time"
 msgstr "hora de conclusão"
+
+#: transfer/sheets.py
+msgid "End time"
+msgstr "Hora de fim"
 
 #: config/settings.py
 msgid "English"
@@ -458,6 +538,10 @@ msgstr "Equipamento reposto."
 msgid "Equipment saved."
 msgstr "Equipamento guardado."
 
+#: transfer/sheets.py
+msgid "Equipment type"
+msgstr "Tipo de equipamento"
+
 #: templates/contacts/detail.html
 msgid "Equipment used"
 msgstr "Equipamento usado"
@@ -465,6 +549,14 @@ msgstr "Equipamento usado"
 #: templates/knowledge/history.html
 msgid "Every saved version of this article. Open one to read it or bring it back."
 msgstr "Todas as versões guardadas deste artigo. Abra uma para a ler ou repor."
+
+#: templates/transfer/index.html
+msgid "Export"
+msgstr "Exportar"
+
+#: templates/base.html
+msgid "Export and import"
+msgstr "Exportar e importar"
 
 #: contacts/models.py
 msgid "Extension"
@@ -574,6 +666,14 @@ msgstr "Alta"
 msgid "History"
 msgstr "Histórico"
 
+#: templates/transfer/index.html
+msgid "Import"
+msgstr "Importar"
+
+#: templates/transfer/preview.html
+msgid "Imported"
+msgstr "Importado"
+
 #: reminders/templatetags/reminders.py
 msgid "In a week"
 msgstr "Daqui a uma semana"
@@ -609,6 +709,10 @@ msgstr "Intervenção"
 #: tickets/models.py
 msgid "intervention date"
 msgstr "data da intervenção"
+
+#: transfer/sheets.py
+msgid "Intervention date"
+msgstr "Data da intervenção"
 
 #: templates/base.html
 msgid "Inventory"
@@ -742,6 +846,10 @@ msgstr "Pode ajudar: mesmo modelo ou tipo de solicitação"
 msgid "Mine"
 msgstr "Meus"
 
+#: transfer/sheets.py
+msgid "Minutes"
+msgstr "Minutos"
+
 #: contacts/models.py
 msgid "Mobile"
 msgstr "Telemóvel"
@@ -749,6 +857,10 @@ msgstr "Telemóvel"
 #: inventory/models.py
 msgid "model"
 msgstr "modelo"
+
+#: transfer/sheets.py
+msgid "Model"
+msgstr "Modelo"
 
 #: reminders/templatetags/reminders.py
 msgid "Monday 08:00"
@@ -842,6 +954,14 @@ msgstr "Novo contacto"
 msgid "New equipment"
 msgstr "Novo equipamento"
 
+#: templates/transfer/preview.html
+msgid "new record to add"
+msgstr "registo novo, a adicionar"
+
+#: templates/transfer/preview.html
+msgid "new records to add"
+msgstr "registos novos, a adicionar"
+
 #: templates/tickets/detail.html
 msgid "New related ticket"
 msgstr "Novo ticket relacionado"
@@ -873,6 +993,10 @@ msgstr "Ainda não há tickets fechados."
 #: templates/contacts/_rows.html
 msgid "No contacts found."
 msgstr "Nenhum contacto encontrado."
+
+#: transfer/sheets.py
+msgid "No contacts or equipment found in this spreadsheet. The first row must hold the column names, such as “Name” or “N.º Património / Inventário”."
+msgstr "Não foram encontrados contactos nem equipamentos nesta folha de cálculo. A primeira linha tem de ter os nomes das colunas, como “Nome” ou “N.º Património / Inventário”."
 
 #: templates/inventory/_rows.html
 msgid "No equipment found."
@@ -930,6 +1054,10 @@ msgstr "Ainda sem tickets."
 msgid "No work logged yet."
 msgstr "Ainda não há trabalho registado."
 
+#: templates/transfer/preview.html
+msgid "Noesis %(version)s backup from %(date)s"
+msgstr "Cópia de segurança do Noesis %(version)s de %(date)s"
+
 #: tickets/models.py
 msgid "Normal"
 msgstr "Normal"
@@ -966,9 +1094,17 @@ msgstr "Nada mais planeado."
 msgid "Nothing found for “%(q)s”."
 msgstr "Nada encontrado para “%(q)s”."
 
+#: templates/transfer/index.html
+msgid "Nothing is saved until you have seen what the file adds and confirmed it."
+msgstr "Nada é guardado antes de ver o que o ficheiro acrescenta e confirmar."
+
 #: templates/tickets/detail.html
 msgid "Nothing logged yet."
 msgstr "Nada registado ainda."
+
+#: templates/transfer/preview.html
+msgid "Nothing new: everything in this file is already in Noesis."
+msgstr "Nada de novo: tudo o que está neste ficheiro já está no Noesis."
 
 #: templates/tickets/dashboard.html
 msgid "Nothing open. Nice."
@@ -981,6 +1117,10 @@ msgstr "Nada para pré-visualizar."
 #: templates/tickets/_reuse.html
 msgid "Nothing to reuse yet. What you write will show up here."
 msgstr "Ainda não há texto para reutilizar. O que escrever aparece aqui."
+
+#: transfer/views.py
+msgid "Nothing was imported: no kind of data was ticked."
+msgstr "Nada foi importado: nenhum tipo de dados estava marcado."
 
 #: templates/tickets/_reuse.html
 msgid "Nothing you wrote before matches."
@@ -1010,9 +1150,17 @@ msgstr "observações / recomendações"
 msgid "office"
 msgstr "gabinete"
 
+#: transfer/sheets.py
+msgid "Office"
+msgstr "Gabinete"
+
 #: knowledge/models.py
 msgid "One per line: a name and a web address, or just a citation."
 msgstr "Uma por linha: um nome e um endereço web, ou só uma citação."
+
+#: templates/transfer/index.html
+msgid "Only new records are added. Ones already in Noesis are left as they are: the same ticket number, contact name, article title, or N.º Património / serial number."
+msgstr "Só são adicionados registos novos. Os que já estão no Noesis ficam como estão: o mesmo número de ticket, nome de contacto, título de artigo, ou N.º Património / número de série."
 
 #: contacts/forms.py
 msgid "Only one can be marked as primary."
@@ -1178,6 +1326,14 @@ msgstr "Motivo da solicitação"
 msgid "Recent work"
 msgstr "Trabalho recente"
 
+#: templates/transfer/preview.html
+msgid "record added"
+msgstr "registo adicionado"
+
+#: templates/transfer/preview.html
+msgid "records added"
+msgstr "registos adicionados"
+
 #: tickets/models.py
 msgid "Related to"
 msgstr "Relacionado com"
@@ -1194,6 +1350,10 @@ msgstr "Lembrar-me deste ticket"
 msgid "reminder"
 msgstr "lembrete"
 
+#: transfer/sheets.py
+msgid "Reminder"
+msgstr "Lembrete"
+
 #: reminders/views.py
 msgid "Reminder deleted."
 msgstr "Lembrete eliminado."
@@ -1209,6 +1369,10 @@ msgstr "Lembrete marcado para %(when)s."
 #: templates/base.html
 msgid "Reminders"
 msgstr "Lembretes"
+
+#: templates/transfer/index.html
+msgid "Reminders are private: only yours are exported. Accounts and passwords are never exported."
+msgstr "Os lembretes são privados: só os seus são exportados. Contas e palavras-passe nunca são exportadas."
 
 #: templates/contacts/_formset_row.html
 msgid "remove"
@@ -1285,6 +1449,10 @@ msgstr "Reutilizar texto"
 #: templates/tickets/detail.html
 msgid "role / function"
 msgstr "cargo / função"
+
+#: transfer/sheets.py
+msgid "Role / function"
+msgstr "Cargo / função"
 
 #: templates/accounts/preferences.html
 msgid "Save"
@@ -1426,6 +1594,10 @@ msgstr "Fontes"
 msgid "sources"
 msgstr "fontes"
 
+#: templates/transfer/index.html
+msgid "Spreadsheet (.xlsx)"
+msgstr "Folha de cálculo (.xlsx)"
+
 #: templates/tickets/_star.html
 msgid "Star"
 msgstr "Estrela"
@@ -1445,6 +1617,10 @@ msgstr "Começar um artigo da base de conhecimento a partir deste ticket"
 #: tickets/models.py
 msgid "start time"
 msgstr "hora de início"
+
+#: transfer/sheets.py
+msgid "Start time"
+msgstr "Hora de início"
 
 #: templates/knowledge/form.html
 msgid "Started from <strong>%(code)s</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to %(code)s."
@@ -1490,6 +1666,10 @@ msgstr "Etiquetas"
 msgid "tags"
 msgstr "etiquetas"
 
+#: templates/transfer/index.html
+msgid "Take a copy of your data, or bring data in from a backup or a spreadsheet."
+msgstr "Faça uma cópia dos seus dados, ou traga dados de uma cópia de segurança ou de uma folha de cálculo."
+
 #: templates/tickets/list.html
 msgid "Technician"
 msgstr "Técnico"
@@ -1506,9 +1686,17 @@ msgstr "Técnico removido (era %(name)s)"
 msgid "Technician → **%(name)s**"
 msgstr "Técnico → **%(name)s**"
 
+#: transfer/views.py
+msgid "That import has expired. Choose the file again."
+msgstr "Essa importação expirou. Escolha o ficheiro de novo."
+
 #: tickets/views.py
 msgid "That technician could not be found."
 msgstr "Esse técnico não foi encontrado."
+
+#: templates/transfer/index.html
+msgid "The backup holds everything, attached files and images included, and can be imported back into Noesis."
+msgstr "A cópia de segurança guarda tudo, incluindo ficheiros anexados e imagens, e pode ser importada de volta para o Noesis."
 
 #: tickets/views.py
 msgid "The entry could not be saved."
@@ -1526,6 +1714,10 @@ msgstr "O problema, o que o causa e os passos que o resolvem."
 msgid "The result could not be changed."
 msgstr "Não foi possível alterar o resultado."
 
+#: templates/transfer/index.html
+msgid "The spreadsheet is for reading or sharing: one sheet per kind of data, without the attached files."
+msgstr "A folha de cálculo é para ler ou partilhar: uma folha por tipo de dados, sem os ficheiros anexados."
+
 #: common/views.py
 msgid "The text changed. Reload the page."
 msgstr "O texto mudou entretanto. Recarregue a página."
@@ -1538,9 +1730,21 @@ msgstr "A versão de %(date)s foi reposta."
 msgid "Theme and light / dark change straight away."
 msgstr "O tema e o modo claro / escuro mudam logo."
 
+#: templates/transfer/preview.html
+msgid "These accounts don't exist here, so what they wrote or were assigned is kept without a name:"
+msgstr "Estas contas não existem aqui, por isso o que escreveram ou lhes foi atribuído fica sem nome:"
+
+#: transfer/backup.py
+msgid "This backup was made by a newer version of Noesis. Update Noesis first."
+msgstr "Esta cópia de segurança foi feita por uma versão mais recente do Noesis. Atualize o Noesis primeiro."
+
 #: tickets/forms.py
 msgid "This equipment is already in the inventory as “%(item)s”. Use the existing record, or untick “Track in inventory”."
 msgstr "Este equipamento já está no inventário como “%(item)s”. Use o registo existente ou desmarque “Registar no inventário”."
+
+#: templates/transfer/preview.html
+msgid "This file holds no data."
+msgstr "Este ficheiro não tem dados."
 
 #: templates/accounts/setup.html
 msgid "This is the first account, so it can do everything. This screen disappears once it exists."
@@ -1549,6 +1753,14 @@ msgstr "Esta é a primeira conta, por isso pode fazer tudo. Este ecrã desaparec
 #: templates/tickets/detail.html
 msgid "This is the signed form"
 msgstr "É a ficha assinada"
+
+#: transfer/backup.py
+msgid "This isn't a ZIP file."
+msgstr "Isto não é um ficheiro ZIP."
+
+#: transfer/sheets.py
+msgid "This spreadsheet can't be read. Save it as .xlsx or .csv and try again."
+msgstr "Não foi possível ler esta folha de cálculo. Guarde-a como .xlsx ou .csv e tente de novo."
 
 #: tickets/views.py
 msgid "This ticket is closed and can't be edited. Create a related ticket instead."
@@ -1561,6 +1773,22 @@ msgstr "Este ticket está fechado."
 #: templates/tickets/_reuse.html
 msgid "This ticket's work log"
 msgstr "Registo de trabalho deste ticket"
+
+#: transfer/backup.py
+msgid "This ZIP is too large to import."
+msgstr "Este ZIP é demasiado grande para importar."
+
+#: transfer/backup.py
+msgid "This ZIP isn't a Noesis backup (manifest.json is missing)."
+msgstr "Este ZIP não é uma cópia de segurança do Noesis (falta o manifest.json)."
+
+#: transfer/backup.py
+msgid "This ZIP isn't a Noesis backup."
+msgstr "Este ZIP não é uma cópia de segurança do Noesis."
+
+#: transfer/sheets.py
+msgid "Ticket"
+msgstr "Ticket"
 
 #: tickets/views.py
 msgid "Ticket %(code)s saved."
@@ -1609,6 +1837,10 @@ msgstr "tempo gasto (minutos)"
 #: knowledge/models.py
 msgid "title"
 msgstr "título"
+
+#: transfer/sheets.py
+msgid "Title"
+msgstr "Título"
 
 #: templates/knowledge/list.html
 msgid "Title, text, tag, model…"
@@ -1686,6 +1918,10 @@ msgstr "desmarque para um solicitante ocasional"
 msgid "untick for personal or one-off devices"
 msgstr "desmarque para equipamentos pessoais ou ocasionais"
 
+#: transfer/sheets.py
+msgid "Updated"
+msgstr "Atualizado"
+
 #: templates/knowledge/_rows.html
 msgid "Updated %(date)s"
 msgstr "Atualizado a %(date)s"
@@ -1730,9 +1966,21 @@ msgstr "Bem-vindo ao Noesis! A sua conta está pronta."
 msgid "Welcome! Create your account"
 msgstr "Bem-vindo! Crie a sua conta"
 
+#: templates/transfer/preview.html
+msgid "What this file adds"
+msgstr "O que este ficheiro acrescenta"
+
+#: templates/transfer/index.html
+msgid "What to export"
+msgstr "O que exportar"
+
 #: tickets/models.py
 msgid "what was done"
 msgstr "o que foi feito"
+
+#: transfer/sheets.py
+msgid "What was done"
+msgstr "O que foi feito"
 
 #: templates/tickets/detail.html
 msgid "What was done, step by step."
@@ -1749,6 +1997,10 @@ msgstr "Quando"
 #: reminders/models.py
 msgid "when"
 msgstr "quando"
+
+#: transfer/sheets.py
+msgid "Who"
+msgstr "Quem"
 
 #: templates/tickets/detail.html
 msgid "work log"
@@ -1774,6 +2026,14 @@ msgstr "Escreva o que quer lembrar."
 msgid "Written by %(who)s, %(date)s"
 msgstr "Escrito por %(who)s, %(date)s"
 
+#: transfer/sheets.py
+msgid "Written by the app"
+msgstr "Escrito pela aplicação"
+
+#: transfer/sheets.py
+msgid "Yes"
+msgstr "Sim"
+
 #: reminders/templatetags/reminders.py
 msgid "Yesterday, %(time)s"
 msgstr "Ontem, %(time)s"
@@ -1789,6 +2049,10 @@ msgstr "O seu nome"
 #: templates/tickets/detail.html
 msgid "your reminder"
 msgstr "o seu lembrete"
+
+#: transfer/views.py
+msgid "Your reminders"
+msgstr "Os seus lembretes"
 
 #: tickets/forms.py
 msgid "“%(name)s” is already in your contacts. Use the saved contact, or untick “Save to contacts” to keep these details on this ticket only."
