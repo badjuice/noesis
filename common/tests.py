@@ -302,3 +302,14 @@ class FormatTests(TestCase):
         r = self.client.get("/")
         self.assertContains(r, 'data-date-format="Y-m-d"')
         self.assertContains(r, 'data-week-start="0"')
+
+
+class IconSelectTests(TestCase):
+    def test_mark_follows_the_chosen_option(self):
+        from django.template import Context, Template
+        html = Template('{% load noesis %}{% iconselect "priority" %}<select name="p"><option value="low">Low</option>'
+                        '<option value="high" selected>High</option></select>{% endiconselect %}').render(Context())
+        self.assertIn('data-icon-select', html)
+        self.assertRegex(html, r'<span data-v="high"><span class="prio prio-high">')
+        self.assertRegex(html, r'<span data-v="low" hidden>')
+        self.assertIn('<select name="p">', html)

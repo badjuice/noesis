@@ -34,7 +34,7 @@
   <div class="min-w-0 space-y-4">
     <div class="ficha">
     <section class="ficha-sec">
-      <h2 class="ficha-head"><span class="ficha-num">1</span>{% translate "Request" %}</h2>
+      <h2 class="ficha-head"><span class="ficha-num">1</span><span class="ficha-icon">{% icon "clipboard" %}</span>{% translate "Request" %}</h2>
       <dl class="ficha-cells">
         <div><dt>{% translate "Opened" %}</dt><dd>{{ t.opened_at|stamp }}</dd></div>
         <div><dt>{% translate "Concluded" %}</dt><dd>{% if t.end_date %}{{ t.end_date|day }}{% if t.end_time %}, {{ t.end_time|clock }}{% endif %}{% else %}—{% endif %}</dd></div>
@@ -61,7 +61,7 @@
     </section>
 
     <section class="ficha-sec">
-      <h2 class="ficha-head"><span class="ficha-num">2</span>{% translate "Requester" %}</h2>
+      <h2 class="ficha-head"><span class="ficha-num">2</span><span class="ficha-icon">{% icon "user" %}</span>{% translate "Requester" %}</h2>
       <dl class="ficha-cells">
         <div><dt>{% translate "Name" %}</dt><dd>{% if t.requester %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ t.req_name }}</a>{% else %}{{ t.req_name }}{% endif %}</dd></div>
         <div><dt>{% translate "Department" %}</dt><dd>{{ t.req_department|default:"—" }}</dd></div>
@@ -72,7 +72,7 @@
     </section>
 
     <section class="ficha-sec">
-      <h2 class="ficha-head"><span class="ficha-num">3</span>{% translate "Equipment" %}</h2>
+      <h2 class="ficha-head"><span class="ficha-num">3</span><span class="ficha-icon">{% icon "monitor" %}</span>{% translate "Equipment" %}</h2>
       {% if t.has_equipment %}
       <dl class="ficha-cells">
         <div><dt>{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% endif %}</dd></div>
@@ -89,7 +89,7 @@
     </section>
 
     <section class="ficha-sec">
-      <h2 class="ficha-head"><span class="ficha-num">4</span>{% translate "Reason for the request" %}</h2>
+      <h2 class="ficha-head"><span class="ficha-num">4</span><span class="ficha-icon">{% icon "message" %}</span>{% translate "Reason for the request" %}</h2>
       <div class="ficha-body">
       <p class="text-sm"><span class="badge">{% icon t.category|category_icon "h-3.5 w-3.5" %}{% if t.category == "other" and t.category_other %}{{ t.category_other }}{% else %}{{ t.get_category_display }}{% endif %}</span></p>
       <div class="prose-md mt-3 text-sm"{% if not t.is_closed %} data-tasks="description:{{ t.number }}"{% endif %}>{{ t.description|md|default:"—" }}</div>
@@ -97,7 +97,7 @@
     </section>
 
     <section class="ficha-sec">
-      <h2 class="ficha-head"><span class="ficha-num">5</span>{% translate "Result of the intervention" %}</h2>
+      <h2 class="ficha-head"><span class="ficha-num">5</span><span class="ficha-icon">{% icon "check-circle" %}</span>{% translate "Result of the intervention" %}</h2>
       <div class="ficha-body">
       {% if t.is_closed %}
         <div class="flex flex-wrap items-center gap-2">{% include "tickets/_badge.html" %} <span class="text-xs text-muted-foreground">{% blocktranslate with who=t.closed_by.name %}by {{ who }}{% endblocktranslate %}</span></div>
@@ -105,7 +105,7 @@
       <form method="post" action="{% url 'ticket_status' t.number %}"
             data-confirm-final="solved,unsolved,replacement" class="space-y-3 text-sm">
         {% csrf_token %}
-        <select name="status" class="input max-w-xs" aria-label="{% translate 'Result' %}">
+        {% iconselect "status" %}<select name="status" class="input max-w-xs" aria-label="{% translate 'Result' %}">
           <option value="" disabled {% if not t.status %}selected{% endif %}>{% translate "Choose a result…" %}</option>
           <optgroup label="{% translate 'Keeps the ticket open' %}">
             {% for key, label in open_statuses %}<option value="{{ key }}" {% if t.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -113,7 +113,7 @@
           <optgroup label="{% translate 'Final: closes the ticket' %}">
             {% for key, label in final_statuses %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
           </optgroup>
-        </select>
+        </select>{% endiconselect %}
         {% md_editor result_form.observations rows=3 reuse="observations" ticket=t %}
         <button class="btn btn-primary">{% translate "Save result" %}</button>
       </form>
@@ -123,7 +123,7 @@
     </section>
 
     <section class="ficha-sec">
-      <h2 class="ficha-head"><span class="ficha-num">6</span>{% translate "Signatures and files" %}</h2>
+      <h2 class="ficha-head"><span class="ficha-num">6</span><span class="ficha-icon">{% icon "signature" %}</span>{% translate "Signatures and files" %}</h2>
       <div class="ficha-body">
       <p class="text-sm text-muted-foreground">{% translate "Print the form, sign it on paper with the requester, then attach the scan or photo here." %}</p>
       <ul class="mt-3 divide-y divide-border text-sm">
@@ -155,7 +155,7 @@
     </div>
 
     <section class="card p-5">
-      <h2 class="section-title">{% translate "Linked tickets" %}</h2>
+      <h2 class="section-title flex items-center gap-2"><span class="hue-icon hue-tickets">{% icon "link" %}</span>{% translate "Linked tickets" %}</h2>
       <ul class="mt-3 space-y-1 text-sm">
         {% for l in links_out %}
         <li class="flex items-center gap-2">{{ l.get_kind_display }} <a class="link tabular-nums" href="{{ l.to_ticket.get_absolute_url }}">{{ l.to_ticket.code }}</a> <span class="truncate text-muted-foreground">{{ l.to_ticket.title }}</span>
@@ -184,14 +184,14 @@
       {% endif %}
       <form method="post" action="{% url 'ticket_add_link' t.number %}" class="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {% csrf_token %}
-        <select name="kind" class="input max-w-[12rem]" aria-label="{% translate 'Link type' %}">{% for k, l in link_kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
+        {% iconselect "link" %}<select name="kind" class="input max-w-[12rem]" aria-label="{% translate 'Link type' %}">{% for k, l in link_kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>{% endiconselect %}
         <input name="other" class="input max-w-[9rem]" placeholder="T-0001" required aria-label="{% translate 'Ticket code' %}">
         <button class="btn btn-outline">{% icon "link" %}{% translate "Link" %}</button>
       </form>
     </section>
 
     <section class="card p-5" id="articles">
-      <h2 class="section-title">{% translate "Knowledge base" %}</h2>
+      <h2 class="section-title flex items-center gap-2"><span class="hue-icon hue-knowledge">{% icon "book" %}</span>{% translate "Knowledge base" %}</h2>
       <ul class="mt-3 space-y-1 text-sm">
         {% for a in articles %}
         <li class="flex items-center gap-2">{% icon "book" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ a.get_absolute_url }}">{{ a.title }}</a>
@@ -220,7 +220,7 @@
     </section>
 
     <section class="card" id="reminders">
-      <header class="card-head"><h2 class="section-title">{% translate "Reminders" %}</h2>
+      <header class="card-head"><h2 class="section-title flex items-center gap-2"><span class="hue-icon hue-reminders">{% icon "bell" %}</span>{% translate "Reminders" %}</h2>
         <a href="{% url 'reminder_list' %}" class="text-xs text-muted-foreground hover:text-foreground">{% translate "All reminders" %}</a></header>
       {% if my_reminders %}<ul class="divide-y divide-border border-b border-border">{% for r in my_reminders %}{% include "reminders/_item.html" with hide_ticket=1 compact=1 %}{% endfor %}</ul>{% endif %}
       <details class="group px-5 py-3">

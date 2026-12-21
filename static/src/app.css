@@ -143,3 +143,30 @@ span.flatpickr-weekday { color: var(--muted-foreground); font-weight: 500; }
 .numInputWrapper span.arrowUp::after { border-bottom-color: var(--foreground); }
 .numInputWrapper span.arrowDown::after { border-top-color: var(--foreground); }
 .numInputWrapper:hover { background: transparent; }
+
+/* Search boxes: a magnifier on the left, so they read as search at a glance. */
+input[type=search] { padding-left: 2.25rem !important; background-repeat: no-repeat; background-position: 0.75rem center; background-size: 1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"); }
+html.dark input[type=search] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a1' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"); }
+
+/* Dropdowns with a mark for the chosen value ({% iconselect %}). */
+.icon-select { position: relative; display: block; }
+.icon-select > select { padding-left: 2.25rem !important; }
+.select-mark { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 1rem; height: 1rem; pointer-events: none; color: var(--muted-foreground); z-index: 1; }
+.select-mark > span { display: grid; place-items: center; }
+.select-mark > span[hidden] { display: none; }
+.select-mark .status { gap: 0; }
+.icon-select:has(> select.w-auto) { display: inline-block; }
+.assign .icon-select > select { padding-left: 2rem !important; }
+
+/* Ficha section headers: an icon after the number. */
+.ficha-icon { display: grid; place-items: center; color: var(--muted-foreground); margin-left: 0.25rem; margin-right: -0.25rem; }
+
+/* Profile photo crop (Preferences): a square stage with the avatar's circle drawn over it. */
+.crop-dialog { width: min(24rem, calc(100vw - 2rem)); margin: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--foreground); padding: 0; box-shadow: 0 20px 50px rgb(0 0 0 / 0.25); }
+.crop-dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+.crop-stage { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: var(--muted); cursor: grab; touch-action: none; user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.crop-stage img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.crop-ring { position: absolute; inset: 0; border-radius: 999px; box-shadow: 0 0 0 999px rgb(0 0 0 / 0.45); outline: 2px solid rgb(255 255 255 / 0.9); outline-offset: -2px; pointer-events: none; }

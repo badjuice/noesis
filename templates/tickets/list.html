@@ -15,11 +15,11 @@
   </div>
   <div class="flex flex-wrap items-center gap-2">
     <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'Code, summary, requester, N.º Património…' %}" aria-label="{% translate 'Search' %}">
-    <select name="result" class="input w-auto max-w-[16rem]" aria-label="{% translate 'Result' %}">
+    {% iconselect "status" %}<select name="result" class="input w-auto max-w-[16rem]" aria-label="{% translate 'Result' %}">
       <option value="">{% translate "Any result" %}</option>
       <option value="none" {% if result == "none" %}selected{% endif %}>{% translate "No result yet" %}</option>
       {% for key, label in statuses %}<option value="{{ key }}" {% if result == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
+    </select>{% endiconselect %}
     <button type="button" class="btn btn-outline" aria-expanded="{% if more_on %}true{% else %}false{% endif %}" aria-controls="more-filters" id="more-toggle"
             onclick="const o=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',o);document.getElementById('more-filters').classList.toggle('is-hidden',!o);if(o)document.querySelector('#more-filters input').focus()">
       {% icon "sliders" %} {% translate "More filters" %}<span id="more-count" class="tabular-nums text-muted-foreground">{% if more_on %}· {{ more_on }}{% endif %}</span>
@@ -40,11 +40,11 @@
     {% if techs %}
     <div class="field">
       <label for="flt-tech">{% translate "Technician" %}</label>
-      <select id="flt-tech" name="tech">
+      {% iconselect "user" %}<select id="flt-tech" name="tech">
         <option value="">{% translate "Anyone" %}</option>
         <option value="none" {% if more.tech == "none" %}selected{% endif %}>{% translate "Unassigned" %}</option>
         {% for u in techs %}<option value="{{ u.pk }}" {% if more.tech == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.name }}</option>{% endfor %}
-      </select>
+      </select>{% endiconselect %}
     </div>
     {% endif %}
     <div class="field">

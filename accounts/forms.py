@@ -1,4 +1,9 @@
+import io
+import uuid
+
 from django import forms
+from django.core.files.base import ContentFile
+from PIL import Image, ImageOps
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
@@ -16,12 +21,38 @@ class SetupForm(UserCreationForm):
         fields = ("display_name", "email", "username")
 
 
+AVATAR_SIZE = 512
+
+
 class PreferencesForm(forms.ModelForm):
     language = forms.ChoiceField(label=_("Language"), choices=[("pt", "Português"), ("en", "English")])
 
     class Meta:
         model = User
         fields = ("display_name", "email", "avatar", "language", "theme", "color_mode", "date_format", "time_format", "week_start")
+        widgets = {"avatar": forms.ClearableFileInput(attrs={"accept": "image/*", "class": "sr-only", "data-avatar-input": ""})}
+
+    def clean_avatar(self):
+        """Whatever arrives (cropped in the browser or not) is stored as a 512 × 512 square WebP,
+        the shape the avatar is shown in."""
+        avatar = self.cleaned_data.get("avatar")
+        if not avatar or not hasattr(avatar, "content_type"):
+            return avatar  # unchanged, or cleared
+        try:
+            img = Image.open(avatar)
+            img = ImageOps.exif_transpose(img)
+            if img.mode in ("RGBA", "LA", "P"):  # transparent parts on white, not black
+                img = img.convert("RGBA")
+                bg = Image.new("RGB", img.size, "white")
+                bg.paste(img, mask=img.getchannel("A"))
+                img = bg
+            img = img.convert("RGB")
+        except (OSError, Image.DecompressionBombError):
+            raise forms.ValidationError(_("This file isn't a picture Noesis can read."))
+        img = ImageOps.fit(img, (AVATAR_SIZE, AVATAR_SIZE), Image.LANCZOS)
+        out = io.BytesIO()
+        img.save(out, "WEBP", quality=88)
+        return ContentFile(out.getvalue(), name=f"{uuid.uuid4().hex[:12]}.webp")
 
 
 class LoginForm(AuthenticationForm):

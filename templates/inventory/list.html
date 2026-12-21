@@ -8,14 +8,14 @@
 </div>
 <form class="mt-4 flex flex-wrap items-center gap-2" hx-get="{% url 'equipment_list' %}" hx-target="#rows" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
   <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'N.º Património, serial, model, location…' %}" aria-label="{% translate 'Search' %}">
-  <select name="kind" class="input max-w-[11rem]" aria-label="{% translate 'Type' %}">
+  {% iconselect "eq_kind" %}<select name="kind" class="input max-w-[11rem]" aria-label="{% translate 'Type' %}">
     <option value="">{% translate "All types" %}</option>
     {% for k, l in kinds %}<option value="{{ k }}" {% if kind == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
-  </select>
-  <select name="status" class="input max-w-[11rem]" aria-label="{% translate 'Status' %}">
+  </select>{% endiconselect %}
+  {% iconselect "eq_status" %}<select name="status" class="input max-w-[11rem]" aria-label="{% translate 'Status' %}">
     <option value="">{% translate "Any status" %}</option>
     {% for k, l in statuses %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
-  </select>
+  </select>{% endiconselect %}
   <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="archived" value="1" {% if archived %}checked{% endif %}> {% translate "Show archived" %}</label>
 </form>
 <div class="card mt-4 overflow-x-auto">
