@@ -20,8 +20,6 @@
   {% include "components/suggestions.html" %}
   <section class="card grid gap-4 p-5 sm:grid-cols-2">
     {% include "components/field.html" with f=form.title class="sm:col-span-2" %}
-    {% include "components/field.html" with f=form.category %}
-    {% include "components/field.html" with f=form.applies_to %}
     <div class="field sm:col-span-2">
       <label for="{{ form.tags_text.id_for_label }}">{{ form.tags_text.label }}</label>
       {{ form.tags_text }}

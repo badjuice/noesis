@@ -308,7 +308,13 @@ MENTION_LIMIT = 8
 
 
 def ticket_mention(request):
-    """Tickets to mention from a Markdown editor (#T-0001): the most recently changed first, until something is typed."""
+    """Tickets and articles to refer to from a Markdown editor: #T-0001, or a link to the article.
+
+    The most recently changed first, until something is typed.
+    """
+    from knowledge.models import Article
+    from knowledge.views import search_articles
+
     q = request.GET.get("q", "").strip()
     qs = Ticket.objects.order_by("-updated_at")
     number = request.GET.get("ticket", "")
@@ -320,7 +326,9 @@ def ticket_mention(request):
         if num.isdigit():
             cond |= Q(number=int(num))
         qs = qs.filter(cond).order_by("-number")
-    return render(request, "tickets/_mention.html", {"tickets": qs[:MENTION_LIMIT], "q": q})
+    articles = search_articles(Article.objects.all(), q).order_by("-updated_at")
+    return render(request, "tickets/_mention.html", {
+        "tickets": qs[:MENTION_LIMIT], "articles": articles[:MENTION_LIMIT // 2], "q": q})
 
 
 REUSE_LIMIT = 30

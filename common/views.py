@@ -145,7 +145,7 @@ def search(request):
             ("tickets", _("Help desk"), "ticket", "ticket_list",
              Ticket.objects.search(q).select_related("assignee").order_by("-opened_at")),
             ("articles", _("Knowledge base"), "book", "article_list",
-             search_articles(Article.objects.all(), q).order_by("-updated_at")),
+             search_articles(Article.objects.prefetch_related("tags"), q).order_by("-updated_at")),
             ("contacts", _("Contacts"), "users", "contact_list",
              search_contacts(Collaborator.objects.filter(archived=False), q).order_by("name")),
             ("devices", _("Inventory"), "box", "equipment_list",

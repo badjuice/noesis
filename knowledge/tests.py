@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -40,8 +40,7 @@ class TurnIntoArticleTests(Base):
         r = self.client.get(reverse("article_new"), {"ticket": 7})
         form = r.context["form"]
         self.assertEqual(form.initial["title"], "HP LaserJet prints blank pages")
-        self.assertEqual(form.initial["category"], "printing")
-        self.assertEqual(form.initial["applies_to"], "LaserJet M404")
+        self.assertEqual(form.initial["tags_text"], "Impressão, LaserJet M404")  # type of request and model
         body = form.initial["body"]
         self.assertIn("Pages come out blank.", body)
         self.assertIn("1. Checked the toner.\n   It was empty.\n2. Replaced the toner.", body)
@@ -77,10 +76,8 @@ class ArticleTests(Base):
         self.assertEqual(r.status_code, 200)
         self.assertFalse(Article.objects.exists())
 
-    def test_models_and_sources(self):
-        a = Article(applies_to=" LaserJet  M404, laserjet m404 ,,OptiPlex 7010",
-                    sources="HP manual — https://support.hp.com/doc.pdf.\nhttps://example.org/x\nBook, page 12\n\n")
-        self.assertEqual(a.model_list, ["LaserJet M404", "OptiPlex 7010"])
+    def test_sources(self):
+        a = Article(sources="HP manual — https://support.hp.com/doc.pdf.\nhttps://example.org/x\nBook, page 12\n\n")
         self.assertEqual(a.source_list, [
             {"label": "HP manual", "url": "https://support.hp.com/doc.pdf"},
             {"label": "example.org", "url": "https://example.org/x"},
@@ -136,15 +133,23 @@ class ArticleTests(Base):
 
 
 class TicketPageTests(Base):
-    def test_suggests_same_model_first_then_same_type(self):
-        t = make_ticket(3, eq_model="LaserJet M404", category="printing")
-        same_type = Article.objects.create(title="Paper jams", body=".", category="printing")
-        same_model = Article.objects.create(title="M404 driver", body=".", applies_to="Laserjet M404", category="software")
-        Article.objects.create(title="Unrelated", body=".", category="network")
-        Article.objects.create(title="Other model", body=".", applies_to="LaserJet M4040")
-        self.assertEqual(Article.suggested_for(t), [same_model, same_type])
-        same_type.tickets.add(t)
-        self.assertEqual(Article.suggested_for(t), [same_model])
+    def test_suggests_by_tags_and_title_words(self):
+        t = make_ticket(3, title="Impressora encrava o papel", eq_model="LaserJet M404", category="printing")
+
+        def article(title, *tags):
+            a = Article.objects.create(title=title, body=".")
+            a.tags.set([Tag.get(n) for n in tags])
+            return a
+
+        two_tags = article("Driver", "laserjet m404", "IMPRESSAO")  # case and accents don't matter
+        one_tag = article("Toner", "Impressão")
+        by_title = article("Papel encrava na impressora", "outra")
+        article("Unrelated", "Rede")
+        article("Other model", "LaserJet M4040")  # a whole tag, not part of a word
+        article("Encrava", "x")  # one title word is not enough
+        self.assertEqual(Article.suggested_for(t), [two_tags, one_tag, by_title])
+        one_tag.tickets.add(t)
+        self.assertEqual(Article.suggested_for(t), [two_tags, by_title])
 
     def test_link_and_unlink(self):
         t = make_ticket(3)
@@ -157,3 +162,38 @@ class TicketPageTests(Base):
         self.assertEqual(list(t.articles.all()), [a])
         r = self.client.post(reverse("ticket_link_article", args=[3]), {"article": "Nope"}, follow=True)
         self.assertContains(r, "Nope")
+
+
+class TagMigrationTests(TransactionTestCase):
+    """0002 turns an article's type of request and equipment models into tags."""
+
+    def test_type_and_models_become_tags(self):
+        from django.db import connection
+        from django.db.migrations.executor import MigrationExecutor
+
+        executor = MigrationExecutor(connection)
+        executor.migrate([("knowledge", "0001_initial")])
+        old = executor.loader.project_state([("knowledge", "0001_initial")]).apps
+        Tag0 = old.get_model("knowledge", "Tag")
+        Tag0.objects.create(name="impressão")
+        a = old.get_model("knowledge", "Article").objects.create(
+            title="Paper", body=".", category="printing", applies_to="LaserJet M404, OptiPlex 7010")
+        executor = MigrationExecutor(connection)
+        executor.loader.build_graph()
+        executor.migrate(executor.loader.graph.leaf_nodes())
+        self.assertEqual(sorted(t.name for t in Article.objects.get(pk=a.pk).tags.all()),
+                         ["LaserJet M404", "OptiPlex 7010", "impressão"])  # an existing tag is reused
+
+
+class ReferPickerTests(Base):
+    """The # button of the Markdown editors lists tickets and articles."""
+
+    def test_lists_tickets_and_articles(self):
+        make_ticket(4, title="Printer jams")
+        a = Article.objects.create(title="Clearing a paper jam", body=".")
+        Article.objects.create(title="Outlook profile", body=".")
+        r = self.client.get(reverse("ticket_mention"), {"q": "jam"})
+        self.assertContains(r, 'data-mention="T-0004"')
+        self.assertContains(r, f'data-mention-article="{a.get_absolute_url()}"')
+        self.assertNotContains(r, "Outlook profile")
+        self.assertContains(self.client.get(reverse("ticket_mention"), {"q": "zzz"}), "Nada corresponde.")

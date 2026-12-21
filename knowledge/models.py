@@ -1,5 +1,6 @@
 """Knowledge base (SPEC §3): a fix written once and found again, instead of typed again on every ticket."""
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 from django.conf import settings
@@ -7,8 +8,6 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-
-from tickets.models import CATEGORIES
 
 URL = re.compile(r"https?://[^\s<>]+")
 # What may sit between a source's label and its address: "Dell manual — https://…", "Dell manual: https://…"
@@ -41,10 +40,7 @@ class Tag(models.Model):
 class Article(models.Model):
     title = models.CharField(_("title"), max_length=200)
     body = models.TextField(_("article"))
-    category = models.CharField(_("type of request"), max_length=20, choices=CATEGORIES, blank=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name="articles", verbose_name=_("tags"))
-    applies_to = models.CharField(_("equipment models"), max_length=300, blank=True,
-                                  help_text=_("Separated by commas. Tickets for these models suggest this article."))
     sources = models.TextField(_("sources"), blank=True,
                                help_text=_("One per line: a name and a web address, or just a citation."))
     tickets = models.ManyToManyField("tickets.Ticket", blank=True, related_name="articles", verbose_name=_("tickets"))
@@ -61,15 +57,6 @@ class Article(models.Model):
 
     def get_absolute_url(self):
         return reverse("article_detail", args=[self.pk])
-
-    @property
-    def model_list(self):
-        seen = {}
-        for m in self.applies_to.split(","):
-            m = " ".join(m.split())
-            if m:
-                seen.setdefault(m.casefold(), m)
-        return list(seen.values())
 
     @property
     def source_list(self):
@@ -95,21 +82,33 @@ class Article(models.Model):
 
     @classmethod
     def suggested_for(cls, ticket, limit=3):
-        """Articles that may help with a ticket: same equipment model first, then the same type of request."""
-        model = " ".join((ticket.eq_model or "").split()).casefold()
-        category = ticket.category if ticket.category != "other" else ""
-        if not model and not category:
+        """Articles that may help with a ticket, by what the ticket says.
+
+        A tag found in the ticket (its summary, description, equipment, type of request) counts most, then
+        words of the article's title found in the ticket's summary. Articles already linked are left out.
+        """
+        text = _words(" ".join(str(v) for v in (
+            ticket.title, ticket.description, ticket.eq_brand, ticket.eq_model,
+            ticket.get_eq_kind_display() if ticket.eq_kind else "",
+            ticket.get_category_display() if ticket.category not in ("", "other") else "")))
+        summary = set(_words(ticket.title).split())
+        if not text.strip():
             return []
-        cond = models.Q(category=category) if category else models.Q(pk__in=[])
-        if model:
-            cond |= models.Q(applies_to__icontains=model)
-        found = cls.objects.filter(cond).exclude(tickets=ticket).distinct()
+        padded = f" {text} "
         scored = []
-        for a in found:
-            same_model = model and model in {m.casefold() for m in a.model_list}
-            if same_model or (category and a.category == category):
-                scored.append((not same_model, a.category != category, -a.updated_at.timestamp(), a))
+        for a in cls.objects.exclude(tickets=ticket).prefetch_related("tags"):
+            tags = sum(1 for t in a.tags.all() if _words(t.name).strip() and f" {_words(t.name)} " in padded)
+            title = sum(1 for w in set(_words(a.title).split()) if len(w) > 3 and w in summary)
+            if tags or title >= 2:
+                scored.append((-tags, -title, -a.updated_at.timestamp(), a))
         return [s[-1] for s in sorted(scored, key=lambda s: s[:3])[:limit]]
+
+
+def _words(text):
+    """Lower case, no accents, words only: "Impressão HP-M404" → "impressao hp m404"."""
+    text = unicodedata.normalize("NFKD", str(text or "").casefold())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return " ".join(re.findall(r"\w+", text))
 
 
 class Revision(models.Model):

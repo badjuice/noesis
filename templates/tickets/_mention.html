@@ -1,10 +1,23 @@
-{% load i18n %}<ul class="max-h-64 overflow-y-auto text-sm" role="listbox" aria-label="{% translate 'Tickets' %}">
+{% load i18n noesis %}<div class="max-h-72 overflow-y-auto text-sm" role="listbox" aria-label="{% translate 'Tickets and articles' %}">
+  {% if tickets %}
+  <p class="px-2 pb-0.5 pt-1 text-xs font-medium text-muted-foreground" aria-hidden="true">{% translate "Tickets" %}</p>
   {% for t in tickets %}
-  <li><button type="button" role="option" class="flex w-full items-baseline gap-2 rounded px-2 py-1.5 text-left hover:bg-muted focus-visible:bg-muted" data-mention="{{ t.code }}">
+  <button type="button" role="option" class="flex w-full items-baseline gap-2 rounded px-2 py-1.5 text-left hover:bg-muted focus-visible:bg-muted" data-mention="{{ t.code }}">
     <span class="shrink-0 tabular-nums text-muted-foreground">{{ t.code }}</span>
     <span class="min-w-0 flex-1 truncate">{{ t.title }}</span>
-  </button></li>
-  {% empty %}
-  <li class="px-2 py-1.5 text-muted-foreground">{% if q %}{% translate "No tickets match." %}{% else %}{% translate "No tickets yet." %}{% endif %}</li>
+  </button>
   {% endfor %}
-</ul>
+  {% endif %}
+  {% if articles %}
+  <p class="px-2 pb-0.5 pt-2 text-xs font-medium text-muted-foreground" aria-hidden="true">{% translate "Knowledge base" %}</p>
+  {% for a in articles %}
+  <button type="button" role="option" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-muted focus-visible:bg-muted" data-mention-article="{{ a.get_absolute_url }}" data-title="{{ a.title }}">
+    <span class="hue-icon hue-knowledge shrink-0">{% icon "file-text" "h-3.5 w-3.5" %}</span>
+    <span class="min-w-0 flex-1 truncate">{{ a.title }}</span>
+  </button>
+  {% endfor %}
+  {% endif %}
+  {% if not tickets and not articles %}
+  <p class="px-2 py-1.5 text-muted-foreground">{% if q %}{% translate "Nothing matches." %}{% else %}{% translate "No tickets or articles yet." %}{% endif %}</p>
+  {% endif %}
+</div>

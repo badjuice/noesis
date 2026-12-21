@@ -82,6 +82,11 @@
   .md-toolbar { @apply flex flex-wrap items-center border-b border-border px-1.5 py-1; }
   .md-tool { @apply grid h-7 w-6 cursor-pointer place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 aria-expanded:bg-muted aria-expanded:text-foreground; }
   .md-sep { @apply mx-1 h-4 w-px bg-border; }
+  .md-views { @apply flex items-center gap-0.5; }
+  .md-views .btn { @apply gap-1; }
+  .md-rich { @apply relative min-h-24 cursor-text overflow-x-auto rounded-b-md px-3 py-2 text-sm outline-none; }
+  .md-rich.is-empty::before { content: attr(data-placeholder); @apply pointer-events-none absolute left-3 top-2 text-muted-foreground; }
+  .md-rich .task-box { cursor: pointer; }
   /* Technician control in section 1 of the ticket page */
   .assign { @apply flex flex-wrap items-center gap-x-2 gap-y-1; }
   .assign-pick { @apply h-7 w-auto max-w-full py-0 pl-2 pr-7 text-sm; }

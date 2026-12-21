@@ -100,10 +100,10 @@ Notes:
 ### Knowledge base article
 - Title, body (Markdown), tags
 - **Sources**: optional list of `label + URL` (or free-text citation), one per line
-- Linked tickets / equipment models, and an optional type of request
+- Linked tickets and tags (a tag can be anything: printer, network, LaserJet M404). No type of request or equipment model fields: tags do that job. Articles can be referred to from any Markdown text through the # button, as a link
 - Created/updated by and at; edit history (every saved version, which can be brought back)
-- **Turn into article:** any ticket, open or closed, can start an article. It brings the title, type of request, equipment model, the problem, the work log steps (numbered, without the lines the app writes) and the observations, and links the ticket. The technician removes what only applied to that ticket.
-- The ticket page lists linked articles and suggests up to three that **might help**: the same equipment model first, then the same type of request. Linking an article to a closed ticket is allowed: the link is kept on the article, so the archived record doesn't change.
+- **Turn into article:** any ticket, open or closed, can start an article. It brings the title, the type of request and equipment model as tags, the problem, the work log steps (numbered, without the lines the app writes) and the observations, and links the ticket. The technician removes what only applied to that ticket.
+- The ticket page lists linked articles and suggests up to three that **might help**: articles with tags found in the ticket (summary, description, equipment, type of request; case and accents ignored) first, then articles whose title shares two or more words with the summary. Linking an article to a closed ticket is allowed: the link is kept on the article, so the archived record doesn't change.
 
 ### Supporting entities
 - **Attachment**: file on disk + metadata (owner record, filename, type, size, hash)
@@ -179,7 +179,7 @@ Older forms were recorded less thoroughly than new ones. They will be imported l
 ## 7. Markdown fields and attachments
 
 - One editor component for every large text field.
-- Toggle between **Write** (raw Markdown) and **Preview** (rendered).
+- Two views, both editable: **Plain text** (the Markdown with its marks) and **Markdown** (rendered, typed into directly; it writes Markdown back). The last view chosen is remembered.
 - Pasting rich text (e.g. from a web page or Word) is converted to Markdown.
 - **Paste images from the clipboard** or drag-and-drop files. Each file is uploaded and inserted as a link or image.
 - Size limit per file is configurable (default 10 MB).
