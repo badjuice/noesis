@@ -5,7 +5,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Count, F, Q
+from django.db.models import Case, Count, F, IntegerField, Q, Value, When
+from django.db.models.functions import Coalesce, Lower, NullIf
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone, translation
@@ -24,7 +25,7 @@ from reminders.views import new_form as new_reminder_form
 
 from .forms import LogEntryForm, ObservationsForm, TicketForm
 from .mentions import mentioned_in
-from .models import FINAL_STATUSES, OPEN_STATUSES, STATUSES, Ticket, TicketLink, WorkLogEntry
+from .models import FINAL_STATUSES, OPEN_STATUSES, PRIORITIES, STATUSES, Ticket, TicketLink, WorkLogEntry
 
 STATUS_LABELS = dict(STATUSES)
 User = get_user_model()
@@ -114,6 +115,34 @@ def _day(value):
         return None
 
 
+def _rank(field, choices):
+    """Order a choice field as its choices are listed; empty first."""
+    return Case(*(When(**{field: key}, then=Value(i)) for i, (key, _label) in enumerate(choices)),
+                default=Value(-1), output_field=IntegerField())
+
+
+# Columns of the list that sort when their heading is clicked. "-" in front means descending.
+SORTS = {
+    "code": lambda: F("number"),
+    "title": lambda: Lower("title"),
+    "requester": lambda: Lower("req_name"),
+    "tech": lambda: Lower(Coalesce(NullIf("assignee__display_name", Value("")),
+                                   NullIf("assignee__first_name", Value("")), "assignee__username")),
+    "priority": lambda: _rank("priority", PRIORITIES),
+    "result": lambda: _rank("status", STATUSES),
+}
+DEFAULT_SORT = "-code"  # newest first
+
+
+def _sorted(qs, sort):
+    key = sort.lstrip("-")
+    if key not in SORTS:
+        sort, key = DEFAULT_SORT, DEFAULT_SORT.lstrip("-")
+    expr = SORTS[key]()
+    by = expr.desc(nulls_last=True) if sort.startswith("-") else expr.asc(nulls_last=True)
+    return qs.order_by(by, "-number"), sort
+
+
 def ticket_list(request):
     g = request.GET
     f = g.get("f", "all")
@@ -122,6 +151,7 @@ def ticket_list(request):
     requester = " ".join(g.get("requester", "").split())
     device = " ".join(g.get("equipment", "").split())
     tech = g.get("tech", "")
+    priority = g.get("priority", "") if g.get("priority") in dict(PRIORITIES) else ""
     since, until = _day(g.get("from")), _day(g.get("to"))
     if since and until and since > until:
         since, until = until, since
@@ -152,18 +182,20 @@ def ticket_list(request):
         qs = qs.filter(assignee__isnull=True)
     elif tech.isdigit():
         qs = qs.filter(assignee_id=int(tech))
+    if priority:
+        qs = qs.filter(priority=priority)
     # Dates are the day the ticket was opened, in local time, both ends included.
     if since:
         qs = qs.filter(opened_at__date__gte=since)
     if until:
         qs = qs.filter(opened_at__date__lte=until)
-    tickets = qs.distinct()
+    tickets, sort = _sorted(qs.distinct(), g.get("sort", ""))
 
-    more = {"requester": requester, "equipment": device, "tech": tech,
+    more = {"requester": requester, "equipment": device, "tech": tech, "priority": priority,
             "from": since.isoformat() if since else "", "to": until.isoformat() if until else ""}
     context = {
         "tickets": tickets, "count": tickets.count(), "filters": _filters(), "active": f, "q": q, "result": result,
-        "statuses": STATUSES, "more": more, "more_on": sum(bool(v) for v in more.values()),
+        "statuses": STATUSES, "priorities": PRIORITIES, "sort": sort, "more": more, "more_on": sum(bool(v) for v in more.values()),
         "filtered": f != "all" or bool(result or q) or any(more.values()),
     }
     if request.headers.get("HX-Request"):

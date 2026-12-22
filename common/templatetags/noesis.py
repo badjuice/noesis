@@ -4,7 +4,7 @@ from django import template
 from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
 
-from common import formats, markdown
+from common import formats, markdown, phones
 
 register = template.Library()
 
@@ -34,6 +34,18 @@ def query(context, **kwargs):
         else:
             params[k] = v
     return "?" + params.urlencode() if params else "?"
+
+
+@register.filter
+def phone(number):
+    """A phone number as people read it: (+238) 991 23 45. See common/phones.py."""
+    return phones.display(number)
+
+
+@register.filter
+def tel(number):
+    """The tel: link for a phone number."""
+    return phones.tel_uri(number)
 
 
 @register.inclusion_tag("components/icon.html")
@@ -131,6 +143,8 @@ def _select_mark(kind, value):
     def svg(name, cls="h-4 w-4"):
         return render_to_string("components/icon.html", {"name": name, "cls": cls})
 
+    if kind == "priority" and not value:
+        return mark_safe(svg("chevrons"))
     if kind == "priority":
         return format_html('<span class="prio prio-{}">{}</span>', value or "normal", mark_safe(svg(priority_icon(value or "normal"))))
     if kind == "eq_kind":

@@ -66,7 +66,7 @@
       </tr>
       <tr>
         <td>Cargo / Função: {% if t.req_role %}<span class="val">{{ t.req_role }}</span>{% else %}____________________{% endif %}</td>
-        <td>Contacto / Extensão: {% if t.req_phone %}<span class="val">{{ t.req_phone }}</span>{% else %}____________________{% endif %}</td>
+        <td>Contacto / Extensão: {% if t.req_phone %}<span class="val">{{ t.req_phone|phone }}</span>{% else %}____________________{% endif %}</td>
       </tr>
       <tr><td>E-mail: {% if t.req_email %}<span class="val">{{ t.req_email }}</span>{% else %}____________________________{% endif %}</td><td></td></tr>
     </tbody>
@@ -85,7 +85,7 @@
       </tr>
       <tr>
         <td>Localização / Gabinete: <span class="val">{{ t.eq_location }}</span></td>
-        <td>{% if t.eq_has_os %}Sistema operativo: <span class="val">{{ t.eq_os }}</span>{% endif %}</td>
+        <td>{% if t.eq_has_os %}Sistema operativo: <span class="val">{{ t.eq_os }}</span>{% endif %}{% if t.eq_personal %}{% if t.eq_has_os %} · {% endif %}<span class="val">Equipamento pessoal</span>{% endif %}</td>
       </tr>
     </tbody>
 

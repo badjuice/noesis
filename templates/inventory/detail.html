@@ -24,6 +24,7 @@
       {% if e.has_os %}<dt class="text-muted-foreground">{% translate "Operating system" %}</dt><dd>{{ e.operating_system|default:"—" }}</dd>{% endif %}
       <dt class="text-muted-foreground">{% translate "Location" %}</dt><dd>{{ e.location|default:"—" }}</dd>
       <dt class="text-muted-foreground">{% translate "Used by" %}</dt><dd>{% if e.assigned_to %}<a class="link" href="{{ e.assigned_to.get_absolute_url }}">{{ e.assigned_to }}</a>{% else %}—{% endif %}</dd>
+      <dt class="text-muted-foreground">{% translate "Owner" %}</dt><dd>{% if e.personal %}{% translate "Personal device" %}{% else %}{% translate "Institution" %}{% endif %}</dd>
     </dl>
     <h2 class="section-title mt-5">{% translate "Links" %}</h2>
     <ul class="mt-2 space-y-1 text-sm">

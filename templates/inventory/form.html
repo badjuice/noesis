@@ -22,6 +22,7 @@
     {% include "components/field.html" with f=form.operating_system id="os-field" %}
     {% include "components/field.html" with f=form.location %}
     {% include "components/field.html" with f=form.assigned_to %}
+    <label class="flex items-start gap-2 text-sm sm:col-span-2 lg:col-span-3">{{ form.personal }}<span>{% translate "Personal device" %} <span class="text-xs text-muted-foreground">— {{ form.personal.help_text }}</span></span></label>
     <div class="sm:col-span-2 lg:col-span-3">{% md_editor form.notes rows=4 %}</div>
   </section>
 
@@ -36,6 +37,13 @@
     </div>
     <template id="links-empty">{% with f=links.empty_form %}{% include "inventory/_link_row.html" %}{% endwith %}</template>
   </section>
+
+  {% if closed %}
+  <label class="card flex items-start gap-3 p-4 text-sm">{{ form.fix_closed }}
+    <span><span class="font-medium">{{ form.fix_closed.label }}</span>
+      <span class="block text-xs text-muted-foreground">{% blocktranslate with n=closed %}Tick this to fix a mistake, like a wrong model. Closed tickets ({{ n }}) will show the corrected details too.{% endblocktranslate %}</span></span>
+  </label>
+  {% endif %}
 
   <div class="flex gap-2">
     <button class="btn btn-primary">{% translate "Save equipment" %}</button>

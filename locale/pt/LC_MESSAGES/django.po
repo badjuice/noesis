@@ -114,6 +114,14 @@ msgstr "Todos os lembretes"
 msgid "All types"
 msgstr "Todos os tipos"
 
+#: contacts/forms.py
+msgid "Also correct the closed tickets"
+msgstr "Corrigir também os tickets fechados"
+
+#: templates/tickets/list.html
+msgid "Any priority"
+msgstr "Qualquer prioridade"
+
 #: templates/tickets/list.html
 msgid "Any result"
 msgstr "Qualquer resultado"
@@ -746,7 +754,7 @@ msgstr "Histórico"
 msgid "How dates and times are shown and typed in the app. The printed form always uses dd/mm/yyyy."
 msgstr "Como as datas e horas aparecem e se escrevem na aplicação. A ficha impressa usa sempre dd/mm/aaaa."
 
-#: templates/transfer/index.html
+#: templates/transfer/preview.html
 msgid "Import"
 msgstr "Importar"
 
@@ -778,6 +786,10 @@ msgstr "Em uso"
 msgid "Installation / Configuration"
 msgstr "Instalação / Configuração"
 
+#: templates/inventory/detail.html
+msgid "Institution"
+msgstr "Instituição"
+
 #: contacts/models.py
 msgid "Institutional"
 msgstr "Institucional"
@@ -785,6 +797,14 @@ msgstr "Institucional"
 #: templates/base.html
 msgid "Inventory"
 msgstr "Inventário"
+
+#: inventory/models.py
+msgid "It belongs to the person who uses it, not to the institution."
+msgstr "Pertence à pessoa que o usa, não à instituição."
+
+#: templates/tickets/form.html
+msgid "it belongs to the person, not to the institution"
+msgstr "pertence à pessoa, não à instituição"
 
 #: templates/components/md_editor.html
 msgid "Italic"
@@ -1022,7 +1042,7 @@ msgstr "Novo artigo"
 msgid "New contact"
 msgstr "Novo contacto"
 
-#: templates/inventory/form.html
+#: templates/inventory/list.html
 msgid "New equipment"
 msgstr "Novo equipamento"
 
@@ -1342,6 +1362,10 @@ msgstr "outro tipo de solicitação"
 msgid "Overview"
 msgstr "Visão geral"
 
+#: templates/inventory/detail.html
+msgid "Owner"
+msgstr "Proprietário"
+
 #: templates/403_csrf.html
 msgid "Page expired"
 msgstr "Página expirada"
@@ -1354,9 +1378,21 @@ msgstr "Parcialmente resolvido"
 msgid "Pending"
 msgstr "Pendente"
 
+#: templates/contacts/detail.html
+msgid "personal"
+msgstr "pessoal"
+
 #: contacts/models.py
 msgid "Personal"
 msgstr "Pessoal"
+
+#: templates/inventory/detail.html
+msgid "Personal device"
+msgstr "Equipamento pessoal"
+
+#: inventory/models.py
+msgid "personal device"
+msgstr "equipamento pessoal"
 
 #: templates/contacts/list.html
 msgid "Phone"
@@ -1922,6 +1958,14 @@ msgstr "Este ZIP não é uma cópia de segurança do Noesis (falta o manifest.js
 msgid "This ZIP isn't a Noesis backup."
 msgstr "Este ZIP não é uma cópia de segurança do Noesis."
 
+#: templates/contacts/form.html
+msgid "Tick this to fix a mistake, like a misspelt name. Closed tickets (%(n)s) will show the corrected details too."
+msgstr "Marque para corrigir um erro, como um nome mal escrito. Os tickets fechados (%(n)s) também mostram os dados corrigidos."
+
+#: templates/inventory/form.html
+msgid "Tick this to fix a mistake, like a wrong model. Closed tickets (%(n)s) will show the corrected details too."
+msgstr "Marque para corrigir um erro, como um modelo errado. Os tickets fechados (%(n)s) também mostram os dados corrigidos."
+
 #: transfer/sheets.py
 msgid "Ticket"
 msgstr "Ticket"
@@ -2075,8 +2119,8 @@ msgid "untick for a one-off requester"
 msgstr "desmarque para um solicitante ocasional"
 
 #: templates/tickets/form.html
-msgid "untick for personal or one-off devices"
-msgstr "desmarque para equipamentos pessoais ou ocasionais"
+msgid "untick for one-off devices"
+msgstr "desmarque para equipamentos pontuais"
 
 #: transfer/sheets.py
 msgid "Updated"

@@ -7,6 +7,7 @@
 <form id="ticket-filters" class="mt-4 space-y-3" hx-get="{% url 'ticket_list' %}" hx-target="#rows"
       hx-trigger="input changed delay:300ms, change[target.tagName=='SELECT'], submit" hx-push-url="true">
   <input type="hidden" name="f" value="{{ active }}" id="filter-f">
+  <input type="hidden" name="sort" value="{{ sort }}" id="sort-by">
   <div class="flex flex-wrap gap-1.5" role="group" aria-label="{% translate 'Filters' %}">
     {% for key, label, icon_name in filters %}
     <button type="button" class="chip inline-flex items-center gap-1.5 {% if key == active %}chip-on{% endif %}" data-f="{{ key }}" aria-pressed="{% if key == active %}true{% else %}false{% endif %}"
@@ -26,7 +27,7 @@
     </button>
     <div id="ticket-count" class="ml-auto flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">{% include "tickets/_count.html" %}</div>
   </div>
-  <div id="more-filters" class="card grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-5 {% if not more_on %}is-hidden{% endif %}">
+  <div id="more-filters" class="card grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3 {% if not more_on %}is-hidden{% endif %}">
     <div class="field">
       <label for="flt-requester">{% translate "Requester" %}</label>
       <input type="search" id="flt-requester" name="requester" value="{{ more.requester }}" list="flt-requesters" autocomplete="off" placeholder="{% translate 'Name' %}">
@@ -48,6 +49,13 @@
     </div>
     {% endif %}
     <div class="field">
+      <label for="flt-priority">{% translate "Priority" %}</label>
+      {% iconselect "priority" %}<select id="flt-priority" name="priority">
+        <option value="">{% translate "Any priority" %}</option>
+        {% for key, label in priorities %}<option value="{{ key }}" {% if more.priority == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>{% endiconselect %}
+    </div>
+    <div class="field">
       <label for="flt-from">{% translate "Opened from" %}</label>
       <input type="text" data-picker="date" autocomplete="off" id="flt-from" name="from" value="{{ more.from }}">
     </div>
@@ -63,12 +71,12 @@
     <thead class="thead">
       <tr>
         <th class="w-8 px-3 py-2"><span class="sr-only">{% translate "Star" %}</span></th>
-        <th class="px-3 py-2">{% translate "Code" %}</th>
-        <th class="px-3 py-2">{% translate "Summary" %}</th>
-        <th class="hidden px-3 py-2 md:table-cell">{% translate "Requester" %}</th>
-        <th class="hidden px-3 py-2 lg:table-cell">{% translate "Technician" %}</th>
-        <th class="hidden px-3 py-2 sm:table-cell">{% translate "Priority" %}</th>
-        <th class="px-3 py-2">{% translate "Result" %}</th>
+        {% translate "Code" as h %}{% include "tickets/_sort_th.html" with key="code" first="-" label=h %}
+        {% translate "Summary" as h %}{% include "tickets/_sort_th.html" with key="title" label=h %}
+        {% translate "Requester" as h %}{% include "tickets/_sort_th.html" with key="requester" label=h cls="hidden md:table-cell" %}
+        {% translate "Technician" as h %}{% include "tickets/_sort_th.html" with key="tech" label=h cls="hidden lg:table-cell" %}
+        {% translate "Priority" as h %}{% include "tickets/_sort_th.html" with key="priority" first="-" label=h cls="hidden sm:table-cell" %}
+        {% translate "Result" as h %}{% include "tickets/_sort_th.html" with key="result" label=h %}
       </tr>
     </thead>
     <tbody id="rows" class="divide-y divide-border">{% include "tickets/_rows.html" %}</tbody>

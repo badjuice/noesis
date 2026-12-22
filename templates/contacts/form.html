@@ -22,6 +22,13 @@
   {% include "contacts/_formset.html" with fs=phones title=_("Phone numbers") prefix="phones" value_field="number" add_label=_("Add phone") %}
   {% include "contacts/_formset.html" with fs=emails title=_("E-mails") prefix="emails" value_field="address" add_label=_("Add e-mail") %}
 
+  {% if closed %}
+  <label class="card flex items-start gap-3 p-4 text-sm">{{ form.fix_closed }}
+    <span><span class="font-medium">{{ form.fix_closed.label }}</span>
+      <span class="block text-xs text-muted-foreground">{% blocktranslate with n=closed %}Tick this to fix a mistake, like a misspelt name. Closed tickets ({{ n }}) will show the corrected details too.{% endblocktranslate %}</span></span>
+  </label>
+  {% endif %}
+
   <div class="flex gap-2">
     <button class="btn btn-primary">{% translate "Save contact" %}</button>
     <a href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contact_list' %}{% endif %}" class="btn btn-ghost">{% translate "Cancel" %}</a>

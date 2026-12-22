@@ -66,7 +66,7 @@
         <div><dt>{% translate "Name" %}</dt><dd>{% if t.requester %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ t.req_name }}</a>{% else %}{{ t.req_name }}{% endif %}</dd></div>
         <div><dt>{% translate "Department" %}</dt><dd>{{ t.req_department|default:"—" }}</dd></div>
         <div><dt>{% translate "role / function" as role_label %}{{ role_label|capfirst }}</dt><dd>{{ t.req_role|default:"—" }}</dd></div>
-        <div><dt>{% translate "Phone" %}</dt><dd>{{ t.req_phone|default:"—" }}</dd></div>
+        <div><dt>{% translate "Phone" %}</dt><dd>{% if t.req_phone %}<a class="link" href="{{ t.req_phone|tel }}">{{ t.req_phone|phone }}</a>{% else %}—{% endif %}</dd></div>
         {% if t.req_email %}<div><dt>{% translate "E-mail" %}</dt><dd>{{ t.req_email }}</dd></div>{% endif %}
       </dl>
     </section>
@@ -75,7 +75,7 @@
       <h2 class="ficha-head"><span class="ficha-num">3</span><span class="ficha-icon">{% icon "monitor" %}</span>{% translate "Equipment" %}</h2>
       {% if t.has_equipment %}
       <dl class="ficha-cells">
-        <div><dt>{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% endif %}</dd></div>
+        <div><dt>{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}{% endif %}</dd></div>
         <div><dt>{% translate "Brand / model" %}</dt><dd>{% if t.equipment %}<a class="link" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_brand }} {{ t.eq_model }}</a>{% else %}{{ t.eq_brand }} {{ t.eq_model }}{% endif %}</dd></div>
         <div><dt>{% translate "N.º Património" %}</dt><dd class="font-mono">{{ t.eq_asset_code|default:"—" }}</dd></div>
         <div><dt>{% translate "Serial number" %}</dt><dd class="font-mono">{{ t.eq_serial|default:"—" }}</dd></div>

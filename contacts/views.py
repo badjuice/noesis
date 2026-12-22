@@ -55,10 +55,11 @@ def contact_edit(request, pk=None):
             phones.instance = emails.instance = c
             phones.save()
             emails.save()
-            refresh_open_tickets(collaborator=c)
+            refresh_open_tickets(collaborator=c, closed_too=form.cleaned_data.get("fix_closed"))
         messages.success(request, _("Contact saved."))
         return redirect(c)
-    return render(request, "contacts/form.html", {"form": form, "phones": phones, "emails": emails, "c": c,
+    closed = c.tickets.closed().count() if c.pk else 0
+    return render(request, "contacts/form.html", {"form": form, "phones": phones, "emails": emails, "c": c, "closed": closed,
                                                   "suggestions": suggestions()})
 
 

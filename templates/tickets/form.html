@@ -73,7 +73,7 @@
 
   <!-- 3 · Equipment -->
   <section class="ficha-sec" data-picker-group="equipment" data-id-field="{{ form.equipment_id.id_for_label }}"
-           data-field-map='{"kind":"id_eq_kind","kind_other":"id_eq_kind_other","brand":"id_eq_brand","model":"id_eq_model","asset_code":"id_eq_asset_code","serial":"id_eq_serial","os":"id_eq_os","location":"id_eq_location"}'>
+           data-field-map='{"kind":"id_eq_kind","kind_other":"id_eq_kind_other","brand":"id_eq_brand","model":"id_eq_model","asset_code":"id_eq_asset_code","serial":"id_eq_serial","os":"id_eq_os","location":"id_eq_location","personal":"id_eq_personal"}'>
     <div class="ficha-head">
       <span class="ficha-num">3</span><span class="ficha-icon">{% icon "monitor" %}</span><h2>{% translate "Equipment" %}</h2>
       <div data-linked class="is-hidden ml-auto flex items-center gap-2 text-xs">
@@ -98,8 +98,10 @@
       {% include "components/field.html" with f=form.eq_os id="eq-os" %}
       {% include "components/field.html" with f=form.eq_location %}
     </div>
+    <label class="mt-3 flex items-center gap-2 text-sm">{{ form.eq_personal }} {% translate "Personal device" %}
+      <span class="text-xs text-muted-foreground">— {% translate "it belongs to the person, not to the institution" %}</span></label>
     <label data-save-option class="mt-3 flex items-center gap-2 text-sm">{{ form.track_inventory }} {{ form.track_inventory.label }}
-      <span class="text-xs text-muted-foreground">— {% translate "untick for personal or one-off devices" %}</span></label>
+      <span class="text-xs text-muted-foreground">— {% translate "untick for one-off devices" %}</span></label>
     </div>
   </section>
 

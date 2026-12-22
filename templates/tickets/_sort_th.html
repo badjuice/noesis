@@ -1,0 +1,5 @@
+{% load i18n noesis %}{# A column heading that sorts the list; "first" is the direction of the first click ("-" = descending). #}
+<th class="px-1.5 py-1 {{ cls }}" data-sort-col="{{ key }}" data-sort-first="{{ first }}"
+    aria-sort="{% if sort == key %}ascending{% elif sort == '-'|add:key %}descending{% else %}none{% endif %}">
+  <button type="button" class="sort-btn" data-sort="{{ key }}">{{ label }}<span class="sort-mark" aria-hidden="true">{% icon "arrow-up" "sort-up h-3 w-3" %}{% icon "arrow-down" "sort-down h-3 w-3" %}</span></button>
+</th>

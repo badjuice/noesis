@@ -19,7 +19,7 @@
   <section class="card p-5">
     <h2 class="section-title">{% translate "Phones" %}</h2>
     <ul class="mt-3 space-y-1 text-sm">
-      {% for p in c.phones.all %}<li>{{ p.number }} <span class="text-xs text-muted-foreground">{{ p.get_kind_display }}{% if p.primary %} · {% translate "primary" %}{% endif %}</span></li>
+      {% for p in c.phones.all %}<li><a class="link" href="{{ p.number|tel }}">{{ p.number|phone }}</a> <span class="text-xs text-muted-foreground">{{ p.get_kind_display }}{% if p.primary %} · {% translate "primary" %}{% endif %}</span></li>
       {% empty %}<li class="text-muted-foreground">—</li>{% endfor %}
     </ul>
     <h2 class="section-title mt-5">{% translate "E-mails" %}</h2>
@@ -45,7 +45,7 @@
     <header class="card-head border-t"><h2 class="font-semibold">{% translate "Equipment used" %}</h2></header>
     <ul class="divide-y divide-border text-sm">
       {% for e in equipment %}
-      <li><a href="{{ e.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-muted"><span class="tile tile-sm hue-inventory">{% icon e.kind|kind_icon "h-3.5 w-3.5" %}</span><span class="min-w-0 flex-1">{{ e }}</span><span class="text-xs text-muted-foreground">{{ e.kind_label }}</span></a></li>
+      <li><a href="{{ e.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-muted"><span class="tile tile-sm hue-inventory">{% icon e.kind|kind_icon "h-3.5 w-3.5" %}</span><span class="min-w-0 flex-1">{{ e }}</span><span class="text-xs text-muted-foreground">{{ e.kind_label }}{% if e.personal %} · {% translate "personal" %}{% endif %}</span></a></li>
       {% empty %}<li class="px-4 py-6 text-center text-muted-foreground">—</li>{% endfor %}
     </ul>
   </section>

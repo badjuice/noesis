@@ -40,7 +40,7 @@ EQUIPMENT_COLUMNS = [
     ("asset_code", gettext_lazy("N.º Património / Inventário")), ("kind", gettext_lazy("Type")),
     ("brand", gettext_lazy("Brand")), ("model", gettext_lazy("Model")), ("serial", gettext_lazy("Serial number")),
     ("operating_system", gettext_lazy("Operating system")), ("location", gettext_lazy("Location / office")),
-    ("assigned_to", gettext_lazy("Used by")), ("status", gettext_lazy("Status")),
+    ("assigned_to", gettext_lazy("Used by")), ("personal", gettext_lazy("Personal device")), ("status", gettext_lazy("Status")),
     ("notes", gettext_lazy("Notes")), ("archived", gettext_lazy("Archived")),
 ]
 SHEET_NAMES = {
@@ -89,7 +89,8 @@ def _inventory_sheet(user):
     rows = []
     for e in Equipment.objects.select_related("assigned_to"):
         rows.append([e.asset_code, e.kind_label, e.brand, e.model, e.serial, e.operating_system, e.location,
-                     e.assigned_to.name if e.assigned_to else "", e.get_status_display(), e.notes, _yes(e.archived)])
+                     e.assigned_to.name if e.assigned_to else "", _yes(e.personal), e.get_status_display(), e.notes,
+                     _yes(e.archived)])
     return [str(h) for _k, h in EQUIPMENT_COLUMNS], rows
 
 
@@ -267,7 +268,7 @@ def _equipment_rows(table):
                                                              "operating_system", "location", "notes")},
             "kind": kind or "other", "kind_other": "" if kind else r.get("kind", ""),
             "status": _choice(r.get("status"), Equipment.STATUSES, "in_use") or "in_use",
-            "archived": _flag(r.get("archived")),
+            "archived": _flag(r.get("archived")), "personal": _flag(r.get("personal")),
             "assigned_to": {"name": r["assigned_to"]} if r.get("assigned_to") else None,
         })
     return out
