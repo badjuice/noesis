@@ -39,6 +39,8 @@ class Equipment(models.Model):
     serial = models.CharField(_("serial number"), max_length=80, blank=True)
     operating_system = models.CharField(_("operating system"), max_length=80, blank=True)
     location = models.CharField(_("location / office"), max_length=150, blank=True)
+    personal = models.BooleanField(_("personal device"), default=False,
+                                   help_text=_("It belongs to the person who uses it, not to the institution."))
     assigned_to = models.ForeignKey("contacts.Collaborator", verbose_name=_("used by"), null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name="equipment")
     status = models.CharField(_("status"), max_length=20, choices=STATUSES, default="in_use")
@@ -90,6 +92,7 @@ class Equipment(models.Model):
             "serial": self.serial,
             "os": self.operating_system,
             "location": self.location,
+            "personal": self.personal,
         }
 
 

@@ -53,10 +53,12 @@ def equipment_edit(request, pk=None):
             e = form.save()
             links.instance = e
             links.save()
-            refresh_open_tickets(equipment=e)
+            refresh_open_tickets(equipment=e, closed_too=form.cleaned_data.get("fix_closed"))
         messages.success(request, _("Equipment saved."))
         return redirect(e)
-    return render(request, "inventory/form.html", {"form": form, "links": links, "e": e, "suggestions": suggestions()})
+    closed = e.tickets.closed().count() if e.pk else 0
+    return render(request, "inventory/form.html", {"form": form, "links": links, "e": e, "closed": closed,
+                                                   "suggestions": suggestions()})
 
 
 @require_POST

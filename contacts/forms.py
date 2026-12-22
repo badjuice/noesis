@@ -5,7 +5,13 @@ from django.utils.translation import gettext_lazy as _
 from .models import Collaborator, Email, Phone
 
 
-class CollaboratorForm(forms.ModelForm):
+class CorrectionMixin(forms.Form):
+    """"Also correct closed tickets": for fixing a mistake, not for a change over time."""
+
+    fix_closed = forms.BooleanField(label=_("Also correct the closed tickets"), required=False)
+
+
+class CollaboratorForm(CorrectionMixin, forms.ModelForm):
     class Meta:
         model = Collaborator
         fields = ("name", "role", "department", "office", "notes")

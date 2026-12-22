@@ -5,12 +5,14 @@ from contacts.models import Collaborator
 
 from .models import Equipment, EquipmentLink, normalize_code
 
+from contacts.forms import CorrectionMixin
 
-class EquipmentForm(forms.ModelForm):
+
+class EquipmentForm(CorrectionMixin, forms.ModelForm):
     class Meta:
         model = Equipment
         fields = ("kind", "kind_other", "brand", "model", "asset_code", "serial", "operating_system",
-                  "location", "assigned_to", "status", "notes")
+                  "location", "personal", "assigned_to", "status", "notes")
         widgets = {  # suggestions: templates/components/suggestions.html
             "brand": forms.TextInput(attrs={"list": "known-brands"}),
             "model": forms.TextInput(attrs={"list": "known-models"}),

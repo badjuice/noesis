@@ -71,6 +71,7 @@ MIDDLEWARE = [
     "accounts.middleware.FirstRunMiddleware",
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "accounts.middleware.UserPreferencesMiddleware",
+    "common.middleware.FreshPagesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -156,6 +157,11 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = UPLOAD_MAX_BYTES + 1024 * 1024
 IMAGE_WEBP_QUALITY = int(env("IMAGE_WEBP_QUALITY", "82"))
 
 ORG_NAME = env("ORG_NAME", "Gabinete de Informática")
+
+# Phone numbers (common/phones.py): the country code shown before national numbers, and what a
+# direct line looks like: the office prefix and then the extension, which is the part kept.
+PHONE_COUNTRY_CODE = env("PHONE_COUNTRY_CODE", "238")
+PHONE_DIRECT_LINE = env("PHONE_DIRECT_LINE", r"333(4\d{3})")
 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
 # Own cookie names: browsers share cookies between ports of one host, so another Django app on

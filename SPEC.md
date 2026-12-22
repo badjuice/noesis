@@ -95,7 +95,10 @@ Notes:
   - Duplicate check: if the typed N.º Património or serial number already exists in the inventory, the form says so and offers to link the existing record instead of creating a second one. The check ignores case and extra spaces: N.º Património and serial numbers are stored trimmed and in capitals, so "cms-0087 " and "CMS-0087" are the same label.
   - Equipment picked from the inventory is already tracked, so the checkbox is hidden.
 - **Picking equipment can suggest the requester and vice versa:** choosing a collaborator lists the equipment assigned to them first.
-- **Closed tickets keep what was true at the time.** When a ticket closes, the requester and equipment details shown on it are frozen, so editing a contact later (new phone, new department) never changes an archived form. Open tickets always show the current details.
+- **Closed tickets keep what was true at the time.** When a ticket closes, the requester and equipment details shown on it are frozen, so editing a contact later (new phone, new department) never changes an archived form. Open tickets always show the current details. A correction (a misspelt name, a wrong model) can reach closed tickets too when the edit form's **Also correct the closed tickets** box is ticked.
+- **Location on a ticket** is where the work was done, which isn't always where the device or the person usually is. It is filled from the linked device only when empty, and stays editable while a device is linked.
+- **Personal devices:** an Equipment record can be marked as personal (it belongs to the person who uses it, not the institution). The ticket keeps a copy of the flag like its other equipment details.
+- **Phone numbers** are shown as `(+238) 991 23 45`. A direct line made of the office prefix and an extension (`333 4099`) is saved as the extension (`4099`). The country code and the direct-line pattern are settings (`NOESIS_PHONE_COUNTRY_CODE`, `NOESIS_PHONE_DIRECT_LINE`).
 
 ### Knowledge base article
 - Title, body (Markdown), tags

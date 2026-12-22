@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import User
+from common import phones
 from contacts.models import Collaborator
 from inventory.models import Equipment, normalize_code
 
@@ -28,7 +29,7 @@ class TimeWidget(forms.TimeInput):
 TICKET_FIELDS = (
     "number", "order_number", "title", "end_date", "end_time", "priority", "assignee",
     "req_name", "req_role", "req_department", "req_phone", "req_email",
-    "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location",
+    "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location", "eq_personal",
     "category", "category_other", "description", "status", "observations",
 )
 
@@ -57,7 +58,9 @@ class TicketForm(forms.ModelForm):
             "eq_brand": forms.TextInput(attrs={"list": "known-brands"}),
             "eq_model": forms.TextInput(attrs={"list": "known-models"}),
             "eq_os": forms.TextInput(attrs={"list": "known-systems"}),
-            "eq_location": forms.TextInput(attrs={"list": "known-locations"}),
+            # Stays editable when a saved device is linked: it says where the work was done.
+            "eq_location": forms.TextInput(attrs={"list": "known-locations", "data-own-value": ""}),
+            "eq_personal": forms.CheckboxInput(attrs={"data-follows-link": ""}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -150,7 +153,7 @@ class TicketForm(forms.ModelForm):
         elif data.get("save_contact") and t.req_name:
             c = Collaborator.objects.create(name=t.req_name, role=t.req_role, department=t.req_department)
             if t.req_phone:
-                c.phones.create(kind="extension", number=t.req_phone, primary=True)
+                c.phones.create(kind=phones.guess_kind(t.req_phone), number=t.req_phone, primary=True)
             if t.req_email:
                 c.emails.create(kind="institutional", address=t.req_email, primary=True)
             t.requester = c
@@ -163,7 +166,7 @@ class TicketForm(forms.ModelForm):
             t.equipment = Equipment.objects.create(
                 kind=t.eq_kind, kind_other=t.eq_kind_other, brand=t.eq_brand, model=t.eq_model,
                 asset_code=t.eq_asset_code, serial=t.eq_serial, operating_system=t.eq_os,
-                location=t.eq_location, assigned_to=t.requester,
+                location=t.eq_location, personal=t.eq_personal, assigned_to=t.requester,
             )
         else:
             t.equipment = None

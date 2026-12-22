@@ -44,11 +44,11 @@ SECTIONS = ["contacts", "inventory", "tickets", "knowledge", "reminders"]  # als
 MAX_UNPACKED = 8 * 1024 ** 3  # refuse a ZIP that would unpack to more than this
 TICKET_FIELDS = [
     "order_number", "title", "priority", "req_name", "req_role", "req_department", "req_phone", "req_email",
-    "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location",
+    "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location", "eq_personal",
     "category", "category_other", "description", "status", "observations",
 ]
 EQUIPMENT_FIELDS = ["asset_code", "kind", "kind_other", "brand", "model", "serial", "operating_system",
-                    "location", "status", "notes", "archived"]
+                    "location", "personal", "status", "notes", "archived"]
 CONTACT_FIELDS = ["name", "role", "department", "office", "notes", "archived"]
 
 
@@ -417,8 +417,8 @@ class Importer:
         for r in rows:
             kind = r.get("kind") if r.get("kind") in dict(Equipment._meta.get_field("kind").choices) else "other"
             values = {f: _text(r.get(f), Equipment._meta.get_field(f).max_length) for f in EQUIPMENT_FIELDS
-                      if f not in ("kind", "archived", "notes", "status")}
-            values.update(kind=kind, archived=bool(r.get("archived")),
+                      if f not in ("kind", "archived", "notes", "status", "personal")}
+            values.update(kind=kind, archived=bool(r.get("archived")), personal=bool(r.get("personal")),
                           status=r.get("status") if r.get("status") in dict(Equipment.STATUSES) else "in_use")
             if kind == "other" and r.get("kind") and r.get("kind") != "other" and not values["kind_other"]:
                 values["kind_other"] = _text(r.get("kind"), 60)
@@ -469,7 +469,8 @@ class Importer:
                 self.report.skipped("tickets", f"T-{number:04d} · {title}")
                 continue
             values = {f: _text(r.get(f), Ticket._meta.get_field(f).max_length) for f in TICKET_FIELDS
-                      if f not in ("description", "observations")}
+                      if f not in ("description", "observations", "eq_personal")}
+            values["eq_personal"] = bool(r.get("eq_personal"))
             values["title"] = title
             values["req_name"] = values["req_name"] or "—"
             if values["priority"] not in dict(Ticket._meta.get_field("priority").choices):

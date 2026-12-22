@@ -602,7 +602,9 @@
     const map = JSON.parse(group.dataset.fieldMap);
     for (const [key, fieldId] of Object.entries(map)) {
       const el = document.getElementById(fieldId);
-      if (el && key in data) el.value = data[key] ?? "";
+      if (!el || !(key in data)) continue;
+      if (el.type === "checkbox") el.checked = !!data[key];
+      else if (!("ownValue" in el.dataset) || !el.value.trim()) el.value = data[key] ?? "";
     }
     setLinked(group, data.id, data.label);
     applyShowIf();
@@ -616,8 +618,14 @@
     const hidden = document.getElementById(group.dataset.idField);
     hidden.value = id || "";
     const linked = !!id;
-    $$("input:not([type=hidden]):not([type=checkbox]), textarea", group).forEach((el) => {
+    $$("input:not([type=hidden]):not([type=checkbox]):not([data-own-value]), textarea", group).forEach((el) => {
       if (!el.closest("[data-picker]")) el.readOnly = linked;
+    });
+    // A linked device decides these; they show its value but can't be changed here.
+    $$("[data-follows-link]", group).forEach((el) => {
+      el.classList.toggle("pointer-events-none", linked);
+      el.tabIndex = linked ? -1 : 0;
+      el.setAttribute("aria-disabled", linked);
     });
     $$("select", group).forEach((el) => {
       if (!el.closest("[data-picker]")) el.classList.toggle("pointer-events-none", linked);
@@ -746,6 +754,25 @@
 
   /* ---------------------------------------------------------- dropdowns with a mark */
   // {% iconselect %} puts one mark per option beside the <select>; show the chosen one.
+  /* ---------------------------------------------------------- sortable list headings */
+  // A heading click sorts by that column; a second click on it reverses the order (tickets/_sort_th.html).
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-sort]");
+    const input = btn && document.getElementById("sort-by");
+    if (!input) return;
+    const key = btn.dataset.sort, th = btn.closest("th");
+    const now = input.value;
+    input.value = now === key ? "-" + key : now === "-" + key ? key : (th.dataset.sortFirst || "") + key;
+    $$("[data-sort-col]").forEach((h) => {
+      const c = h.dataset.sortCol;
+      h.setAttribute("aria-sort", input.value === c ? "ascending" : input.value === "-" + c ? "descending" : "none");
+    });
+    htmx.trigger(input.form, "submit");
+  });
+
+  // A page brought back from the browser's memory (Back/Forward) may be out of date: load it again.
+  window.addEventListener("pageshow", (ev) => { if (ev.persisted) window.location.reload(); });
+
   function setupIconSelects(scope) {
     $$("[data-icon-select]", scope).forEach((box) => {
       const select = $("select", box);
@@ -754,6 +781,111 @@
       const show = () => $$(".select-mark > [data-v]", box).forEach((m) => { m.hidden = m.dataset.v !== select.value; });
       select.addEventListener("change", show);
       show();
+      if (!select.multiple && select.size <= 1) iconList(box, select);
+    });
+  }
+
+  // The open list of an icon dropdown: every option with its mark (a status dot, a priority arrow…),
+  // so the right one is spotted before it is read. The <select> stays the real field: it keeps focus,
+  // takes the arrow keys while closed, and gets the value and the change event.
+  let iconListCount = 0;
+  function iconList(box, select) {
+    const id = "icon-list-" + ++iconListCount;
+    let list = null, active = -1, typed = "", typedAt = 0;
+    const markOf = (v) => {
+      const m = $$(".select-mark > [data-v]", box).find((x) => x.dataset.v === v);
+      return m ? m.innerHTML : "";
+    };
+    const items = () => (list ? $$("[role=option]", list) : []);
+    const locked = () => select.disabled || select.classList.contains("pointer-events-none");
+    const move = (i) => {
+      const all = items();
+      if (!all.length) return;
+      active = Math.max(0, Math.min(all.length - 1, i));
+      all.forEach((el, j) => el.classList.toggle("is-active", j === active));
+      all[active].scrollIntoView({ block: "nearest" });
+      select.setAttribute("aria-activedescendant", all[active].id);
+    };
+    const close = () => {
+      if (!list) return;
+      list.remove();
+      list = null;
+      select.setAttribute("aria-expanded", "false");
+      select.removeAttribute("aria-activedescendant");
+    };
+    const choose = (i) => {
+      const o = select.options[i];
+      if (o && !o.disabled && select.value !== o.value) {
+        select.value = o.value;
+        select.dispatchEvent(new Event("input", { bubbles: true }));
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      close();
+    };
+    const open = () => {
+      if (list || locked()) return;
+      list = document.createElement("div");
+      list.className = "select-list";
+      list.id = id;
+      list.setAttribute("role", "listbox");
+      list.addEventListener("mousedown", (e) => e.preventDefault());  // the select keeps focus
+      Array.from(select.options).forEach((o, i) => {
+        const it = document.createElement("div");
+        it.id = `${id}-${i}`;
+        it.className = "select-item";
+        it.setAttribute("role", "option");
+        it.setAttribute("aria-selected", o.selected ? "true" : "false");
+        if (o.disabled) it.setAttribute("aria-disabled", "true");
+        it.innerHTML = `<span class="select-item-mark" aria-hidden="true">${markOf(o.value)}</span>`;
+        const text = document.createElement("span");
+        text.textContent = o.textContent;
+        it.appendChild(text);
+        it.addEventListener("click", () => choose(i));
+        it.addEventListener("mousemove", () => { if (active !== i) move(i); });
+        list.appendChild(it);
+      });
+      box.appendChild(list);
+      const r = select.getBoundingClientRect(), below = window.innerHeight - r.bottom;
+      if (below < Math.min(list.scrollHeight, 288) + 8 && r.top > below) list.classList.add("above");
+      select.setAttribute("aria-expanded", "true");
+      move(Math.max(0, select.selectedIndex));
+    };
+    select.setAttribute("aria-haspopup", "listbox");
+    select.setAttribute("aria-controls", id);
+    select.setAttribute("aria-expanded", "false");
+    select.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || locked()) return;
+      e.preventDefault();
+      select.focus();
+      if (list) close(); else open();
+    });
+    select.addEventListener("blur", close);
+    select.addEventListener("keydown", (e) => {
+      if (!list) {
+        if (e.key === " " || e.key === "F4" || (e.altKey && (e.key === "ArrowDown" || e.key === "ArrowUp"))) {
+          e.preventDefault();
+          open();
+        }
+        return;
+      }
+      const keys = { ArrowDown: active + 1, ArrowUp: active - 1, Home: 0, End: items().length - 1,
+                     PageDown: active + 8, PageUp: active - 8 };
+      if (e.key in keys) { e.preventDefault(); move(keys[e.key]); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === "Tab") close();
+      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // Typing jumps to the option that starts with the letters typed.
+        e.preventDefault();
+        typed = (Date.now() - typedAt < 700 ? typed : "") + e.key.toLowerCase();
+        typedAt = Date.now();
+        const all = items(), fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const start = typed.length > 1 ? active : active + 1;
+        for (let k = 0; k < all.length; k++) {
+          const j = (start + k) % all.length;
+          if (fold(all[j].textContent.trim()).startsWith(fold(typed))) { move(j); break; }
+        }
+      }
     });
   }
 

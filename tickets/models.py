@@ -97,6 +97,7 @@ class Ticket(models.Model):
     eq_serial = models.CharField(_("serial number"), max_length=80, blank=True)
     eq_os = models.CharField(_("operating system"), max_length=80, blank=True)
     eq_location = models.CharField(_("location / office"), max_length=150, blank=True)
+    eq_personal = models.BooleanField(_("personal device"), default=False)
 
     # §4 Reason
     category = models.CharField(_("type of request"), max_length=20, choices=CATEGORIES, default="other")
@@ -163,7 +164,11 @@ class Ticket(models.Model):
         d = equipment.form_data()
         self.equipment = equipment
         self.eq_kind, self.eq_kind_other, self.eq_brand, self.eq_model = d["kind"], d["kind_other"], d["brand"], d["model"]
-        self.eq_asset_code, self.eq_serial, self.eq_os, self.eq_location = d["asset_code"], d["serial"], d["os"], d["location"]
+        self.eq_asset_code, self.eq_serial, self.eq_os = d["asset_code"], d["serial"], d["os"]
+        self.eq_personal = d["personal"]
+        # The location is where the work was done, which isn't always where the device usually is:
+        # the device's own location only fills it when nothing was typed.
+        self.eq_location = self.eq_location or d["location"]
 
     def save(self, *args, **kwargs):
         self.eq_asset_code = normalize_code(self.eq_asset_code)
@@ -175,17 +180,19 @@ class Ticket(models.Model):
         super().save(*args, **kwargs)
 
 
-def refresh_open_tickets(collaborator=None, equipment=None):
+def refresh_open_tickets(collaborator=None, equipment=None, closed_too=False):
     """After a contact or device is edited, open tickets show the new details.
 
-    Closed tickets are archives and keep what was true when they were closed (SPEC §3).
+    Closed tickets are archives and keep what was true when they were closed (SPEC §3),
+    unless the edit corrects a mistake (closed_too): a misspelt name, a wrong model.
     """
+    tickets = Ticket.objects.all() if closed_too else Ticket.objects.open()
     if collaborator is not None:
-        for t in Ticket.objects.open().filter(requester=collaborator):
+        for t in tickets.filter(requester=collaborator):
             t.copy_requester(collaborator)
             t.save()
     if equipment is not None:
-        for t in Ticket.objects.open().filter(equipment=equipment):
+        for t in tickets.filter(equipment=equipment):
             t.copy_equipment(equipment)
             t.save()
 

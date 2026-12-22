@@ -6,6 +6,11 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **Personal devices:** equipment can be marked as belonging to the person who uses it, not the institution, on the equipment form and on the ticket form. The ticket, the printed form, the inventory and the contact's equipment show it.
+- **Sorting:** click a heading of the help desk list (code, summary, requester, technician, priority, result) to sort by it; click again to reverse. The newest tickets come first otherwise.
+- **Priority filter** under "More filters".
+- Dropdowns with icons open a list that shows every option's icon (result dot, priority arrow, equipment type…), not only the chosen one.
+- **Correcting closed tickets:** editing a contact or a device offers "Also correct the closed tickets", for fixing a mistake such as a misspelt name. Without it, closed tickets keep what they had, as before.
 - **Export and import** (profile menu): contacts, inventory, tickets, the knowledge base and your reminders, each on its own or all together.
   - A **backup (.zip)** holds everything, attached files and images included, and imports back into Noesis. Before anything is saved, a preview shows what the file adds and what is already there; only new records are added (same ticket number, contact name, article title, N.º Património or serial number are left alone). Kinds of data can be unticked in the preview.
   - A **spreadsheet (.xlsx)** with one sheet per kind of data (tickets also get a work log sheet), for reading or sharing. Contacts and inventory can be imported from a spreadsheet (.xlsx or .csv), with column names in Portuguese or English.
@@ -18,6 +23,8 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- Phone numbers are shown as people read them: **(+238) 991 23 45**. A direct line made of 333 and an extension (333 4099) is saved as the extension **4099**; existing numbers were converted.
+- A ticket's **Localização / Gabinete** is where the work was done. Picking a saved device no longer replaces what was typed there, and moving the device later doesn't change it.
 - The quick filters on the help desk list (All, Mine, Open…) have icons, and the date filters show a calendar.
 - Ticket form: **Abertura** and **Conclusão** are each a date and a time side by side, with one **Agora** button for both. The intervention date became the conclusion date; the start time is gone, since the opening says when work began. Older backups import their intervention date as the conclusion date.
 - **Recent work** and the work log describe what the app did in plain words, in your language: "Resultado alterado para A aguardar peça / material", "Ticket fechado: Resolvido", "Atribuído a Rui Monteiro". Earlier entries are converted.
@@ -29,6 +36,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Colors and icons** say what things are at a glance. Each part of the app has its own color and icon, the same in the sidebar, page titles, the dashboard and search. Equipment shows its type (desktop, laptop, printer…), tickets show the type of request beside the summary, priority has an arrow (high in amber, critical in red), equipment status has a colored dot, and people get their initials on a color of their own, the same everywhere.
 
 ### Fixed
+- After editing something, going Back could show the page as it was before (a renamed contact still had the old name) until the page was opened again. Pages are now always loaded fresh.
 - **Add phone**, **Add e-mail** and **Add link** kept adding blank rows. While a row is still blank, the button now takes you to it instead of adding another.
 - A form sent from an out-of-date page (left open across a login, logout or restart, or sent again with the back button) showed Django's bare "Forbidden (403)". It now shows a "Page expired" page with a button to open the page again; a login sent again while already signed in just goes on into the app; an out-of-date HTMX action reloads the page.
 - Noesis's cookies have their own names (`noesis_session`, `noesis_csrftoken`), so another app running on the same computer can no longer overwrite them and break every form. Everyone is signed out once after updating.

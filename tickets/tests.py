@@ -346,8 +346,30 @@ class SnapshotTests(TestCase):
         refresh_open_tickets(equipment=e)
         open_t.refresh_from_db()
         closed_t.refresh_from_db()
-        self.assertEqual((open_t.req_name, open_t.eq_location), ("New Name", "Room 2"))
+        # The location says where the work was done: it stays when the device moves.
+        self.assertEqual((open_t.req_name, open_t.eq_location), ("New Name", "Room 1"))
         self.assertEqual((closed_t.req_name, closed_t.eq_location), ("Old Name", "Room 1"))
+
+    def test_corrections_can_reach_closed_tickets(self):
+        c = Collaborator.objects.create(name="Ana")
+        e = Equipment.objects.create(kind="other", kind_other="Projetor", brand="Epson")
+        t = make_ticket(1, status="solved", closed_at=timezone.now())
+        t.copy_requester(c)
+        t.copy_equipment(e)
+        t.save()
+        c.name, e.model = "Ana Rita", "Modelo 2"
+        c.save()
+        e.save()
+        refresh_open_tickets(collaborator=c, closed_too=True)
+        refresh_open_tickets(equipment=e, closed_too=True)
+        t.refresh_from_db()
+        self.assertEqual((t.req_name, t.eq_model), ("Ana Rita", "Modelo 2"))
+
+    def test_device_location_fills_an_empty_one(self):
+        e = Equipment.objects.create(kind="desktop", brand="HP", location="Room 1")
+        t = make_ticket(1)
+        t.copy_equipment(e)
+        self.assertEqual(t.eq_location, "Room 1")
 
 
 class ListTests(Base):
@@ -537,3 +559,56 @@ class EventSentenceTests(Base):
         self.assertEqual(got, [("status", {"status": "solved"}), ("status", {"status": "pending"}),
                                ("assigned", {"name": "Rui"}), ("unassigned", {"name": "Rui"}),
                                ("signed_form", {}), ("", {})])
+
+
+class PersonalDeviceTests(Base):
+    def test_new_device_from_the_form_keeps_the_flag(self):
+        self.client.post(reverse("ticket_new"), form_data(number="1", eq_kind="laptop", eq_brand="Acer", eq_personal="on"))
+        t = Ticket.objects.get(number=1)
+        self.assertTrue(t.eq_personal and t.equipment.personal)
+
+    def test_linked_device_decides_and_the_typed_location_stays(self):
+        e = Equipment.objects.create(kind="laptop", brand="Acer", personal=True, location="Cultura")
+        self.client.post(reverse("ticket_new"), form_data(number="1", equipment_id=e.pk, eq_location="Auditório"))
+        t = Ticket.objects.get(number=1)
+        self.assertTrue(t.eq_personal)
+        self.assertEqual(t.eq_location, "Auditório")
+        e.refresh_from_db()
+        self.assertEqual(e.location, "Cultura")
+
+    def test_shown_on_the_ticket(self):
+        make_ticket(1, eq_kind="laptop", eq_brand="Acer", eq_personal=True)
+        self.assertContains(self.client.get(reverse("ticket_detail", args=[1])), '<span class="badge">pessoal</span>')
+
+
+class SortAndPriorityTests(Base):
+    def setUp(self):
+        super().setUp()
+        make_ticket(1, priority="low", req_name="Inês", status="solved", closed_at=timezone.now())
+        make_ticket(2, priority="critical", req_name="ana")
+        make_ticket(3, priority="normal", req_name="Hugo", status="pending")
+
+    def numbers(self, **params):
+        return [t.number for t in self.client.get(reverse("ticket_list"), params).context["tickets"]]
+
+    def test_newest_first_by_default(self):
+        self.assertEqual(self.numbers(), [3, 2, 1])
+
+    def test_columns_sort_both_ways(self):
+        self.assertEqual(self.numbers(sort="-priority"), [2, 3, 1])
+        self.assertEqual(self.numbers(sort="priority"), [1, 3, 2])
+        self.assertEqual(self.numbers(sort="requester"), [2, 3, 1])  # ana, Hugo, Inês: case ignored
+        self.assertEqual(self.numbers(sort="result"), [2, 1, 3])  # no result yet, Solved, Pending
+        self.assertEqual(self.numbers(sort="code"), [1, 2, 3])
+
+    def test_unknown_sort_falls_back(self):
+        self.assertEqual(self.numbers(sort="password"), [3, 2, 1])
+
+    def test_priority_filter(self):
+        self.assertEqual(self.numbers(priority="critical"), [2])
+        self.assertEqual(self.numbers(priority="nonsense"), [3, 2, 1])
+
+    def test_headings_say_how_the_list_is_sorted(self):
+        r = self.client.get(reverse("ticket_list"), {"sort": "-priority"})
+        self.assertContains(r, 'data-sort-col="priority" data-sort-first="-"\n    aria-sort="descending"')
+        self.assertContains(r, 'data-sort-col="code" data-sort-first="-"\n    aria-sort="none"')

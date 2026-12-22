@@ -2,6 +2,8 @@ from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
+from common import phones
+
 
 class Collaborator(models.Model):
     """A person the IT team supports. Never logs in. Only the name is required."""
@@ -72,6 +74,13 @@ class Phone(models.Model):
 
     def __str__(self):
         return self.number
+
+    def save(self, *args, **kwargs):
+        # A direct line (333 4099) is filed as its extension: the office prefix is implied.
+        ext = phones.extension(self.number)
+        if ext:
+            self.number, self.kind = ext, "extension"
+        super().save(*args, **kwargs)
 
 
 class Email(models.Model):
