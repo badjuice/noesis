@@ -62,7 +62,7 @@ class MarkdownTests(TestCase):
 
         Ticket.objects.create(number=12, title='Printer "HP" jams', req_name="X")
         html = render("see #T-0012 and #T-0099")
-        self.assertIn('<a href="/tickets/12/" title="Printer \'HP\' jams"', html)
+        self.assertIn('<a class="ref ref-ticket" href="/tickets/12/" title="Printer \'HP\' jams"', html)
         self.assertIn("and #T-0099</p>", html)  # no such ticket: plain text
         self.assertNotIn("<h1", render("#T-0099"))
 
@@ -79,6 +79,44 @@ class MarkdownTests(TestCase):
         self.assertNotIn("<script", html)
         self.assertNotIn("javascript:", html)
         self.assertNotIn("onerror", html)
+
+
+class RicherMarkdownTests(TestCase):
+    def test_headings_rules_and_strikethrough(self):
+        html = render("# One\n## Two\n### Three\nText before\n---\nafter ~~gone~~ and ~not~ this")
+        for tag in ("<h1>One</h1>", "<h2>Two</h2>", "<h3>Three</h3>", "<p>Text before</p>\n<hr", "<del>gone</del>", "~not~"):
+            self.assertIn(tag, html)
+        self.assertIn("<hr", render("***"))
+
+    def test_windows_line_endings(self):
+        # Browsers send text boxes with \r\n: a line under text is still a rule, not a heading.
+        self.assertIn("<hr", render("Text before\r\n---\r\nafter"))
+
+    def test_a_list_right_under_text(self):
+        html = render("Steps:\n- one\n- two")
+        self.assertIn("<p>Steps:</p>", html)
+        self.assertIn("<li>one</li>", html)
+
+    def test_code_blocks_keep_the_language_and_get_colors(self):
+        html = render("```python\ndef hello():\n    return 1  # one\n```")
+        self.assertIn('<pre data-lang="python"><code>', html)
+        self.assertIn('<span class="k">def</span>', html)
+        plain = render("```\n<b>x</b> -- y\n```")
+        self.assertIn("&lt;b&gt;x&lt;/b&gt;", plain)  # shown, not run
+        self.assertNotIn("data-lang", plain)
+        self.assertNotIn("<script", render("```nolanguage\n<script>alert(1)</script>\n```"))
+
+    def test_references_are_badges(self):
+        from knowledge.models import Article
+        from tickets.models import Ticket
+
+        Ticket.objects.create(number=7, title="Printer", req_name="X")
+        user = User.objects.create_user("writer", password="x-pass-12345")
+        art = Article.objects.create(title="Toner", body="-", created_by=user, updated_by=user)
+        html = render(f"#T-0007 and [the guide](/kb/{art.pk}/) and [a site](https://example.com)")
+        self.assertIn('class="ref ref-ticket"', html)
+        self.assertIn('class="ref ref-article"', html)
+        self.assertEqual(html.count('class="ref'), 2)
 
 
 class ChecklistToggleTests(TestCase):
@@ -189,6 +227,14 @@ class SearchTests(TestCase):
         tickets = self.client.get("/search/", {"q": "kyocera"}).context["groups"][0]
         self.assertEqual((tickets["total"], len(tickets["items"]), tickets["more"]), (11, 8, True))
         self.assertEqual(tickets["list_url"], "/tickets/?q=kyocera")
+
+    def test_finds_devices_by_alias(self):
+        from inventory.models import Equipment
+
+        Equipment.objects.create(kind="laptop", brand="Acme", model="Book 14", alias="Portátil do auditório")
+        page = self.client.get("/search/", {"q": "auditório"})
+        self.assertContains(page, "Portátil do auditório")
+        self.assertContains(page, "Acme Book 14")  # what it is, under the alias
 
     def test_empty_query(self):
         page = self.client.get("/search/")
@@ -313,3 +359,23 @@ class IconSelectTests(TestCase):
         self.assertRegex(html, r'<span data-v="high"><span class="prio prio-high">')
         self.assertRegex(html, r'<span data-v="low" hidden>')
         self.assertIn('<select name="p">', html)
+
+
+class ErrorPageTests(TestCase):
+    def test_not_found_has_a_way_home(self):
+        user = User.objects.create_user("tech", password="x-pass-12345")
+        self.client.force_login(user)
+        with self.settings(DEBUG=False):
+            page = self.client.get("/no/such/page/")
+        self.assertEqual(page.status_code, 404)
+        self.assertTemplateUsed(page, "404.html")
+        self.assertContains(page, 'href="/"', status_code=404)
+
+    def test_server_error_page_renders_without_a_request(self):
+        from django.template import loader
+
+        html = loader.get_template("500.html").render()
+        self.assertIn('href="/"', html)
+        self.assertIn("500", html)
+        for name in ("400.html", "403.html"):
+            self.assertIn('href="/"', loader.render_to_string(name))

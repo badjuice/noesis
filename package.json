@@ -1,15 +1,23 @@
 {
   "name": "noesis-assets",
   "private": true,
-  "description": "Builds Noesis' CSS (Tailwind) and copies browser libraries into static/vendor. Not needed at runtime.",
+  "description": "Builds Noesis' CSS (Tailwind) and the editor bundle (CodeMirror), and copies browser libraries into static/vendor. Not needed at runtime.",
   "scripts": {
-    "build": "tailwindcss -i static/src/app.css -o static/build/app.css --minify && node tools/copy-vendor.mjs",
+    "build": "tailwindcss -i static/src/app.css -o static/build/app.css --minify && esbuild static/src/live-editor.js --bundle --minify --format=iife --target=es2020 --outfile=static/build/live-editor.js && node tools/copy-vendor.mjs",
     "watch": "tailwindcss -i static/src/app.css -o static/build/app.css --watch"
   },
   "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/markdown": "^1.8.3",
     "@tailwindcss/cli": "^4.1.11",
+    "esbuild": "^0.28.2",
     "flatpickr": "4.6.13",
     "htmx.org": "2.0.4",
     "tailwindcss": "^4.1.11",

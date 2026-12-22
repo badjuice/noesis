@@ -19,6 +19,7 @@ def search_equipment(qs, q):
         return qs
     return qs.filter(
         Q(asset_code__icontains=q) | Q(serial__icontains=q) | Q(brand__icontains=q) | Q(model__icontains=q)
+        | Q(alias__icontains=q)
         | Q(location__icontains=q) | Q(assigned_to__name__icontains=q)
     )
 

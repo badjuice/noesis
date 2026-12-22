@@ -1,9 +1,17 @@
 """Markdown rendering shared by every big text field."""
 import re
+from html import escape, unescape
 
 import markdown as md
 import nh3
 from django.utils.translation import gettext as _
+from markdown.extensions import Extension
+from markdown.inlinepatterns import SimpleTagInlineProcessor
+from pygments import highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
+from pygments.token import STANDARD_TYPES
+from pygments.util import ClassNotFound
 
 # #T-0001 / #L-0001 become links to the ticket (legacy L- records arrive in a later version).
 MENTION = re.compile(r"(?<![\w/\[])#T-(\d{4,})\b")
@@ -14,8 +22,66 @@ ALLOWED_TAGS = {
     "h1", "h2", "h3", "h4", "h5", "h6", "a", "img", "table", "thead", "tbody", "tr", "th", "td", "span",
 }
 ALLOWED_ATTRS = {"a": {"href", "title"}, "img": {"src", "alt", "title"}, "th": {"align"}, "td": {"align"},
-                 "span": {"data-task"}}
-ALLOWED_CLASSES = {"li": {"task"}, "span": {"task-box", "task-done", "sr-only"}}
+                 "span": {"data-task"}, "pre": {"data-lang"}}
+# Code colors come from Pygments' short class names (k = keyword, s = string…), styled in theme.css.
+CODE_CLASSES = {c for c in STANDARD_TYPES.values() if c}
+ALLOWED_CLASSES = {"li": {"task"}, "span": {"task-box", "task-done", "sr-only", *CODE_CLASSES},
+                   "a": {"ref", "ref-ticket", "ref-article"}}
+
+
+class _Strikethrough(Extension):
+    """~~text~~ is struck through."""
+
+    def extendMarkdown(self, md_):
+        md_.inlinePatterns.register(SimpleTagInlineProcessor(r"(~~)(?=\S)(.+?)(?<=\S)~~", "del"), "strike", 65)
+
+
+# Blocks start where the editor shows them starting, without needing an empty line first:
+# - "---", "***" or "___" on a line of its own is a horizontal line. Standard Markdown would make the
+#   line above it a heading instead, which surprises everyone who writes "text, then a line".
+# - a list item right under a line of text starts a list (Python-Markdown would keep it in the paragraph).
+RULE = re.compile(r"^ {0,3}([-*_])(?: *\1){2,} *$")
+LIST_ITEM = re.compile(r"^ {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]+\S")
+
+
+def _blocks_like_the_editor(text):
+    out, fence = [], None
+    for line in text.split("\n"):
+        f = FENCE.match(line)
+        prev = out[-1] if out else ""
+        if f:
+            fence = None if fence == f.group(1) else (fence or f.group(1))
+        elif not fence and prev.strip():
+            rule = RULE.match(line)
+            starts_list = LIST_ITEM.match(line) and not LIST_ITEM.match(prev) and not prev.startswith((" ", "\t", ">"))
+            if rule or (starts_list and not RULE.match(prev)):
+                out.append("")
+        out.append(line)
+    return "\n".join(out)
+
+
+CODE_BLOCK = re.compile(r'<pre><code(?: class="language-([^"]+)")?>(.*?)</code></pre>', re.S)
+
+
+def _code_blocks(html):
+    """```python blocks: colored by Pygments, with the language kept for the label and the copy button."""
+    def block(m):
+        lang, code = (m.group(1) or "").strip(), unescape(m.group(2))
+        try:
+            body = highlight(code, get_lexer_by_name(lang), HtmlFormatter(nowrap=True)) if lang else escape(code, quote=False)
+        except ClassNotFound:
+            body = escape(code, quote=False)
+        attr = f' data-lang="{escape(lang)}"' if lang else ""
+        return f"<pre{attr}><code>{body.rstrip(chr(10))}</code></pre>"
+    return CODE_BLOCK.sub(block, html)
+
+
+# Links to a ticket or an article stand out as a badge.
+REF_LINK = re.compile(r'<a href="/(tickets|kb)/(\d+)/"')
+
+
+def _refs(html):
+    return REF_LINK.sub(lambda m: f'<a class="ref ref-{"ticket" if m.group(1) == "tickets" else "article"}" href="/{m.group(1)}/{m.group(2)}/"', html)
 
 
 # "- [ ] to do" / "- [x] done" list items, after Markdown has made them <li> (with <p> in loose lists).
@@ -45,6 +111,7 @@ def render(text):
     """Markdown → safe HTML. Raw HTML in the input is stripped, not trusted."""
     if not text:
         return ""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")  # browsers send text boxes with \r\n
     titles = _titles(text)
 
     def mention(m):
@@ -54,8 +121,9 @@ def render(text):
         title = " ".join(titles[number].replace('"', "'").replace("\\", "/").split())
         return f'[#T-{m.group(1)}](/tickets/{number}/ "{title}")'
 
-    html = md.markdown(MENTION.sub(mention, _mark_tasks(text)), extensions=["fenced_code", "tables", "sane_lists", "nl2br"])
-    return nh3.clean(_tasks(html), tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, allowed_classes=ALLOWED_CLASSES,
+    source = _blocks_like_the_editor(MENTION.sub(mention, _mark_tasks(text)))
+    html = md.markdown(source, extensions=["fenced_code", "tables", "sane_lists", "nl2br", _Strikethrough()])
+    return nh3.clean(_refs(_code_blocks(_tasks(html))), tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRS, allowed_classes=ALLOWED_CLASSES,
                      url_schemes={"http", "https", "mailto"}, link_rel="noopener noreferrer")
 
 

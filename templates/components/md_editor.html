@@ -1,23 +1,26 @@
-{% load noesis %}{% load i18n %}<div class="field md-editor" data-md-editor>
+{% load noesis static %}{% load i18n %}<div class="field md-editor" data-md-editor data-live-src="{% static 'build/live-editor.js' %}" data-max-bytes="{{ max_bytes }}"
+     data-too-big="{% blocktranslate %}“{name}” is larger than {{ max_mb }} MB and wasn't attached.{% endblocktranslate %}">
   <div class="mb-1.5 flex items-center gap-1 text-xs">
     <label for="{{ field.id_for_label }}" class="!mb-0 mr-auto whitespace-nowrap">{{ field.label|capfirst }}{% if field.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
     <span class="md-views" role="group" aria-label="{% translate 'View' %}">
       <button type="button" class="btn btn-ghost btn-sm bg-muted" data-md-tab="plain" aria-pressed="true" title="{% translate 'The text as it is saved, with its Markdown marks' %}">{% icon "code" "h-3.5 w-3.5" %}{% translate "Plain text" %}</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-md-tab="rich" aria-pressed="false" title="{% translate 'The text as it will look. You can type here too.' %}">{% icon "eye" "h-3.5 w-3.5" %}Markdown</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-md-tab="rich" aria-pressed="false" title="{% translate 'The text as it will look, typed in directly. The marks of the line you are on show so they can be changed.' %}">{% icon "eye" "h-3.5 w-3.5" %}Markdown</button>
     </span>
   </div>
   <div class="md-shell">
     <div class="md-toolbar" role="toolbar" aria-label="{% translate 'Formatting' %}" aria-controls="{{ field.id_for_label }}">
-      <button type="button" class="md-tool" data-md-cmd="heading" title="{% translate 'Heading' %}" aria-label="{% translate 'Heading' %}">{% icon "heading" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="heading" title="{% translate 'Heading (click again for a smaller one)' %}" aria-label="{% translate 'Heading' %}">{% icon "heading" %}</button>
       <button type="button" class="md-tool" data-md-cmd="bold" title="{% translate 'Bold' %} (Ctrl+B)" aria-label="{% translate 'Bold' %}" aria-keyshortcuts="Control+B">{% icon "bold" %}</button>
       <button type="button" class="md-tool" data-md-cmd="italic" title="{% translate 'Italic' %} (Ctrl+I)" aria-label="{% translate 'Italic' %}" aria-keyshortcuts="Control+I">{% icon "italic" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="strike" title="{% translate 'Strikethrough' %} (Ctrl+Shift+X)" aria-label="{% translate 'Strikethrough' %}" aria-keyshortcuts="Control+Shift+X">{% icon "strikethrough" %}</button>
       <span class="md-sep" aria-hidden="true"></span>
       <button type="button" class="md-tool" data-md-cmd="bullets" title="{% translate 'Bulleted list' %}" aria-label="{% translate 'Bulleted list' %}">{% icon "list" %}</button>
       <button type="button" class="md-tool" data-md-cmd="numbers" title="{% translate 'Numbered list' %}" aria-label="{% translate 'Numbered list' %}">{% icon "list-ordered" %}</button>
       <button type="button" class="md-tool" data-md-cmd="tasks" title="{% translate 'Checklist' %}" aria-label="{% translate 'Checklist' %}">{% icon "list-checks" %}</button>
       <span class="md-sep" aria-hidden="true"></span>
       <button type="button" class="md-tool" data-md-cmd="quote" title="{% translate 'Quote' %}" aria-label="{% translate 'Quote' %}">{% icon "quote" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="code" title="{% translate 'Code' %}" aria-label="{% translate 'Code' %}">{% icon "code" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="code" title="{% translate 'Code (several lines: a code block, ```python for a language)' %}" aria-label="{% translate 'Code' %}">{% icon "code" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="rule" title="{% translate 'Horizontal line' %} (---)" aria-label="{% translate 'Horizontal line' %}">{% icon "separator" %}</button>
       <button type="button" class="md-tool" data-md-cmd="link" title="{% translate 'Link' %} (Ctrl+K)" aria-label="{% translate 'Link' %}" aria-keyshortcuts="Control+K">{% icon "link" %}</button>
       <button type="button" class="md-tool" data-md-cmd="mention" title="{% translate 'Refer to a ticket or article' %} (#T-0001)" aria-label="{% translate 'Refer to a ticket or article' %}" aria-expanded="false">{% icon "hash" %}</button>
       <span class="md-sep" aria-hidden="true"></span>
@@ -31,10 +34,10 @@
     </div>
     <textarea name="{{ field.html_name }}" id="{{ field.id_for_label }}" rows="{{ rows }}" placeholder="{{ placeholder }}"
               {% if field.field.required %}required{% endif %}{% if field.errors %} aria-invalid="true"{% endif %}>{{ field.value|default_if_none:'' }}</textarea>
-    <div class="prose-md md-rich is-hidden" data-md-rich role="textbox" aria-multiline="true" aria-label="{{ field.label|capfirst }}" spellcheck="true"></div>
+    <div class="md-live is-hidden" data-md-live></div>
   </div>
   <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-    <span>{% translate "Markdown supported. Paste or drop screenshots and files here." %}</span>
+    <span>{% blocktranslate %}Markdown supported. Paste or drop screenshots and files here, up to {{ max_mb }} MB each.{% endblocktranslate %}</span>
     {% if reuse %}
     <details class="open:basis-full" data-menu data-reuse>
       <summary class="btn btn-ghost btn-sm list-none text-foreground [&::-webkit-details-marker]:hidden">{% icon "refresh" "h-3.5 w-3.5" %}{% translate "Reuse text" %}</summary>

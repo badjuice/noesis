@@ -32,6 +32,8 @@ class Equipment(models.Model):
     ]
 
     asset_code = models.CharField(_("N.º Património / Inventário"), max_length=60, blank=True)
+    alias = models.CharField(_("alias"), max_length=80, blank=True,
+                             help_text=_("The name people know it by, like “Computador de Reuniões”."))
     kind = models.CharField(_("type"), max_length=20, choices=KINDS)
     kind_other = models.CharField(_("other type"), max_length=60, blank=True)
     brand = models.CharField(_("brand"), max_length=80, blank=True)
@@ -57,8 +59,18 @@ class Equipment(models.Model):
         ]
 
     def __str__(self):
-        label = " ".join(p for p in (self.brand, self.model) if p) or self.kind_label
+        label = self.title
         return f"{label} ({self.asset_code})" if self.asset_code else label
+
+    @property
+    def make(self):
+        """Brand and model: "Acme Book 14"."""
+        return " ".join(p for p in (self.brand, self.model) if p)
+
+    @property
+    def title(self):
+        """What the device is called: its alias, else brand and model, else its type."""
+        return self.alias or self.make or self.kind_label
 
     def get_absolute_url(self):
         return reverse("equipment_detail", args=[self.pk])

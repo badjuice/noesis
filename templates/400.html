@@ -1,0 +1,8 @@
+{% extends "errors/layout.html" %}
+{% load i18n noesis %}
+{% block heading %}{% translate "Something in the request was wrong" %}{% endblock %}
+{% block heading2 %}{% translate "Something in the request was wrong" %}{% endblock %}
+{% block code %}400{% endblock %}
+{% block hue %}hue-warning{% endblock %}
+{% block icon %}{% icon "alert" "h-5 w-5" %}{% endblock %}
+{% block text %}{% translate "The page couldn't understand what was sent. Go back and try again." %}{% endblock %}

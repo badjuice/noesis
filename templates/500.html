@@ -1,0 +1,27 @@
+{% load static i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'pt' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% translate "Something went wrong" %} · Noesis</title>
+  <link rel="stylesheet" href="{% static 'build/app.css' %}">
+  <script>
+    (function () { if (window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark"); })();
+  </script>
+</head>
+<body class="min-h-screen antialiased">
+<main class="grid min-h-screen place-items-center px-4 py-10">
+  <div class="w-full max-w-md text-center">
+    <div class="mx-auto mb-6 h-1 w-24 rounded" style="background: var(--stripe)"></div>
+    <div class="flex justify-center"><span class="tile tile-lg hue-danger"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></span></div>
+    <p class="mt-4 font-mono text-sm text-muted-foreground">500</p>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight">{% translate "Something went wrong" %}</h1>
+    <p class="mt-2 text-sm text-muted-foreground">{% translate "Noesis ran into a problem and couldn't show this page. What you were doing may not have been saved: go back and check." %}</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-2">
+      <a href="/" class="btn btn-primary">{% translate "Go to the start page" %}</a>
+      <button type="button" class="btn btn-outline" onclick="history.length > 1 ? history.back() : location.assign('/')">{% translate "Go back" %}</button>
+    </div>
+  </div>
+</main>
+</body>
+</html>

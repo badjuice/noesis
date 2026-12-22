@@ -94,6 +94,14 @@ msgstr "Adicionar telefone"
 msgid "Added"
 msgstr "Adicionado"
 
+#: inventory/models.py
+msgid "alias"
+msgstr "alcunha"
+
+#: transfer/sheets.py
+msgid "Alias"
+msgstr "Alcunha"
+
 #: templates/knowledge/list.html
 msgid "All"
 msgstr "Todos"
@@ -330,6 +338,10 @@ msgstr "Fechado a %(date)s. Este registo é só de leitura; trabalho posterior v
 msgid "Code"
 msgstr "Código"
 
+#: templates/components/md_editor.html
+msgid "Code (several lines: a code block, ```python for a language)"
+msgstr "Código (várias linhas: um bloco de código, ```python para a linguagem)"
+
 #: templates/tickets/list.html
 msgid "Code, summary, requester, N.º Património…"
 msgstr "Código, resumo, solicitante, N.º Património…"
@@ -546,7 +558,7 @@ msgstr "E-mail"
 msgid "e-mail"
 msgstr "e-mail"
 
-#: templates/contacts/form.html
+#: templates/contacts/detail.html
 msgid "E-mails"
 msgstr "E-mails"
 
@@ -722,6 +734,10 @@ msgstr "Formatação"
 msgid "From opening to a final result, calendar hours. Working-hours timing comes in a later version."
 msgstr "Da abertura ao resultado final, em horas de calendário. A contagem em horário de trabalho chega numa versão futura."
 
+#: templates/500.html
+msgid "Go back"
+msgstr "Voltar"
+
 #: templates/403_csrf.html
 msgid "Go to the start page"
 msgstr "Ir para a página inicial"
@@ -729,6 +745,10 @@ msgstr "Ir para a página inicial"
 #: templates/components/md_editor.html
 msgid "Heading"
 msgstr "Título"
+
+#: templates/components/md_editor.html
+msgid "Heading (click again for a smaller one)"
+msgstr "Título (clique de novo para um mais pequeno)"
 
 #: templates/tickets/dashboard.html
 msgid "Hello, %(name)s"
@@ -749,6 +769,10 @@ msgstr "Alta"
 #: templates/knowledge/history.html
 msgid "History"
 msgstr "Histórico"
+
+#: templates/components/md_editor.html
+msgid "Horizontal line"
+msgstr "Linha horizontal"
 
 #: templates/accounts/preferences.html
 msgid "How dates and times are shown and typed in the app. The printed form always uses dd/mm/yyyy."
@@ -810,6 +834,10 @@ msgstr "pertence à pessoa, não à instituição"
 msgid "Italic"
 msgstr "Itálico"
 
+#: templates/accounts/preferences.html
+msgid "Keep the photo"
+msgstr "Manter a foto"
+
 #: templates/tickets/detail.html
 msgid "Keeps the ticket open"
 msgstr "Mantém o ticket aberto"
@@ -862,7 +890,7 @@ msgstr "Tickets ligados"
 msgid "Links"
 msgstr "Ligações"
 
-#: templates/inventory/detail.html
+#: templates/inventory/list.html
 msgid "Location"
 msgstr "Localização"
 
@@ -907,8 +935,8 @@ msgid "Mark as not done"
 msgstr "Marcar como por fazer"
 
 #: templates/components/md_editor.html
-msgid "Markdown supported. Paste or drop screenshots and files here."
-msgstr "Aceita Markdown. Cole ou arraste capturas de ecrã e ficheiros para aqui."
+msgid "Markdown supported. Paste or drop screenshots and files here, up to %(max_mb)s MB each."
+msgstr "Aceita Markdown. Cole ou largue aqui capturas de ecrã e ficheiros, até %(max_mb)s MB cada."
 
 #: templates/tickets/detail.html
 msgid "me"
@@ -990,7 +1018,7 @@ msgstr "N.º de Ordem / Ticket"
 msgid "N.º Ficha"
 msgstr "N.º Ficha"
 
-#: templates/inventory/detail.html
+#: templates/inventory/list.html
 msgid "N.º Património"
 msgstr "N.º Património"
 
@@ -1038,7 +1066,7 @@ msgstr "Novo"
 msgid "New article"
 msgstr "Novo artigo"
 
-#: templates/contacts/form.html
+#: templates/contacts/list.html
 msgid "New contact"
 msgstr "Novo contacto"
 
@@ -1158,9 +1186,17 @@ msgstr "Ainda não há trabalho registado."
 msgid "Noesis %(version)s backup from %(date)s"
 msgstr "Cópia de segurança do Noesis %(version)s de %(date)s"
 
+#: templates/500.html
+msgid "Noesis ran into a problem and couldn't show this page. What you were doing may not have been saved: go back and check."
+msgstr "O Noesis teve um problema e não conseguiu mostrar esta página. O que estava a fazer pode não ter sido guardado: volte atrás e confirme."
+
 #: tickets/models.py
 msgid "Normal"
 msgstr "Normal"
+
+#: templates/403.html
+msgid "Not allowed"
+msgstr "Sem permissão"
 
 #: templates/inventory/_picker.html
 msgid "Not in the inventory. Fill in the fields below; it will be added to the inventory."
@@ -1369,6 +1405,10 @@ msgstr "Proprietário"
 #: templates/403_csrf.html
 msgid "Page expired"
 msgstr "Página expirada"
+
+#: templates/404.html
+msgid "Page not found"
+msgstr "Página não encontrada"
 
 #: tickets/models.py
 msgid "Partially solved"
@@ -1746,6 +1786,14 @@ msgstr "Resolvido"
 msgid "Solved, Unsolved and Replacement necessary close the ticket. The others keep it open."
 msgstr "Resolvido, Não resolvido e Substituição necessária fecham o ticket. Os outros mantêm-no aberto."
 
+#: templates/400.html
+msgid "Something in the request was wrong"
+msgstr "Algo no pedido estava errado"
+
+#: templates/500.html
+msgid "Something went wrong"
+msgstr "Algo correu mal"
+
 #: templates/components/nav.html
 msgid "soon"
 msgstr "em breve"
@@ -1782,7 +1830,7 @@ msgstr "Começar um artigo da base de conhecimento a partir deste ticket"
 msgid "Started from <strong>%(code)s</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to %(code)s."
 msgstr "Começado a partir de <strong>%(code)s</strong>: o problema, os passos do registo de trabalho e as observações. Retire nomes e o que só dizia respeito a esse ticket, para que sirva a qualquer pessoa. O artigo fica ligado a %(code)s."
 
-#: templates/inventory/detail.html
+#: templates/inventory/list.html
 msgid "Status"
 msgstr "Estado"
 
@@ -1793,6 +1841,10 @@ msgstr "estado"
 #: templates/tickets/detail.html
 msgid "Still needed: print the form, get it signed and attach the signed copy below."
 msgstr "Falta: imprimir a ficha, recolher as assinaturas e anexar abaixo a cópia assinada."
+
+#: templates/components/md_editor.html
+msgid "Strikethrough"
+msgstr "Riscado"
 
 #: templates/tickets/list.html
 msgid "Summary"
@@ -1862,6 +1914,18 @@ msgstr "Não foi possível guardar o registo."
 msgid "The file is too large."
 msgstr "O ficheiro é demasiado grande."
 
+#: inventory/models.py
+msgid "The name people know it by, like “Computador de Reuniões”."
+msgstr "O nome pelo qual é conhecido, como “Computador de Reuniões”."
+
+#: templates/400.html
+msgid "The page couldn't understand what was sent. Go back and try again."
+msgstr "A página não percebeu o que foi enviado. Volte atrás e tente de novo."
+
+#: templates/accounts/preferences.html
+msgid "The photo will be removed when you save."
+msgstr "A foto será removida quando guardar."
+
 #: templates/knowledge/form.html
 msgid "The problem, what causes it and the steps that solve it."
 msgstr "O problema, o que o causa e os passos que o resolvem."
@@ -1879,8 +1943,8 @@ msgid "The text as it is saved, with its Markdown marks"
 msgstr "O texto como fica guardado, com as marcas de Markdown"
 
 #: templates/components/md_editor.html
-msgid "The text as it will look. You can type here too."
-msgstr "O texto como vai aparecer. Também pode escrever aqui."
+msgid "The text as it will look, typed in directly. The marks of the line you are on show so they can be changed."
+msgstr "O texto como vai ficar, escrito diretamente. As marcas da linha onde está aparecem para as poder mudar."
 
 #: common/views.py
 msgid "The text changed. Reload the page."
@@ -1893,6 +1957,10 @@ msgstr "A versão de %(date)s foi reposta."
 #: templates/accounts/preferences.html
 msgid "Theme and light / dark change straight away."
 msgstr "O tema e o modo claro / escuro mudam logo."
+
+#: templates/404.html
+msgid "There's nothing at this address. The link may be wrong, or what it pointed to was deleted."
+msgstr "Não há nada neste endereço. O link pode estar errado, ou o que indicava foi apagado."
 
 #: templates/transfer/preview.html
 msgid "These accounts don't exist here, so what they wrote or were assigned is kept without a name:"
@@ -2150,7 +2218,7 @@ msgstr "Usar esta foto"
 msgid "Used before:"
 msgstr "Já usadas:"
 
-#: templates/inventory/detail.html
+#: templates/inventory/list.html
 msgid "Used by"
 msgstr "Utilizado por"
 
@@ -2254,6 +2322,10 @@ msgstr "Ontem, %(time)s"
 msgid "You're using Noesis %(version)s."
 msgstr "Está a usar o Noesis %(version)s."
 
+#: templates/403.html
+msgid "Your account can't open this page."
+msgstr "A sua conta não pode abrir esta página."
+
 #: accounts/forms.py
 msgid "Your name"
 msgstr "O seu nome"
@@ -2293,3 +2365,7 @@ msgstr "Afastar"
 #: tickets/forms.py
 msgid "“%(name)s” is already in your contacts. Use the saved contact, or untick “Save to contacts” to keep these details on this ticket only."
 msgstr "“%(name)s” já está nos seus contactos. Use o contacto guardado, ou desmarque “Guardar nos contactos” para manter estes dados só neste ticket."
+
+#: templates/components/md_editor.html
+msgid "“{name}” is larger than %(max_mb)s MB and wasn't attached."
+msgstr "“{name}” tem mais de %(max_mb)s MB e não foi anexado."

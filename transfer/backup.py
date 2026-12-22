@@ -47,7 +47,7 @@ TICKET_FIELDS = [
     "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location", "eq_personal",
     "category", "category_other", "description", "status", "observations",
 ]
-EQUIPMENT_FIELDS = ["asset_code", "kind", "kind_other", "brand", "model", "serial", "operating_system",
+EQUIPMENT_FIELDS = ["asset_code", "alias", "kind", "kind_other", "brand", "model", "serial", "operating_system",
                     "location", "personal", "status", "notes", "archived"]
 CONTACT_FIELDS = ["name", "role", "department", "office", "notes", "archived"]
 

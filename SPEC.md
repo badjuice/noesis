@@ -63,6 +63,7 @@ Notes:
 
 ### Equipment (inventory)
 - **N.º Património / Inventário** (the institution's in-house asset code), type (desktop, laptop, printer, scanner, monitor, network, phone, other), brand, model, serial number
+- **Alias** (optional): the name people know the device by ("Computador de Reuniões"). Shown instead of brand and model where set, which then show beside it; search and the help desk's device filter find it
 - **Operating system**: shown and stored **only for desktops and laptops**, hidden for every other type
 - Not tracked for now: IP/MAC address, purchase date, warranty end
 - Location: office / room, and the collaborator who uses it, both optional
@@ -159,7 +160,10 @@ Closed tickets are never reopened. They are signed archive records.
 - **"New related ticket"** on any ticket creates a new code (e.g. `T-0042`) that links to the old one and copies its requester, equipment and description. You then edit only what changed.
 - Link types: *follow-up of*, *related to*, *duplicate of*.
 - Writing `#T-0001` in any Markdown field creates a clickable link (showing the ticket's summary on hover; a code with no ticket stays plain text), and the mentioned ticket lists "mentioned in": other tickets, articles, contact and device notes, and the user's own reminders.
-- Every Markdown field has a formatting toolbar (heading, bold, italic, lists, checklist, quote, code, link, mention, attach) and the shortcuts Ctrl+B / I / K and Ctrl+Enter to save.
+- Every Markdown field has a formatting toolbar (heading, bold, italic, strikethrough, lists, checklist, quote, code, horizontal line, link, mention, attach) and the shortcuts Ctrl+B / I / K, Ctrl+Shift+X and Ctrl+Enter to save.
+- Two views of the same text: **Texto simples** (the Markdown itself) and **Markdown** (a live preview you type into: what you write is drawn as it will look, and the line with the cursor shows its marks so they can be changed; checklist boxes can be clicked).
+- Supported: three heading sizes, horizontal lines (`---`, `***`), `~~strikethrough~~`, tables, and fenced code blocks with a language (```` ```python ````), coloured and with a Copy button. Links to tickets and articles show as badges. Pictures show as thumbnails that open whole on a click.
+- Attachments in text are limited to `NOESIS_UPLOAD_MAX_MB` (10 MB by default) each; a larger file is refused before it is sent.
 
 ## 5a. Legacy forms
 
