@@ -96,11 +96,11 @@ msgstr "Adicionado"
 
 #: inventory/models.py
 msgid "alias"
-msgstr "alcunha"
+msgstr "alias"
 
 #: transfer/sheets.py
 msgid "Alias"
-msgstr "Alcunha"
+msgstr "Alias"
 
 #: templates/knowledge/list.html
 msgid "All"
