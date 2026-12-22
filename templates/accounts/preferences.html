@@ -13,16 +13,21 @@
       <span class="mb-1.5 block text-sm font-medium">{{ form.avatar.label|capfirst }}</span>
       <div class="flex items-center gap-4">
         <span class="relative grid h-16 w-16 shrink-0 place-items-center" data-avatar-preview>
-          {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="h-16 w-16 rounded-full object-cover">
-          {% else %}<span class="avatar avatar-lg h-16! w-16! text-xl! {{ user.name|avatar_hue }}">{{ user.initials }}</span>{% endif %}
+          {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="avatar-ring h-16 w-16 rounded-full object-cover">
+          {% else %}<span class="avatar avatar-ring avatar-lg h-16! w-16! text-xl! {{ user.name|avatar_hue }}">{{ user.initials }}</span>{% endif %}
         </span>
         <div class="flex flex-wrap items-center gap-2">
           <label for="{{ form.avatar.id_for_label }}" class="btn btn-outline btn-sm cursor-pointer">{% icon "image" %}{% if user.avatar %}{% translate "Change photo" %}{% else %}{% translate "Choose a photo" %}{% endif %}</label>
-          {% if user.avatar %}<label class="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" name="{{ form.avatar.html_name }}-clear" id="{{ form.avatar.html_name }}-clear_id" data-avatar-clear>{% translate "Remove photo" %}</label>{% endif %}
+          {% if user.avatar %}
+          <input type="checkbox" class="hidden" name="{{ form.avatar.html_name }}-clear" id="{{ form.avatar.html_name }}-clear_id" data-avatar-clear>
+          <button type="button" class="btn btn-ghost btn-sm text-destructive" data-avatar-remove data-undo-label="{% translate 'Keep the photo' %}">{% icon "trash" %}<span>{% translate "Remove photo" %}</span></button>
+          <template data-avatar-initials><span class="avatar avatar-ring avatar-lg h-16! w-16! text-xl! {{ user.name|avatar_hue }}">{{ user.initials }}</span></template>
+          {% endif %}
         </div>
       </div>
       <input type="file" name="{{ form.avatar.html_name }}" id="{{ form.avatar.id_for_label }}" accept="image/*" class="sr-only" data-avatar-input>
       <p class="mt-1 hidden text-xs text-muted-foreground" data-avatar-note>{% translate "New photo ready. Save to keep it." %}</p>
+      <p class="mt-1 hidden text-xs text-muted-foreground" data-avatar-removed>{% translate "The photo will be removed when you save." %}</p>
       {{ form.avatar.errors }}
     </div>
 

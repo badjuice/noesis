@@ -1,6 +1,6 @@
 # Noesis — help desk and inventory. Two stages: build the CSS with Node, run with Python.
 
-# ---- 1. Front-end assets (Tailwind CSS, HTMX, turndown) -------------------------------
+# ---- 1. Front-end assets (Tailwind CSS, the CodeMirror editor, HTMX, turndown) -------------------------------
 FROM node:22-alpine AS assets
 WORKDIR /src
 COPY package.json package-lock.json ./

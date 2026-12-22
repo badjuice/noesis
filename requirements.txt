@@ -1,6 +1,7 @@
 Django>=5.2,<5.3
 Markdown>=3.7,<4
 nh3>=0.2.20,<0.4
+Pygments>=2.18,<3  # colors in ```code blocks
 openpyxl>=3.1,<4
 Pillow>=11,<13
 whitenoise>=6.9,<7

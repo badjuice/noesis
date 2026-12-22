@@ -6,6 +6,14 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **Live Markdown view:** the **Markdown** view of every text editor is now a live preview you type into, like Obsidian: typing "- " draws a bullet, `# ` a heading, `- [ ] ` a checkbox, and so on. The line the cursor is on shows its marks, so `- [ ]` can be turned into `- [x]` by hand; the checkboxes can also be clicked. **Texto simples** shows the Markdown itself. Both edit the same text.
+- **More Markdown:** three heading sizes (the heading button steps through them), horizontal lines (`---` or `***`), ~~strikethrough~~ (button and Ctrl+Shift+X), and code blocks with a language (```` ```python ````), coloured, with a **Copy** button.
+- Links to tickets and articles show as **badges**.
+- **Pictures** in text show as thumbnails; a click opens them whole.
+- **Size limit** for files attached in text (10 MB each by default, `NOESIS_UPLOAD_MAX_MB`): the editor says so, and refuses a larger file at once.
+- **Alias** for equipment, such as "Computador de Reuniões": shown instead of brand and model, and found by search and the device filter.
+- **Loading:** a bar along the top while a page loads, and a sketch of the page coming when it takes a moment. Lists fade while filters refresh.
+- **Error pages** for a missing page (404), a refused one (403), a bad request (400) and a server error (500), with a button back to the start page.
 - **Personal devices:** equipment can be marked as belonging to the person who uses it, not the institution, on the equipment form and on the ticket form. The ticket, the printed form, the inventory and the contact's equipment show it.
 - **Sorting:** click a heading of the help desk list (code, summary, requester, technician, priority, result) to sort by it; click again to reverse. The newest tickets come first otherwise.
 - **Priority filter** under "More filters".
@@ -23,6 +31,9 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Remove photo** (Preferences) is a button, with "Keep the photo" to undo, instead of a checkbox. The photo there has the same ring as in the sidebar.
+- Text boxes can't be shrunk below a few lines.
+- The "em breve" badge has a lock.
 - Phone numbers are shown as people read them: **(+238) 991 23 45**. A direct line made of 333 and an extension (333 4099) is saved as the extension **4099**; existing numbers were converted.
 - A ticket's **Localização / Gabinete** is where the work was done. Picking a saved device no longer replaces what was typed there, and moving the device later doesn't change it.
 - The quick filters on the help desk list (All, Mine, Open…) have icons, and the date filters show a calendar.

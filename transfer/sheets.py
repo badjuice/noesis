@@ -37,7 +37,7 @@ CONTACT_COLUMNS = [
     ("notes", gettext_lazy("Notes")), ("archived", gettext_lazy("Archived")),
 ]
 EQUIPMENT_COLUMNS = [
-    ("asset_code", gettext_lazy("N.º Património / Inventário")), ("kind", gettext_lazy("Type")),
+    ("asset_code", gettext_lazy("N.º Património / Inventário")), ("alias", gettext_lazy("Alias")), ("kind", gettext_lazy("Type")),
     ("brand", gettext_lazy("Brand")), ("model", gettext_lazy("Model")), ("serial", gettext_lazy("Serial number")),
     ("operating_system", gettext_lazy("Operating system")), ("location", gettext_lazy("Location / office")),
     ("assigned_to", gettext_lazy("Used by")), ("personal", gettext_lazy("Personal device")), ("status", gettext_lazy("Status")),
@@ -88,7 +88,7 @@ def _contacts_sheet(user):
 def _inventory_sheet(user):
     rows = []
     for e in Equipment.objects.select_related("assigned_to"):
-        rows.append([e.asset_code, e.kind_label, e.brand, e.model, e.serial, e.operating_system, e.location,
+        rows.append([e.asset_code, e.alias, e.kind_label, e.brand, e.model, e.serial, e.operating_system, e.location,
                      e.assigned_to.name if e.assigned_to else "", _yes(e.personal), e.get_status_display(), e.notes,
                      _yes(e.archived)])
     return [str(h) for _k, h in EQUIPMENT_COLUMNS], rows
@@ -264,7 +264,7 @@ def _equipment_rows(table):
             continue
         kind = _choice(r.get("kind"), kinds, "other")
         out.append({
-            "id": f"row{n}", **{k: r.get(k, "") for k in ("asset_code", "brand", "model", "serial",
+            "id": f"row{n}", **{k: r.get(k, "") for k in ("asset_code", "alias", "brand", "model", "serial",
                                                              "operating_system", "location", "notes")},
             "kind": kind or "other", "kind_other": "" if kind else r.get("kind", ""),
             "status": _choice(r.get("status"), Equipment.STATUSES, "in_use") or "in_use",

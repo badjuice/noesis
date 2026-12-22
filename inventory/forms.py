@@ -11,7 +11,7 @@ from contacts.forms import CorrectionMixin
 class EquipmentForm(CorrectionMixin, forms.ModelForm):
     class Meta:
         model = Equipment
-        fields = ("kind", "kind_other", "brand", "model", "asset_code", "serial", "operating_system",
+        fields = ("alias", "kind", "kind_other", "brand", "model", "asset_code", "serial", "operating_system",
                   "location", "personal", "assigned_to", "status", "notes")
         widgets = {  # suggestions: templates/components/suggestions.html
             "brand": forms.TextInput(attrs={"list": "known-brands"}),

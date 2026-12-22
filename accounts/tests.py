@@ -99,6 +99,15 @@ class AvatarTests(TestCase):
             page = self.client.get("/preferences/").content.decode()
             self.assertNotIn("holiday", page)
             self.assertIn("data-crop", page)
+            # "Remove photo" is a button; the hidden box it ticks clears the photo on save.
+            self.assertIn("data-avatar-remove", page)
+            self.assertIn('name="avatar-clear"', page)
+            r = self.client.post("/preferences/", {"display_name": "Ana", "language": "en", "theme": "flag", "color_mode": "system",
+                                                    "date_format": "dmy", "time_format": "24", "week_start": "mon",
+                                                    "avatar-clear": "on"})
+            self.assertEqual(r.status_code, 302)
+            user.refresh_from_db()
+            self.assertFalse(user.avatar)
 
     def test_not_a_picture(self):
         from django.core.files.uploadedfile import SimpleUploadedFile

@@ -177,7 +177,8 @@ def ticket_list(request):
         qs = qs.filter(Q(eq_asset_code__icontains=code) | Q(eq_serial__icontains=code)
                        | Q(equipment__asset_code__icontains=code) | Q(equipment__serial__icontains=code)
                        | Q(eq_model__icontains=device) | Q(eq_brand__icontains=device)
-                       | Q(equipment__model__icontains=device) | Q(equipment__brand__icontains=device))
+                       | Q(equipment__model__icontains=device) | Q(equipment__brand__icontains=device)
+                       | Q(equipment__alias__icontains=device))
     if tech == "none":
         qs = qs.filter(assignee__isnull=True)
     elif tech.isdigit():

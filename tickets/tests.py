@@ -581,6 +581,17 @@ class PersonalDeviceTests(Base):
         self.assertContains(self.client.get(reverse("ticket_detail", args=[1])), '<span class="badge">pessoal</span>')
 
 
+class AliasTests(Base):
+    def test_device_filter_and_ticket_show_the_alias(self):
+        e = Equipment.objects.create(kind="laptop", brand="Acme", model="Book 14", alias="Portátil do auditório")
+        self.assertEqual(str(e), "Portátil do auditório")
+        make_ticket(1, equipment=e, eq_brand="Acme", eq_model="Book 14")
+        make_ticket(2, eq_brand="Other")
+        tickets = self.client.get(reverse("ticket_list"), {"equipment": "auditório"}).context["tickets"]
+        self.assertEqual([t.number for t in tickets], [1])
+        self.assertContains(self.client.get(reverse("ticket_detail", args=[1])), "Portátil do auditório")
+
+
 class SortAndPriorityTests(Base):
     def setUp(self):
         super().setUp()

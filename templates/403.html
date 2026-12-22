@@ -1,0 +1,8 @@
+{% extends "errors/layout.html" %}
+{% load i18n noesis %}
+{% block heading %}{% translate "Not allowed" %}{% endblock %}
+{% block heading2 %}{% translate "Not allowed" %}{% endblock %}
+{% block code %}403{% endblock %}
+{% block hue %}hue-warning{% endblock %}
+{% block icon %}{% icon "lock" "h-5 w-5" %}{% endblock %}
+{% block text %}{% translate "Your account can't open this page." %}{% endblock %}

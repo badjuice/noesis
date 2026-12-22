@@ -76,7 +76,7 @@
       {% if t.has_equipment %}
       <dl class="ficha-cells">
         <div><dt>{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}{% endif %}</dd></div>
-        <div><dt>{% translate "Brand / model" %}</dt><dd>{% if t.equipment %}<a class="link" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_brand }} {{ t.eq_model }}</a>{% else %}{{ t.eq_brand }} {{ t.eq_model }}{% endif %}</dd></div>
+        <div><dt>{% translate "Brand / model" %}</dt><dd>{% if t.equipment %}<a class="link" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_brand }} {{ t.eq_model }}</a>{% if t.equipment.alias %} <span class="text-muted-foreground">· {{ t.equipment.alias }}</span>{% endif %}{% else %}{{ t.eq_brand }} {{ t.eq_model }}{% endif %}</dd></div>
         <div><dt>{% translate "N.º Património" %}</dt><dd class="font-mono">{{ t.eq_asset_code|default:"—" }}</dd></div>
         <div><dt>{% translate "Serial number" %}</dt><dd class="font-mono">{{ t.eq_serial|default:"—" }}</dd></div>
         {% if t.eq_has_os %}<div><dt>{% translate "Operating system" %}</dt><dd>{{ t.eq_os|default:"—" }}</dd></div>{% endif %}

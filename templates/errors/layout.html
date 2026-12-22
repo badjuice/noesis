@@ -1,0 +1,19 @@
+{% extends "base_bare.html" %}
+{% load i18n noesis %}
+{% block title %}{% block heading %}{% endblock %}{% endblock %}
+{% block body %}
+<main class="grid min-h-screen place-items-center px-4 py-10">
+  <div class="w-full max-w-md text-center">
+    <div class="mx-auto mb-6 h-1 w-24 rounded" style="background: var(--stripe)"></div>
+    <div class="flex justify-center"><span class="tile tile-lg {% block hue %}hue-neutral{% endblock %}">{% block icon %}{% icon "search" "h-5 w-5" %}{% endblock %}</span></div>
+    <p class="mt-4 font-mono text-sm text-muted-foreground">{% block code %}{% endblock %}</p>
+    <h1 class="mt-1 text-2xl font-semibold tracking-tight">{% block heading2 %}{% endblock %}</h1>
+    <p class="mt-2 text-sm text-muted-foreground">{% block text %}{% endblock %}</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-2">
+      <a href="/" class="btn btn-primary">{% icon "home" %}{% translate "Go to the start page" %}</a>
+      <button type="button" class="btn btn-outline" onclick="history.length > 1 ? history.back() : location.assign('/')">{% icon "arrow-left" %}{% translate "Go back" %}</button>
+    </div>
+    <p class="mt-8 text-xs text-muted-foreground">Noesis{% if org_name %} · {{ org_name }}{% endif %}</p>
+  </div>
+</main>
+{% endblock %}

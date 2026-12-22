@@ -84,11 +84,13 @@
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
   const PT = root.lang === "pt";
   const SAMPLE = PT
-    ? { bold: "texto em negrito", italic: "texto em itálico", code: "código", link: "texto do link" }
-    : { bold: "bold text", italic: "italic text", code: "code", link: "link text" };
+    ? { bold: "texto em negrito", italic: "texto em itálico", strike: "texto riscado", code: "código", link: "texto do link" }
+    : { bold: "bold text", italic: "italic text", strike: "struck text", code: "code", link: "link text" };
 
   // Replace part of a textarea the way typing does, so the browser's undo (Ctrl+Z) still works.
+  // The Markdown view's editor has the same calls as a textarea, plus replace(): the commands below work on both.
   function replaceRange(ta, start, end, text, selStart, selEnd) {
+    if (ta.replace) return ta.replace(start, end, text, selStart, selEnd);
     ta.focus();
     ta.setSelectionRange(start, end);
     let done = false;
@@ -170,6 +172,22 @@
     replaceRange(ta, s, e, text, s + lead.length, s + lead.length + out.join("\n").length);
   }
 
+  function heading(ta) {
+    const { s, e, lines } = selectedLines(ta);
+    const m = lines[0].match(/^\s*(#{1,6}) /);
+    const next = m ? (m[1].length >= 3 ? 0 : m[1].length + 1) : 1;
+    const out = lines.map((l) => {
+      const body = l.replace(/^(\s*)#{1,6} /, "$1");
+      if (!body.trim() && lines.length > 1) return l;
+      const indent = body.match(/^\s*/)[0], rest = body.slice(indent.length).replace(MARKER, "");
+      return next ? indent + "#".repeat(next) + " " + rest : indent + rest;
+    });
+    const text = out.join("\n");
+    if (lines.length > 1) return replaceRange(ta, s, e, text, s, s + text.length);
+    const fromEnd = e - ta.selectionEnd;  // the cursor stays where it was in the words
+    replaceRange(ta, s, e, text, Math.max(s, s + text.length - fromEnd));
+  }
+
   function code(ta) {
     const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
     if (!sel.includes("\n")) return wrap(ta, "`", "`", SAMPLE.code);
@@ -194,59 +212,36 @@
     insertAtCursor(ta, text);
   }
 
-  // Text from the rendered view back to Markdown. Written so that text read and not changed comes back as it was:
-  // single line breaks (the app renders them), "- " lists, checklists, #T-0001 mentions, tables.
   const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  let richTd = null;
-  function richTurndown() {
-    if (richTd || !window.TurndownService) return richTd;
-    const td = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-", emDelimiter: "_",
-                                     strongDelimiter: "**", hr: "---", br: "" });
-    td.escape = (s) => s
-      .replace(/\\(?=[\\`*_{}\[\]()#+\-.!|>~])/g, "\\\\")
-      .replace(/[*`[\]]/g, "\\$&")
-      .replace(/(^|[^\p{L}\p{N}])_|_(?=[^\p{L}\p{N}]|$)/gu, (m) => m.replace("_", "\\_"))  // snake_case stays as it is
-      .replace(/^(#{1,6} |>|[-+] )/gm, "\\$1")
-      .replace(/^(\d+)([.)]) /gm, "$1\\$2 ");
-    td.remove(["script", "style", "meta"]);
-    td.addRule("mention", {
-      filter: (n) => n.nodeName === "A" && /^#T-\d{4,}$/.test(n.textContent.trim()) && /^\/tickets\/\d+\/$/.test(n.getAttribute("href") || ""),
-      replacement: (c, n) => n.textContent.trim(),
+
+  // Rich text pasted from a web page, Word or an e-mail becomes Markdown.
+  function htmlToMarkdown(html) {
+    if (!window.TurndownService) return "";
+    return new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" })
+      .remove(["script", "style", "meta"]).turndown(html);
+  }
+
+  // The live editor (static/build/live-editor.js) is loaded the first time a Markdown view opens.
+  let liveLoading = null;
+  function loadLive(src) {
+    if (window.NoesisLive) return Promise.resolve(window.NoesisLive);
+    liveLoading = liveLoading || new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = src;
+      el.onload = () => resolve(window.NoesisLive);
+      el.onerror = () => { liveLoading = null; reject(new Error("live editor")); };
+      document.head.appendChild(el);
     });
-    td.addRule("taskBox", { filter: (n) => n.nodeName === "SPAN" && n.classList.contains("task-box"), replacement: () => "" });
-    td.addRule("listItem", {
-      filter: "li",
-      replacement(content, node, options) {
-        let prefix = options.bulletListMarker + " ";
-        const parent = node.parentNode;
-        if (parent.nodeName === "OL") {
-          const start = parent.getAttribute("start"), i = Array.prototype.indexOf.call(parent.children, node);
-          prefix = (start ? Number(start) + i : i + 1) + ". ";
-        }
-        const box = node.querySelector(":scope > .task-box, :scope > p > .task-box");
-        if (box) prefix += box.classList.contains("task-done") ? "[x] " : "[ ] ";
-        else if (node.classList.contains("task")) prefix += "[ ] ";
-        content = content.replace(/^\n+/, "").replace(/\n+$/, "\n").replace(/\n/gm, "\n    ");  // 4 spaces: nested lists
-        return prefix + content + (node.nextSibling && !/\n$/.test(content) ? "\n" : "");
-      },
-    });
-    td.addRule("table", {
-      filter: "table",
-      replacement(c, node) {
-        const rows = Array.from(node.rows).map((r) => Array.from(r.cells).map((cell) =>
-          td.turndown(cell.innerHTML).replace(/\n+/g, " ").replace(/\|/g, "\\|").trim()));
-        if (!rows.length) return "";
-        const w = Math.max(...rows.map((r) => r.length));
-        const line = (r) => "| " + Array.from({ length: w }, (_, i) => r[i] || "").join(" | ") + " |";
-        return "\n\n" + [line(rows[0]), "|" + " --- |".repeat(w), ...rows.slice(1).map(line)].join("\n") + "\n\n";
-      },
-    });
-    return (richTd = td);
+    return liveLoading;
   }
 
   async function uploadInto(editor, files) {
-    const ta = $("textarea", editor), status = $("[data-md-status]", editor);
+    const status = $("[data-md-status]", editor), max = Number(editor.dataset.maxBytes || 0);
     for (const file of files) {
+      if (max && file.size > max) {  // too big: said at once, instead of after sending it
+        status.textContent = (editor.dataset.tooBig || "").replace("{name}", file.name);
+        continue;
+      }
       status.textContent = (PT ? "A enviar " : "Uploading ") + file.name + "…";
       const fd = new FormData();
       fd.append("file", file, file.name || "pasted.png");
@@ -255,10 +250,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || res.statusText);
         const label = data.name.replace(/[\[\]]/g, "");
-        const md = data.is_image ? `![${label}](${data.url})` : `[${label}](${data.url})`;
-        const html = data.is_image ? `<img src="${escHtml(data.url)}" alt="${escHtml(label)}">` : `<a href="${escHtml(data.url)}">${escHtml(label)}</a>`;
-        if (editor._rich && editor._rich()) editor._insertHtml(html);
-        else insertAtCursor(ta, md + "\n");
+        insertAtCursor(editor._target(), (data.is_image ? `![${label}](${data.url})` : `[${label}](${data.url})`) + "\n");
         status.textContent = "";
       } catch (err) {
         status.textContent = err.message;
@@ -269,105 +261,55 @@
   function setupEditor(editor) {
     if (editor.dataset.ready) return;
     editor.dataset.ready = "1";
-    const ta = $("textarea", editor), rich = $("[data-md-rich]", editor);
+    const ta = $("textarea", editor), host = $("[data-md-live]", editor);
     const tools = $$(".md-tool", editor), picker = $("[data-md-file]", editor);
     const pop = $("[data-md-mention]", editor), popInput = $("input", pop), mentionBtn = $("[data-md-cmd=mention]", editor);
+    const status = $("[data-md-status]", editor);
     if (isMac) tools.forEach((b) => { b.title = b.title.replace("Ctrl+", "⌘"); });
 
-    /* The two views. Plain text is the Markdown itself; Markdown shows it rendered, and both can be typed in.
-       The textarea is what the form sends: the rendered view writes back to it as it changes. */
-    let mode = "plain", syncing = false, syncTimer = 0, lastRange = null, renderSeq = 0;
+    /* The two views. Plain text is the Markdown itself, marks and all. Markdown shows it as it will look,
+       with the marks of the line being typed in. The textarea is what the form sends: the Markdown view
+       writes to it on every change. */
+    let mode = "plain", live = null, syncing = false;
     const isRich = () => mode === "rich";
+    const target = () => (isRich() && live ? live : ta);
     editor._rich = isRich;
-    const ex = (c, v) => { try { return document.execCommand(c, false, v); } catch (e) { return false; } };
-    rich.dataset.placeholder = ta.placeholder || "";
+    editor._target = target;
+    editor._insertMarkdown = (md) => insertAtCursor(target(), md);
 
-    function inRich(node) { return node && (node === rich || rich.contains(node)); }
-    document.addEventListener("selectionchange", () => {
-      const sel = getSelection();
-      if (isRich() && sel.rangeCount && inRich(sel.anchorNode)) lastRange = sel.getRangeAt(0).cloneRange();
-    });
-    function restoreRange() {
-      rich.focus();
-      const sel = getSelection();
-      if (lastRange && inRich(lastRange.startContainer)) { sel.removeAllRanges(); sel.addRange(lastRange); return; }
-      const r = document.createRange();  // nowhere yet: the end of the text
-      r.selectNodeContents(rich);
-      r.collapse(false);
-      sel.removeAllRanges();
-      sel.addRange(r);
-    }
-    function closest(tags) {
-      const sel = getSelection();
-      for (let n = sel.rangeCount ? sel.anchorNode : null; n && n !== rich; n = n.parentNode) {
-        if (n.nodeType === 1 && tags.includes(n.nodeName)) return n;
-      }
-      return null;
-    }
-    function unwrap(el) {
-      el.replaceWith(...el.childNodes);
-    }
-    function addBox(li) {
-      const box = document.createElement("span");
-      box.className = "task-box";
-      box.contentEditable = "false";
-      (li.firstElementChild && li.firstElementChild.nodeName === "P" ? li.firstElementChild : li).prepend(box);
-    }
-    function tidyRich() {
-      $$("li.task", rich).forEach((li) => { if (!li.querySelector(":scope > .task-box, :scope > p > .task-box")) addBox(li); });
-      $$(".task-box", rich).forEach((b) => { b.contentEditable = "false"; $$(".sr-only", b).forEach((s) => s.remove()); });
-      rich.classList.toggle("is-empty", !rich.textContent.trim() && !rich.querySelector("img, li, hr, table"));
-    }
-    function syncNow() {
-      clearTimeout(syncTimer);
-      if (!isRich() || !rich.dataset.dirty) return;
-      delete rich.dataset.dirty;
-      const td = richTurndown();
-      if (!td) return;
-      const md = td.turndown(rich).replace(/\n{3,}/g, "\n\n").trim();
-      if (md === ta.value.trim()) return;
-      syncing = true;
-      ta.value = md;
-      ta.dispatchEvent(new Event("input", { bubbles: true }));
-      syncing = false;
-    }
-    function changed() {
-      rich.dataset.dirty = "1";
-      tidyRich();
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(syncNow, 200);
-    }
-    async function render() {
-      const seq = ++renderSeq;
-      const text = ta.value;
-      let html = "";
-      if (text.trim()) {
-        rich.setAttribute("aria-busy", "true");
-        const res = await post("/files/preview/", { text });
-        html = await res.text();
-        rich.removeAttribute("aria-busy");
-      }
-      if (seq !== renderSeq || !isRich()) return;
-      rich.innerHTML = html || "<p><br></p>";
-      delete rich.dataset.dirty;
-      tidyRich();
-    }
-    // Markdown put in by the app (reused text, pasted rich text) is rendered first, then inserted where the cursor is.
-    async function insertMarkdown(md) {
-      const res = await post("/files/preview/", { text: md });
-      editor._insertHtml(await res.text());
-    }
-    editor._insertHtml = (html) => {
-      restoreRange();
-      ex("insertHTML", html);
-      changed();
+    const submit = () => {
+      if (!ta.form) return;
+      ta.form.requestSubmit ? ta.form.requestSubmit() : ta.form.submit();
     };
-    editor._insertMarkdown = (md) => (isRich() ? insertMarkdown(md) : insertAtCursor(ta, md));
+    async function ensureLive() {
+      if (live) return live;
+      const lib = await loadLive(editor.dataset.liveSrc);
+      live = lib.create(host, {
+        doc: ta.value,
+        placeholder: ta.placeholder,
+        label: ($("label", editor) || {}).textContent || "",
+        onChange(text) {
+          syncing = true;
+          ta.value = text;
+          ta.dispatchEvent(new Event("input", { bubbles: true }));
+          syncing = false;
+        },
+        onFiles: (files) => uploadInto(editor, files),
+        htmlToMarkdown,
+        keys: [["Mod-b", () => run("bold")], ["Mod-i", () => run("italic")], ["Mod-k", () => run("link")],
+               ["Mod-Shift-x", () => run("strike")], ["Mod-Enter", submit]],
+      });
+      return live;
+    }
 
-    function setMode(next, focus) {
+    async function setMode(next, focus) {
       if (next === mode) return;
-      if (isRich()) syncNow();
-      const height = ta.offsetHeight;
+      const from = target(), a = from.selectionStart, b = from.selectionEnd;
+      const height = (isRich() ? host : ta).offsetHeight;
+      if (next === "rich") {
+        try { await ensureLive(); } catch (e) { status.textContent = PT ? "Não foi possível abrir a vista Markdown." : "The Markdown view couldn't open."; return; }
+        live.value = ta.value;
+      }
       mode = next;
       try { localStorage.setItem("noesis-md-view", next); } catch (e) { /* private mode */ }
       $$("[data-md-tab]", editor).forEach((t) => {
@@ -377,89 +319,32 @@
       });
       closeMention(false);
       ta.classList.toggle("is-hidden", isRich());
-      rich.classList.toggle("is-hidden", !isRich());
-      rich.contentEditable = isRich() ? "true" : "false";
-      if (height) rich.style.minHeight = height + "px";
-      if (!isRich()) return focus && ta.focus();
-      lastRange = null;
-      render().then(() => { if (focus) restoreRange(); });
+      host.classList.toggle("is-hidden", !isRich());
+      if (height) (isRich() ? host : ta).style.height = height + "px";  // same size in both views
+      if (!focus) return;
+      const to = target();
+      to.focus();
+      if (to.select && to !== ta) to.select(a, b); else ta.setSelectionRange(a, b);
     }
     $$("[data-md-tab]", editor).forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mdTab, true)));
 
-    // Text changed by something else (reused text, a reply filled in by the page): show it again.
-    ta.addEventListener("input", () => { if (isRich() && !syncing) render(); });
+    // Text changed by something else (reused text, a reply filled in by the page): show it in the Markdown view too.
+    ta.addEventListener("input", () => { if (live && !syncing) live.value = ta.value; });
     // A required field left empty: the browser can't point at a hidden textarea, so show it.
     ta.addEventListener("invalid", () => { if (isRich()) setMode("plain", true); });
-    rich.addEventListener("input", changed);
-    rich.addEventListener("focusout", syncNow);
-    rich.addEventListener("click", (ev) => {
-      const box = ev.target.closest(".task-box");
-      if (box && inRich(box)) { box.classList.toggle("task-done"); changed(); }
-      const a = ev.target.closest("a");
-      if (a && inRich(a) && (ev.ctrlKey || ev.metaKey)) window.open(a.href, "_blank", "noopener");  // Ctrl+click opens a link
-    });
-    if (ta.form) ta.form.addEventListener("submit", syncNow, true);
-    try { ex("defaultParagraphSeparator", "p"); } catch (e) { /* older browsers */ }
-
-    function richCmd(cmd) {
-      if (cmd === "bold") ex("bold");
-      else if (cmd === "italic") ex("italic");
-      else if (cmd === "heading") ex("formatBlock", closest(["H1", "H2", "H3", "H4", "H5", "H6"]) ? "<p>" : "<h2>");
-      else if (cmd === "bullets" || cmd === "numbers") {
-        const li = closest(["LI"]);
-        if (li && li.classList.contains("task")) $$(":scope > li", li.parentNode).forEach((i) => {
-          i.classList.remove("task");
-          $$(":scope > .task-box, :scope > p > .task-box", i).forEach((b) => b.remove());
-        });
-        ex(cmd === "bullets" ? "insertUnorderedList" : "insertOrderedList");
-      } else if (cmd === "tasks") {
-        const li = closest(["LI"]);
-        if (li && li.classList.contains("task")) {
-          $$(":scope > li", li.parentNode).forEach((i) => {
-            i.classList.remove("task");
-            $$(":scope > .task-box, :scope > p > .task-box", i).forEach((b) => b.remove());
-          });
-        } else {
-          if (!li || li.parentNode.nodeName !== "UL") ex("insertUnorderedList");
-          const sel = getSelection(), range = sel.rangeCount && sel.getRangeAt(0);
-          $$("li", rich).filter((i) => range && range.intersectsNode(i) && !i.querySelector("li"))
-            .forEach((i) => i.classList.add("task"));
-        }
-      } else if (cmd === "quote") {
-        const q = closest(["BLOCKQUOTE"]);
-        if (q) unwrap(q); else ex("formatBlock", "<blockquote>");
-      } else if (cmd === "code") {
-        const c = closest(["CODE"]);
-        if (c) unwrap(c.parentNode.nodeName === "PRE" ? c.parentNode : c);
-        else {
-          const text = getSelection().toString() || SAMPLE.code;
-          ex("insertHTML", text.includes("\n") ? `<pre><code>${escHtml(text)}</code></pre><p><br></p>` : `<code>${escHtml(text)}</code>&#8203;`);
-        }
-      } else if (cmd === "link") {
-        const a = closest(["A"]);
-        const saved = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : null;
-        const url = window.prompt(PT ? "Endereço do link:" : "Link address:", a ? a.getAttribute("href") : "https://");
-        if (saved) { lastRange = saved; restoreRange(); }
-        if (url === null) return;
-        if (a) { if (url.trim()) a.setAttribute("href", url.trim()); else unwrap(a); }
-        else if (url.trim() && url.trim() !== "https://") {
-          const text = getSelection().toString() || url.trim();
-          ex("insertHTML", `<a href="${escHtml(url.trim())}">${escHtml(text)}</a>`);
-        }
-      }
-      tidyRich();
-      changed();
-    }
 
     const run = (cmd) => {
       if (cmd === "mention") return pop.classList.contains("is-hidden") ? openMention() : closeMention(true);
       if (cmd === "attach") return picker.click();
-      if (isRich()) return richCmd(cmd);
-      if (cmd === "bold") wrap(ta, "**", "**", SAMPLE.bold);
-      else if (cmd === "italic") wrap(ta, "_", "_", SAMPLE.italic);
-      else if (cmd === "code") code(ta);
-      else if (cmd === "link") link(ta);
-      else if (LINE_KINDS[cmd]) toggleLines(ta, cmd);
+      const t = target();
+      if (cmd === "bold") wrap(t, "**", "**", SAMPLE.bold);
+      else if (cmd === "italic") wrap(t, "_", "_", SAMPLE.italic);
+      else if (cmd === "strike") wrap(t, "~~", "~~", SAMPLE.strike);
+      else if (cmd === "heading") heading(t);
+      else if (cmd === "code") code(t);
+      else if (cmd === "link") link(t);
+      else if (cmd === "rule") insertAtCursor(t, (t.value.slice(0, t.selectionStart).match(/(^|\n)$/) ? "" : "\n") + "---\n");
+      else if (LINE_KINDS[cmd]) toggleLines(t, cmd);
     };
 
     /* Toolbar: one Tab stop; the arrow keys move between the buttons. */
@@ -480,7 +365,7 @@
       to.focus();
     });
 
-    /* Ticket mention: search, then insert #T-0001 where the cursor was. */
+    /* Refer to a ticket or an article: search, then insert #T-0001 or a link where the cursor was. */
     function openMention() {
       pop.classList.remove("is-hidden");
       const shell = pop.parentElement;
@@ -495,24 +380,19 @@
       if (pop.classList.contains("is-hidden")) return;
       pop.classList.add("is-hidden");
       mentionBtn.setAttribute("aria-expanded", "false");
-      if (focusText) (isRich() ? restoreRange() : ta.focus());
+      if (focusText) target().focus();
     }
     const options = () => $$("[data-mention], [data-mention-article]", pop);
     pop.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-mention], [data-mention-article]");
       if (!b) return;
       closeMention(true);
+      const t = target();
+      if (b.dataset.mention) return mention(t, b.dataset.mention);
       const title = (b.dataset.title || "").replace(/[\[\]]/g, "");
-      if (isRich()) {
-        const html = b.dataset.mention ? escHtml("#" + b.dataset.mention)
-          : `<a href="${escHtml(b.dataset.mentionArticle)}">${escHtml(title)}</a>`;
-        editor._insertHtml(html + "&nbsp;");
-      } else if (b.dataset.mention) mention(ta, b.dataset.mention);
-      else {
-        const s = ta.selectionStart, before = ta.value[s - 1], after = ta.value[ta.selectionEnd];
-        insertAtCursor(ta, (s > 0 && before && !/\s/.test(before) ? " " : "") + `[${title}](${b.dataset.mentionArticle})`
-          + (after && /\s/.test(after) ? "" : " "));
-      }
+      const s = t.selectionStart, before = t.value[s - 1], after = t.value[t.selectionEnd];
+      insertAtCursor(t, (s > 0 && before && !/\s/.test(before) ? " " : "") + `[${title}](${b.dataset.mentionArticle})`
+        + (after && /\s/.test(after) ? "" : " "));
     });
     pop.addEventListener("keydown", (ev) => {
       const list = options(), i = list.indexOf(document.activeElement);
@@ -523,27 +403,16 @@
     });
     document.addEventListener("click", (ev) => { if (!pop.contains(ev.target) && !mentionBtn.contains(ev.target)) closeMention(false); });
 
-    /* Shortcuts, and lists that carry on when Enter is pressed. */
-    const shortcuts = (ev) => {
-      if (ev.isComposing) return false;
-      const mod = isMac ? ev.metaKey : ev.ctrlKey;
-      if (mod && !ev.altKey && !ev.shiftKey && ["b", "i", "k"].includes(ev.key.toLowerCase())) {
-        ev.preventDefault();
-        run({ b: "bold", i: "italic", k: "link" }[ev.key.toLowerCase()]);
-        return true;
-      }
-      if (mod && ev.key === "Enter" && ta.form) {
-        ev.preventDefault();
-        syncNow();
-        ta.form.requestSubmit ? ta.form.requestSubmit() : ta.form.submit();
-        return true;
-      }
-      return false;
-    };
-    rich.addEventListener("keydown", shortcuts);
+    /* Plain text view: shortcuts, and lists that carry on when Enter is pressed (the Markdown view does both itself). */
     ta.addEventListener("keydown", (ev) => {
-      if (ev.isComposing || shortcuts(ev)) return;
-      const mod = isMac ? ev.metaKey : ev.ctrlKey;
+      if (ev.isComposing) return;
+      const mod = isMac ? ev.metaKey : ev.ctrlKey, key = ev.key.toLowerCase();
+      if (mod && !ev.altKey && !ev.shiftKey && ["b", "i", "k"].includes(key)) {
+        ev.preventDefault();
+        return run({ b: "bold", i: "italic", k: "link" }[key]);
+      }
+      if (mod && ev.shiftKey && key === "x") { ev.preventDefault(); return run("strike"); }
+      if (mod && ev.key === "Enter") { ev.preventDefault(); return submit(); }
       if (ev.key !== "Enter" || mod || ev.shiftKey || ev.altKey || ta.selectionStart !== ta.selectionEnd) return;
       const v = ta.value, pos = ta.selectionStart, ls = v.lastIndexOf("\n", pos - 1) + 1;
       const le = v.indexOf("\n", pos) === -1 ? v.length : v.indexOf("\n", pos);
@@ -554,32 +423,11 @@
       const next = m[3] ? `${Number(m[3]) + 1}${m[4]} ` : m[2].replace(/\[[xX]\]/, "[ ]");
       insertAtCursor(ta, "\n" + m[1] + next);
     });
-
     ta.addEventListener("paste", (ev) => {
       const files = Array.from(ev.clipboardData.files || []);
       if (files.length) { ev.preventDefault(); uploadInto(editor, files); return; }
-      // Rich text (from a web page, Word, an e-mail) is converted to Markdown.
-      const html = ev.clipboardData.getData("text/html");
-      if (html && window.TurndownService) {
-        ev.preventDefault();
-        const md = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" })
-          .remove(["script", "style", "meta"]).turndown(html);
-        insertAtCursor(ta, md);
-      }
-    });
-    rich.addEventListener("paste", (ev) => {
-      const files = Array.from(ev.clipboardData.files || []);
-      ev.preventDefault();
-      if (files.length) return uploadInto(editor, files);
-      const html = ev.clipboardData.getData("text/html"), text = ev.clipboardData.getData("text/plain");
-      if (html && window.TurndownService) {
-        lastRange = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : lastRange;
-        const md = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" })
-          .remove(["script", "style", "meta"]).turndown(html);
-        return insertMarkdown(md);
-      }
-      ex("insertText", text);
-      changed();
+      const md = htmlToMarkdown(ev.clipboardData.getData("text/html"));
+      if (md) { ev.preventDefault(); insertAtCursor(ta, md); }
     });
 
     // The view chosen last time, in every editor.
@@ -591,6 +439,7 @@
     editor.addEventListener("dragleave", () => editor.classList.remove("ring-2", "ring-primary/40"));
     editor.addEventListener("drop", (ev) => {
       editor.classList.remove("ring-2", "ring-primary/40");
+      if (ev.defaultPrevented) return;  // the Markdown view took the files already
       if (ev.dataTransfer.files.length) { ev.preventDefault(); uploadInto(editor, Array.from(ev.dataTransfer.files)); }
     });
     picker.addEventListener("change", () => { uploadInto(editor, Array.from(picker.files)); picker.value = ""; });
@@ -698,12 +547,11 @@
   document.addEventListener("click", (ev) => {
     const item = ev.target.closest("[data-reuse-text]");
     if (!item) return;
-    const editor = item.closest("[data-md-editor]"), ta = $("textarea", editor);
+    const editor = item.closest("[data-md-editor]"), t = editor._target ? editor._target() : $("textarea", editor);
     item.closest("details").open = false;
-    if (editor._rich && editor._rich()) return editor._insertMarkdown(item.dataset.reuseText);
-    const before = ta.value.slice(0, ta.selectionStart);
-    insertAtCursor(ta, (before && !before.endsWith("\n") ? "\n" : "") + item.dataset.reuseText);
-    ta.focus();
+    const before = t.value.slice(0, t.selectionStart);
+    insertAtCursor(t, (before && !before.endsWith("\n") ? "\n" : "") + item.dataset.reuseText);
+    t.focus();
   });
 
   /* ---------------------------------------------------------- checklists in saved text */
@@ -1084,6 +932,30 @@
   // Preferences: a chosen photo opens in a square crop (the avatar's shape). Drag to move, zoom with
   // the slider, the wheel or +/-; "Use this photo" puts a 512 px square in the file input, and the
   // preview shows it as the round avatar. The file's name is never shown.
+  (function setupAvatarRemove() {
+    const box = $("[data-avatar]"), btn = box && $("[data-avatar-remove]", box);
+    if (!btn) return;
+    const clear = $("[data-avatar-clear]", box), preview = $("[data-avatar-preview]", box);
+    const note = $("[data-avatar-removed]", box), label = $("span", btn), removeText = label.textContent;
+    let photo = null;
+    const set = (removing) => {
+      clear.checked = removing;
+      label.textContent = removing ? btn.dataset.undoLabel : removeText;
+      note.classList.toggle("hidden", !removing);
+      if (removing) {
+        photo = Array.from(preview.childNodes);
+        preview.replaceChildren($("[data-avatar-initials]", box).content.cloneNode(true));
+      } else if (photo) preview.replaceChildren(...photo);
+    };
+    btn.addEventListener("click", () => set(!clear.checked));
+    box.addEventListener("avatar-new", () => {  // a new photo was chosen: it replaces the old one instead
+      clear.checked = false;
+      label.textContent = removeText;
+      note.classList.add("hidden");
+      photo = null;
+    });
+  })();
+
   (function setupAvatarCrop() {
     const box = $("[data-avatar]");
     const dialog = $("[data-crop]");
@@ -1181,10 +1053,9 @@
         dt.items.add(file);
         chosen = file;
         input.files = dt.files;
-        const clear = $("[data-avatar-clear]", box);
-        if (clear) clear.checked = false;
+        box.dispatchEvent(new Event("avatar-new"));
         const pic = document.createElement("img");
-        pic.className = "h-16 w-16 rounded-full object-cover";
+        pic.className = "avatar-ring h-16 w-16 rounded-full object-cover";
         pic.alt = "";
         pic.src = URL.createObjectURL(blob);
         preview.replaceChildren(pic);
@@ -1194,9 +1065,163 @@
     });
   })();
 
+  /* ---------------------------------------------------------- code blocks in saved text */
+  // ```python blocks get a header with the language and a Copy button.
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    const t = document.createElement("textarea");  // plain http on the network: the old way
+    t.value = text;
+    t.setAttribute("readonly", "");
+    t.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(t);
+    t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    return ok ? Promise.resolve() : Promise.reject(new Error("copy"));
+  }
+  function setupCodeBlocks(scope) {
+    $$(".prose-md pre", scope).forEach((pre) => {
+      if (pre.parentElement.classList.contains("code-block") || pre.closest(".md-live")) return;
+      const box = document.createElement("div");
+      box.className = "code-block";
+      const head = document.createElement("div");
+      head.className = "code-head";
+      const lang = document.createElement("span");
+      lang.textContent = pre.dataset.lang || (PT ? "Código" : "Code");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy";
+      const label = PT ? "Copiar" : "Copy";
+      btn.innerHTML = `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>${label}</span>`;
+      btn.addEventListener("click", () => {
+        copyText(pre.innerText.replace(/\n$/, "")).then(
+          () => { $("span", btn).textContent = PT ? "Copiado" : "Copied"; },
+          () => { $("span", btn).textContent = PT ? "Não copiou" : "Not copied"; });
+        setTimeout(() => { $("span", btn).textContent = label; }, 1600);
+      });
+      head.append(lang, btn);
+      pre.replaceWith(box);
+      box.append(head, pre);
+    });
+  }
+
+  /* ---------------------------------------------------------- pictures in saved text */
+  // Shown as thumbnails; a click opens the picture whole, with a link to the file.
+  let lightbox = null;
+  function openPicture(img) {
+    if (!lightbox) {
+      lightbox = document.createElement("dialog");
+      lightbox.className = "lightbox";
+      lightbox.innerHTML = `<div class="lightbox-bar"><a target="_blank" rel="noopener">${PT ? "Abrir o ficheiro" : "Open the file"}</a>`
+        + `<button type="button" data-close>${PT ? "Fechar" : "Close"}</button></div><img alt="">`;
+      lightbox.addEventListener("click", (ev) => { if (ev.target === lightbox || ev.target.closest("[data-close]")) lightbox.close(); });
+      document.body.appendChild(lightbox);
+    }
+    const big = $("img", lightbox);
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    $("a", lightbox).href = img.src;
+    lightbox.showModal();
+  }
+  document.addEventListener("click", (ev) => {
+    const img = ev.target.closest && ev.target.closest(".prose-md img");
+    if (!img || img.closest("a") || ev.ctrlKey || ev.metaKey) return;
+    ev.preventDefault();
+    openPicture(img);
+  });
+
+  /* ---------------------------------------------------------- loading */
+  // A bar along the top while the next page loads. When it takes a moment, the page turns into a sketch
+  // of the one coming (a list, the dashboard, or a record), so a click visibly did something.
+  const bar = document.createElement("div");
+  bar.className = "nav-progress";
+  bar.setAttribute("aria-hidden", "true");
+  let barTimer = 0, barOff = 0;
+  function progress(on) {
+    clearTimeout(barTimer);
+    clearTimeout(barOff);
+    if (!on) return bar.classList.remove("is-on");
+    if (!bar.isConnected) document.body.appendChild(bar);
+    barTimer = setTimeout(() => bar.classList.add("is-on"), 120);
+    barOff = setTimeout(() => progress(false), 15000);  // a download, or a stop: don't spin for ever
+  }
+  const LISTS = /^\/(tickets|contacts|inventory|kb|reminders)\/$/;
+  function sketch(path) {
+    const s = (cls) => `<div class="skel ${cls}"></div>`;
+    const rows = (n) => Array.from({ length: n }, () => `<div class="flex items-center gap-4 border-b border-border px-4 py-3">${s("h-4 w-16")}${s("h-4 flex-1")}${s("hidden h-4 w-40 md:block")}${s("h-4 w-24")}</div>`).join("");
+    const head = `<div class="flex items-center gap-3">${s("h-9 w-9")}${s("h-7 w-48")}</div>`;
+    if (path === "/") {
+      return head + `<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">${s("h-24").repeat(4)}</div>`
+        + `<div class="mt-6 grid gap-4 lg:grid-cols-3"><div class="card lg:col-span-2">${rows(5)}</div><div class="card p-4">${s("h-4 w-32")}${s("mt-4 h-16")}</div></div>`;
+    }
+    if (LISTS.test(path)) {
+      return head + `<div class="mt-5 flex gap-2">${s("h-8 w-20").repeat(4)}</div><div class="mt-3 flex gap-2">${s("h-9 w-72")}${s("h-9 w-40")}</div>`
+        + `<div class="card mt-4">${rows(8)}</div>`;
+    }
+    return `${s("h-4 w-24")}<div class="mt-3">${s("h-7 w-80 max-w-full")}</div>`
+      + `<div class="mt-6 grid gap-4 lg:grid-cols-3"><div class="card space-y-3 p-5 lg:col-span-2">${s("h-4 w-40")}${s("h-4")}${s("h-4 w-5/6")}${s("h-24")}</div>`
+      + `<div class="card space-y-3 p-5">${s("h-4 w-28")}${s("h-4")}${s("h-4 w-2/3")}</div></div>`;
+  }
+  let sketchTimer = 0;
+  function showSketch(path) {
+    const main = $("main");
+    if (!main) return;
+    clearTimeout(sketchTimer);
+    sketchTimer = setTimeout(() => {
+      const ghost = document.createElement("div");
+      ghost.className = "page-sketch";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.innerHTML = sketch(path);
+      Array.from(main.children).forEach((c) => { c.dataset.sketchHidden = c.hidden ? "1" : ""; c.hidden = true; });
+      main.prepend(ghost);
+      main.setAttribute("aria-busy", "true");
+      sketchTimer = setTimeout(() => restorePage(), 12000);  // still here: the page didn't change after all
+    }, 280);
+  }
+  function restorePage() {
+    clearTimeout(sketchTimer);
+    progress(false);
+    const main = $("main");
+    if (!main) return;
+    $$(".page-sketch", main).forEach((g) => g.remove());
+    Array.from(main.children).forEach((c) => { if ("sketchHidden" in c.dataset) { c.hidden = c.dataset.sketchHidden === "1"; delete c.dataset.sketchHidden; } });
+    main.removeAttribute("aria-busy");
+  }
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest && ev.target.closest("a[href]");
+    if (!a || ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    if (a.target || a.hasAttribute("download") || a.closest(".md-live, [data-md-editor]")) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;  // same page, or a #section
+    if (/^\/(files|data\/export|static|logout)\b/.test(url.pathname)) return;  // downloads and the like
+    progress(true);
+    showSketch(url.pathname);
+  });
+  document.addEventListener("submit", (ev) => {
+    const f = ev.target;
+    if (ev.defaultPrevented || f.hasAttribute("hx-get") || f.hasAttribute("hx-post") || f.target) return;
+    setTimeout(() => { if (!ev.defaultPrevented) progress(true); }, 0);  // after the confirm dialogs decide
+  });
+  window.addEventListener("pagehide", () => clearTimeout(sketchTimer));
+  // HTMX: what is being refreshed fades while it loads (filters, search results…).
+  document.addEventListener("htmx:beforeRequest", (ev) => {
+    const t = ev.detail.target;
+    if (!t || t.closest(".search-pop, [data-picker], [data-md-mention], [data-reuse], .md-pop")) return;
+    t._refresh = setTimeout(() => { t.classList.add("is-refreshing"); progress(true); }, 150);
+  });
+  document.addEventListener("htmx:afterRequest", (ev) => {
+    const t = ev.detail.target;
+    if (!t) return;
+    clearTimeout(t._refresh);
+    t.classList.remove("is-refreshing");
+    progress(false);
+  });
+
   /* ---------------------------------------------------------- boot */
   function boot(scope) {
     $$("[data-md-editor]", scope).forEach(setupEditor);
+    setupCodeBlocks(scope);
     setupTasks(scope);
     setupPickers(scope);
     setupIconSelects(scope);

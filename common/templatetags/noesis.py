@@ -17,11 +17,13 @@ def md(text):
 
 @register.inclusion_tag("components/md_editor.html")
 def md_editor(field, rows=6, placeholder="", reuse="", ticket=None):
-    """Markdown editor: Write / Preview tabs, paste or drop images and files.
+    """Markdown editor: plain text and Markdown (live preview) views, paste or drop images and files.
 
     reuse="log" or "observations" adds a "Reuse text" list with what was written before.
     """
-    return {"field": field, "rows": rows, "placeholder": placeholder, "reuse": reuse, "ticket": ticket}
+    from django.conf import settings
+    return {"field": field, "rows": rows, "placeholder": placeholder, "reuse": reuse, "ticket": ticket,
+            "max_bytes": settings.UPLOAD_MAX_BYTES, "max_mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024)}
 
 
 @register.simple_tag(takes_context=True)

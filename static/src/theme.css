@@ -129,7 +129,7 @@ html.dark .avatar { background: color-mix(in srgb, var(--hue, #a5b4fc) 22%, tran
 .avatar-nav { width: 2.25rem; height: 2.25rem; font-size: 0.875rem; }
 .avatar-lg { width: 3rem; height: 3rem; font-size: 1rem; }
 /* The profile card: a thin ring, with a gap of the sidebar's color, so a photo stands out from the panel. */
-.avatar-ring { box-shadow: 0 0 0 2px var(--sidebar), 0 0 0 3.5px var(--border-strong, color-mix(in srgb, var(--foreground) 28%, transparent)); }
+.avatar-ring { box-shadow: 0 0 0 2px var(--ring-gap, var(--card)), 0 0 0 3.5px var(--border-strong, color-mix(in srgb, var(--foreground) 28%, transparent)); }
 .av-0 { --hue: #4338ca; } .av-1 { --hue: #be185d; } .av-2 { --hue: #0f766e; } .av-3 { --hue: #b45309; }
 .av-4 { --hue: #7e22ce; } .av-5 { --hue: #1d4ed8; } .av-6 { --hue: #15803d; } .av-7 { --hue: #c2410c; }
 html.dark .av-0 { --hue: #a5b4fc; } html.dark .av-1 { --hue: #f9a8d4; } html.dark .av-2 { --hue: #5eead4; } html.dark .av-3 { --hue: #fcd34d; }
@@ -151,20 +151,26 @@ html.dark .av-4 { --hue: #d8b4fe; } html.dark .av-5 { --hue: #93c5fd; } html.dar
 .prose-md ol { list-style: decimal; padding-left: 1.2rem; }
 .prose-md a { color: var(--link); text-decoration: underline; }
 .prose-md > :first-child { margin-top: 0; }
-.prose-md h1, .prose-md h2 { font-size: 1.0625rem; font-weight: 600; margin: 1.25rem 0 0.4rem; }
-.prose-md h3, .prose-md h4, .prose-md h5, .prose-md h6 { font-weight: 600; margin: 1rem 0 0.3rem; }
+/* Three heading sizes (#, ##, ###), then bold text for the rest. */
+.prose-md h1 { font-size: 1.5rem; font-weight: 650; line-height: 1.3; margin: 1.5rem 0 0.5rem; }
+.prose-md h2 { font-size: 1.25rem; font-weight: 650; line-height: 1.35; margin: 1.35rem 0 0.45rem; }
+.prose-md h3 { font-size: 1.0625rem; font-weight: 600; margin: 1.1rem 0 0.35rem; }
+.prose-md h4, .prose-md h5, .prose-md h6 { font-size: 1em; font-weight: 600; margin: 1rem 0 0.3rem; }
+.prose-md del { color: var(--muted-foreground); }
 .prose-md li { margin: 0.15rem 0; }
 .prose-md li > p { margin: 0; }
 .prose-md blockquote { border-left: 3px solid var(--border); padding-left: 0.75rem; color: var(--muted-foreground); margin: 0.5rem 0; }
 .prose-md img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; margin: 0.5rem 0; }
-.prose-md hr { border-color: var(--border); margin: 1rem 0; }
+.prose-md hr { border: 0; border-top: 1px solid var(--border-strong, var(--border)); margin: 1.25rem 0; }
 .prose-md table { border-collapse: collapse; margin: 0.5rem 0; }
 .prose-md th, .prose-md td { border: 1px solid var(--border); padding: 0.25rem 0.5rem; }
 
 /* Knowledge base articles: written to be read, so a bit larger with a shorter line. */
 .prose-article { font-size: 0.9375rem; line-height: 1.65; max-width: 72ch; }
 .prose-article p { margin: 0.6rem 0; }
-.prose-article h2 { font-size: 1.125rem; margin-top: 1.75rem; }
+.prose-article h1 { font-size: 1.625rem; margin-top: 2rem; }
+.prose-article h2 { font-size: 1.3125rem; margin-top: 1.75rem; }
+.prose-article h3 { font-size: 1.125rem; margin-top: 1.5rem; }
 .prose-md > :last-child { margin-bottom: 0; }
 
 /* Checklists ("- [ ] to do", "- [x] done"): a box in place of the bullet. */
@@ -179,3 +185,5 @@ html.dark .av-4 { --hue: #d8b4fe; } html.dark .av-5 { --hue: #93c5fd; } html.dar
 .prose-md .task-box[role=checkbox] { cursor: pointer; }
 .prose-md .task-box[role=checkbox]::before { content: ""; position: absolute; inset: -0.35rem; }  /* a bigger target */
 .prose-md .task-box[role=checkbox]:not(.task-done):hover { border-color: var(--link); }
+
+#sidebar .avatar-ring { --ring-gap: var(--sidebar); }
