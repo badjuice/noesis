@@ -1,0 +1,47 @@
+{% load i18n noesis %}
+{# The list of keyboard shortcuts: ? or the profile menu. Keys are drawn by the page script (Ctrl, or ⌘ on a Mac). #}
+<dialog class="shortcuts" data-shortcuts aria-labelledby="shortcuts-title">
+  <div class="flex items-center gap-2 border-b border-border px-5 py-3">
+    {% icon "keyboard" "h-4 w-4 text-muted-foreground" %}
+    <h2 id="shortcuts-title" class="font-semibold">{% translate "Keyboard shortcuts" %}</h2>
+    <button type="button" class="btn btn-ghost btn-sm ml-auto" data-close aria-label="{% translate 'Close' %}">{% icon "x" %}</button>
+  </div>
+  <div class="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2">
+    <section>
+      <h3 class="shortcuts-head">{% translate "Anywhere" %}</h3>
+      <dl>
+        <div><dt>{% translate "Search" %}</dt><dd data-keys-show="/ / Mod+K"></dd></div>
+        <div><dt>{% translate "New ticket" %}</dt><dd data-keys-show="N"></dd></div>
+        <div><dt>{% translate "This list" %}</dt><dd data-keys-show="?"></dd></div>
+        <div><dt>{% translate "Close a dialog or a list" %}</dt><dd data-keys-show="Esc"></dd></div>
+      </dl>
+      <h3 class="shortcuts-head mt-5">{% translate "Go to" %}</h3>
+      <dl>
+        <div><dt>{% translate "Dashboard" %}</dt><dd data-keys-show="G P"></dd></div>
+        <div><dt>{% translate "Help desk" %}</dt><dd data-keys-show="G A"></dd></div>
+        <div><dt>{% translate "Knowledge base" %}</dt><dd data-keys-show="G B"></dd></div>
+        <div><dt>{% translate "Reminders" %}</dt><dd data-keys-show="G L"></dd></div>
+        <div><dt>{% translate "Contacts" %}</dt><dd data-keys-show="G C"></dd></div>
+        <div><dt>{% translate "Inventory" %}</dt><dd data-keys-show="G I"></dd></div>
+        <div><dt>{% translate "Preferences" %}</dt><dd data-keys-show="G S"></dd></div>
+      </dl>
+    </section>
+    <section>
+      <h3 class="shortcuts-head">{% translate "Writing" %}</h3>
+      <dl>
+        <div><dt>{% translate "Bold" %}</dt><dd data-keys-show="Mod+B"></dd></div>
+        <div><dt>{% translate "Italic" %}</dt><dd data-keys-show="Mod+I"></dd></div>
+        <div><dt>{% translate "Strikethrough" %}</dt><dd data-keys-show="Mod+Shift+X"></dd></div>
+        <div><dt>{% translate "Code" %}</dt><dd data-keys-show="Mod+E"></dd></div>
+        <div><dt>{% translate "Link" %}</dt><dd data-keys-show="Mod+K"></dd></div>
+        <div><dt>{% translate "Heading 1, 2, 3" %}</dt><dd data-keys-show="Mod+Shift+1 / 2 / 3"></dd></div>
+        <div><dt>{% translate "Bulleted list" %}</dt><dd data-keys-show="Mod+Shift+8"></dd></div>
+        <div><dt>{% translate "Numbered list" %}</dt><dd data-keys-show="Mod+Shift+7"></dd></div>
+        <div><dt>{% translate "Checklist" %}</dt><dd data-keys-show="Mod+Shift+9"></dd></div>
+        <div><dt>{% translate "Quote" %}</dt><dd data-keys-show="Mod+Shift+."></dd></div>
+        <div><dt>{% translate "Plain text / Markdown view" %}</dt><dd data-keys-show="Mod+."></dd></div>
+        <div><dt>{% translate "Save" %}</dt><dd data-keys-show="Mod+Enter"></dd></div>
+      </dl>
+    </section>
+  </div>
+</dialog>

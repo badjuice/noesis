@@ -296,3 +296,30 @@ html.dark .prose-md pre :is(.na, .nv, .vc, .vg, .vi) { color: #fcd34d; }
 @keyframes skel { to { transform: translateX(100%); } }
 .is-refreshing { position: relative; opacity: 0.55; transition: opacity 0.15s; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .nav-progress::before, .skel::after { animation: none; } }
+
+/* ---- Keyboard: keys, hints, the shortcuts list ---- */
+.keys { display: inline-flex; align-items: center; gap: 0.2rem; white-space: nowrap; }
+.keys kbd { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 0.3rem;
+  border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 0.3rem; background: var(--card);
+  font: 500 0.6875rem/1 var(--font-sans, inherit); color: var(--muted-foreground); }
+.keys-then, .keys-or { font-size: 0.6875rem; color: var(--muted-foreground); padding: 0 0.15rem; }
+.tip { position: fixed; z-index: 80; display: none; max-width: 20rem; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.55rem; border-radius: 0.4rem; background: var(--foreground); color: var(--background);
+  font-size: 0.75rem; line-height: 1.3; box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); pointer-events: none;
+  animation: tip-in 0.12s ease-out; }
+.tip.is-on { display: flex; }
+.tip .keys kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--background) 35%, transparent); }
+.tip .keys-then, .tip .keys-or { color: color-mix(in srgb, var(--background) 70%, transparent); }
+@keyframes tip-in { from { opacity: 0; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .tip { animation: none; } }
+[data-search] { position: relative; }
+.search-keys { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+[data-search] input:focus ~ .search-keys, [data-search] input:not(:placeholder-shown) ~ .search-keys { display: none; }
+dialog.shortcuts { width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: 0.75rem; background: var(--card); color: var(--foreground);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.25); }
+dialog.shortcuts::backdrop { background: rgb(0 0 0 / 0.4); }
+.shortcuts-head { margin-bottom: 0.5rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-foreground); }
+.shortcuts dl > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.3rem 0;
+  border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+.shortcuts dl > div:last-child { border-bottom: 0; }

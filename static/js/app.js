@@ -82,6 +82,133 @@
 
   /* ---------------------------------------------------------- Markdown editor */
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+
+  /* ---------------------------------------------------------- keyboard shortcuts */
+  // A key press as "mod+shift+8": mod is Ctrl (⌘ on a Mac). Digits and punctuation are read by their place on
+  // the keyboard, so Ctrl+Shift+8 works whatever Shift+8 types on the layout. Alt is never used: on Portuguese
+  // keyboards AltGr (Ctrl+Alt) types @, [, ] and €.
+  const CODES = { Period: ".", Slash: "/", Enter: "enter" };
+  function combo(ev) {
+    if (ev.altKey) return "";
+    const digit = /^Digit(\d)$/.exec(ev.code || "");
+    const key = digit ? digit[1] : CODES[ev.code] || (ev.key.length === 1 ? ev.key.toLowerCase() : ev.key.toLowerCase());
+    return [(isMac ? ev.metaKey : ev.ctrlKey) && "mod", ev.shiftKey && key.length === 1 && /[a-z0-9.]/.test(key) && "shift", key]
+      .filter(Boolean).join("+");
+  }
+  // The same names as the toolbar's data-md-cmd, plus save and view.
+  const EDITOR_KEYS = {
+    "mod+b": "bold", "mod+i": "italic", "mod+shift+x": "strike", "mod+e": "code", "mod+k": "link",
+    "mod+shift+1": "h1", "mod+shift+2": "h2", "mod+shift+3": "h3",
+    "mod+shift+8": "bullets", "mod+shift+7": "numbers", "mod+shift+9": "tasks", "mod+shift+.": "quote",
+    "mod+enter": "save", "mod+.": "view",
+  };
+  // Shown as keys: "Mod+Shift+8" → Ctrl Shift 8 (⌘ ⇧ 8 on a Mac). "G P" is G, then P. " / " separates choices.
+  const KEY_NAMES = isMac ? { Mod: "⌘", Shift: "⇧", Enter: "↩", Esc: "Esc" } : { Mod: "Ctrl", Shift: "Shift", Enter: "Enter", Esc: "Esc" };
+  function keysHtml(spec) {
+    const k = (name) => `<kbd>${(KEY_NAMES[name] || name).replace(/[<&]/g, "")}</kbd>`;
+    return spec.split(" / ").map((choice) => choice.split(" ").map((step) => step.split("+").map(k).join(""))
+      .join(`<span class="keys-then">${PT ? "depois" : "then"}</span>`)).join('<span class="keys-or">/</span>');
+  }
+  function drawKeys(scope) {
+    $$("[data-keys-show]", scope).forEach((el) => { el.innerHTML = keysHtml(el.dataset.keysShow); el.classList.add("keys"); });
+  }
+
+  /* Hints: a label and its shortcut when the pointer rests on a button (or the keyboard reaches it). */
+  const tip = document.createElement("div");
+  tip.className = "tip";
+  tip.setAttribute("role", "tooltip");
+  tip.id = "tip";
+  let tipFor = null, tipTimer = 0;
+  function tipText(el) {
+    if (el.hasAttribute("title")) {  // the browser's own hint would show as well: keep the text here instead
+      el.dataset.tip = el.getAttribute("title");
+      el.removeAttribute("title");
+      if (!el.textContent.trim() && !el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.dataset.tip);
+    }
+    return el.dataset.tip || "";
+  }
+  function showTip(el) {
+    const text = tipText(el), keys = el.dataset.keys;
+    if (!text && !keys) return;
+    tip.innerHTML = "";
+    if (text) tip.append(Object.assign(document.createElement("span"), { textContent: text }));
+    if (keys) tip.insertAdjacentHTML("beforeend", `<span class="keys">${keysHtml(keys)}</span>`);
+    if (!tip.isConnected) document.body.appendChild(tip);
+    tip.classList.add("is-on");
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const below = r.bottom + 8 + h < innerHeight;
+    tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + "px";
+    tip.style.top = (below ? r.bottom + 8 : r.top - 8 - h) + "px";
+    tipFor = el;
+    el.setAttribute("aria-describedby", "tip");
+  }
+  function hideTip() {
+    clearTimeout(tipTimer);
+    tip.classList.remove("is-on");
+    if (tipFor) tipFor.removeAttribute("aria-describedby");
+    tipFor = null;
+  }
+  const HINTED = "[title], [data-tip], [data-keys]";
+  document.addEventListener("pointerover", (ev) => {
+    if (ev.pointerType === "touch") return;
+    const el = ev.target.closest && ev.target.closest(HINTED);
+    if (el === tipFor) return;
+    hideTip();
+    if (!el || el.closest(".cm-editor")) return;
+    tipText(el);  // at once, so the browser never shows its own
+    tipTimer = setTimeout(() => showTip(el), 450);
+  });
+  document.addEventListener("pointerout", (ev) => {
+    if (tipFor || tipTimer) {
+      const to = ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest(HINTED);
+      if (!to || to !== (tipFor || ev.target.closest(HINTED))) hideTip();
+    }
+  });
+  document.addEventListener("focusin", (ev) => {
+    hideTip();
+    const el = ev.target.closest && ev.target.closest(HINTED);
+    if (el && el.matches(":focus-visible") && !el.matches("input, textarea, select")) showTip(el);
+  });
+  ["pointerdown", "scroll", "keydown"].forEach((t) => document.addEventListener(t, hideTip, true));
+  window.addEventListener("blur", hideTip);
+
+  /* Shortcuts around the app: / or Ctrl+K search, N a new ticket, G then a letter goes somewhere, ? lists them. */
+  const GO = { p: "/", a: "/tickets/", b: "/kb/", l: "/reminders/", c: "/contacts/", i: "/inventory/", s: "/preferences/" };
+  let goAt = 0;
+  const typing = (el) => el && el.closest && el.closest("input, textarea, select, [contenteditable=true], .cm-content");
+  document.addEventListener("keydown", (ev) => {
+    if (ev.defaultPrevented || ev.isComposing) return;
+    const c = combo(ev);
+    if (c === "mod+k") {  // from anywhere but a text editor, where it makes a link
+      const search = $("[data-search] input");
+      if (search) { ev.preventDefault(); search.focus(); search.select(); }
+      return;
+    }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || typing(ev.target) || $("dialog[open]")) return;
+    if (ev.key === "?") { ev.preventDefault(); openShortcuts(); return; }
+    const key = ev.key.toLowerCase();
+    if (goAt && Date.now() - goAt < 1200 && GO[key]) { goAt = 0; ev.preventDefault(); location.assign(GO[key]); return; }
+    goAt = key === "g" ? Date.now() : 0;
+    if (key === "n" && !ev.shiftKey) {
+      const add = $("[data-new-ticket]");
+      if (add) { ev.preventDefault(); add.click(); }
+    }
+  });
+  function openShortcuts() {
+    const d = $("[data-shortcuts]");
+    if (!d) return;
+    drawKeys(d);
+    d.showModal();
+  }
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-shortcuts-open]")) {
+      ev.preventDefault();
+      $$("details[data-menu][open]").forEach((m) => { m.open = false; });
+      openShortcuts();
+    } else if (ev.target.matches("dialog[data-shortcuts]") || ev.target.closest("[data-shortcuts] [data-close]")) {
+      $("[data-shortcuts]").close();
+    }
+  });
   const PT = root.lang === "pt";
   const SAMPLE = PT
     ? { bold: "texto em negrito", italic: "texto em itálico", strike: "texto riscado", code: "código", link: "texto do link" }
@@ -172,10 +299,10 @@
     replaceRange(ta, s, e, text, s + lead.length, s + lead.length + out.join("\n").length);
   }
 
-  function heading(ta) {
+  function heading(ta, level) {
     const { s, e, lines } = selectedLines(ta);
-    const m = lines[0].match(/^\s*(#{1,6}) /);
-    const next = m ? (m[1].length >= 3 ? 0 : m[1].length + 1) : 1;
+    const m = lines[0].match(/^\s*(#{1,6}) /), now = m ? m[1].length : 0;
+    const next = level ? (now === level ? 0 : level) : (now >= 3 ? 0 : now + 1);
     const out = lines.map((l) => {
       const body = l.replace(/^(\s*)#{1,6} /, "$1");
       if (!body.trim() && lines.length > 1) return l;
@@ -296,8 +423,7 @@
         },
         onFiles: (files) => uploadInto(editor, files),
         htmlToMarkdown,
-        keys: [["Mod-b", () => run("bold")], ["Mod-i", () => run("italic")], ["Mod-k", () => run("link")],
-               ["Mod-Shift-x", () => run("strike")], ["Mod-Enter", submit]],
+        keys: [],  // the editor's own shortcuts are read before the view sees them: see EDITOR_KEYS
       });
       return live;
     }
@@ -341,6 +467,7 @@
       else if (cmd === "italic") wrap(t, "_", "_", SAMPLE.italic);
       else if (cmd === "strike") wrap(t, "~~", "~~", SAMPLE.strike);
       else if (cmd === "heading") heading(t);
+      else if (/^h[1-3]$/.test(cmd)) heading(t, +cmd[1]);
       else if (cmd === "code") code(t);
       else if (cmd === "link") link(t);
       else if (cmd === "rule") insertAtCursor(t, (t.value.slice(0, t.selectionStart).match(/(^|\n)$/) ? "" : "\n") + "---\n");
@@ -403,16 +530,22 @@
     });
     document.addEventListener("click", (ev) => { if (!pop.contains(ev.target) && !mentionBtn.contains(ev.target)) closeMention(false); });
 
-    /* Plain text view: shortcuts, and lists that carry on when Enter is pressed (the Markdown view does both itself). */
+    /* Shortcuts, in both views. */
+    editor.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || !ev.target.closest("textarea, .cm-content")) return;
+      const cmd = EDITOR_KEYS[combo(ev)];
+      if (!cmd) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (cmd === "save") submit();
+      else if (cmd === "view") setMode(isRich() ? "plain" : "rich", true);
+      else run(cmd);
+    }, true);
+
+    /* Plain text view: lists that carry on when Enter is pressed (the Markdown view does it itself). */
     ta.addEventListener("keydown", (ev) => {
       if (ev.isComposing) return;
-      const mod = isMac ? ev.metaKey : ev.ctrlKey, key = ev.key.toLowerCase();
-      if (mod && !ev.altKey && !ev.shiftKey && ["b", "i", "k"].includes(key)) {
-        ev.preventDefault();
-        return run({ b: "bold", i: "italic", k: "link" }[key]);
-      }
-      if (mod && ev.shiftKey && key === "x") { ev.preventDefault(); return run("strike"); }
-      if (mod && ev.key === "Enter") { ev.preventDefault(); return submit(); }
+      const mod = isMac ? ev.metaKey : ev.ctrlKey;
       if (ev.key !== "Enter" || mod || ev.shiftKey || ev.altKey || ta.selectionStart !== ta.selectionEnd) return;
       const v = ta.value, pos = ta.selectionStart, ls = v.lastIndexOf("\n", pos - 1) + 1;
       const le = v.indexOf("\n", pos) === -1 ? v.length : v.indexOf("\n", pos);
@@ -1222,6 +1355,7 @@
   function boot(scope) {
     $$("[data-md-editor]", scope).forEach(setupEditor);
     setupCodeBlocks(scope);
+    drawKeys(scope);
     setupTasks(scope);
     setupPickers(scope);
     setupIconSelects(scope);

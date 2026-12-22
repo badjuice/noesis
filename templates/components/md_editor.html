@@ -3,26 +3,26 @@
   <div class="mb-1.5 flex items-center gap-1 text-xs">
     <label for="{{ field.id_for_label }}" class="!mb-0 mr-auto whitespace-nowrap">{{ field.label|capfirst }}{% if field.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
     <span class="md-views" role="group" aria-label="{% translate 'View' %}">
-      <button type="button" class="btn btn-ghost btn-sm bg-muted" data-md-tab="plain" aria-pressed="true" title="{% translate 'The text as it is saved, with its Markdown marks' %}">{% icon "code" "h-3.5 w-3.5" %}{% translate "Plain text" %}</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-md-tab="rich" aria-pressed="false" title="{% translate 'The text as it will look, typed in directly. The marks of the line you are on show so they can be changed.' %}">{% icon "eye" "h-3.5 w-3.5" %}Markdown</button>
+      <button type="button" class="btn btn-ghost btn-sm bg-muted" data-md-tab="plain" aria-pressed="true" title="{% translate 'The text as it is saved, with its Markdown marks' %}" data-keys="Mod+.">{% icon "code" "h-3.5 w-3.5" %}{% translate "Plain text" %}</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-md-tab="rich" aria-pressed="false" title="{% translate 'The text as it will look, typed in directly. The marks of the line you are on show so they can be changed.' %}" data-keys="Mod+.">{% icon "eye" "h-3.5 w-3.5" %}Markdown</button>
     </span>
   </div>
   <div class="md-shell">
     <div class="md-toolbar" role="toolbar" aria-label="{% translate 'Formatting' %}" aria-controls="{{ field.id_for_label }}">
-      <button type="button" class="md-tool" data-md-cmd="heading" title="{% translate 'Heading (click again for a smaller one)' %}" aria-label="{% translate 'Heading' %}">{% icon "heading" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="bold" title="{% translate 'Bold' %} (Ctrl+B)" aria-label="{% translate 'Bold' %}" aria-keyshortcuts="Control+B">{% icon "bold" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="italic" title="{% translate 'Italic' %} (Ctrl+I)" aria-label="{% translate 'Italic' %}" aria-keyshortcuts="Control+I">{% icon "italic" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="strike" title="{% translate 'Strikethrough' %} (Ctrl+Shift+X)" aria-label="{% translate 'Strikethrough' %}" aria-keyshortcuts="Control+Shift+X">{% icon "strikethrough" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="heading" title="{% translate 'Heading (click again for a smaller one)' %}" data-keys="Mod+Shift+1 / 2 / 3" aria-keyshortcuts="Control+Shift+1 Control+Shift+2 Control+Shift+3" aria-label="{% translate 'Heading' %}">{% icon "heading" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="bold" title="{% translate 'Bold' %}" data-keys="Mod+B" aria-label="{% translate 'Bold' %}" aria-keyshortcuts="Control+B">{% icon "bold" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="italic" title="{% translate 'Italic' %}" data-keys="Mod+I" aria-label="{% translate 'Italic' %}" aria-keyshortcuts="Control+I">{% icon "italic" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="strike" title="{% translate 'Strikethrough' %}" data-keys="Mod+Shift+X" aria-label="{% translate 'Strikethrough' %}" aria-keyshortcuts="Control+Shift+X">{% icon "strikethrough" %}</button>
       <span class="md-sep" aria-hidden="true"></span>
-      <button type="button" class="md-tool" data-md-cmd="bullets" title="{% translate 'Bulleted list' %}" aria-label="{% translate 'Bulleted list' %}">{% icon "list" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="numbers" title="{% translate 'Numbered list' %}" aria-label="{% translate 'Numbered list' %}">{% icon "list-ordered" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="tasks" title="{% translate 'Checklist' %}" aria-label="{% translate 'Checklist' %}">{% icon "list-checks" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="bullets" title="{% translate 'Bulleted list' %}" data-keys="Mod+Shift+8" aria-keyshortcuts="Control+Shift+8" aria-label="{% translate 'Bulleted list' %}">{% icon "list" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="numbers" title="{% translate 'Numbered list' %}" data-keys="Mod+Shift+7" aria-keyshortcuts="Control+Shift+7" aria-label="{% translate 'Numbered list' %}">{% icon "list-ordered" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="tasks" title="{% translate 'Checklist' %}" data-keys="Mod+Shift+9" aria-keyshortcuts="Control+Shift+9" aria-label="{% translate 'Checklist' %}">{% icon "list-checks" %}</button>
       <span class="md-sep" aria-hidden="true"></span>
-      <button type="button" class="md-tool" data-md-cmd="quote" title="{% translate 'Quote' %}" aria-label="{% translate 'Quote' %}">{% icon "quote" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="code" title="{% translate 'Code (several lines: a code block, ```python for a language)' %}" aria-label="{% translate 'Code' %}">{% icon "code" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="rule" title="{% translate 'Horizontal line' %} (---)" aria-label="{% translate 'Horizontal line' %}">{% icon "separator" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="link" title="{% translate 'Link' %} (Ctrl+K)" aria-label="{% translate 'Link' %}" aria-keyshortcuts="Control+K">{% icon "link" %}</button>
-      <button type="button" class="md-tool" data-md-cmd="mention" title="{% translate 'Refer to a ticket or article' %} (#T-0001)" aria-label="{% translate 'Refer to a ticket or article' %}" aria-expanded="false">{% icon "hash" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="quote" title="{% translate 'Quote' %}" data-keys="Mod+Shift+." aria-keyshortcuts="Control+Shift+." aria-label="{% translate 'Quote' %}">{% icon "quote" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="code" title="{% translate 'Code (several lines: a code block, ```python for a language)' %}" data-keys="Mod+E" aria-keyshortcuts="Control+E" aria-label="{% translate 'Code' %}">{% icon "code" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="rule" title="{% translate 'Horizontal line' %}" data-keys="- - -" aria-label="{% translate 'Horizontal line' %}">{% icon "separator" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="link" title="{% translate 'Link' %}" data-keys="Mod+K" aria-label="{% translate 'Link' %}" aria-keyshortcuts="Control+K">{% icon "link" %}</button>
+      <button type="button" class="md-tool" data-md-cmd="mention" title="{% translate 'Refer to a ticket or article' %}: #T-0001" aria-label="{% translate 'Refer to a ticket or article' %}" aria-expanded="false">{% icon "hash" %}</button>
       <span class="md-sep" aria-hidden="true"></span>
       <button type="button" class="md-tool" data-md-cmd="attach" title="{% translate 'Attach file' %}" aria-label="{% translate 'Attach file' %}">{% icon "paperclip" %}</button>
       <input type="file" class="hidden" data-md-file multiple tabindex="-1" aria-hidden="true">

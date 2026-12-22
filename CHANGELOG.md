@@ -6,6 +6,8 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **Keyboard shortcuts:** `/` or Ctrl+K searches, **N** opens a new ticket, **G** then a letter goes to a page (G A the help desk, G B the knowledge base, G C contacts, G I the inventory…), and **?** lists them all (also in the profile menu). In text: Ctrl+B, I, E (code), K (link), Ctrl+Shift+X (strikethrough), Ctrl+Shift+1/2/3 (headings), Ctrl+Shift+8/7/9 (bulleted, numbered and check lists), Ctrl+Shift+. (quote), Ctrl+. (switch view) and Ctrl+Enter (save), in both views. ⌘ instead of Ctrl on a Mac.
+- **Hints on hover:** buttons show what they do and their shortcut when the pointer rests on them, or when the keyboard reaches them.
 - **Live Markdown view:** the **Markdown** view of every text editor is now a live preview you type into, like Obsidian: typing "- " draws a bullet, `# ` a heading, `- [ ] ` a checkbox, and so on. The line the cursor is on shows its marks, so `- [ ]` can be turned into `- [x]` by hand; the checkboxes can also be clicked. **Texto simples** shows the Markdown itself. Both edit the same text.
 - **More Markdown:** three heading sizes (the heading button steps through them), horizontal lines (`---` or `***`), ~~strikethrough~~ (button and Ctrl+Shift+X), and code blocks with a language (```` ```python ````), coloured, with a **Copy** button.
 - Links to tickets and articles show as **badges**.
