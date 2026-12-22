@@ -31,9 +31,11 @@ User = get_user_model()
 
 
 def _filters():
+    """The quick filters above the list: key, label and icon."""
     return [
-        ("all", _("All")), ("mine", _("Mine")), ("assigned", _("Assigned")), ("unassigned", _("Unassigned")),
-        ("starred", _("Starred")), ("open", _("Open")), ("closed", _("Closed")), ("unsigned", _("Needs signed form")),
+        ("all", _("All"), "list"), ("mine", _("Mine"), "user"), ("assigned", _("Assigned"), "users"),
+        ("unassigned", _("Unassigned"), "user-x"), ("starred", _("Starred"), "star"), ("open", _("Open"), "clock"),
+        ("closed", _("Closed"), "lock"), ("unsigned", _("Needs signed form"), "signature"),
     ]
 
 
