@@ -8,9 +8,9 @@
       hx-trigger="input changed delay:300ms, change[target.tagName=='SELECT'], submit" hx-push-url="true">
   <input type="hidden" name="f" value="{{ active }}" id="filter-f">
   <div class="flex flex-wrap gap-1.5" role="group" aria-label="{% translate 'Filters' %}">
-    {% for key, label in filters %}
-    <button type="button" class="chip {% if key == active %}chip-on{% endif %}" data-f="{{ key }}" aria-pressed="{% if key == active %}true{% else %}false{% endif %}"
-            onclick="document.getElementById('filter-f').value=this.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>{b.classList.toggle('chip-on',b===this);b.setAttribute('aria-pressed',b===this)});htmx.trigger('#ticket-filters','submit')">{{ label }}</button>
+    {% for key, label, icon_name in filters %}
+    <button type="button" class="chip inline-flex items-center gap-1.5 {% if key == active %}chip-on{% endif %}" data-f="{{ key }}" aria-pressed="{% if key == active %}true{% else %}false{% endif %}"
+            onclick="document.getElementById('filter-f').value=this.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>{b.classList.toggle('chip-on',b===this);b.setAttribute('aria-pressed',b===this)});htmx.trigger('#ticket-filters','submit')"><span class="chip-icon">{% icon icon_name "h-3.5 w-3.5" %}</span>{{ label }}</button>
     {% endfor %}
   </div>
   <div class="flex flex-wrap items-center gap-2">

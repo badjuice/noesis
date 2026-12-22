@@ -18,6 +18,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- The quick filters on the help desk list (All, Mine, Open…) have icons, and the date filters show a calendar.
 - Ticket form: **Abertura** and **Conclusão** are each a date and a time side by side, with one **Agora** button for both. The intervention date became the conclusion date; the start time is gone, since the opening says when work began. Older backups import their intervention date as the conclusion date.
 - **Recent work** and the work log describe what the app did in plain words, in your language: "Resultado alterado para A aguardar peça / material", "Ticket fechado: Resolvido", "Atribuído a Rui Monteiro". Earlier entries are converted.
 - The equipment section of the ticket form no longer says "(optional)".
