@@ -142,6 +142,10 @@ msgstr "Qualquer estado"
 msgid "Anyone"
 msgstr "Todos os técnicos"
 
+#: templates/components/shortcuts.html
+msgid "Anywhere"
+msgstr "Em qualquer página"
+
 #: templates/accounts/preferences.html
 msgid "Appearance and language"
 msgstr "Aparência e idioma"
@@ -321,6 +325,14 @@ msgstr "Escolha quando."
 #: templates/tickets/_count.html
 msgid "Clear filters"
 msgstr "Limpar filtros"
+
+#: templates/components/shortcuts.html
+msgid "Close"
+msgstr "Fechar"
+
+#: templates/components/shortcuts.html
+msgid "Close a dialog or a list"
+msgstr "Fechar uma janela ou uma lista"
 
 #: tickets/models.py
 msgid "closed"
@@ -738,6 +750,10 @@ msgstr "Da abertura ao resultado final, em horas de calendário. A contagem em h
 msgid "Go back"
 msgstr "Voltar"
 
+#: templates/components/shortcuts.html
+msgid "Go to"
+msgstr "Ir para"
+
 #: templates/403_csrf.html
 msgid "Go to the start page"
 msgstr "Ir para a página inicial"
@@ -749,6 +765,10 @@ msgstr "Título"
 #: templates/components/md_editor.html
 msgid "Heading (click again for a smaller one)"
 msgstr "Título (clique de novo para um mais pequeno)"
+
+#: templates/components/shortcuts.html
+msgid "Heading 1, 2, 3"
+msgstr "Título 1, 2, 3"
 
 #: templates/tickets/dashboard.html
 msgid "Hello, %(name)s"
@@ -841,6 +861,10 @@ msgstr "Manter a foto"
 #: templates/tickets/detail.html
 msgid "Keeps the ticket open"
 msgstr "Mantém o ticket aberto"
+
+#: templates/base.html
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
 
 #: templates/base.html
 msgid "Knowledge base"
@@ -1454,6 +1478,10 @@ msgstr "Posição da foto: arraste, ou use as setas"
 msgid "Plain text"
 msgstr "Texto simples"
 
+#: templates/components/shortcuts.html
+msgid "Plain text / Markdown view"
+msgstr "Vista Texto simples / Markdown"
+
 #: config/settings.py
 msgid "Português"
 msgstr "Português"
@@ -1490,7 +1518,7 @@ msgstr "Impressora"
 msgid "Printing"
 msgstr "Impressão"
 
-#: templates/tickets/detail.html
+#: templates/tickets/list.html
 msgid "Priority"
 msgstr "Prioridade"
 
@@ -1514,7 +1542,7 @@ msgstr "foto de perfil"
 msgid "Quote"
 msgstr "Citação"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Reason for the request"
 msgstr "Motivo da solicitação"
 
@@ -1606,11 +1634,11 @@ msgstr "Removido"
 msgid "Replacement necessary"
 msgstr "Substituição necessária"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Request"
 msgstr "Solicitação"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Requester"
 msgstr "Solicitante"
 
@@ -1618,7 +1646,7 @@ msgstr "Solicitante"
 msgid "Restore"
 msgstr "Repor"
 
-#: templates/tickets/detail.html
+#: templates/tickets/list.html
 msgid "Result"
 msgstr "Resultado"
 
@@ -1634,7 +1662,7 @@ msgstr "Resultado alterado para **%(result)s**"
 msgid "Result cleared"
 msgstr "Resultado removido"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Result of the intervention"
 msgstr "Resultado da intervenção"
 
@@ -1698,7 +1726,7 @@ msgstr "Guardar nos contactos"
 msgid "Scanner"
 msgstr "Scanner"
 
-#: templates/contacts/list.html
+#: templates/components/shortcuts.html
 msgid "Search"
 msgstr "Pesquisar"
 
@@ -1882,7 +1910,7 @@ msgstr "etiquetas"
 msgid "Take a copy of your data, or bring data in from a backup or a spreadsheet."
 msgstr "Faça uma cópia dos seus dados, ou traga dados de uma cópia de segurança ou de uma folha de cálculo."
 
-#: templates/tickets/detail.html
+#: templates/tickets/list.html
 msgid "Technician"
 msgstr "Técnico"
 
@@ -1993,6 +2021,10 @@ msgstr "É a ficha assinada"
 #: transfer/backup.py
 msgid "This isn't a ZIP file."
 msgstr "Isto não é um ficheiro ZIP."
+
+#: templates/components/shortcuts.html
+msgid "This list"
+msgstr "Esta lista"
 
 #: templates/403_csrf.html
 msgid "This page was open from before you signed in, signed out or Noesis restarted, so it couldn't be sent. Nothing was saved."
@@ -2301,6 +2333,10 @@ msgstr "Escreva como resolveu um problema, para que da próxima vez leve minutos
 #: reminders/forms.py
 msgid "Write what to remember."
 msgstr "Escreva o que quer lembrar."
+
+#: templates/components/shortcuts.html
+msgid "Writing"
+msgstr "Ao escrever"
 
 #: templates/knowledge/detail.html
 msgid "Written by %(who)s, %(date)s"

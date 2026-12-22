@@ -4,7 +4,7 @@
   <span class="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-border px-2 text-xs">{% icon "lock" "h-3 w-3" %}{% translate "soon" %}</span>
 </span>
 {% else %}
-<a href="{{ href }}" class="relative flex items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 hover:bg-sidebar-accent {% if nav_on %}bg-sidebar-accent font-semibold{% else %}font-medium text-muted-foreground{% endif %}"{% if nav_on %} aria-current="page"{% endif %}>
+<a href="{{ href }}"{% if keys %} data-keys="{{ keys }}"{% endif %} class="relative flex items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 hover:bg-sidebar-accent {% if nav_on %}bg-sidebar-accent font-semibold{% else %}font-medium text-muted-foreground{% endif %}"{% if nav_on %} aria-current="page"{% endif %}>
   <span class="hue-icon {{ hue|default:'hue-neutral' }}">{% include "components/icon.html" with name=icon %}</span><span class="min-w-0 truncate">{{ label }}</span>
   {% if nav_badge %}<span class="ml-auto shrink-0 rounded-full bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground tabular-nums">{{ nav_badge }}<span class="sr-only"> {{ nav_badge_label }}</span></span>{% endif %}
 </a>

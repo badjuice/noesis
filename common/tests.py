@@ -379,3 +379,15 @@ class ErrorPageTests(TestCase):
         self.assertIn("500", html)
         for name in ("400.html", "403.html"):
             self.assertIn('href="/"', loader.render_to_string(name))
+
+
+class ShortcutTests(TestCase):
+    def test_every_page_has_the_shortcut_list_and_hints(self):
+        user = User.objects.create_user("tech", password="x-pass-12345")
+        self.client.force_login(user)
+        page = self.client.get("/kb/new/")
+        self.assertContains(page, "data-shortcuts")
+        self.assertContains(page, 'data-keys="N"')  # New ticket
+        self.assertContains(page, 'data-keys="G A"')  # the help desk in the sidebar
+        self.assertContains(page, 'data-keys="Mod+B"')  # the editor's toolbar
+        self.assertNotContains(page, "(Ctrl+B)")  # the keys are drawn by the hint, not written in the label
