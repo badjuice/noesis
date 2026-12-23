@@ -46,6 +46,12 @@ def phone(number, prefix=""):
 
 
 @register.filter
+def phone_copy(number, prefix=""):
+    """The number the copy button copies: an extension with a prefix becomes the whole line (333 40 99)."""
+    return phones.copy_text(number, prefix or "")
+
+
+@register.filter
 def tel(number, prefix=""):
     """The tel: link for a phone number (an extension with a prefix dials the direct line)."""
     return phones.tel_uri(number, prefix or "")

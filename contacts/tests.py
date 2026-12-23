@@ -163,6 +163,15 @@ class PhonePrefixTests(TestCase):
         self.assertContains(page, "tel:+2383334099")
         self.assertContains(self.client.get(f"/contacts/{self.c.pk}/"), "333 4099")
 
+    def test_the_copy_button_copies_the_whole_line(self):
+        from common import phones
+
+        self.assertEqual(phones.copy_text("4099", "333"), "333 40 99")
+        self.assertEqual(phones.copy_text("4099", ""), "4099")
+        self.assertEqual(phones.copy_text("9912345", "333"), "(+238) 991 23 45")
+        for url in ("/contacts/", f"/contacts/{self.c.pk}/", "/contacts/?view=cards"):
+            self.assertContains(self.client.get(url), 'data-copy="333 40 99"')
+
     def test_new_contacts_get_the_default_prefix(self):
         self.assertContains(self.client.get("/contacts/new/"), 'value="333"')
         self.user.phone_prefix = ""
