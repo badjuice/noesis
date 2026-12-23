@@ -2,12 +2,14 @@ import json
 
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Case, IntegerField, Q, Value, When
+from django.db.models import Case, F, IntegerField, Q, Value, When
+from django.db.models.functions import NullIf
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
-from common.lists import chosen_view
+from common.lists import Folded, chosen_sort, chosen_view, rank, sort_by, sort_options
 from common.suggest import suggestions
 from tickets.models import refresh_open_tickets
 
@@ -25,6 +27,18 @@ def search_equipment(qs, q):
     )
 
 
+# How the inventory can be ordered: key → (label, first direction, expressions).
+EQUIPMENT_SORTS = {
+    "kind": (gettext_lazy("Type"), "", lambda: [rank("kind", KINDS), Folded("brand"), Folded("model")]),
+    "make": (gettext_lazy("Brand and model"), "", lambda: [Folded(NullIf("brand", Value(""))), Folded("model")]),
+    "asset": (gettext_lazy("N.º Património"), "", lambda: [NullIf("asset_code", Value(""))]),
+    "location": (gettext_lazy("Location"), "", lambda: [Folded(NullIf("location", Value("")))]),
+    "user": (gettext_lazy("Used by"), "", lambda: [Folded("assigned_to__name")]),
+    "status": (gettext_lazy("Status"), "", lambda: [rank("status", Equipment.STATUSES)]),
+    "updated": (gettext_lazy("Last updated"), "-", lambda: [F("updated_at")]),
+}
+
+
 def equipment_list(request):
     q = request.GET.get("q", "").strip()
     kind = request.GET.get("kind", "")
@@ -35,8 +49,10 @@ def equipment_list(request):
         qs = qs.filter(kind=kind)
     if status:
         qs = qs.filter(status=status)
+    qs, sort = sort_by(qs, chosen_sort(request, "inventory", EQUIPMENT_SORTS), EQUIPMENT_SORTS, "kind", "pk")
     context = {"items": qs, "q": q, "kind": kind, "status": status, "archived": archived,
-               "kinds": KINDS, "statuses": Equipment.STATUSES, "view": chosen_view(request, "inventory")}
+               "kinds": KINDS, "statuses": Equipment.STATUSES, "view": chosen_view(request, "inventory"),
+               "sort": sort, "sort_options": sort_options(EQUIPMENT_SORTS)}
     template = "inventory/_results.html" if request.headers.get("HX-Request") else "inventory/list.html"
     return render(request, template, context)
 

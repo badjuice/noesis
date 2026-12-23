@@ -194,6 +194,14 @@ msgstr "Em lista"
 msgid "As cards"
 msgstr "Em cartões"
 
+#: templates/components/sort_pick.html
+msgid "Ascending"
+msgstr "Ascendente"
+
+#: templates/components/sort_pick.html
+msgid "Ascending or descending"
+msgstr "Ascendente ou descendente"
+
 #: templates/tickets/detail.html
 msgid "Assign to me"
 msgstr "Atribuir a mim"
@@ -293,6 +301,10 @@ msgstr "Marca"
 #: inventory/models.py
 msgid "brand"
 msgstr "marca"
+
+#: inventory/views.py
+msgid "Brand and model"
+msgstr "Marca e modelo"
 
 #: templates/knowledge/history.html
 msgid "Bring this version back"
@@ -550,7 +562,7 @@ msgstr "Eliminar este artigo e o seu histórico? Os tickets ficam como estão."
 msgid "Delete this reminder?"
 msgstr "Eliminar este lembrete?"
 
-#: templates/contacts/list.html
+#: templates/contacts/_results.html
 msgid "Department"
 msgstr "Departamento"
 
@@ -561,6 +573,10 @@ msgstr "Departamento / serviço"
 #: contacts/models.py
 msgid "department / service"
 msgstr "departamento / serviço"
+
+#: templates/components/sort_pick.html
+msgid "Descending"
+msgstr "Descendente"
 
 #: templates/tickets/detail.html
 msgid "description"
@@ -618,7 +634,7 @@ msgstr "Em atraso"
 msgid "Duplicate of"
 msgstr "Duplicado de"
 
-#: templates/contacts/list.html
+#: templates/contacts/_results.html
 msgid "E-mail"
 msgstr "E-mail"
 
@@ -674,7 +690,7 @@ msgstr "Vazio"
 msgid "English"
 msgstr "English"
 
-#: templates/inventory/list.html
+#: templates/inventory/_results.html
 msgid "Equipment"
 msgstr "Equipamento"
 
@@ -1126,7 +1142,7 @@ msgstr "N.º Património, n.º de série, modelo"
 msgid "N.º Património, serial, model, location…"
 msgstr "N.º Património, série, modelo, localização…"
 
-#: templates/contacts/list.html
+#: templates/contacts/_results.html
 msgid "Name"
 msgstr "Nome"
 
@@ -1214,7 +1230,7 @@ msgstr "Nenhum contacto encontrado."
 msgid "No contacts or equipment found in this spreadsheet. The first row must hold the column names, such as “Name” or “N.º Património / Inventário”."
 msgstr "Não foram encontrados contactos nem equipamentos nesta folha de cálculo. A primeira linha tem de ter os nomes das colunas, como “Nome” ou “N.º Património / Inventário”."
 
-#: templates/inventory/_rows.html
+#: templates/inventory/_cards.html
 msgid "No equipment found."
 msgstr "Nenhum equipamento encontrado."
 
@@ -1262,7 +1278,7 @@ msgstr "Sem técnico"
 msgid "No technician now."
 msgstr "O ticket ficou sem técnico."
 
-#: templates/tickets/_rows.html
+#: templates/tickets/_cards.html
 msgid "No tickets match."
 msgstr "Nenhum ticket corresponde."
 
@@ -1394,7 +1410,7 @@ msgstr "observações / recomendações"
 msgid "Office"
 msgstr "Gabinete"
 
-#: templates/contacts/list.html
+#: templates/contacts/_results.html
 msgid "office"
 msgstr "gabinete"
 
@@ -1410,7 +1426,7 @@ msgstr "Só são adicionados registos novos. Os que já estão no Noesis ficam c
 msgid "Only one can be marked as primary."
 msgstr "Só um pode ser o principal."
 
-#: templates/contacts/list.html
+#: templates/contacts/_results.html
 msgid "Open"
 msgstr "Abertos"
 
@@ -1426,7 +1442,7 @@ msgstr "Abrir o equipamento no inventário"
 msgid "Open the page again"
 msgstr "Abrir a página de novo"
 
-#: templates/contacts/list.html
+#: templates/contacts/_cards.html
 msgid "Open tickets"
 msgstr "Tickets abertos"
 
@@ -1534,7 +1550,7 @@ msgstr "Equipamento pessoal"
 msgid "personal device"
 msgstr "equipamento pessoal"
 
-#: templates/contacts/list.html
+#: templates/contacts/_results.html
 msgid "Phone"
 msgstr "Telefone"
 
@@ -1754,7 +1770,7 @@ msgstr "Abatido"
 msgid "Reuse text"
 msgstr "Reutilizar texto"
 
-#: templates/contacts/list.html
+#: templates/contacts/_results.html
 msgid "role"
 msgstr "cargo"
 
@@ -1902,6 +1918,10 @@ msgstr "Algo correu mal"
 msgid "soon"
 msgstr "em breve"
 
+#: templates/components/sort_pick.html
+msgid "Sort by"
+msgstr "Ordenar por"
+
 #: templates/knowledge/detail.html
 msgid "Sources"
 msgstr "Fontes"
@@ -1950,7 +1970,7 @@ msgstr "Falta: imprimir a ficha, recolher as assinaturas e anexar abaixo a cópi
 msgid "Strikethrough"
 msgstr "Riscado"
 
-#: templates/tickets/list.html
+#: templates/tickets/_table.html
 msgid "Summary"
 msgstr "Resumo"
 
@@ -2278,7 +2298,7 @@ msgstr "Tipo de solicitação"
 msgid "Unassign"
 msgstr "Remover técnico"
 
-#: templates/tickets/_rows.html
+#: templates/tickets/detail.html
 msgid "Unassigned"
 msgstr "Sem técnico"
 

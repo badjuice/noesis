@@ -2,15 +2,16 @@ import json
 
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q, Value
+from django.db.models.functions import NullIf
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
+from common.lists import Folded, chosen_sort, chosen_view, sort_by, sort_options
 from common.suggest import suggestions
 from tickets.models import FINAL_STATUSES, refresh_open_tickets
-
-from common.lists import chosen_view
 
 from .forms import CollaboratorForm, EmailFormSet, PhoneFormSet
 from .models import Collaborator
@@ -28,13 +29,25 @@ def search_contacts(qs, q):
     ).distinct()
 
 
+# How the contacts list can be ordered: key → (label, first direction, expressions).
+CONTACT_SORTS = {
+    "name": (gettext_lazy("Name"), "", lambda: [Folded("name")]),
+    "department": (gettext_lazy("Department / service"), "", lambda: [Folded(NullIf("department", Value(""))), Folded("name")]),
+    "office": (gettext_lazy("Office"), "", lambda: [Folded(NullIf("office", Value(""))), Folded("name")]),
+    "open": (gettext_lazy("Open tickets"), "-", lambda: [F("open_tickets"), Folded("name")]),
+    "updated": (gettext_lazy("Last updated"), "-", lambda: [F("updated_at")]),
+}
+
+
 def contact_list(request):
     q = request.GET.get("q", "").strip()
     archived = request.GET.get("archived") == "1"
     qs = search_contacts(Collaborator.objects.filter(archived=archived), q).prefetch_related("phones", "emails")
     qs = qs.annotate(open_tickets=Count("tickets", filter=~Q(tickets__status__in=FINAL_STATUSES), distinct=True))
+    qs, sort = sort_by(qs, chosen_sort(request, "contacts", CONTACT_SORTS), CONTACT_SORTS, "name", "pk")
     template = "contacts/_results.html" if request.headers.get("HX-Request") else "contacts/list.html"
-    return render(request, template, {"contacts": qs, "q": q, "archived": archived, "view": chosen_view(request, "contacts")})
+    return render(request, template, {"contacts": qs, "q": q, "archived": archived, "view": chosen_view(request, "contacts"),
+                                      "sort": sort, "sort_options": sort_options(CONTACT_SORTS)})
 
 
 def contact_detail(request, pk):
