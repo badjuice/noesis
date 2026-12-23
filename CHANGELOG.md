@@ -33,6 +33,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Icons beside every field** on the ticket, contact and equipment forms and on their pages: the same icon for the same detail everywhere (a phone for phones, a pin for locations, a barcode for N.º Património…). Ticket fields copied from a contact or a device use that contact's or device's icons.
 - **Brand and model** are told apart wherever a device is listed: the brand as a small label, the model in bold. On a ticket they are separate fields, with the device's alias when it has one and a link to it in the inventory.
 - A ticket shows when it was **last updated** (and by whom, when it was a work log entry), above the work log.
 - Each **priority** has its own colour: low blue, normal green, high amber, critical red.

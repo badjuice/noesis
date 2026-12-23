@@ -594,8 +594,9 @@ class AliasTests(Base):
     def test_brand_and_model_apart_and_last_update(self):
         make_ticket(1, eq_brand="Acme", eq_model="Book 14")
         page = self.client.get(reverse("ticket_detail", args=[1]))
-        self.assertContains(page, "<dt>Marca</dt>", html=False)
-        self.assertContains(page, "<dt>Modelo</dt>", html=False)
+        html = page.content.decode()
+        self.assertRegex(html, r"(?s)<dt><svg[^>]*>.*?</svg>\s*Marca</dt>")  # a field of its own, with its icon
+        self.assertRegex(html, r"(?s)<dt><svg[^>]*>.*?</svg>\s*Modelo</dt>")
         self.assertContains(page, "Última atualização")
 
 

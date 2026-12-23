@@ -1,7 +1,7 @@
 {% load noesis static %}{% load i18n %}<div class="field md-editor" data-md-editor data-live-src="{% static 'build/live-editor.js' %}" data-max-bytes="{{ max_bytes }}"
      data-too-big="{% blocktranslate %}“{name}” is larger than {{ max_mb }} MB and wasn't attached.{% endblocktranslate %}">
   <div class="mb-1.5 flex items-center gap-1 text-xs">
-    <label for="{{ field.id_for_label }}" class="!mb-0 mr-auto whitespace-nowrap">{{ field.label|capfirst }}{% if field.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
+    <label for="{{ field.id_for_label }}" class="!mb-0 mr-auto whitespace-nowrap">{% with ic=field.name|field_icon %}{% if ic %}<span class="label-icon" aria-hidden="true">{% icon ic "h-3.5 w-3.5" %}</span>{% endif %}{% endwith %}{{ field.label|capfirst }}{% if field.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
     <span class="md-views" role="group" aria-label="{% translate 'View' %}">
       <button type="button" class="btn btn-ghost btn-sm bg-muted" data-md-tab="plain" aria-pressed="true" title="{% translate 'The text as it is saved, with its Markdown marks' %}" data-keys="Mod+.">{% icon "code" "h-3.5 w-3.5" %}{% translate "Plain text" %}</button>
       <button type="button" class="btn btn-ghost btn-sm" data-md-tab="rich" aria-pressed="false" title="{% translate 'The text as it will look, typed in directly. The marks of the line you are on show so they can be changed.' %}" data-keys="Mod+.">{% icon "eye" "h-3.5 w-3.5" %}Markdown</button>

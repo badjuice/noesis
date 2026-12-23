@@ -8,8 +8,8 @@
   <div class="min-w-0 flex-1">
     <h1 class="page-title">{{ c.name }}{% if c.archived %} <span class="badge align-middle">{% translate "archived" %}</span>{% endif %}</h1>
     {% if c.role or c.department or c.office %}<dl class="facts mt-1">
-      {% if c.role %}<div><dt>{% icon "user" "h-3.5 w-3.5" %}{% translate "Role / function" %}</dt><dd>{{ c.role }}</dd></div>{% endif %}
-      {% if c.department %}<div><dt>{% icon "layers" "h-3.5 w-3.5" %}{% translate "Department / service" %}</dt><dd>{{ c.department }}</dd></div>{% endif %}
+      {% if c.role %}<div><dt>{% icon "briefcase" "h-3.5 w-3.5" %}{% translate "Role / function" %}</dt><dd>{{ c.role }}</dd></div>{% endif %}
+      {% if c.department %}<div><dt>{% icon "building" "h-3.5 w-3.5" %}{% translate "Department / service" %}</dt><dd>{{ c.department }}</dd></div>{% endif %}
       {% if c.office %}<div><dt>{% icon "map-pin" "h-3.5 w-3.5" %}{% translate "Office" %}</dt><dd>{{ c.office }}</dd></div>{% endif %}
     </dl>{% endif %}
   </div>
@@ -21,17 +21,17 @@
 
 <div class="mt-6 grid gap-4 lg:grid-cols-3">
   <section class="card p-5">
-    <h2 class="section-title">{% translate "Phones" %}</h2>
+    <h2 class="section-title flex items-center gap-1.5">{% icon "phone" "h-4 w-4 text-muted-foreground" %}{% translate "Phones" %}</h2>
     <ul class="mt-3 space-y-1 text-sm">
       {% for p in c.phones.all %}<li><a class="link" href="{{ p.number|tel }}">{{ p.number|phone }}</a> <span class="text-xs text-muted-foreground">{{ p.get_kind_display }}{% if p.primary %} · {% translate "primary" %}{% endif %}</span></li>
       {% empty %}<li class="text-muted-foreground">—</li>{% endfor %}
     </ul>
-    <h2 class="section-title mt-5">{% translate "E-mails" %}</h2>
+    <h2 class="section-title mt-5 flex items-center gap-1.5">{% icon "mail" "h-4 w-4 text-muted-foreground" %}{% translate "E-mails" %}</h2>
     <ul class="mt-3 space-y-1 text-sm">
       {% for e in c.emails.all %}<li><a class="link" href="mailto:{{ e.address }}">{{ e.address }}</a> <span class="text-xs text-muted-foreground">{{ e.get_kind_display }}{% if e.primary %} · {% translate "primary" %}{% endif %}</span></li>
       {% empty %}<li class="text-muted-foreground">—</li>{% endfor %}
     </ul>
-    {% if c.notes %}<h2 class="section-title mt-5">{% translate "Notes" %}</h2><div class="prose-md mt-2 text-sm" data-tasks="contact:{{ c.pk }}">{{ c.notes|md }}</div>{% endif %}
+    {% if c.notes %}<h2 class="section-title mt-5 flex items-center gap-1.5">{% icon "file-text" "h-4 w-4 text-muted-foreground" %}{% translate "Notes" %}</h2><div class="prose-md mt-2 text-sm" data-tasks="contact:{{ c.pk }}">{{ c.notes|md }}</div>{% endif %}
   </section>
 
   <section class="card lg:col-span-2">

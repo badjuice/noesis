@@ -1,6 +1,6 @@
-{% load i18n %}{# A date and a time typed side by side, with one "Now" button for both (static/js/app.js setupPickers). #}
+{% load i18n noesis %}{# A date and a time typed side by side, with one "Now" button for both (static/js/app.js setupPickers). #}
 <fieldset class="field dt-pair sm:col-span-2" data-now-group>
-  <legend class="mb-1.5 text-sm font-medium">{{ legend }}{% if d.field.required %} <span class="text-destructive">*</span>{% endif %}</legend>
+  <legend class="mb-1.5 flex items-center gap-1.5 text-sm font-medium">{% if icon %}<span class="label-icon" aria-hidden="true">{% icon icon "h-3.5 w-3.5" %}</span>{% endif %}{{ legend }}{% if d.field.required %} <span class="text-destructive">*</span>{% endif %}</legend>
   <div class="flex flex-wrap items-start gap-2">
     <div class="min-w-36 flex-1"><label for="{{ d.id_for_label }}" class="sr-only">{{ d.label }}</label>{{ d }}</div>
     <div class="w-32 min-w-28"><label for="{{ t.id_for_label }}" class="sr-only">{{ t.label }}</label>{{ t }}</div>

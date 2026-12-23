@@ -64,6 +64,18 @@ CATEGORY_ICONS = {"fault": "zap", "software": "app", "network": "wifi", "printin
                   "system": "layers", "install": "download", "maintenance": "wrench", "security": "shield",
                   "access": "key"}
 PRIORITY_ICONS = {"low": "arrow-down", "normal": "equal", "high": "arrow-up", "critical": "alert"}
+# The icon beside a field's label, on forms and on the pages that show the record. Tickets copy the
+# requester's and the device's fields as req_* and eq_*: they share the contact's and the device's icons.
+FIELD_ICONS = {
+    "number": "ticket", "order_number": "file-text", "priority": "flag", "assignee": "wrench", "title": "message",
+    "opened": "calendar", "closed": "check-circle", "category": "tag", "category_other": "tag", "status": "activity",
+    "result": "activity", "description": "message", "observations": "file-text", "notes": "file-text",
+    "name": "user", "role": "briefcase", "department": "building", "office": "map-pin", "phone": "phone",
+    "email": "mail", "kind": "monitor", "kind_other": "monitor", "alias": "tag", "brand": "package", "model": "cpu",
+    "asset_code": "barcode", "serial": "hash", "os": "app", "operating_system": "app", "location": "map-pin",
+    "assigned_to": "user", "owner": "shield", "phones": "phone", "emails": "mail", "links": "link",
+    "tags": "tag", "body": "file-text", "text": "message", "due_at": "calendar", "ticket": "ticket",
+}
 AVATAR_HUES = 8
 
 
@@ -77,6 +89,13 @@ def kind_icon(kind):
 def category_icon(category):
     """Icon for a type of request (tickets.models.CATEGORIES)."""
     return CATEGORY_ICONS.get(category, "tag")
+
+
+@register.filter
+def field_icon(name):
+    """{{ form.req_phone.name|field_icon }} → "phone"; "" when the field has none."""
+    name = str(name or "")
+    return FIELD_ICONS.get(name) or FIELD_ICONS.get(re.sub(r"^(req|eq)_", "", name), "")
 
 
 @register.filter

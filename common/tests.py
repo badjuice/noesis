@@ -391,3 +391,14 @@ class ShortcutTests(TestCase):
         self.assertContains(page, 'data-keys="G A"')  # the help desk in the sidebar
         self.assertContains(page, 'data-keys="Mod+B"')  # the editor's toolbar
         self.assertNotContains(page, "(Ctrl+B)")  # the keys are drawn by the hint, not written in the label
+
+
+class FieldIconTests(TestCase):
+    def test_forms_and_pages_put_an_icon_by_each_field(self):
+        from common.templatetags.noesis import field_icon
+
+        self.assertEqual((field_icon("req_phone"), field_icon("eq_model"), field_icon("save_contact")), ("phone", "cpu", ""))
+        user = User.objects.create_user("tech", password="x-pass-12345")
+        self.client.force_login(user)
+        for url in ("/tickets/new/", "/contacts/new/", "/inventory/new/"):
+            self.assertContains(self.client.get(url), 'class="label-icon"')

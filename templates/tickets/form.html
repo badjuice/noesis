@@ -36,8 +36,8 @@
       {% include "components/field.html" with f=form.priority icons="priority" %}
       {% include "components/field.html" with f=form.assignee icons="user" %}
       {% include "components/field.html" with f=form.title class="sm:col-span-2 lg:col-span-4" %}
-      {% translate "Opening" as l %}{% include "components/datetime_pair.html" with legend=l d=form.opened_date t=form.opened_time %}
-      {% translate "Conclusion" as l %}{% include "components/datetime_pair.html" with legend=l d=form.end_date t=form.end_time %}
+      {% translate "Opening" as l %}{% include "components/datetime_pair.html" with legend=l d=form.opened_date t=form.opened_time icon="calendar" %}
+      {% translate "Conclusion" as l %}{% include "components/datetime_pair.html" with legend=l d=form.end_date t=form.end_time icon="check-circle" %}
     </div>
     </div>
   </section>
