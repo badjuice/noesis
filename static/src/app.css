@@ -471,3 +471,8 @@ html.dark .kind-phone { --hue: #f9a8d4; } html.dark .kind-other { --hue: #cbd5e1
 .sort-dir .dir-desc, .sort-dir[aria-pressed=true] .dir-asc { display: none; }
 .sort-dir[aria-pressed=true] .dir-desc { display: inline-flex; }
 @media (max-width: 639px) { .sort-dir > span > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* ---- What's new: a closing quote ---- */
+.whats-new-quote { margin: 2.5rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted-foreground); }
+.whats-new-quote blockquote { font-style: italic; font-size: 0.95rem; }
+.whats-new-quote figcaption { margin-top: 0.25rem; font-size: 0.8125rem; }

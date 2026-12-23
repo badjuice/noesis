@@ -234,7 +234,3 @@ Problems found while testing this version, fixed before release:
 ### Fixed
 - Django PoC: opening the Preview tab no longer clears the work log text you were writing.
 - Ticket codes no longer wrap onto two lines in the ticket list.
-
----
-
-*"Information wants to be free." — Stewart Brand*
