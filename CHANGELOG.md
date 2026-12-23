@@ -6,6 +6,8 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **Ticket previews:** resting the pointer on a link to a ticket (its code, a row, a mention) shows it at a glance: result, priority, summary, the start of the description, requester, device, technician, dates and last update.
+- **A logo:** a pixel-art ticket in the sidebar, on the sign-in page and on error pages, that turns now and then and catches the light (still when the system asks for less motion). The browser tab shows it too.
 - **Keyboard shortcuts:** `/` or Ctrl+K searches, **N** opens a new ticket, **G** then a letter goes to a page (G A the help desk, G B the knowledge base, G C contacts, G I the inventory…), and **?** lists them all (also in the profile menu). In text: Ctrl+B, I, E (code), K (link), Ctrl+Shift+X (strikethrough), Ctrl+Shift+1/2/3 (headings), Ctrl+Shift+8/7/9 (bulleted, numbered and check lists), Ctrl+Shift+. (quote), Ctrl+. (switch view) and Ctrl+Enter (save), in both views. ⌘ instead of Ctrl on a Mac.
 - **Hints on hover:** buttons show what they do and their shortcut when the pointer rests on them, or when the keyboard reaches them.
 - **Live Markdown view:** the **Markdown** view of every text editor is now a live preview you type into, like Obsidian: typing "- " draws a bullet, `# ` a heading, `- [ ] ` a checkbox, and so on. The line the cursor is on shows its marks, so `- [ ]` can be turned into `- [x]` by hand; the checkboxes can also be clicked. **Texto simples** shows the Markdown itself. Both edit the same text.
@@ -33,6 +35,10 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Phones, e-mails and links in forms:** the primary phone or e-mail is picked with a radio button (one per list), and a row is removed with a bin button instead of a checkbox. A saved row is struck through until the form is saved and can be kept again; a new row just goes.
+- Attaching a file to a ticket: **Anexo** or **Ficha assinada** are two choices side by side, instead of a checkbox.
+- Archive and Restore have icons, and removing a file is shown in red, like the other removals.
+- **Dashboard:** each card carries a hint of its colour.
 - **Icons beside every field** on the ticket, contact and equipment forms and on their pages: the same icon for the same detail everywhere (a phone for phones, a pin for locations, a barcode for N.º Património…). Ticket fields copied from a contact or a device use that contact's or device's icons.
 - **Brand and model** are told apart wherever a device is listed: the brand as a small label, the model in bold. On a ticket they are separate fields, with the device's alias when it has one and a link to it in the inventory.
 - A ticket shows when it was **last updated** (and by whom, when it was a work log entry), above the work log.

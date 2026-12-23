@@ -1,0 +1,4 @@
+{% load i18n noesis %}{# Removes a row of a list in a form (phones, e-mails, links). A saved row is only marked, and can be kept again until the form is saved. #}
+<span class="hidden">{{ f.DELETE }}</span>
+<button type="button" class="btn btn-ghost btn-sm h-10 text-destructive" data-row-remove title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}" data-keep-label="{% translate 'Keep' %}">{% icon "trash" "h-4 w-4" %}<span class="sr-only">{% translate "Remove" %}</span></button>
+<p class="row-removed-note basis-full text-xs text-destructive" hidden>{% translate "Will be removed when you save." %}</p>

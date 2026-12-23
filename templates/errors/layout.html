@@ -13,7 +13,7 @@
       <a href="/" class="btn btn-primary">{% icon "home" %}{% translate "Go to the start page" %}</a>
       <button type="button" class="btn btn-outline" onclick="history.length > 1 ? history.back() : location.assign('/')">{% icon "arrow-left" %}{% translate "Go back" %}</button>
     </div>
-    <p class="mt-8 text-xs text-muted-foreground">Noesis{% if org_name %} · {{ org_name }}{% endif %}</p>
+    <p class="mt-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">{% include "components/logo.html" with id="err" class="logo-sm" %}Noesis{% if org_name %} · {{ org_name }}{% endif %}</p>
   </div>
 </main>
 {% endblock %}

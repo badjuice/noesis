@@ -137,7 +137,7 @@
           <span class="text-xs text-muted-foreground">{{ a.size|filesizeformat }}</span>
           {% if not t.is_closed %}
           <form method="post" action="{% url 'ticket_delete_file' t.number a.pk %}" class="ml-auto">{% csrf_token %}
-            <button class="btn btn-ghost btn-sm" data-confirm="{% translate 'Remove this file?' %}">{% icon "trash" "h-3.5 w-3.5" %}{% translate "Remove" %}</button></form>
+            <button class="btn btn-ghost btn-sm text-destructive" data-confirm="{% translate 'Remove this file?' %}">{% icon "trash" "h-3.5 w-3.5" %}{% translate "Remove" %}</button></form>
           {% endif %}
         </li>
         {% empty %}
@@ -149,7 +149,10 @@
         <input type="file" name="file" required class="file-input" aria-label="{% translate 'File' %}">
         {% if t.is_closed %}<input type="hidden" name="kind" value="signed_form">
         {% else %}
-        <label class="flex items-center gap-1.5"><input type="checkbox" name="kind" value="signed_form"> {% translate "This is the signed form" %}</label>
+        <div class="flex gap-1.5" role="radiogroup" aria-label="{% translate 'What the file is' %}">
+          <label class="seg"><input type="radio" name="kind" value="file" checked class="sr-only">{% icon "paperclip" "h-3.5 w-3.5" %}{% translate "Attachment" %}</label>
+          <label class="seg"><input type="radio" name="kind" value="signed_form" class="sr-only">{% icon "signature" "h-3.5 w-3.5" %}{% translate "Signed form" %}</label>
+        </div>
         {% endif %}
         <button class="btn btn-outline">{% icon "paperclip" %} {% if t.is_closed %}{% translate "Attach signed form" %}{% else %}{% translate "Attach" %}{% endif %}</button>
       </form>

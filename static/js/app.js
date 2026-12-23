@@ -965,9 +965,44 @@
     if (blank) return typed(blank)[0].focus();
     rows.insertAdjacentHTML("beforeend", tpl.innerHTML.replace(/__prefix__/g, total.value));
     total.value = Number(total.value) + 1;
+    pickPrimary(rows);
     const first = typed(rows.lastElementChild)[0];
     if (first) first.focus();
   });
+
+  // The first row of a list is its primary one until another is picked.
+  function pickPrimary(rows) {
+    const live = Array.from(rows.children).filter((r) => !r.classList.contains("is-removed"));
+    const radios = live.map((r) => $("input[type=radio]", r)).filter(Boolean);
+    if (radios.length && !radios.some((r) => r.checked)) radios[0].checked = true;
+  }
+  // The bin on a row: a new row just goes; a saved one is marked for removal and can be kept again.
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-row-remove]");
+    if (!btn) return;
+    const row = btn.closest("[data-formset-row]"), rows = row.parentElement;
+    const del = $("input[name$='-DELETE']", row), saved = $("input[name$='-id']", row);
+    if (!saved || !saved.value) {
+      $$("input:not([type=hidden]):not([type=radio]), select", row).forEach((i) => { i.value = ""; });
+      row.remove();
+      pickPrimary(rows);
+      return;
+    }
+    const removing = !row.classList.contains("is-removed");
+    row.classList.toggle("is-removed", removing);
+    del.checked = removing;
+    $(".row-removed-note", row).hidden = !removing;
+    $$("input:not([type=hidden]):not([type=checkbox]), select", row).forEach((i) => { if (i.type !== "radio") i.readOnly = removing; });
+    const radio = $("input[type=radio]", row);
+    if (radio) { radio.disabled = removing; if (removing && radio.checked) { radio.checked = false; pickPrimary(rows); } }
+    btn.innerHTML = removing ? `<span>${btn.dataset.keepLabel}</span>` : btn.dataset.removeHtml;
+    btn.classList.toggle("text-destructive", !removing);
+  });
+  document.addEventListener("DOMContentLoaded", () => $$("[data-row-remove]").forEach((b) => { b.dataset.removeHtml = b.innerHTML; }));
+  document.addEventListener("pointerdown", (ev) => {  // rows added later
+    const b = ev.target.closest && ev.target.closest("[data-row-remove]");
+    if (b && !b.dataset.removeHtml) b.dataset.removeHtml = b.innerHTML;
+  }, true);
 
   /* ---------------------------------------------------------- confirm before a final result */
   // Forms with data-confirm-final ask before submitting a result that closes the ticket.
@@ -1350,6 +1385,59 @@
     t.classList.remove("is-refreshing");
     progress(false);
   });
+
+  /* ---------------------------------------------------------- ticket previews */
+  // Resting the pointer on a link to a ticket (its code, a row, a mention) shows the ticket at a glance,
+  // like a preview on Wikipedia. Fetched once per ticket and page.
+  const peekCache = new Map();
+  const peek = document.createElement("div");
+  peek.className = "peek";
+  peek.setAttribute("role", "tooltip");
+  let peekFor = null, peekTimer = 0, peekHide = 0;
+  const TICKET_URL = /^\/tickets\/(\d+)\/$/;
+  function ticketOf(a) {
+    if (!a || a.closest(".peek, .md-live, [data-md-editor], .search-pop, [data-picker]")) return null;
+    const url = new URL(a.href, location.href);
+    const m = url.origin === location.origin && TICKET_URL.exec(url.pathname);
+    return m && url.pathname !== location.pathname ? m[1] : null;
+  }
+  async function showPeek(a, n) {
+    if (!peekCache.has(n)) {
+      peekCache.set(n, fetch(`/tickets/${n}/peek/`, { headers: { "HX-Request": "true" } }).then((r) => (r.ok ? r.text() : "")).catch(() => ""));
+    }
+    const html = await peekCache.get(n);
+    if (!html || peekFor !== a) return;
+    hideTip();
+    peek.innerHTML = html;
+    if (!peek.isConnected) document.body.appendChild(peek);
+    peek.classList.add("is-on");
+    const r = a.getBoundingClientRect(), w = peek.offsetWidth, h = peek.offsetHeight;
+    const below = r.bottom + 8 + h < innerHeight || r.top - 8 - h < 0;
+    peek.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + "px";
+    peek.style.top = (below ? r.bottom + 6 : r.top - 6 - h) + "px";
+  }
+  function closePeek() { clearTimeout(peekTimer); peekFor = null; peek.classList.remove("is-on"); }
+  document.addEventListener("pointerover", (ev) => {
+    if (ev.pointerType === "touch") return;
+    if (ev.target.closest && ev.target.closest(".peek")) { clearTimeout(peekHide); return; }
+    const a = ev.target.closest && ev.target.closest("a[href]");
+    const n = ticketOf(a);
+    if (a === peekFor) { clearTimeout(peekHide); return; }
+    if (!n) { clearTimeout(peekTimer); if (peekFor) peekHide = setTimeout(closePeek, 200); return; }
+    clearTimeout(peekTimer);
+    clearTimeout(peekHide);
+    peekFor = a;
+    peekTimer = setTimeout(() => showPeek(a, n), 500);
+  });
+  ["pointerdown", "scroll", "keydown"].forEach((t) => document.addEventListener(t, (ev) => {
+    if (t === "scroll" && ev.target.closest && ev.target.closest(".peek")) return;
+    closePeek();
+  }, true));
+  // A link with a ticket preview doesn't also need the browser's hint (its summary).
+  document.addEventListener("pointerover", (ev) => {
+    const a = ev.target.closest && ev.target.closest("a[href][title]");
+    if (a && ticketOf(a)) { a.dataset.tip = ""; a.removeAttribute("title"); }
+  }, true);
 
   /* ---------------------------------------------------------- boot */
   function boot(scope) {

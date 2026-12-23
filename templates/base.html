@@ -6,9 +6,10 @@
 <div class="flex min-h-screen">
   <!-- Sidebar -->
   <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-72 shrink-0 flex-col border-r border-border bg-sidebar md:sticky md:top-0 md:flex md:h-screen">
-    <a href="{% url 'dashboard' %}" class="block px-5 py-5">
-      <div class="text-lg font-semibold tracking-tight">Noesis</div>
-      <div class="text-xs text-muted-foreground">{{ org_name }}</div>
+    <a href="{% url 'dashboard' %}" class="brand flex items-center gap-3 px-5 py-5">
+      {% include "components/logo.html" with id="nav" class="logo-nav" %}
+      <span class="min-w-0"><span class="block text-lg font-semibold leading-tight tracking-tight">Noesis</span>
+      <span class="block truncate text-xs text-muted-foreground">{{ org_name }}</span></span>
     </a>
     <nav class="flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 text-sm" aria-label="{% translate 'Main' %}">
       {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") keys="G P" icon="home" hue="hue-home" match_name="dashboard" %}

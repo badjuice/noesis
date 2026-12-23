@@ -631,3 +631,14 @@ class SortAndPriorityTests(Base):
         r = self.client.get(reverse("ticket_list"), {"sort": "-priority"})
         self.assertContains(r, 'data-sort-col="priority" data-sort-first="-"\n    aria-sort="descending"')
         self.assertContains(r, 'data-sort-col="code" data-sort-first="-"\n    aria-sort="none"')
+
+
+class PeekTests(Base):
+    def test_preview_has_the_essentials(self):
+        make_ticket(7, title="Impressora encrava", req_name="Rui", eq_brand="Acme", eq_model="Laser 1", priority="high")
+        page = self.client.get(reverse("ticket_peek", args=[7]), HTTP_HX_REQUEST="true")
+        self.assertTemplateUsed(page, "tickets/_peek.html")
+        self.assertNotContains(page, "<html")
+        for text in ("T-0007", "Impressora encrava", "Rui", "Laser 1", "Alta", "Última atualização"):
+            self.assertContains(page, text)
+        self.assertEqual(self.client.get(reverse("ticket_peek", args=[99])).status_code, 404)

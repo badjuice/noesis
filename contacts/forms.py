@@ -23,7 +23,25 @@ class CollaboratorForm(CorrectionMixin, forms.ModelForm):
 
 
 class OnePrimaryFormSet(forms.BaseInlineFormSet):
-    """At most one phone (or e-mail) can be the primary one."""
+    """At most one phone (or e-mail) can be the primary one.
+
+    The form shows a radio button per row ("<prefix>-primary-pick", its value the row's prefix): it sets
+    the rows' own primary boxes, so exactly the picked row is primary.
+    """
+
+    def __init__(self, data=None, *args, **kwargs):
+        prefix = kwargs.get("prefix") or self.get_default_prefix()
+        pick = data.get(f"{prefix}-primary-pick") if data is not None else None
+        if pick is not None:
+            data = data.copy()
+            total = int(data.get(f"{prefix}-TOTAL_FORMS") or 0)
+            for i in range(total):
+                key = f"{prefix}-{i}-primary"
+                if f"{prefix}-{i}" == pick:
+                    data[key] = "on"
+                else:
+                    data.pop(key, None)
+        super().__init__(data, *args, **kwargs)
 
     def clean(self):
         super().clean()
