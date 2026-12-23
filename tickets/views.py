@@ -282,11 +282,20 @@ def ticket_edit(request, number=None):
 
 # ---------------------------------------------------------------- detail
 
+def _last_update(t):
+    """When the ticket last changed, and by whom when the work log says: its own fields or its latest entry."""
+    entry = t.log.select_related("author").order_by("-created_at").first()
+    if entry and entry.created_at >= t.updated_at:
+        return {"last_update": entry.created_at, "last_by": entry.author.name if entry.author else ""}
+    return {"last_update": t.updated_at, "last_by": ""}
+
+
 def ticket_detail(request, number):
     t = get_object_or_404(Ticket.objects.select_related("assignee", "requester", "equipment", "closed_by"), number=number)
     return render(request, "tickets/detail.html", {
         "t": t,
         "entries": t.log.select_related("author"),
+        **_last_update(t),
         "log_form": LogEntryForm(),
         "result_form": ObservationsForm(instance=t),
         "starred": t.starred_by.filter(pk=request.user.pk).exists(),

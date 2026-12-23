@@ -13,9 +13,9 @@
 <div class="card mt-4 overflow-x-auto">
   <table class="w-full text-sm">
     <thead class="thead">
-      <tr><th class="px-3 py-2">{% translate "Name" %}</th><th class="hidden px-3 py-2 md:table-cell">{% translate "Department" %}</th>
+      <tr><th class="px-3 py-2">{% translate "Name" %} <span class="font-normal">· {% translate "role" %}</span></th><th class="hidden px-3 py-2 md:table-cell">{% translate "Department" %} <span class="font-normal">· {% translate "office" %}</span></th>
           <th class="px-3 py-2">{% translate "Phone" %}</th><th class="hidden px-3 py-2 lg:table-cell">{% translate "E-mail" %}</th>
-          <th class="px-3 py-2 text-right">{% translate "Open tickets" %}</th></tr>
+          <th class="whitespace-nowrap px-3 py-2 text-right">{% translate "Open tickets" %}</th></tr>
     </thead>
     <tbody id="rows" class="divide-y divide-border">{% include "contacts/_rows.html" %}</tbody>
   </table>

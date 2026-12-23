@@ -234,7 +234,7 @@ class SearchTests(TestCase):
         Equipment.objects.create(kind="laptop", brand="Acme", model="Book 14", alias="Portátil do auditório")
         page = self.client.get("/search/", {"q": "auditório"})
         self.assertContains(page, "Portátil do auditório")
-        self.assertContains(page, "Acme Book 14")  # what it is, under the alias
+        self.assertContains(page, '<span class="make-brand">Acme</span><span class="make-model">Book 14</span>')  # under the alias
 
     def test_empty_query(self):
         page = self.client.get("/search/")

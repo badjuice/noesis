@@ -33,6 +33,10 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Brand and model** are told apart wherever a device is listed: the brand as a small label, the model in bold. On a ticket they are separate fields, with the device's alias when it has one and a link to it in the inventory.
+- A ticket shows when it was **last updated** (and by whom, when it was a work log entry), above the work log.
+- Each **priority** has its own colour: low blue, normal green, high amber, critical red.
+- **Contacts** say what each detail is: the role, department and office are labelled on the contact's page, and in the list the role and office have icons, with the column headings naming them.
 - **Remove photo** (Preferences) is a button, with "Keep the photo" to undo, instead of a checkbox. The photo there has the same ring as in the sidebar.
 - Text boxes can't be shrunk below a few lines.
 - The "em breve" badge has a lock.
