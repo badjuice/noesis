@@ -1,0 +1,14 @@
+{% load i18n noesis %}{% if view == "cards" %}
+<div class="card-grid">{% include "contacts/_cards.html" %}</div>
+{% else %}
+<div class="card list-card mt-1">
+  <table class="w-full text-sm">
+    <thead class="thead">
+      <tr><th class="px-3 py-2">{% translate "Name" %} <span class="font-normal">· {% translate "role" %}</span></th><th class="hidden px-3 py-2 md:table-cell">{% translate "Department" %} <span class="font-normal">· {% translate "office" %}</span></th>
+          <th class="whitespace-nowrap px-3 py-2">{% translate "Phone" %}</th><th class="hidden px-3 py-2 lg:table-cell">{% translate "E-mail" %}</th>
+          <th class="whitespace-nowrap px-3 py-2 text-right" title="{% translate 'Open tickets' %}">{% translate "Open" %}</th></tr>
+    </thead>
+    <tbody class="divide-y divide-border">{% include "contacts/_rows.html" %}</tbody>
+  </table>
+</div>
+{% endif %}

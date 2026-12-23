@@ -1,0 +1,1 @@
+{% load noesis %}{# An app user's photo, or their initials: {% include "components/user_avatar.html" with u=user %} #}{% if u.avatar %}<img src="/files/{{ u.avatar.name }}" alt="" class="avatar avatar-sm object-cover">{% else %}<span class="avatar avatar-sm {{ u.name|avatar_hue }}" aria-hidden="true">{{ u.initials }}</span>{% endif %}

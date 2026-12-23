@@ -186,6 +186,14 @@ msgstr "Artigo guardado."
 msgid "Article title"
 msgstr "Título do artigo"
 
+#: templates/components/view_toggle.html
+msgid "As a list"
+msgstr "Em lista"
+
+#: templates/components/view_toggle.html
+msgid "As cards"
+msgstr "Em cartões"
+
 #: templates/tickets/detail.html
 msgid "Assign to me"
 msgstr "Atribuir a mim"
@@ -238,7 +246,7 @@ msgstr "Voltar"
 msgid "Back to %(name)s"
 msgstr "Voltar a %(name)s"
 
-#: templates/contacts/form.html
+#: templates/contacts/detail.html
 msgid "Back to contacts"
 msgstr "Voltar aos Contactos"
 
@@ -254,11 +262,11 @@ msgstr "Voltar às Preferências"
 msgid "Back to reminders"
 msgstr "Voltar aos Lembretes"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Back to the help desk"
 msgstr "Voltar à Assistência"
 
-#: templates/inventory/form.html
+#: templates/inventory/detail.html
 msgid "Back to the inventory"
 msgstr "Voltar ao Inventário"
 
@@ -401,10 +409,6 @@ msgstr "Código, resumo, solicitante, N.º Património…"
 #: accounts/models.py
 msgid "color theme"
 msgstr "tema de cores"
-
-#: templates/components/nav.html
-msgid "Coming in a later version"
-msgstr "Chega numa versão futura"
 
 #: templates/reminders/list.html
 msgid "Coming up"
@@ -622,7 +626,7 @@ msgstr "E-mail"
 msgid "e-mail"
 msgstr "e-mail"
 
-#: templates/contacts/form.html
+#: templates/contacts/detail.html
 msgid "E-mails"
 msgstr "E-mails"
 
@@ -838,7 +842,7 @@ msgstr "O ponto da situação de hoje."
 msgid "High"
 msgstr "Alta"
 
-#: templates/knowledge/history.html
+#: templates/knowledge/detail.html
 msgid "History"
 msgstr "Histórico"
 
@@ -850,7 +854,7 @@ msgstr "Linha horizontal"
 msgid "How dates and times are shown and typed in the app. The printed form always uses dd/mm/yyyy."
 msgstr "Como as datas e horas aparecem e se escrevem na aplicação. A ficha impressa usa sempre dd/mm/aaaa."
 
-#: templates/transfer/preview.html
+#: templates/transfer/index.html
 msgid "Import"
 msgstr "Importar"
 
@@ -978,7 +982,7 @@ msgstr "Tickets ligados"
 msgid "Links"
 msgstr "Ligações"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Location"
 msgstr "Localização"
 
@@ -1106,7 +1110,7 @@ msgstr "N.º de Ordem / Ticket"
 msgid "N.º Ficha"
 msgstr "N.º Ficha"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "N.º Património"
 msgstr "N.º Património"
 
@@ -1158,7 +1162,7 @@ msgstr "Novo artigo"
 msgid "New contact"
 msgstr "Novo contacto"
 
-#: templates/inventory/list.html
+#: templates/inventory/form.html
 msgid "New equipment"
 msgstr "Novo equipamento"
 
@@ -1386,13 +1390,13 @@ msgstr "Observações / recomendações"
 msgid "observations / recommendations"
 msgstr "observações / recomendações"
 
-#: templates/contacts/list.html
-msgid "office"
-msgstr "gabinete"
-
 #: templates/contacts/_rows.html
 msgid "Office"
 msgstr "Gabinete"
+
+#: templates/contacts/list.html
+msgid "office"
+msgstr "gabinete"
 
 #: knowledge/models.py
 msgid "One per line: a name and a web address, or just a citation."
@@ -1522,7 +1526,7 @@ msgstr "pessoal"
 msgid "Personal"
 msgstr "Pessoal"
 
-#: templates/inventory/form.html
+#: templates/inventory/detail.html
 msgid "Personal device"
 msgstr "Equipamento pessoal"
 
@@ -1590,7 +1594,7 @@ msgstr "Impressora"
 msgid "Printing"
 msgstr "Impressão"
 
-#: templates/tickets/list.html
+#: templates/tickets/detail.html
 msgid "Priority"
 msgstr "Prioridade"
 
@@ -1614,7 +1618,7 @@ msgstr "foto de perfil"
 msgid "Quote"
 msgstr "Citação"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Reason for the request"
 msgstr "Motivo da solicitação"
 
@@ -1702,11 +1706,11 @@ msgstr "Removido"
 msgid "Replacement necessary"
 msgstr "Substituição necessária"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Request"
 msgstr "Solicitação"
 
-#: templates/tickets/list.html
+#: templates/tickets/_peek.html
 msgid "Requester"
 msgstr "Solicitante"
 
@@ -1714,7 +1718,7 @@ msgstr "Solicitante"
 msgid "Restore"
 msgstr "Repor"
 
-#: templates/tickets/list.html
+#: templates/tickets/detail.html
 msgid "Result"
 msgstr "Resultado"
 
@@ -1730,7 +1734,7 @@ msgstr "Resultado alterado para **%(result)s**"
 msgid "Result cleared"
 msgstr "Resultado removido"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Result of the intervention"
 msgstr "Resultado da intervenção"
 
@@ -1930,7 +1934,7 @@ msgstr "Começar um artigo da base de conhecimento a partir deste ticket"
 msgid "Started from <strong>%(code)s</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to %(code)s."
 msgstr "Começado a partir de <strong>%(code)s</strong>: o problema, os passos do registo de trabalho e as observações. Retire nomes e o que só dizia respeito a esse ticket, para que sirva a qualquer pessoa. O artigo fica ligado a %(code)s."
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Status"
 msgstr "Estado"
 
@@ -1982,7 +1986,7 @@ msgstr "etiquetas"
 msgid "Take a copy of your data, or bring data in from a backup or a spreadsheet."
 msgstr "Faça uma cópia dos seus dados, ou traga dados de uma cópia de segurança ou de uma folha de cálculo."
 
-#: templates/tickets/list.html
+#: templates/tickets/_peek.html
 msgid "Technician"
 msgstr "Técnico"
 
@@ -2326,7 +2330,7 @@ msgstr "Usar esta foto"
 msgid "Used before:"
 msgstr "Já usadas:"
 
-#: templates/inventory/list.html
+#: templates/inventory/detail.html
 msgid "Used by"
 msgstr "Utilizado por"
 

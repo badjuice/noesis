@@ -388,7 +388,7 @@ class ShortcutTests(TestCase):
         page = self.client.get("/kb/new/")
         self.assertContains(page, "data-shortcuts")
         self.assertContains(page, 'data-keys="N"')  # New ticket
-        self.assertContains(page, 'data-keys="G A"')  # the help desk in the sidebar
+        self.assertNotContains(page, 'data-keys="G A"')  # no hints on the menu links
         self.assertContains(page, 'data-keys="Mod+B"')  # the editor's toolbar
         self.assertNotContains(page, "(Ctrl+B)")  # the keys are drawn by the hint, not written in the label
 
@@ -416,3 +416,31 @@ class ListLayoutTests(TestCase):
             self.assertContains(page, "list-card")
         self.assertContains(self.client.get("/tickets/"), "list-card")
         self.assertContains(self.client.get("/inventory/"), 'class="badge badge-kind kind-printer"')
+
+
+class CardViewTests(TestCase):
+    def setUp(self):
+        from contacts.models import Collaborator
+        from inventory.models import Equipment
+
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+        Collaborator.objects.create(name="Ana Lopes", role="Secretária")
+        Equipment.objects.create(kind="laptop", brand="Acme", model="Book 14")
+
+    def test_each_list_switches_to_cards_and_remembers(self):
+        for url in ("/contacts/", "/inventory/", "/tickets/"):
+            self.assertNotContains(self.client.get(url), 'class="card-grid"')
+            self.assertContains(self.client.get(url + "?view=cards"), 'class="card-grid"')
+            self.assertContains(self.client.get(url), 'class="card-grid"')  # remembered
+            self.assertContains(self.client.get(url, HTTP_HX_REQUEST="true"), 'class="card-grid"')
+            self.assertNotContains(self.client.get(url + "?view=list"), 'class="card-grid"')
+
+    def test_cards_show_the_details(self):
+        self.assertContains(self.client.get("/contacts/?view=cards"), "Ana Lopes")
+        page = self.client.get("/inventory/?view=cards")
+        self.assertContains(page, "Book 14")
+        self.assertContains(page, "badge-kind kind-laptop")
+
+    def test_language_choice_has_flags(self):
+        page = self.client.get("/preferences/")
+        self.assertContains(page, 'class="flag"', count=2)

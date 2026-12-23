@@ -107,7 +107,7 @@
   function keysHtml(spec) {
     const k = (name) => `<kbd>${(KEY_NAMES[name] || name).replace(/[<&]/g, "")}</kbd>`;
     return spec.split(" / ").map((choice) => choice.split(" ").map((step) => step.split("+").map(k).join(""))
-      .join(`<span class="keys-then">${PT ? "depois" : "then"}</span>`)).join('<span class="keys-or">/</span>');
+      .join(`<span class="keys-then">${PT ? "depois" : "then"}</span>`)).join(`<span class="keys-or">${PT ? "ou" : "or"}</span>`);
   }
   function drawKeys(scope) {
     $$("[data-keys-show]", scope).forEach((el) => { el.innerHTML = keysHtml(el.dataset.keysShow); el.classList.add("keys"); });

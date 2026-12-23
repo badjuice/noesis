@@ -1,0 +1,21 @@
+{% load i18n noesis %}{% for e in items %}
+<article class="item-card item-card-kind kind-{{ e.kind }}" onclick="if (!event.target.closest('a, button')) location.href='{{ e.get_absolute_url }}'">
+  <div class="flex items-start gap-3">
+    <div class="min-w-0 flex-1">
+      {% if e.brand %}<div class="make-brand truncate" title="{{ e.brand }}">{{ e.brand }}</div>{% endif %}
+      <a href="{{ e.get_absolute_url }}" class="block truncate font-semibold" title="{{ e.title }}">{% if e.alias %}{{ e.alias }}{% elif e.model %}{{ e.model }}{% else %}{{ e.title }}{% endif %}</a>
+      {% if e.alias and e.model %}<div class="truncate text-xs text-muted-foreground">{{ e.model }}</div>{% endif %}
+    </div>
+    <span class="badge eq eq-{{ e.status }} shrink-0">{{ e.get_status_display }}</span>
+  </div>
+  <div class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="badge badge-kind kind-{{ e.kind }}">{% icon e.kind|kind_icon "h-3 w-3" %}{{ e.kind_label }}</span>{% if e.personal %}<span class="badge">{% icon "user" "h-3 w-3" %}{% translate "personal" %}</span>{% endif %}</div>
+  <div class="item-body">
+    {% if e.asset_code %}<div class="item-line" title="{% translate 'N.º Património' %}">{% icon "barcode" "h-3.5 w-3.5 shrink-0" %}<span class="truncate font-mono text-xs">{{ e.asset_code }}</span></div>{% endif %}
+    <div class="item-line" title="{% translate 'Location' %}">{% icon "map-pin" "h-3.5 w-3.5 shrink-0" %}<span class="truncate">{{ e.location|default:"—" }}</span></div>
+    <div class="item-line" title="{% translate 'Used by' %}">{% icon "user" "h-3.5 w-3.5 shrink-0" %}<span class="truncate">{{ e.assigned_to|default:"—" }}</span></div>
+    {% if e.has_os and e.operating_system %}<div class="item-line" title="{% translate 'Operating system' %}">{% icon "app" "h-3.5 w-3.5 shrink-0" %}<span class="truncate">{{ e.operating_system }}</span></div>{% endif %}
+  </div>
+</article>
+{% empty %}
+<p class="col-span-full py-10 text-center text-muted-foreground">{% translate "No equipment found." %}</p>
+{% endfor %}

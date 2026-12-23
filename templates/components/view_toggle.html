@@ -1,0 +1,5 @@
+{% load i18n noesis %}{# Table or cards: part of a list's filter form, so the choice goes with every refresh (common/lists.py). #}
+<div class="view-toggle" role="radiogroup" aria-label="{% translate 'View' %}">
+  <label title="{% translate 'As a list' %}"><input type="radio" name="view" value="list" class="sr-only"{% if view != "cards" %} checked{% endif %}>{% icon "list" %}<span class="sr-only">{% translate "As a list" %}</span></label>
+  <label title="{% translate 'As cards' %}"><input type="radio" name="view" value="cards" class="sr-only"{% if view == "cards" %} checked{% endif %}>{% icon "grid" %}<span class="sr-only">{% translate "As cards" %}</span></label>
+</div>

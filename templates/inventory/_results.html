@@ -1,0 +1,14 @@
+{% load i18n noesis %}{% if view == "cards" %}
+<div class="card-grid">{% include "inventory/_cards.html" %}</div>
+{% else %}
+<div class="card list-card mt-1">
+  <table class="w-full text-sm">
+    <thead class="thead">
+      <tr><th class="whitespace-nowrap px-3 py-2">{% translate "N.º Património" %}</th><th class="px-3 py-2">{% translate "Equipment" %}</th>
+          <th class="hidden whitespace-nowrap px-3 py-2 md:table-cell">{% translate "Location" %}</th><th class="hidden whitespace-nowrap px-3 py-2 lg:table-cell">{% translate "Used by" %}</th>
+          <th class="whitespace-nowrap px-3 py-2">{% translate "Status" %}</th></tr>
+    </thead>
+    <tbody class="divide-y divide-border">{% include "inventory/_rows.html" %}</tbody>
+  </table>
+</div>
+{% endif %}

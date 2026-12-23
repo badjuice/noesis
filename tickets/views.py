@@ -14,6 +14,7 @@ from django.utils.dateparse import parse_date
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from common.lists import chosen_view
 from common.markdown import attachment_ids
 from common.models import Attachment
 from common.suggest import suggestions, unique_values
@@ -198,6 +199,7 @@ def ticket_list(request):
         "tickets": tickets, "count": tickets.count(), "filters": _filters(), "active": f, "q": q, "result": result,
         "statuses": STATUSES, "priorities": PRIORITIES, "sort": sort, "more": more, "more_on": sum(bool(v) for v in more.values()),
         "filtered": f != "all" or bool(result or q) or any(more.values()),
+        "view": chosen_view(request, "tickets"),
     }
     if request.headers.get("HX-Request"):
         return render(request, "tickets/_results.html", context)
