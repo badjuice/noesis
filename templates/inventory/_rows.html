@@ -1,10 +1,10 @@
 {% load i18n noesis %}{% for e in items %}
 <tr class="cursor-pointer hover:bg-muted" onclick="location.href='{{ e.get_absolute_url }}'">
   <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs">{{ e.asset_code|default:"—" }}</td>
-  <td class="px-3 py-2.5"><div class="flex items-center gap-3"><span class="tile hue-inventory" title="{{ e.kind_label }}">{% icon e.kind|kind_icon %}</span><div class="min-w-0"><a href="{{ e.get_absolute_url }}" class="font-medium">{% if e.alias or not e.make %}{{ e.title }}{% else %}{% include "components/make.html" with brand=e.brand model=e.model %}{% endif %}</a><div class="text-xs text-muted-foreground">{% if e.alias and e.make %}{% include "components/make.html" with brand=e.brand model=e.model %} · {% endif %}{{ e.kind_label }}{% if e.has_os and e.operating_system %} · {{ e.operating_system }}{% endif %}{% if e.personal %} · {% translate "personal" %}{% endif %}</div></div></div></td>
-  <td class="hidden px-3 py-2.5 md:table-cell">{{ e.location|default:"—" }}</td>
-  <td class="hidden px-3 py-2.5 lg:table-cell">{{ e.assigned_to|default:"—" }}</td>
-  <td class="px-3 py-2.5"><span class="badge eq eq-{{ e.status }}">{{ e.get_status_display }}</span></td>
+  <td class="eq-cell px-3 py-2.5"><div class="flex min-w-0 items-center gap-3"><span class="tile kind-{{ e.kind }}" title="{{ e.kind_label }}">{% icon e.kind|kind_icon %}</span><div class="min-w-0"><a href="{{ e.get_absolute_url }}" class="block truncate font-medium">{% if e.alias or not e.make %}{{ e.title }}{% else %}{% include "components/make.html" with brand=e.brand model=e.model %}{% endif %}</a><div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><span class="badge badge-kind kind-{{ e.kind }}">{% icon e.kind|kind_icon "h-3 w-3" %}{{ e.kind_label }}</span>{% if e.personal %}<span class="badge">{% icon "user" "h-3 w-3" %}{% translate "personal" %}</span>{% endif %}{% if e.alias and e.make %}{% include "components/make.html" with brand=e.brand model=e.model %}{% endif %}{% if e.has_os and e.operating_system %}<span>{{ e.operating_system }}</span>{% endif %}</div></div></div></td>
+  <td class="eq-cell hidden px-3 py-2.5 md:table-cell"><div class="truncate" title="{{ e.location }}">{{ e.location|default:"—" }}</div></td>
+  <td class="eq-cell hidden px-3 py-2.5 lg:table-cell"><div class="truncate" title="{{ e.assigned_to|default:'' }}">{{ e.assigned_to|default:"—" }}</div></td>
+  <td class="whitespace-nowrap px-3 py-2.5"><span class="badge eq eq-{{ e.status }}">{{ e.get_status_display }}</span></td>
 </tr>
 {% empty %}
 <tr><td colspan="5" class="px-3 py-10 text-center text-muted-foreground">{% translate "No equipment found." %}</td></tr>

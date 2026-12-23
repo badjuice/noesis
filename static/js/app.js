@@ -1462,6 +1462,20 @@
   // Its 8 s loop is set from the clock, so a new page picks it up where the last one was.
   $$(".logo").forEach((l) => l.style.setProperty("--logo-phase", `-${Math.round((performance.timeOrigin + performance.now()) % 8000)}ms`));
 
+  /* ---------------------------------------------------------- lists: the tools' height, for the sticky heading */
+  (function stickyLists() {
+    const tools = $(".list-tools");
+    if (!tools) return;
+    const set = () => document.documentElement.style.setProperty("--tools-h", `${tools.offsetHeight}px`);
+    set();
+    new ResizeObserver(set).observe(tools);
+    // A shadow under the tools once the list runs beneath them.
+    const mark = document.createElement("div");
+    tools.before(mark);
+    new IntersectionObserver(([e]) => tools.classList.toggle("is-stuck", !e.isIntersecting),
+      { rootMargin: "-57px 0px 0px 0px" }).observe(mark);
+  })();
+
   /* ---------------------------------------------------------- boot */
   function boot(scope) {
     $$("[data-md-editor]", scope).forEach(setupEditor);

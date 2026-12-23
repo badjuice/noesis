@@ -402,3 +402,17 @@ class FieldIconTests(TestCase):
         self.client.force_login(user)
         for url in ("/tickets/new/", "/contacts/new/", "/inventory/new/"):
             self.assertContains(self.client.get(url), 'class="label-icon"')
+
+
+class ListLayoutTests(TestCase):
+    def test_lists_keep_their_search_and_headings_in_view(self):
+        from inventory.models import Equipment
+
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+        Equipment.objects.create(kind="printer", brand="Acme", model="Laser 1")
+        for url in ("/contacts/", "/inventory/"):
+            page = self.client.get(url)
+            self.assertContains(page, "list-tools")
+            self.assertContains(page, "list-card")
+        self.assertContains(self.client.get("/tickets/"), "list-card")
+        self.assertContains(self.client.get("/inventory/"), 'class="badge badge-kind kind-printer"')
