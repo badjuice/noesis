@@ -1510,8 +1510,26 @@
       { rootMargin: "-57px 0px 0px 0px" }).observe(mark);
   })();
 
+  /* ---------------------------------------------------------- hints that fit */
+  // A box with data-placeholder-short shows that short hint when its full one would be cut off.
+  const measure = document.createElement("canvas").getContext("2d");
+  function fitPlaceholders(scope) {
+    $$("[data-placeholder-short]", scope).forEach((el) => {
+      if (!el.dataset.placeholderLong) el.dataset.placeholderLong = el.placeholder;
+      if (!el.offsetWidth) return;
+      const cs = getComputedStyle(el);
+      measure.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+      const full = el.dataset.placeholderLong;
+      el.placeholder = measure.measureText(full).width <= room ? full : el.dataset.placeholderShort;
+    });
+  }
+  new ResizeObserver(() => fitPlaceholders(document)).observe(document.documentElement);
+  document.fonts?.ready.then(() => fitPlaceholders(document));
+
   /* ---------------------------------------------------------- boot */
   function boot(scope) {
+    fitPlaceholders(scope);
     $$("[data-md-editor]", scope).forEach(setupEditor);
     setupCodeBlocks(scope);
     drawKeys(scope);

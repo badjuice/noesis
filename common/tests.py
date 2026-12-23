@@ -493,3 +493,11 @@ class WhatsNewQuoteTests(TestCase):
         page = self.client.get("/whats-new/")
         self.assertContains(page, "Information wants to be free.")
         self.assertContains(page, "Stewart Brand")
+
+
+class HintFitTests(TestCase):
+    def test_long_hints_have_a_short_one(self):
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+        for url, short in (("/tickets/", "Pesquisar tickets…"), ("/contacts/", "Pesquisar contactos…"),
+                           ("/inventory/", "Pesquisar equipamentos…"), ("/", "Pesquisar…")):
+            self.assertContains(self.client.get(url), f'data-placeholder-short="{short}"')

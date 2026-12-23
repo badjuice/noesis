@@ -41,7 +41,7 @@
     {% if reuse %}
     <details class="open:basis-full" data-menu data-reuse>
       <summary class="btn btn-ghost btn-sm list-none text-foreground [&::-webkit-details-marker]:hidden">{% icon "refresh" "h-3.5 w-3.5" %}{% translate "Reuse text" %}</summary>
-      <input type="search" name="q" form="picker-only" class="mt-1" autocomplete="off" placeholder="{% translate 'Search what you wrote before…' %}" aria-label="{% translate 'Search what you wrote before…' %}"
+      <input type="search" name="q" form="picker-only" class="input mt-1 w-full max-w-sm" autocomplete="off" placeholder="{% translate 'Search what you wrote before…' %}" aria-label="{% translate 'Search what you wrote before…' %}"
              hx-get="{% url 'ticket_reuse' %}?kind={{ reuse }}{% if ticket.number %}&amp;ticket={{ ticket.number }}{% endif %}" hx-include="#id_category"
              hx-trigger="input changed delay:200ms, toggle[target.open] from:closest details" hx-target="next [data-reuse-list]" hx-swap="innerHTML">
       <div data-reuse-list></div>

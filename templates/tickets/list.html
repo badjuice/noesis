@@ -15,7 +15,7 @@
     {% endfor %}
   </div>
   <div class="flex flex-wrap items-center gap-2">
-    <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'Code, summary, requester, N.º Património…' %}" aria-label="{% translate 'Search' %}">
+    <input type="search" name="q" value="{{ q }}" class="input w-full sm:w-[24rem]" placeholder="{% translate 'Code, summary, requester, N.º Património…' %}" data-placeholder-short="{% translate 'Search tickets…' %}" aria-label="{% translate 'Search' %}">
     {% iconselect "status" %}<select name="result" class="input w-auto max-w-[16rem]" aria-label="{% translate 'Result' %}">
       <option value="">{% translate "Any result" %}</option>
       <option value="none" {% if result == "none" %}selected{% endif %}>{% translate "No result yet" %}</option>
@@ -28,7 +28,7 @@
     <div class="ml-auto order-last flex flex-wrap items-center gap-2 sm:order-none">{% include "components/sort_pick.html" %}{% include "components/view_toggle.html" %}</div>
     <div id="ticket-count" class="flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">{% include "tickets/_count.html" %}</div>
   </div>
-  <div id="more-filters" class="card grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3 {% if not more_on %}is-hidden{% endif %}">
+  <div id="more-filters" class="card grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3 {% if not more_on %}is-hidden{% endif %}">
     <div class="field">
       <label for="flt-requester">{% translate "Requester" %}</label>
       <input type="search" id="flt-requester" name="requester" value="{{ more.requester }}" list="flt-requesters" autocomplete="off" placeholder="{% translate 'Name' %}">

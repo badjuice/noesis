@@ -49,8 +49,8 @@
     <!-- Top bar -->
     <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-card px-3 md:px-6">
       <button type="button" class="btn btn-ghost btn-sm md:hidden" data-toggle-sidebar aria-label="{% translate 'Menu' %}">{% icon "menu" %}</button>
-      <form action="{% url 'search' %}" class="relative max-w-md flex-1" role="search" data-search>
-        <input type="search" name="q" class="input" autocomplete="off" placeholder="{% translate 'Search: T-0003, a name, N.º Património, an article…' %}" aria-label="{% translate 'Search tickets, articles, contacts and equipment' %}"
+      <form action="{% url 'search' %}" class="relative max-w-xl flex-1" role="search" data-search>
+        <input type="search" name="q" class="input" autocomplete="off" placeholder="{% translate 'Search: T-0003, a name, N.º Património, an article…' %}" data-placeholder-short="{% translate 'Search…' %}" aria-label="{% translate 'Search tickets, articles, contacts and equipment' %}"
                role="combobox" aria-expanded="false" aria-controls="search-pop" aria-autocomplete="list"
                hx-get="{% url 'search' %}" hx-trigger="input changed delay:200ms" hx-target="#search-pop" hx-sync="this:replace" aria-keyshortcuts="/ Control+K">
         <span class="search-keys" aria-hidden="true" data-keys-show="/ / Mod+K"></span>
