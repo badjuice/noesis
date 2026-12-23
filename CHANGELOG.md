@@ -6,6 +6,9 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **List or cards:** the help desk, contacts and inventory can each be shown as a table or as cards (the switch is beside the search); each list remembers the last choice.
+- **Language flags** beside Português and English in the preferences.
+- The technician's photo beside their name in "Trabalho recente" and in the help desk list.
 - **Ticket previews:** resting the pointer on a link to a ticket (its code, a row, a mention) shows it at a glance: result, priority, summary, the start of the description, requester, device, technician, dates and last update.
 - **A logo:** a pixel-art ticket in the sidebar, on the sign-in page and on error pages, that turns now and then and catches the light (still when the system asks for less motion). The browser tab shows it too.
 - **Keyboard shortcuts:** `/` or Ctrl+K searches, **N** opens a new ticket, **G** then a letter goes to a page (G A the help desk, G B the knowledge base, G C contacts, G I the inventory…), and **?** lists them all (also in the profile menu). In text: Ctrl+B, I, E (code), K (link), Ctrl+Shift+X (strikethrough), Ctrl+Shift+1/2/3 (headings), Ctrl+Shift+8/7/9 (bulleted, numbered and check lists), Ctrl+Shift+. (quote), Ctrl+. (switch view) and Ctrl+Enter (save), in both views. ⌘ instead of Ctrl on a Mac.
@@ -35,8 +38,10 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- The menu links no longer show hints; the search box's hint shows both "/" and Ctrl K.
+- **Copy buttons** are outlined and in the link colour, filled when the pointer is on them, so they are easy to spot.
 - **Contacts and inventory lists:** the search and filters stay at the top of the screen while the list scrolls, with the column names right under them; the help desk list keeps its column names in view too. The top bar is solid, so nothing shows through it.
-- **Inventory:** each equipment type is a badge in its own colour (desktop, laptop, printer…), with "pessoal" as a badge too; every detail stays on one line.
+- **Inventory:** each equipment type is a badge in its own colour (desktop, laptop, printer…), with "pessoal" as a badge too, and one icon per item; every detail stays on one line.
 - The logo's shine crosses the whole ticket in one go before the turn, and the two never overlap. Its loop keeps time across pages instead of starting over on each one.
 - The toolbar's link button is called **Adicionar link**.
 - Back links say where they go: **Voltar aos Contactos**, **Voltar à Assistência**, **Voltar ao ticket T-0049**…

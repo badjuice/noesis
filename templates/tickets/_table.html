@@ -1,0 +1,20 @@
+{% load i18n noesis %}{% if view == "cards" %}
+<div class="card-grid">{% include "tickets/_cards.html" %}</div>
+{% else %}
+<div class="card list-card">
+  <table class="w-full text-sm">
+    <thead class="thead">
+      <tr>
+        <th class="w-8 px-3 py-2"><span class="sr-only">{% translate "Star" %}</span></th>
+        {% translate "Code" as h %}{% include "tickets/_sort_th.html" with key="code" first="-" label=h %}
+        {% translate "Summary" as h %}{% include "tickets/_sort_th.html" with key="title" label=h %}
+        {% translate "Requester" as h %}{% include "tickets/_sort_th.html" with key="requester" label=h cls="hidden md:table-cell" %}
+        {% translate "Technician" as h %}{% include "tickets/_sort_th.html" with key="tech" label=h cls="hidden lg:table-cell" %}
+        {% translate "Priority" as h %}{% include "tickets/_sort_th.html" with key="priority" first="-" label=h cls="hidden sm:table-cell" %}
+        {% translate "Result" as h %}{% include "tickets/_sort_th.html" with key="result" label=h %}
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-border">{% include "tickets/_rows.html" %}</tbody>
+  </table>
+</div>
+{% endif %}

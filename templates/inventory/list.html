@@ -6,7 +6,7 @@
   <h1 class="page-title flex items-center gap-3"><span class="tile hue-inventory">{% icon "box" "h-[18px] w-[18px]" %}</span>{% translate "Inventory" %}</h1>
   <a href="{% url 'equipment_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New equipment" %}</a>
 </div>
-<form class="list-tools mt-1 flex flex-wrap items-center gap-2" hx-get="{% url 'equipment_list' %}" hx-target="#rows" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
+<form class="list-tools mt-1 flex flex-wrap items-center gap-2" hx-get="{% url 'equipment_list' %}" hx-target="#results" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
   <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'N.º Património, serial, model, location…' %}" aria-label="{% translate 'Search' %}">
   {% iconselect "eq_kind" %}<select name="kind" class="input max-w-[11rem]" aria-label="{% translate 'Type' %}">
     <option value="">{% translate "All types" %}</option>
@@ -17,15 +17,7 @@
     {% for k, l in statuses %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
   </select>{% endiconselect %}
   <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="archived" value="1" {% if archived %}checked{% endif %}> {% translate "Show archived" %}</label>
+  <div class="ml-auto">{% include "components/view_toggle.html" %}</div>
 </form>
-<div class="card list-card mt-1">
-  <table class="w-full text-sm">
-    <thead class="thead">
-      <tr><th class="whitespace-nowrap px-3 py-2">{% translate "N.º Património" %}</th><th class="px-3 py-2">{% translate "Equipment" %}</th>
-          <th class="hidden whitespace-nowrap px-3 py-2 md:table-cell">{% translate "Location" %}</th><th class="hidden whitespace-nowrap px-3 py-2 lg:table-cell">{% translate "Used by" %}</th>
-          <th class="whitespace-nowrap px-3 py-2">{% translate "Status" %}</th></tr>
-    </thead>
-    <tbody id="rows" class="divide-y divide-border">{% include "inventory/_rows.html" %}</tbody>
-  </table>
-</div>
+<div id="results">{% include "inventory/_results.html" %}</div>
 {% endblock %}

@@ -10,6 +10,8 @@ from django.views.decorators.http import require_POST
 from common.suggest import suggestions
 from tickets.models import FINAL_STATUSES, refresh_open_tickets
 
+from common.lists import chosen_view
+
 from .forms import CollaboratorForm, EmailFormSet, PhoneFormSet
 from .models import Collaborator
 
@@ -31,8 +33,8 @@ def contact_list(request):
     archived = request.GET.get("archived") == "1"
     qs = search_contacts(Collaborator.objects.filter(archived=archived), q).prefetch_related("phones", "emails")
     qs = qs.annotate(open_tickets=Count("tickets", filter=~Q(tickets__status__in=FINAL_STATUSES), distinct=True))
-    template = "contacts/_rows.html" if request.headers.get("HX-Request") else "contacts/list.html"
-    return render(request, template, {"contacts": qs, "q": q, "archived": archived})
+    template = "contacts/_results.html" if request.headers.get("HX-Request") else "contacts/list.html"
+    return render(request, template, {"contacts": qs, "q": q, "archived": archived, "view": chosen_view(request, "contacts")})
 
 
 def contact_detail(request, pk):

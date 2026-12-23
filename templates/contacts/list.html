@@ -6,18 +6,10 @@
   <h1 class="page-title flex items-center gap-3"><span class="tile hue-contacts">{% icon "users" "h-[18px] w-[18px]" %}</span>{% translate "Contacts" %}</h1>
   <a href="{% url 'contact_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New contact" %}</a>
 </div>
-<form class="list-tools mt-1 flex flex-wrap items-center gap-3" hx-get="{% url 'contact_list' %}" hx-target="#rows" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
+<form class="list-tools mt-1 flex flex-wrap items-center gap-3" hx-get="{% url 'contact_list' %}" hx-target="#results" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
   <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'Name, department, phone, e-mail…' %}" aria-label="{% translate 'Search' %}">
   <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="archived" value="1" {% if archived %}checked{% endif %}> {% translate "Show archived" %}</label>
+  <div class="ml-auto">{% include "components/view_toggle.html" %}</div>
 </form>
-<div class="card list-card mt-1">
-  <table class="w-full text-sm">
-    <thead class="thead">
-      <tr><th class="px-3 py-2">{% translate "Name" %} <span class="font-normal">· {% translate "role" %}</span></th><th class="hidden px-3 py-2 md:table-cell">{% translate "Department" %} <span class="font-normal">· {% translate "office" %}</span></th>
-          <th class="whitespace-nowrap px-3 py-2">{% translate "Phone" %}</th><th class="hidden px-3 py-2 lg:table-cell">{% translate "E-mail" %}</th>
-          <th class="whitespace-nowrap px-3 py-2 text-right" title="{% translate 'Open tickets' %}">{% translate "Open" %}</th></tr>
-    </thead>
-    <tbody id="rows" class="divide-y divide-border">{% include "contacts/_rows.html" %}</tbody>
-  </table>
-</div>
+<div id="results">{% include "contacts/_results.html" %}</div>
 {% endblock %}

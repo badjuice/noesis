@@ -4,8 +4,8 @@
 {% block content %}
 <h1 class="page-title flex items-center gap-3"><span class="tile hue-tickets">{% icon "ticket" "h-[18px] w-[18px]" %}</span>{% translate "Help desk" %}</h1>
 
-<form id="ticket-filters" class="mt-4 space-y-3" hx-get="{% url 'ticket_list' %}" hx-target="#rows"
-      hx-trigger="input changed delay:300ms, change[target.tagName=='SELECT'], submit" hx-push-url="true">
+<form id="ticket-filters" class="mt-4 space-y-3" hx-get="{% url 'ticket_list' %}" hx-target="#results"
+      hx-trigger="input changed delay:300ms, change[target.tagName=='SELECT' || target.name=='view'], submit" hx-push-url="true">
   <input type="hidden" name="f" value="{{ active }}" id="filter-f">
   <input type="hidden" name="sort" value="{{ sort }}" id="sort-by">
   <div class="flex flex-wrap gap-1.5" role="group" aria-label="{% translate 'Filters' %}">
@@ -25,7 +25,8 @@
             onclick="const o=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',o);document.getElementById('more-filters').classList.toggle('is-hidden',!o);if(o)document.querySelector('#more-filters input').focus()">
       {% icon "sliders" %} {% translate "More filters" %}<span id="more-count" class="tabular-nums text-muted-foreground">{% if more_on %}· {{ more_on }}{% endif %}</span>
     </button>
-    <div id="ticket-count" class="ml-auto flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">{% include "tickets/_count.html" %}</div>
+    <div class="ml-auto order-last sm:order-none">{% include "components/view_toggle.html" %}</div>
+    <div id="ticket-count" class="flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">{% include "tickets/_count.html" %}</div>
   </div>
   <div id="more-filters" class="card grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3 {% if not more_on %}is-hidden{% endif %}">
     <div class="field">
@@ -66,20 +67,5 @@
   </div>
 </form>
 
-<div class="card list-card mt-4">
-  <table class="w-full text-sm">
-    <thead class="thead">
-      <tr>
-        <th class="w-8 px-3 py-2"><span class="sr-only">{% translate "Star" %}</span></th>
-        {% translate "Code" as h %}{% include "tickets/_sort_th.html" with key="code" first="-" label=h %}
-        {% translate "Summary" as h %}{% include "tickets/_sort_th.html" with key="title" label=h %}
-        {% translate "Requester" as h %}{% include "tickets/_sort_th.html" with key="requester" label=h cls="hidden md:table-cell" %}
-        {% translate "Technician" as h %}{% include "tickets/_sort_th.html" with key="tech" label=h cls="hidden lg:table-cell" %}
-        {% translate "Priority" as h %}{% include "tickets/_sort_th.html" with key="priority" first="-" label=h cls="hidden sm:table-cell" %}
-        {% translate "Result" as h %}{% include "tickets/_sort_th.html" with key="result" label=h %}
-      </tr>
-    </thead>
-    <tbody id="rows" class="divide-y divide-border">{% include "tickets/_rows.html" %}</tbody>
-  </table>
-</div>
+<div id="results" class="mt-4">{% include "tickets/_table.html" %}</div>
 {% endblock %}

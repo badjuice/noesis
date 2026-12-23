@@ -26,3 +26,7 @@ Decided 2026-12-21. No Elasticsearch: at this size (well under 100,000 tickets e
   - Postgres: the `pg_trgm` extension ranks by similarity.
   - Only if those fall short: Meilisearch or Typesense (one small extra service that has to be kept in sync), never Elasticsearch.
   - SQLite FTS5 or Postgres full-text search if searching ever gets slow, or results need ranking best-first.
+
+## Inventory
+
+- [ ] Later: **peripherals.** A way to record the mouse, keyboard and other devices that go with a desktop PC (sometimes a laptop). They usually belong to the same person who uses the PC, so they could be listed on that PC's page and follow it when it changes hands. How to model them is still open: their own equipment type linked to the PC, or a simple list on the PC.

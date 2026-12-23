@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from common.lists import chosen_view
 from common.suggest import suggestions
 from tickets.models import refresh_open_tickets
 
@@ -35,8 +36,8 @@ def equipment_list(request):
     if status:
         qs = qs.filter(status=status)
     context = {"items": qs, "q": q, "kind": kind, "status": status, "archived": archived,
-               "kinds": KINDS, "statuses": Equipment.STATUSES}
-    template = "inventory/_rows.html" if request.headers.get("HX-Request") else "inventory/list.html"
+               "kinds": KINDS, "statuses": Equipment.STATUSES, "view": chosen_view(request, "inventory")}
+    template = "inventory/_results.html" if request.headers.get("HX-Request") else "inventory/list.html"
     return render(request, template, context)
 
 

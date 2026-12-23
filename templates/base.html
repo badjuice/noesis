@@ -12,13 +12,13 @@
       <span class="block truncate text-xs text-muted-foreground">{{ org_name }}</span></span>
     </a>
     <nav class="flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 text-sm" aria-label="{% translate 'Main' %}">
-      {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") keys="G P" icon="home" hue="hue-home" match_name="dashboard" %}
+      {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") icon="home" hue="hue-home" match_name="dashboard" %}
       {% include "components/nav.html" with label=_("Overview") icon="chart" soon=1 %}
-      {% url 'ticket_list' as u %}{% include "components/nav.html" with href=u label=_("Help desk") keys="G A" icon="ticket" hue="hue-tickets" match_path="/tickets/" %}
-      {% url 'article_list' as u %}{% include "components/nav.html" with href=u label=_("Knowledge base") keys="G B" icon="book" hue="hue-knowledge" match_path="/kb/" %}
-      {% url 'reminder_list' as u %}{% include "components/nav.html" with href=u label=_("Reminders") keys="G L" icon="bell" hue="hue-reminders" match_path="/reminders/" nav_badge=reminders_due nav_badge_label=_("due") %}
-      {% url 'contact_list' as u %}{% include "components/nav.html" with href=u label=_("Contacts") keys="G C" icon="users" hue="hue-contacts" match_path="/contacts/" %}
-      {% url 'equipment_list' as u %}{% include "components/nav.html" with href=u label=_("Inventory") keys="G I" icon="box" hue="hue-inventory" match_path="/inventory/" %}
+      {% url 'ticket_list' as u %}{% include "components/nav.html" with href=u label=_("Help desk") icon="ticket" hue="hue-tickets" match_path="/tickets/" %}
+      {% url 'article_list' as u %}{% include "components/nav.html" with href=u label=_("Knowledge base") icon="book" hue="hue-knowledge" match_path="/kb/" %}
+      {% url 'reminder_list' as u %}{% include "components/nav.html" with href=u label=_("Reminders") icon="bell" hue="hue-reminders" match_path="/reminders/" nav_badge=reminders_due nav_badge_label=_("due") %}
+      {% url 'contact_list' as u %}{% include "components/nav.html" with href=u label=_("Contacts") icon="users" hue="hue-contacts" match_path="/contacts/" %}
+      {% url 'equipment_list' as u %}{% include "components/nav.html" with href=u label=_("Inventory") icon="box" hue="hue-inventory" match_path="/inventory/" %}
     </nav>
     <a href="{% url 'whats_new' %}" class="block px-5 pb-2 text-xs text-muted-foreground hover:text-foreground" title="{% translate "What's new" %}">Noesis v{{ app_version }}</a>
     <!-- Profile: preferences, what's new and log out live in this menu -->
@@ -53,7 +53,7 @@
         <input type="search" name="q" class="input" autocomplete="off" placeholder="{% translate 'Search: T-0003, a name, N.º Património, an article…' %}" aria-label="{% translate 'Search tickets, articles, contacts and equipment' %}"
                role="combobox" aria-expanded="false" aria-controls="search-pop" aria-autocomplete="list"
                hx-get="{% url 'search' %}" hx-trigger="input changed delay:200ms" hx-target="#search-pop" hx-sync="this:replace" aria-keyshortcuts="/ Control+K">
-        <span class="search-keys" aria-hidden="true" data-keys-show="/"></span>
+        <span class="search-keys" aria-hidden="true" data-keys-show="/ / Mod+K"></span>
         <div id="search-pop" class="search-pop" role="listbox" aria-label="{% translate 'Results' %}" hidden></div>
       </form>
       <div class="ml-auto flex items-center gap-1.5">

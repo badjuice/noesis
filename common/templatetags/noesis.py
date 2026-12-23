@@ -178,6 +178,8 @@ def _select_mark(kind, value):
         return format_html('<span class="eq eq-{} inline-flex"></span>', value or "retired")
     if kind == "user":
         return mark_safe(svg("user-x" if value == "" else "user"))
+    if kind == "language":
+        return mark_safe(render_to_string("components/flag.html", {"code": value}))
     return mark_safe(svg(STATIC_SELECT_ICONS.get(kind, "chevrons")))
 
 

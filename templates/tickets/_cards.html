@@ -1,0 +1,18 @@
+{% load i18n noesis %}{% for t in tickets %}
+<article class="item-card" onclick="if (!event.target.closest('a, button')) location.href='{{ t.get_absolute_url }}'">
+  <div class="flex items-center gap-2 text-xs">
+    {% include "tickets/_star.html" with starred=t.star_count %}
+    <a href="{{ t.get_absolute_url }}" class="font-mono text-muted-foreground">{{ t.code }}</a>
+    <span class="prio prio-{{ t.priority }}">{% icon t.priority|priority_icon "h-3.5 w-3.5" %}{{ t.get_priority_display }}</span>
+    <span class="ml-auto">{% include "tickets/_badge.html" %}</span>
+  </div>
+  <a href="{{ t.get_absolute_url }}" class="mt-2 flex items-start gap-2 font-semibold leading-snug"><span class="mt-0.5 text-muted-foreground" title="{% if t.category == 'other' and t.category_other %}{{ t.category_other }}{% else %}{{ t.get_category_display }}{% endif %}">{% icon t.category|category_icon %}</span><span class="line-clamp-2">{{ t.title }}</span></a>
+  <div class="item-body">
+    {% if t.req_name %}<div class="item-line" title="{% translate 'Requester' %}"><span class="avatar avatar-sm {{ t.req_name|avatar_hue }}" aria-hidden="true">{{ t.req_name|initials }}</span><span class="truncate text-foreground">{{ t.req_name }}</span>{% if t.req_department %}<span class="truncate">· {{ t.req_department }}</span>{% endif %}</div>{% endif %}
+    <div class="item-line" title="{% translate 'Technician' %}">{% if t.assignee %}{% include "components/user_avatar.html" with u=t.assignee %}<span class="truncate">{{ t.assignee.name }}</span>{% else %}{% icon "user-x" "h-3.5 w-3.5 shrink-0" %}<span class="italic">{% translate "Unassigned" %}</span>{% endif %}</div>
+    <div class="item-line" title="{% translate 'Opened' %}">{% icon "calendar" "h-3.5 w-3.5 shrink-0" %}<span>{{ t.opened_at|stamp:"short" }}</span></div>
+  </div>
+</article>
+{% empty %}
+<p class="col-span-full py-10 text-center text-muted-foreground">{% translate "No tickets match." %}</p>
+{% endfor %}

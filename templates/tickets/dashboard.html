@@ -70,7 +70,7 @@
       <span class="w-28 shrink-0 text-xs text-muted-foreground">{{ e.created_at|stamp:"short" }}</span>
       <a href="{{ e.ticket.get_absolute_url }}" class="whitespace-nowrap tabular-nums text-link">{{ e.ticket.code }}</a>
       <span class="min-w-0 flex-1 truncate{% if e.is_event %} text-muted-foreground{% endif %}">{{ e.display_text|md|striptags|truncatechars:110 }}</span>
-      <span class="hidden text-xs text-muted-foreground sm:inline">{{ e.author.name }}</span>
+      {% if e.author %}<span class="hidden shrink-0 items-center gap-1.5 self-center text-xs text-muted-foreground sm:inline-flex">{% include "components/user_avatar.html" with u=e.author %}{{ e.author.name }}</span>{% endif %}
     </li>
     {% empty %}
     <li class="px-4 py-6 text-center text-muted-foreground">{% translate "No work logged yet." %}</li>

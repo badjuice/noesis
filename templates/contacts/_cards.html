@@ -1,0 +1,20 @@
+{% load i18n noesis %}{% for c in contacts %}
+<article class="item-card" onclick="if (!event.target.closest('a, button')) location.href='{{ c.get_absolute_url }}'">
+  <div class="flex items-start gap-3">
+    <span class="avatar avatar-lg {{ c.name|avatar_hue }}" aria-hidden="true">{{ c.name|initials }}</span>
+    <div class="min-w-0 flex-1">
+      <a href="{{ c.get_absolute_url }}" class="block truncate font-semibold" title="{{ c.name }}">{{ c.name }}</a>
+      {% if c.role %}<div class="item-line text-xs" title="{% translate 'Role / function' %}">{% icon "briefcase" "h-3.5 w-3.5 shrink-0" %}<span class="truncate">{{ c.role }}</span></div>{% endif %}
+    </div>
+    {% if c.open_tickets %}<span class="badge shrink-0" title="{% translate 'Open tickets' %}">{% icon "ticket" "h-3 w-3" %}{{ c.open_tickets }}</span>{% endif %}
+  </div>
+  <div class="item-body">
+    {% if c.department %}<div class="item-line" title="{% translate 'Department / service' %}">{% icon "building" "h-3.5 w-3.5 shrink-0" %}<span class="truncate">{{ c.department }}</span></div>{% endif %}
+    {% if c.office and c.office != c.department %}<div class="item-line" title="{% translate 'Office' %}">{% icon "map-pin" "h-3.5 w-3.5 shrink-0" %}<span class="truncate">{{ c.office }}</span></div>{% endif %}
+    {% with p=c.primary_phone %}{% if p %}<div class="item-line">{% icon "phone" "h-3.5 w-3.5 shrink-0" %}<span class="copy-wrap"><a class="tabular-nums text-foreground" href="{{ p|tel }}">{{ p|phone }}</a>{% include "components/copy.html" with value=p|phone what=_("Copy the number") %}</span></div>{% endif %}{% endwith %}
+    {% with m=c.primary_email %}{% if m %}<div class="item-line">{% icon "mail" "h-3.5 w-3.5 shrink-0" %}<span class="copy-wrap min-w-0"><a class="truncate text-foreground" href="mailto:{{ m }}" title="{{ m }}">{{ m }}</a>{% include "components/copy.html" with value=m what=_("Copy the e-mail") %}</span></div>{% endif %}{% endwith %}
+  </div>
+</article>
+{% empty %}
+<p class="col-span-full py-10 text-center text-muted-foreground">{% translate "No contacts found." %}</p>
+{% endfor %}
