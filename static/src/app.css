@@ -407,3 +407,34 @@ html.dark .stat-card { background: linear-gradient(140deg, color-mix(in srgb, va
 .copy-btn:hover, .copy-btn:focus-visible { opacity: 1; background: var(--muted); color: var(--foreground); }
 tr:hover .copy-btn, li:hover .copy-btn { opacity: 1; }
 .copy-btn.is-copied { opacity: 1; color: var(--success); }
+
+/* ---- Lists: the search and the column names stay at the top while scrolling ---- */
+/* The page's top bar is 3.5rem; .list-tools sits under it, and the table's heading under both
+   (--tools-h is the tools' height, measured by the page script). No scrolling box on the card: it
+   would keep the heading from sticking. */
+.list-tools { position: sticky; top: 3.5rem; z-index: 15; margin-inline: -1rem; padding: 0.75rem 1rem;
+  background: var(--background); transition: box-shadow .15s; }
+@media (min-width: 768px) { .list-tools { margin-inline: -1.5rem; padding-inline: 1.5rem; } }
+.list-tools.is-stuck { box-shadow: 0 1px 0 var(--border), 0 6px 12px -10px rgb(0 0 0 / .25); }
+.list-card { overflow: visible; }
+.list-card .thead th { position: sticky; top: calc(3.5rem + var(--tools-h, 0px)); z-index: 10; background: var(--card);
+  box-shadow: inset 0 -1px 0 var(--border); }
+.list-card .thead th:first-child { border-top-left-radius: calc(0.5rem - 1px); }
+.list-card .thead th:last-child { border-top-right-radius: calc(0.5rem - 1px); }
+
+/* ---- Equipment types as badges, each type its own colour ---- */
+.kind-desktop { --hue: #4f46e5; } .kind-laptop { --hue: #0284c7; } .kind-printer { --hue: #c2410c; }
+.kind-scanner { --hue: #7c3aed; } .kind-monitor { --hue: #0d9488; } .kind-network { --hue: #15803d; }
+.kind-phone { --hue: #db2777; } .kind-other { --hue: #64748b; }
+html.dark .kind-desktop { --hue: #a5b4fc; } html.dark .kind-laptop { --hue: #7dd3fc; } html.dark .kind-printer { --hue: #fdba74; }
+html.dark .kind-scanner { --hue: #c4b5fd; } html.dark .kind-monitor { --hue: #5eead4; } html.dark .kind-network { --hue: #86efac; }
+html.dark .kind-phone { --hue: #f9a8d4; } html.dark .kind-other { --hue: #cbd5e1; }
+.badge-kind { border-color: color-mix(in srgb, var(--hue) 35%, var(--border)); background: color-mix(in srgb, var(--hue) 10%, var(--card));
+  color: var(--foreground); }
+.badge-kind > svg { color: var(--hue); }
+
+/* ---- Inventory list: one line per detail, like contacts ---- */
+.eq-cell { max-width: 0; }
+.eq-cell:nth-child(2) { width: 38%; }
+@media (min-width: 768px) { .eq-cell:nth-child(3) { width: 28%; } }
+@media (min-width: 1024px) { .eq-cell:nth-child(4) { width: 20%; } }
