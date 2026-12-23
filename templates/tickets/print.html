@@ -66,7 +66,7 @@
       </tr>
       <tr>
         <td>Cargo / Função: {% if t.req_role %}<span class="val">{{ t.req_role }}</span>{% else %}____________________{% endif %}</td>
-        <td>Contacto / Extensão: {% if t.req_phone %}<span class="val">{{ t.req_phone|phone }}</span>{% else %}____________________{% endif %}</td>
+        <td>Contacto / Extensão: {% if t.req_phone %}<span class="val">{{ t.req_phone|phone:t.requester.phone_prefix }}</span>{% else %}____________________{% endif %}</td>
       </tr>
       <tr><td>E-mail: {% if t.req_email %}<span class="val">{{ t.req_email }}</span>{% else %}____________________________{% endif %}</td><td></td></tr>
     </tbody>

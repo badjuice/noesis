@@ -2,11 +2,18 @@
 
 Numbers are kept as typed. Cape Verde numbers (7 digits) are shown as "(+238) 991 23 45".
 A direct line made of the office prefix and an extension (333 + 4099) is filed as the extension 4099:
-the prefix is implied. Both are settings (NOESIS_PHONE_COUNTRY_CODE, NOESIS_PHONE_DIRECT_LINE).
+the prefix is implied. Each contact has its own prefix (Collaborator.phone_prefix; new contacts get the
+technician's default from Preferences); the server setting NOESIS_PHONE_DIRECT_LINE is the fallback.
+Whether extensions are shown with their prefix ("333 4099") is the technician's choice (SHOW_PREFIX,
+set per request by accounts.middleware.UserPreferencesMiddleware).
 """
 import re
+from contextvars import ContextVar
 
 from django.conf import settings
+
+# Show extensions with their prefix: "333 4099" rather than "4099".
+SHOW_PREFIX = ContextVar("show_phone_prefix", default=False)
 
 NATIONAL_LENGTH = 7
 
@@ -28,23 +35,40 @@ def national(number):
     return ""
 
 
-def display(number):
-    """(+238) 991 23 45 for national numbers; anything else as typed."""
+def is_short(number):
+    """An extension: a few digits, not a full number."""
+    raw, digits = str(number or "").strip(), _digits(number)
+    return bool(digits) and len(digits) <= 5 and not raw.startswith("+") and not national(number)
+
+
+def display(number, prefix=""):
+    """(+238) 991 23 45 for national numbers; an extension with its prefix (333 4099) when the technician
+    shows prefixes and the contact has one; anything else as typed."""
+    if prefix and SHOW_PREFIX.get() and is_short(number) and _digits(prefix):
+        return f"{_digits(prefix)} {_digits(number)}"
     n = national(number)
     if not n:
         return str(number or "").strip()
     return f"(+{settings.PHONE_COUNTRY_CODE}) {n[:3]} {n[3:5]} {n[5:]}"
 
 
-def tel_uri(number):
-    """tel:+2389912345, or tel: with the digits as typed (extensions dial as they are)."""
+def tel_uri(number, prefix=""):
+    """tel:+2389912345; an extension with a prefix dials the whole direct line; otherwise the digits as typed."""
+    if prefix and is_short(number):
+        whole = _digits(prefix) + _digits(number)
+        if len(whole) == NATIONAL_LENGTH:
+            return f"tel:+{settings.PHONE_COUNTRY_CODE}{whole}"
     n = national(number)
     return f"tel:+{settings.PHONE_COUNTRY_CODE}{n}" if n else "tel:" + _digits(number)
 
 
-def extension(number):
-    """The extension a direct line stands for (3334099 → 4099), or "" when it isn't one."""
-    m = re.fullmatch(settings.PHONE_DIRECT_LINE, national(number))
+def extension(number, prefix=""):
+    """The extension a direct line stands for (3334099 → 4099 with the prefix 333), or "" when it isn't one.
+    Without a prefix, or when the number doesn't start with it, the server setting decides."""
+    n, p = national(number), _digits(prefix)
+    if p and n.startswith(p) and len(n) > len(p):
+        return n[len(p):]
+    m = re.fullmatch(settings.PHONE_DIRECT_LINE, n)
     return m.group(1) if m else ""
 
 

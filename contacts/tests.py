@@ -127,3 +127,62 @@ class ContactPageTests(TestCase):
         self.assertContains(page, 'data-copy="ana@example.com"')
         self.assertContains(page, "Voltar aos Contactos")
         self.assertContains(self.client.get(reverse("contact_list")), 'data-copy="ana@example.com"')
+
+
+
+class PhonePrefixTests(TestCase):
+    def setUp(self):
+        from accounts.models import User
+
+        self.user = User.objects.create_user("tech", password="x-pass-12345", phone_prefix="333")
+        self.client.force_login(self.user)
+        self.c = Collaborator.objects.create(name="Ana", phone_prefix="333")
+        self.c.phones.create(kind="extension", number="4099", primary=True)
+
+    def test_helpers(self):
+        from common import phones
+
+        self.assertEqual(phones.display("4099", "333"), "4099")  # hidden unless the technician shows it
+        token = phones.SHOW_PREFIX.set(True)
+        try:
+            self.assertEqual(phones.display("4099", "333"), "333 4099")
+            self.assertEqual(phones.display("4099", ""), "4099")
+            self.assertEqual(phones.display("9912345", "333"), "(+238) 991 23 45")
+        finally:
+            phones.SHOW_PREFIX.reset(token)
+        self.assertEqual(phones.tel_uri("4099", "333"), "tel:+2383334099")
+        self.assertEqual(phones.tel_uri("4099", ""), "tel:4099")
+        self.assertEqual(phones.extension("2614099", "261"), "4099")
+
+    def test_the_preference_shows_or_hides_the_prefix(self):
+        self.assertNotContains(self.client.get("/contacts/"), "333 4099")
+        self.user.show_phone_prefix = True
+        self.user.save()
+        page = self.client.get("/contacts/")
+        self.assertContains(page, "333 4099")
+        self.assertContains(page, "tel:+2383334099")
+        self.assertContains(self.client.get(f"/contacts/{self.c.pk}/"), "333 4099")
+
+    def test_new_contacts_get_the_default_prefix(self):
+        self.assertContains(self.client.get("/contacts/new/"), 'value="333"')
+        self.user.phone_prefix = ""
+        self.user.save()
+        self.assertNotContains(self.client.get("/contacts/new/"), 'name="phone_prefix" value="333"')
+
+    def test_a_direct_line_is_filed_with_the_contacts_own_prefix(self):
+        c = Collaborator.objects.create(name="Rui", phone_prefix="261")
+        p = c.phones.create(kind="institutional", number="2614012")
+        self.assertEqual((p.number, p.kind), ("4012", "extension"))
+
+    def test_the_prefix_is_digits(self):
+        from contacts.forms import CollaboratorForm
+
+        self.assertFalse(CollaboratorForm({"name": "Inês", "phone_prefix": "33a"}).is_valid())
+        form = CollaboratorForm({"name": "Inês", "phone_prefix": " 3 33 "})
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.cleaned_data["phone_prefix"], "333")
+
+    def test_preferences_save_both(self):
+        page = self.client.get("/preferences/")
+        self.assertContains(page, 'name="phone_prefix"')
+        self.assertContains(page, 'name="show_phone_prefix"')

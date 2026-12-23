@@ -39,15 +39,16 @@ def query(context, **kwargs):
 
 
 @register.filter
-def phone(number):
-    """A phone number as people read it: (+238) 991 23 45. See common/phones.py."""
-    return phones.display(number)
+def phone(number, prefix=""):
+    """A phone number as people read it: (+238) 991 23 45, or 333 4099 for an extension shown with its
+    prefix ({{ p|phone:c.phone_prefix }}). See common/phones.py."""
+    return phones.display(number, prefix or "")
 
 
 @register.filter
-def tel(number):
-    """The tel: link for a phone number."""
-    return phones.tel_uri(number)
+def tel(number, prefix=""):
+    """The tel: link for a phone number (an extension with a prefix dials the direct line)."""
+    return phones.tel_uri(number, prefix or "")
 
 
 @register.inclusion_tag("components/icon.html")
@@ -70,7 +71,7 @@ FIELD_ICONS = {
     "number": "ticket", "order_number": "file-text", "priority": "flag", "assignee": "wrench", "title": "message",
     "opened": "calendar", "closed": "check-circle", "category": "tag", "category_other": "tag", "status": "activity",
     "result": "activity", "description": "message", "observations": "file-text", "notes": "file-text",
-    "name": "user", "role": "briefcase", "department": "building", "office": "map-pin", "phone": "phone",
+    "name": "user", "phone_prefix": "phone", "role": "briefcase", "department": "building", "office": "map-pin", "phone": "phone",
     "email": "mail", "kind": "monitor", "kind_other": "monitor", "alias": "tag", "brand": "package", "model": "cpu",
     "asset_code": "barcode", "serial": "hash", "os": "app", "operating_system": "app", "location": "map-pin",
     "assigned_to": "user", "owner": "shield", "phones": "phone", "emails": "mail", "links": "link",

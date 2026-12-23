@@ -30,8 +30,14 @@ class PreferencesForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ("display_name", "email", "avatar", "language", "theme", "color_mode", "date_format", "time_format", "week_start")
+        fields = ("display_name", "email", "avatar", "language", "theme", "color_mode", "date_format", "time_format", "week_start",
+                  "phone_prefix", "show_phone_prefix")
         widgets = {"avatar": forms.ClearableFileInput(attrs={"accept": "image/*", "class": "sr-only", "data-avatar-input": ""})}
+
+    def clean_phone_prefix(self):
+        from contacts.forms import clean_prefix
+
+        return clean_prefix(self.cleaned_data.get("phone_prefix"))
 
     # The options say the pattern (dd/mm/aaaa), with an example beside it: "12/11/2026" alone could be read both ways.
     DATE_PATTERNS = {"dmy": (_("dd/mm/yyyy"), "21/12/2026"), "mdy": (_("mm/dd/yyyy"), "12/21/2026"),

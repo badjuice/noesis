@@ -66,7 +66,7 @@
         <div><dt>{% icon "name"|field_icon "h-3.5 w-3.5" %}{% translate "Name" %}</dt><dd>{% if t.requester %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ t.req_name }}</a>{% else %}{{ t.req_name }}{% endif %}</dd></div>
         <div><dt>{% icon "department"|field_icon "h-3.5 w-3.5" %}{% translate "Department" %}</dt><dd>{{ t.req_department|default:"—" }}</dd></div>
         <div><dt>{% icon "role"|field_icon "h-3.5 w-3.5" %}{% translate "role / function" as role_label %}{{ role_label|capfirst }}</dt><dd>{{ t.req_role|default:"—" }}</dd></div>
-        <div><dt>{% icon "phone"|field_icon "h-3.5 w-3.5" %}{% translate "Phone" %}</dt><dd>{% if t.req_phone %}<span class="copy-wrap"><a class="link" href="{{ t.req_phone|tel }}">{{ t.req_phone|phone }}</a>{% include "components/copy.html" with value=t.req_phone|phone what=_("Copy the number") %}</span>{% else %}—{% endif %}</dd></div>
+        <div><dt>{% icon "phone"|field_icon "h-3.5 w-3.5" %}{% translate "Phone" %}</dt><dd>{% if t.req_phone %}<span class="copy-wrap"><a class="link" href="{{ t.req_phone|tel:t.requester.phone_prefix }}">{{ t.req_phone|phone:t.requester.phone_prefix }}</a>{% include "components/copy.html" with value=t.req_phone|phone:t.requester.phone_prefix what=_("Copy the number") %}</span>{% else %}—{% endif %}</dd></div>
         {% if t.req_email %}<div><dt>{% icon "email"|field_icon "h-3.5 w-3.5" %}{% translate "E-mail" %}</dt><dd><span class="copy-wrap min-w-0"><a class="link truncate" href="mailto:{{ t.req_email }}">{{ t.req_email }}</a>{% include "components/copy.html" with value=t.req_email what=_("Copy the e-mail") %}</span></dd></div>{% endif %}
       </dl>
     </section>

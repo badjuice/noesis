@@ -49,7 +49,7 @@ TICKET_FIELDS = [
 ]
 EQUIPMENT_FIELDS = ["asset_code", "alias", "kind", "kind_other", "brand", "model", "serial", "operating_system",
                     "location", "personal", "status", "notes", "archived"]
-CONTACT_FIELDS = ["name", "role", "department", "office", "notes", "archived"]
+CONTACT_FIELDS = ["name", "role", "department", "office", "phone_prefix", "notes", "archived"]
 
 
 class BackupError(Exception):
@@ -398,7 +398,8 @@ class Importer:
                 continue
             c = Collaborator.objects.create(
                 name=name, role=_text(r.get("role"), 120), department=_text(r.get("department"), 150),
-                office=_text(r.get("office"), 120), notes=self.text(r.get("notes")), archived=bool(r.get("archived")))
+                office=_text(r.get("office"), 120), phone_prefix="".join(c for c in _text(r.get("phone_prefix"), 6) if c.isdigit()),
+                notes=self.text(r.get("notes")), archived=bool(r.get("archived")))
             for p in r.get("phones") or []:
                 if isinstance(p, dict) and p.get("number"):
                     Phone.objects.create(collaborator=c, number=_text(p["number"], 40), primary=bool(p.get("primary")),
