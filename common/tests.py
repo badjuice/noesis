@@ -485,3 +485,11 @@ class ListSortTests(TestCase):
         page = self.client.get("/tickets/?view=cards")
         self.assertContains(page, "data-sort-pick")
         self.assertContains(page, 'value="opened"')
+
+
+class WhatsNewQuoteTests(TestCase):
+    def test_the_page_ends_with_the_quote(self):
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+        page = self.client.get("/whats-new/")
+        self.assertContains(page, "Information wants to be free.")
+        self.assertContains(page, "Stewart Brand")
