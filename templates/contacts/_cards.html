@@ -11,7 +11,7 @@
   <div class="item-body">
     {% if c.department %}<div class="item-line" title="{% translate 'Department / service' %}">{% icon "building" "h-3.5 w-3.5 shrink-0" %}<span class="truncate">{{ c.department }}</span></div>{% endif %}
     {% if c.office and c.office != c.department %}<div class="item-line" title="{% translate 'Office' %}">{% icon "map-pin" "h-3.5 w-3.5 shrink-0" %}<span class="truncate">{{ c.office }}</span></div>{% endif %}
-    {% with p=c.primary_phone %}{% if p %}<div class="item-line">{% icon "phone" "h-3.5 w-3.5 shrink-0" %}<span class="copy-wrap"><a class="tabular-nums text-foreground" href="{{ p|tel }}">{{ p|phone }}</a>{% include "components/copy.html" with value=p|phone what=_("Copy the number") %}</span></div>{% endif %}{% endwith %}
+    {% with p=c.primary_phone %}{% if p %}<div class="item-line">{% icon "phone" "h-3.5 w-3.5 shrink-0" %}<span class="copy-wrap"><a class="tabular-nums text-foreground" href="{{ p|tel:c.phone_prefix }}">{{ p|phone:c.phone_prefix }}</a>{% include "components/copy.html" with value=p|phone:c.phone_prefix what=_("Copy the number") %}</span></div>{% endif %}{% endwith %}
     {% with m=c.primary_email %}{% if m %}<div class="item-line">{% icon "mail" "h-3.5 w-3.5 shrink-0" %}<span class="copy-wrap min-w-0"><a class="truncate text-foreground" href="mailto:{{ m }}" title="{{ m }}">{{ m }}</a>{% include "components/copy.html" with value=m what=_("Copy the e-mail") %}</span></div>{% endif %}{% endwith %}
   </div>
 </article>

@@ -151,7 +151,8 @@ class TicketForm(forms.ModelForm):
         if self.collaborator:
             t.copy_requester(self.collaborator)
         elif data.get("save_contact") and t.req_name:
-            c = Collaborator.objects.create(name=t.req_name, role=t.req_role, department=t.req_department)
+            c = Collaborator.objects.create(name=t.req_name, role=t.req_role, department=t.req_department,
+                                            phone_prefix=getattr(user, "phone_prefix", ""))
             if t.req_phone:
                 c.phones.create(kind=phones.guess_kind(t.req_phone), number=t.req_phone, primary=True)
             if t.req_email:

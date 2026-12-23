@@ -1519,7 +1519,9 @@
       if (!el.offsetWidth) return;
       const cs = getComputedStyle(el);
       measure.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+      // The outer width less borders and padding (clientWidth already leaves padding out in some browsers).
+      const room = el.getBoundingClientRect().width - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth)
+        - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
       const full = el.dataset.placeholderLong;
       el.placeholder = measure.measureText(full).width <= room ? full : el.dataset.placeholderShort;
     });

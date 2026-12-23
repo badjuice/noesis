@@ -3,7 +3,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import translation
 
-from common import formats
+from common import formats, phones
 
 from .models import User
 
@@ -41,6 +41,10 @@ class UserPreferencesMiddleware:
         translation.activate(language)
         request.LANGUAGE_CODE = language
         formats.activate(user)
-        response = self.get_response(request)
+        shown = phones.SHOW_PREFIX.set(bool(user and user.is_authenticated and user.show_phone_prefix))
+        try:
+            response = self.get_response(request)
+        finally:
+            phones.SHOW_PREFIX.reset(shown)
         response.headers.setdefault("Content-Language", language)
         return response

@@ -290,7 +290,7 @@ msgstr "Voltar ao ticket %(code)s"
 msgid "Backup (.zip)"
 msgstr "Cópia de segurança (.zip)"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Bold"
 msgstr "Negrito"
 
@@ -310,7 +310,7 @@ msgstr "Marca e modelo"
 msgid "Bring this version back"
 msgstr "Repor esta versão"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Bulleted list"
 msgstr "Lista com marcas"
 
@@ -346,7 +346,7 @@ msgstr "Alterado"
 msgid "Check the file"
 msgstr "Verificar o ficheiro"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Checklist"
 msgstr "Lista de verificação"
 
@@ -406,7 +406,7 @@ msgstr "Fechados"
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
 msgstr "Fechado a %(date)s. Este registo é só de leitura; trabalho posterior vai num novo ticket relacionado."
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Code"
 msgstr "Código"
 
@@ -534,6 +534,10 @@ msgstr "formato da data"
 msgid "dd/mm/yyyy"
 msgstr "dd/mm/aaaa"
 
+#: accounts/models.py
+msgid "default phone prefix"
+msgstr "indicativo predefinido"
+
 #: transfer/views.py
 msgid "DELETE"
 msgstr "APAGAR"
@@ -597,6 +601,10 @@ msgstr "Desktop"
 #: templates/tickets/detail.html
 msgid "device notes"
 msgstr "notas do equipamento"
+
+#: contacts/forms.py
+msgid "Digits only, such as 333."
+msgstr "Só algarismos, por exemplo 333."
 
 #: templates/inventory/form.html
 msgid "documentation, drivers, manuals"
@@ -730,6 +738,10 @@ msgstr "Exportar e importar"
 msgid "Extension"
 msgstr "Extensão"
 
+#: templates/accounts/preferences.html
+msgid "Extensions are dialled inside the building; with the prefix in front (333 4099) they are direct lines. Each contact keeps its own prefix."
+msgstr "As extensões ligam-se dentro do edifício; com o indicativo à frente (333 4099) são linhas diretas. Cada contacto guarda o seu indicativo."
+
 #: tickets/models.py
 msgid "Fault"
 msgstr "Avaria"
@@ -749,6 +761,10 @@ msgstr "O ficheiro tem mais de %(mb)s MB."
 #: tickets/forms.py
 msgid "Fill in the conclusion date too."
 msgstr "Preencha também a data de conclusão."
+
+#: templates/accounts/preferences.html
+msgid "Filled in for new contacts. Leave it empty if your extensions have no prefix."
+msgstr "Preenchido nos contactos novos. Deixe vazio se as extensões não tiverem indicativo."
 
 #: templates/contacts/detail.html
 msgid "Filter the ticket list"
@@ -930,7 +946,7 @@ msgstr "Pertence à pessoa que o usa, não à instituição."
 msgid "it belongs to the person, not to the institution"
 msgstr "pertence à pessoa, não à instituição"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Italic"
 msgstr "Itálico"
 
@@ -990,7 +1006,7 @@ msgstr "claro / escuro"
 msgid "Link"
 msgstr "Ligar"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Link in the text"
 msgstr "Adicionar link"
 
@@ -1398,7 +1414,7 @@ msgstr "Agora"
 msgid "number"
 msgstr "número"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Numbered list"
 msgstr "Lista numerada"
 
@@ -1566,7 +1582,15 @@ msgstr "Telefone"
 msgid "Phone numbers"
 msgstr "Números de telefone"
 
-#: templates/contacts/detail.html
+#: contacts/models.py
+msgid "phone prefix"
+msgstr "indicativo"
+
+#: transfer/sheets.py
+msgid "Phone prefix"
+msgstr "Indicativo"
+
+#: templates/accounts/preferences.html
 msgid "Phones"
 msgstr "Telefones"
 
@@ -1638,7 +1662,7 @@ msgstr "Perfil"
 msgid "profile picture"
 msgstr "foto de perfil"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Quote"
 msgstr "Citação"
 
@@ -1898,6 +1922,14 @@ msgstr "Criar lembrete"
 msgid "Show archived"
 msgstr "Mostrar arquivados"
 
+#: accounts/models.py
+msgid "show extensions with their prefix"
+msgstr "mostrar as extensões com o indicativo"
+
+#: templates/accounts/preferences.html
+msgid "Shows 333 4099 instead of 4099, for contacts that have a prefix."
+msgstr "Mostra 333 4099 em vez de 4099, nos contactos que têm indicativo."
+
 #: templates/tickets/detail.html
 msgid "Signatures and files"
 msgstr "Assinaturas e ficheiros"
@@ -1990,7 +2022,7 @@ msgstr "estado"
 msgid "Still needed: print the form, get it signed and attach the signed copy below."
 msgstr "Falta: imprimir a ficha, recolher as assinaturas e anexar abaixo a cópia assinada."
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Strikethrough"
 msgstr "Riscado"
 
@@ -2081,6 +2113,10 @@ msgstr "A página não percebeu o que foi enviado. Volte atrás e tente de novo.
 #: templates/accounts/preferences.html
 msgid "The photo will be removed when you save."
 msgstr "A foto será removida quando guardar."
+
+#: contacts/models.py
+msgid "The prefix before the extensions, such as 333: 333 4099 is filed as the extension 4099."
+msgstr "O indicativo antes das extensões, por exemplo 333: 333 4099 fica guardado como a extensão 4099."
 
 #: templates/knowledge/form.html
 msgid "The problem, what causes it and the steps that solve it."
@@ -2390,7 +2426,7 @@ msgstr "Ligações úteis"
 msgid "Username or e-mail"
 msgstr "Utilizador ou e-mail"
 
-#: templates/components/md_editor.html
+#: templates/components/view_toggle.html
 msgid "View"
 msgstr "Vista"
 
@@ -2430,7 +2466,7 @@ msgstr "O que foi feito"
 msgid "What was done, step by step."
 msgstr "O que foi feito, passo a passo."
 
-#: templates/base.html
+#: templates/whats_new.html
 msgid "What's new"
 msgstr "Novidades"
 

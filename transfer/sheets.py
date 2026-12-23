@@ -33,7 +33,7 @@ LANGUAGES = ("pt", "en")
 CONTACT_COLUMNS = [
     ("name", gettext_lazy("Name")), ("role", gettext_lazy("Role / function")),
     ("department", gettext_lazy("Department / service")), ("office", gettext_lazy("Office")),
-    ("phones", gettext_lazy("Phones")), ("emails", gettext_lazy("E-mails")),
+    ("phone_prefix", gettext_lazy("Phone prefix")), ("phones", gettext_lazy("Phones")), ("emails", gettext_lazy("E-mails")),
     ("notes", gettext_lazy("Notes")), ("archived", gettext_lazy("Archived")),
 ]
 EQUIPMENT_COLUMNS = [
@@ -78,7 +78,7 @@ def _contacts_sheet(user):
     phone_kinds, email_kinds = dict(Phone.KINDS), dict(Email.KINDS)
     rows = []
     for c in Collaborator.objects.prefetch_related("phones", "emails"):
-        rows.append([c.name, c.role, c.department, c.office,
+        rows.append([c.name, c.role, c.department, c.office, c.phone_prefix,
                      _labelled([(p.number, p.kind) for p in c.phones.all()], phone_kinds),
                      _labelled([(e.address, e.kind) for e in c.emails.all()], email_kinds),
                      c.notes, _yes(c.archived)])
@@ -245,7 +245,7 @@ def _contact_rows(table):
         emails = _split_labelled(r.get("emails"), Email.KINDS, "institutional")
         out.append({
             "id": f"row{n}", "name": str(r["name"]).strip(),
-            **{k: str(r.get(k) or "").strip() for k in ("role", "department", "office", "notes")},
+            **{k: str(r.get(k) or "").strip() for k in ("role", "department", "office", "phone_prefix", "notes")},
             "archived": _flag(r.get("archived")),
             "phones": [{"number": p["value"], "kind": p["kind"], "primary": p["primary"]} for p in phones],
             "emails": [{"address": e["value"], "kind": e["kind"], "primary": e["primary"]} for e in emails],

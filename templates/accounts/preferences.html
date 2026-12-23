@@ -89,6 +89,24 @@
       {% endif %}{% endfor %}
     </div>
   </section>
+  <section class="card space-y-4 p-5 md:col-span-2">
+    <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "phone" %}</span>{% translate "Phones" %}</h2>
+    <p class="text-xs text-muted-foreground">{% translate "Extensions are dialled inside the building; with the prefix in front (333 4099) they are direct lines. Each contact keeps its own prefix." %}</p>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="field">
+        <label for="{{ form.phone_prefix.id_for_label }}">{% icon "phone" "h-3.5 w-3.5 text-muted-foreground" %}{{ form.phone_prefix.label|capfirst }}</label>
+        <input type="text" name="{{ form.phone_prefix.html_name }}" id="{{ form.phone_prefix.id_for_label }}" value="{{ form.phone_prefix.value|default:'' }}"
+               inputmode="numeric" maxlength="6" placeholder="333" class="max-w-[10rem] tabular-nums">
+        <p class="mt-1 text-xs text-muted-foreground">{% translate "Filled in for new contacts. Leave it empty if your extensions have no prefix." %}</p>
+        {{ form.phone_prefix.errors }}
+      </div>
+      <label class="flex items-start gap-3 self-center">
+        <input type="checkbox" name="{{ form.show_phone_prefix.html_name }}" id="{{ form.show_phone_prefix.id_for_label }}" class="mt-1"{% if form.show_phone_prefix.value %} checked{% endif %}>
+        <span><span class="text-sm font-medium">{{ form.show_phone_prefix.label|capfirst }}</span>
+          <span class="block text-xs text-muted-foreground">{% translate "Shows 333 4099 instead of 4099, for contacts that have a prefix." %}</span></span>
+      </label>
+    </div>
+  </section>
   <div class="md:col-span-2"><button class="btn btn-primary">{% translate "Save" %}</button></div>
 </form>
 

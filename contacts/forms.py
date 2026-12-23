@@ -14,12 +14,24 @@ class CorrectionMixin(forms.Form):
 class CollaboratorForm(CorrectionMixin, forms.ModelForm):
     class Meta:
         model = Collaborator
-        fields = ("name", "role", "department", "office", "notes")
+        fields = ("name", "role", "department", "office", "phone_prefix", "notes")
         widgets = {  # suggestions: templates/components/suggestions.html
             "role": forms.TextInput(attrs={"list": "known-roles"}),
             "department": forms.TextInput(attrs={"list": "known-departments"}),
             "office": forms.TextInput(attrs={"list": "known-offices"}),
+            "phone_prefix": forms.TextInput(attrs={"inputmode": "numeric", "pattern": "[0-9]*", "placeholder": "333"}),
         }
+
+    def clean_phone_prefix(self):
+        return clean_prefix(self.cleaned_data.get("phone_prefix"))
+
+
+def clean_prefix(value):
+    """Digits only (spaces are dropped): "333"."""
+    value = "".join((value or "").split())
+    if value and not value.isdigit():
+        raise forms.ValidationError(_("Digits only, such as 333."))
+    return value
 
 
 class OnePrimaryFormSet(forms.BaseInlineFormSet):

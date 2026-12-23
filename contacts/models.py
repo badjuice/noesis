@@ -12,6 +12,9 @@ class Collaborator(models.Model):
     role = models.CharField(_("role / function"), max_length=120, blank=True)
     department = models.CharField(_("department / service"), max_length=150, blank=True)
     office = models.CharField(_("office"), max_length=120, blank=True)
+    phone_prefix = models.CharField(
+        _("phone prefix"), max_length=6, blank=True,
+        help_text=_("The prefix before the extensions, such as 333: 333 4099 is filed as the extension 4099."))
     notes = models.TextField(_("notes"), blank=True)
     archived = models.BooleanField(_("archived"), default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -77,7 +80,7 @@ class Phone(models.Model):
 
     def save(self, *args, **kwargs):
         # A direct line (333 4099) is filed as its extension: the office prefix is implied.
-        ext = phones.extension(self.number)
+        ext = phones.extension(self.number, self.collaborator.phone_prefix if self.collaborator_id else "")
         if ext:
             self.number, self.kind = ext, "extension"
         super().save(*args, **kwargs)

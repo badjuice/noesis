@@ -61,7 +61,7 @@ def contact_detail(request, pk):
 
 def contact_edit(request, pk=None):
     c = get_object_or_404(Collaborator, pk=pk) if pk else Collaborator()
-    form = CollaboratorForm(request.POST or None, instance=c)
+    form = CollaboratorForm(request.POST or None, instance=c, initial=None if pk else {"phone_prefix": request.user.phone_prefix})
     phones = PhoneFormSet(request.POST or None, instance=c, prefix="phones")
     emails = EmailFormSet(request.POST or None, instance=c, prefix="emails")
     if request.method == "POST" and form.is_valid() and phones.is_valid() and emails.is_valid():
