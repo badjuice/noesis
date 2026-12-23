@@ -6,8 +6,9 @@
 <div class="mt-2 flex flex-wrap items-start gap-3">
   <span class="tile tile-lg hue-inventory" title="{{ e.kind_label }}">{% icon e.kind|kind_icon "h-5 w-5" %}</span>
   <div class="min-w-0 flex-1">
-    <div class="text-sm text-muted-foreground">{{ e.kind_label }}{% if e.alias and e.make %} · {{ e.make }}{% endif %}{% if e.asset_code %} · <span class="font-mono">{{ e.asset_code }}</span>{% endif %}</div>
-    <h1 class="page-title">{{ e.title }}{% if e.archived %} <span class="badge align-middle">{% translate "archived" %}</span>{% endif %}</h1>
+    <div class="text-sm text-muted-foreground">{{ e.kind_label }}{% if e.asset_code %} · <span class="font-mono">{{ e.asset_code }}</span>{% endif %}</div>
+    <h1 class="page-title">{% if e.alias or not e.make %}{{ e.title }}{% else %}{% include "components/make.html" with brand=e.brand model=e.model %}{% endif %}{% if e.archived %} <span class="badge align-middle">{% translate "archived" %}</span>{% endif %}</h1>
+    {% if e.alias and e.make %}<div class="mt-1 text-sm">{% include "components/make.html" with brand=e.brand model=e.model %}</div>{% endif %}
   </div>
   <a href="{% url 'ticket_new' %}?equipment={{ e.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>
   <a href="{% url 'equipment_edit' e.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>

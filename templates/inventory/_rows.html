@@ -1,7 +1,7 @@
 {% load i18n noesis %}{% for e in items %}
 <tr class="cursor-pointer hover:bg-muted" onclick="location.href='{{ e.get_absolute_url }}'">
   <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs">{{ e.asset_code|default:"—" }}</td>
-  <td class="px-3 py-2.5"><div class="flex items-center gap-3"><span class="tile hue-inventory" title="{{ e.kind_label }}">{% icon e.kind|kind_icon %}</span><div class="min-w-0"><a href="{{ e.get_absolute_url }}" class="font-medium">{{ e.title }}</a><div class="text-xs text-muted-foreground">{% if e.alias and e.make %}{{ e.make }} · {% endif %}{{ e.kind_label }}{% if e.has_os and e.operating_system %} · {{ e.operating_system }}{% endif %}{% if e.personal %} · {% translate "personal" %}{% endif %}</div></div></div></td>
+  <td class="px-3 py-2.5"><div class="flex items-center gap-3"><span class="tile hue-inventory" title="{{ e.kind_label }}">{% icon e.kind|kind_icon %}</span><div class="min-w-0"><a href="{{ e.get_absolute_url }}" class="font-medium">{% if e.alias or not e.make %}{{ e.title }}{% else %}{% include "components/make.html" with brand=e.brand model=e.model %}{% endif %}</a><div class="text-xs text-muted-foreground">{% if e.alias and e.make %}{% include "components/make.html" with brand=e.brand model=e.model %} · {% endif %}{{ e.kind_label }}{% if e.has_os and e.operating_system %} · {{ e.operating_system }}{% endif %}{% if e.personal %} · {% translate "personal" %}{% endif %}</div></div></div></td>
   <td class="hidden px-3 py-2.5 md:table-cell">{{ e.location|default:"—" }}</td>
   <td class="hidden px-3 py-2.5 lg:table-cell">{{ e.assigned_to|default:"—" }}</td>
   <td class="px-3 py-2.5"><span class="badge eq eq-{{ e.status }}">{{ e.get_status_display }}</span></td>

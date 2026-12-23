@@ -76,13 +76,16 @@
       {% if t.has_equipment %}
       <dl class="ficha-cells">
         <div><dt>{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}{% endif %}</dd></div>
-        <div><dt>{% translate "Brand / model" %}</dt><dd>{% if t.equipment %}<a class="link" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_brand }} {{ t.eq_model }}</a>{% if t.equipment.alias %} <span class="text-muted-foreground">· {{ t.equipment.alias }}</span>{% endif %}{% else %}{{ t.eq_brand }} {{ t.eq_model }}{% endif %}</dd></div>
+        {% if t.equipment.alias %}<div><dt>{% translate "Alias" %}</dt><dd><a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.equipment.alias }}</a></dd></div>{% endif %}
+        <div><dt>{% translate "Brand" %}</dt><dd class="font-medium">{{ t.eq_brand|default:"—" }}</dd></div>
+        <div><dt>{% translate "Model" %}</dt><dd>{% if t.equipment and not t.equipment.alias and t.eq_model %}<a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_model }}</a>{% else %}<span class="font-medium">{{ t.eq_model|default:"—" }}</span>{% endif %}</dd></div>
         <div><dt>{% translate "N.º Património" %}</dt><dd class="font-mono">{{ t.eq_asset_code|default:"—" }}</dd></div>
         <div><dt>{% translate "Serial number" %}</dt><dd class="font-mono">{{ t.eq_serial|default:"—" }}</dd></div>
         {% if t.eq_has_os %}<div><dt>{% translate "Operating system" %}</dt><dd>{{ t.eq_os|default:"—" }}</dd></div>{% endif %}
         <div><dt>{% translate "Location / office" %}</dt><dd>{{ t.eq_location|default:"—" }}</dd></div>
       </dl>
-      {% if not t.equipment %}<p class="border-t border-border px-3 py-2 text-xs text-muted-foreground">{% translate "Not tracked in the inventory." %}</p>{% endif %}
+      {% if t.equipment %}<p class="border-t border-border px-3 py-2 text-xs"><a class="link inline-flex items-center gap-1.5" href="{{ t.equipment.get_absolute_url }}">{% icon "box" "h-3.5 w-3.5" %}{% translate "Open the device in the inventory" %}</a></p>
+      {% else %}<p class="border-t border-border px-3 py-2 text-xs text-muted-foreground">{% translate "Not tracked in the inventory." %}</p>{% endif %}
       {% else %}
       <p class="ficha-body text-sm text-muted-foreground">{% translate "No equipment on this ticket." %}</p>
       {% endif %}
@@ -231,8 +234,9 @@
   </div>
 
   <!-- Work log -->
-  <div>
-    <section class="card lg:sticky lg:top-20">
+  <div class="lg:sticky lg:top-20 lg:self-start">
+    <p class="mb-2 flex items-center gap-1.5 px-1 text-xs text-muted-foreground" title="{% blocktranslate with ago=last_update|timesince %}{{ ago }} ago{% endblocktranslate %}">{% icon "clock" "h-3.5 w-3.5" %}{% translate "Last updated" %} <time class="font-medium text-foreground" datetime="{{ last_update|date:'c' }}">{{ last_update|stamp }}</time>{% if last_by %} · {{ last_by }}{% endif %}</p>
+    <section class="card">
       <header class="card-head">
         <div><h2 class="font-semibold">{% translate "Work log" %}</h2>
         <p class="text-xs text-muted-foreground">{% translate "What was done, step by step." %}</p></div>

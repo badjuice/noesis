@@ -6,6 +6,10 @@ msgstr ""
 "Language: pt\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: templates/tickets/detail.html
+msgid "%(ago)s ago"
+msgstr "há %(ago)s"
+
 #: templates/knowledge/_count.html
 msgid "%(count)s articles"
 msgstr "%(count)s artigos"
@@ -94,13 +98,13 @@ msgstr "Adicionar telefone"
 msgid "Added"
 msgstr "Adicionado"
 
+#: templates/tickets/detail.html
+msgid "Alias"
+msgstr "Alias"
+
 #: inventory/models.py
 msgid "alias"
 msgstr "alias"
-
-#: transfer/sheets.py
-msgid "Alias"
-msgstr "Alias"
 
 #: templates/knowledge/list.html
 msgid "All"
@@ -234,17 +238,13 @@ msgstr "Cópia de segurança (.zip)"
 msgid "Bold"
 msgstr "Negrito"
 
-#: inventory/models.py
-msgid "brand"
-msgstr "marca"
-
-#: transfer/sheets.py
+#: templates/tickets/detail.html
 msgid "Brand"
 msgstr "Marca"
 
-#: templates/tickets/detail.html
-msgid "Brand / model"
-msgstr "Marca / modelo"
+#: inventory/models.py
+msgid "brand"
+msgstr "marca"
 
 #: templates/knowledge/history.html
 msgid "Bring this version back"
@@ -498,13 +498,13 @@ msgstr "Eliminar este lembrete?"
 msgid "Department"
 msgstr "Departamento"
 
+#: templates/contacts/detail.html
+msgid "Department / service"
+msgstr "Departamento / serviço"
+
 #: contacts/models.py
 msgid "department / service"
 msgstr "departamento / serviço"
-
-#: transfer/sheets.py
-msgid "Department / service"
-msgstr "Departamento / serviço"
 
 #: templates/tickets/detail.html
 msgid "description"
@@ -890,6 +890,10 @@ msgstr "Portátil"
 msgid "last edited by %(who)s, %(date)s"
 msgstr "editado por último por %(who)s, %(date)s"
 
+#: templates/tickets/detail.html
+msgid "Last updated"
+msgstr "Última atualização"
+
 #: accounts/models.py
 msgid "Light"
 msgstr "Claro"
@@ -994,13 +998,13 @@ msgstr "mm/dd/aaaa"
 msgid "Mobile"
 msgstr "Telemóvel"
 
+#: templates/tickets/detail.html
+msgid "Model"
+msgstr "Modelo"
+
 #: inventory/models.py
 msgid "model"
 msgstr "modelo"
-
-#: transfer/sheets.py
-msgid "Model"
-msgstr "Modelo"
 
 #: accounts/models.py
 msgid "Monday"
@@ -1318,11 +1322,11 @@ msgstr "Observações / recomendações"
 msgid "observations / recommendations"
 msgstr "observações / recomendações"
 
-#: contacts/models.py
+#: templates/contacts/list.html
 msgid "office"
 msgstr "gabinete"
 
-#: transfer/sheets.py
+#: templates/contacts/_rows.html
 msgid "Office"
 msgstr "Gabinete"
 
@@ -1345,6 +1349,10 @@ msgstr "Abertos"
 #: templates/403_csrf.html
 msgid "Open it again and repeat what you were doing."
 msgstr "Abra-a de novo e repita o que estava a fazer."
+
+#: templates/tickets/detail.html
+msgid "Open the device in the inventory"
+msgstr "Abrir o equipamento no inventário"
 
 #: templates/403_csrf.html
 msgid "Open the page again"
@@ -1682,13 +1690,17 @@ msgstr "Abatido"
 msgid "Reuse text"
 msgstr "Reutilizar texto"
 
+#: templates/contacts/list.html
+msgid "role"
+msgstr "cargo"
+
+#: templates/contacts/_rows.html
+msgid "Role / function"
+msgstr "Cargo / função"
+
 #: templates/tickets/detail.html
 msgid "role / function"
 msgstr "cargo / função"
-
-#: transfer/sheets.py
-msgid "Role / function"
-msgstr "Cargo / função"
 
 #: templates/accounts/preferences.html
 msgid "Save"

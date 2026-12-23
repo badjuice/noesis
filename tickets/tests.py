@@ -591,6 +591,13 @@ class AliasTests(Base):
         self.assertEqual([t.number for t in tickets], [1])
         self.assertContains(self.client.get(reverse("ticket_detail", args=[1])), "Portátil do auditório")
 
+    def test_brand_and_model_apart_and_last_update(self):
+        make_ticket(1, eq_brand="Acme", eq_model="Book 14")
+        page = self.client.get(reverse("ticket_detail", args=[1]))
+        self.assertContains(page, "<dt>Marca</dt>", html=False)
+        self.assertContains(page, "<dt>Modelo</dt>", html=False)
+        self.assertContains(page, "Última atualização")
+
 
 class SortAndPriorityTests(Base):
     def setUp(self):

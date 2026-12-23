@@ -3,8 +3,8 @@
   {% for e, data in items %}
   <li><button type="button" class="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-muted" data-pick='{{ data }}' data-label="{{ e }}">
     <span class="tile tile-sm hue-inventory">{% icon e.kind|kind_icon "h-3.5 w-3.5" %}</span>
-    <span class="font-medium">{{ e.title }}</span>
-    <span class="truncate text-xs text-muted-foreground">{% if e.alias and e.make %}{{ e.make }} · {% endif %}{{ e.kind_label }}{% if e.asset_code %} · {{ e.asset_code }}{% endif %}{% if e.assigned_to %} · {{ e.assigned_to }}{% endif %}</span>
+    <span class="font-medium">{% if e.alias or not e.make %}{{ e.title }}{% else %}{% include "components/make.html" with brand=e.brand model=e.model %}{% endif %}</span>
+    <span class="truncate text-xs text-muted-foreground">{% if e.alias and e.make %}{% include "components/make.html" with brand=e.brand model=e.model %} · {% endif %}{{ e.kind_label }}{% if e.asset_code %} · {{ e.asset_code }}{% endif %}{% if e.assigned_to %} · {{ e.assigned_to }}{% endif %}</span>
   </button></li>
   {% empty %}
   <li class="px-3 py-2 text-muted-foreground">{% translate "Not in the inventory. Fill in the fields below; it will be added to the inventory." %}</li>
