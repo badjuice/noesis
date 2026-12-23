@@ -234,11 +234,47 @@ msgstr "A aguardar peça / material"
 msgid "Back"
 msgstr "Voltar"
 
+#: templates/contacts/form.html
+msgid "Back to %(name)s"
+msgstr "Voltar a %(name)s"
+
+#: templates/contacts/form.html
+msgid "Back to contacts"
+msgstr "Voltar aos Contactos"
+
+#: templates/transfer/preview.html
+msgid "Back to export and import"
+msgstr "Voltar a Exportar e importar"
+
+#: templates/accounts/password.html
+msgid "Back to preferences"
+msgstr "Voltar às Preferências"
+
+#: templates/reminders/edit.html
+msgid "Back to reminders"
+msgstr "Voltar aos Lembretes"
+
+#: templates/tickets/form.html
+msgid "Back to the help desk"
+msgstr "Voltar à Assistência"
+
+#: templates/inventory/form.html
+msgid "Back to the inventory"
+msgstr "Voltar ao Inventário"
+
+#: templates/knowledge/detail.html
+msgid "Back to the knowledge base"
+msgstr "Voltar à Base de conhecimento"
+
+#: templates/tickets/form.html
+msgid "Back to ticket %(code)s"
+msgstr "Voltar ao ticket %(code)s"
+
 #: templates/transfer/index.html
 msgid "Backup (.zip)"
 msgstr "Cópia de segurança (.zip)"
 
-#: templates/components/shortcuts.html
+#: templates/components/md_editor.html
 msgid "Bold"
 msgstr "Negrito"
 
@@ -254,7 +290,7 @@ msgstr "marca"
 msgid "Bring this version back"
 msgstr "Repor esta versão"
 
-#: templates/components/shortcuts.html
+#: templates/components/md_editor.html
 msgid "Bulleted list"
 msgstr "Lista com marcas"
 
@@ -290,7 +326,7 @@ msgstr "Alterado"
 msgid "Check the file"
 msgstr "Verificar o ficheiro"
 
-#: templates/components/shortcuts.html
+#: templates/components/md_editor.html
 msgid "Checklist"
 msgstr "Lista de verificação"
 
@@ -350,7 +386,7 @@ msgstr "Fechados"
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
 msgstr "Fechado a %(date)s. Este registo é só de leitura; trabalho posterior vai num novo ticket relacionado."
 
-#: templates/components/shortcuts.html
+#: templates/components/md_editor.html
 msgid "Code"
 msgstr "Código"
 
@@ -425,6 +461,18 @@ msgstr "Contacto guardado."
 #: templates/base.html
 msgid "Contacts"
 msgstr "Contactos"
+
+#: templates/components/copy.html
+msgid "Copy"
+msgstr "Copiar"
+
+#: templates/contacts/_rows.html
+msgid "Copy the e-mail"
+msgstr "Copiar o e-mail"
+
+#: templates/components/copy.html
+msgid "Copy the number"
+msgstr "Copiar o número"
 
 #: templates/tickets/dashboard.html
 msgid "Create a ticket"
@@ -502,7 +550,7 @@ msgstr "Eliminar este lembrete?"
 msgid "Department"
 msgstr "Departamento"
 
-#: templates/contacts/detail.html
+#: templates/contacts/_rows.html
 msgid "Department / service"
 msgstr "Departamento / serviço"
 
@@ -854,7 +902,7 @@ msgstr "Pertence à pessoa que o usa, não à instituição."
 msgid "it belongs to the person, not to the institution"
 msgstr "pertence à pessoa, não à instituição"
 
-#: templates/components/shortcuts.html
+#: templates/components/md_editor.html
 msgid "Italic"
 msgstr "Itálico"
 
@@ -898,7 +946,7 @@ msgstr "Portátil"
 msgid "last edited by %(who)s, %(date)s"
 msgstr "editado por último por %(who)s, %(date)s"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_peek.html
 msgid "Last updated"
 msgstr "Última atualização"
 
@@ -910,9 +958,13 @@ msgstr "Claro"
 msgid "light / dark"
 msgstr "claro / escuro"
 
-#: templates/components/shortcuts.html
+#: templates/tickets/detail.html
 msgid "Link"
 msgstr "Ligar"
+
+#: templates/components/md_editor.html
+msgid "Link in the text"
+msgstr "Adicionar link"
 
 #: templates/tickets/detail.html
 msgid "Link type"
@@ -1318,7 +1370,7 @@ msgstr "Agora"
 msgid "number"
 msgstr "número"
 
-#: templates/components/shortcuts.html
+#: templates/components/md_editor.html
 msgid "Numbered list"
 msgstr "Lista numerada"
 
@@ -1354,7 +1406,7 @@ msgstr "Só são adicionados registos novos. Os que já estão no Noesis ficam c
 msgid "Only one can be marked as primary."
 msgstr "Só um pode ser o principal."
 
-#: tickets/views.py
+#: templates/contacts/list.html
 msgid "Open"
 msgstr "Abertos"
 
@@ -1382,7 +1434,7 @@ msgstr "Os tickets abertos desta pessoa passam a mostrar os novos dados. Os tick
 msgid "Open tickets with this device will show the new details. Closed tickets keep what they had."
 msgstr "Os tickets abertos deste equipamento passam a mostrar os novos dados. Os tickets fechados mantêm os que tinham."
 
-#: templates/tickets/detail.html
+#: templates/tickets/_peek.html
 msgid "Opened"
 msgstr "Aberto"
 
@@ -1558,11 +1610,11 @@ msgstr "Perfil"
 msgid "profile picture"
 msgstr "foto de perfil"
 
-#: templates/components/shortcuts.html
+#: templates/components/md_editor.html
 msgid "Quote"
 msgstr "Citação"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Reason for the request"
 msgstr "Motivo da solicitação"
 
@@ -1650,7 +1702,7 @@ msgstr "Removido"
 msgid "Replacement necessary"
 msgstr "Substituição necessária"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Request"
 msgstr "Solicitação"
 
@@ -1678,7 +1730,7 @@ msgstr "Resultado alterado para **%(result)s**"
 msgid "Result cleared"
 msgstr "Resultado removido"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Result of the intervention"
 msgstr "Resultado da intervenção"
 
@@ -1890,7 +1942,7 @@ msgstr "estado"
 msgid "Still needed: print the form, get it signed and attach the signed copy below."
 msgstr "Falta: imprimir a ficha, recolher as assinaturas e anexar abaixo a cópia assinada."
 
-#: templates/components/shortcuts.html
+#: templates/components/md_editor.html
 msgid "Strikethrough"
 msgstr "Riscado"
 

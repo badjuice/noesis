@@ -1,0 +1,2 @@
+{% load i18n noesis %}{# A small button that copies a value: {% include "components/copy.html" with value=… what=_("Copy the number") %} #}
+<button type="button" class="copy-btn" data-copy="{{ value }}" title="{{ what|default:_('Copy') }}" aria-label="{{ what|default:_('Copy') }}: {{ value }}">{% icon "copy" "h-3.5 w-3.5" %}</button>

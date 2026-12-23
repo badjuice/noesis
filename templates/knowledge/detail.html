@@ -2,7 +2,7 @@
 {% load i18n noesis %}
 {% block title %}{{ a.title }}{% endblock %}
 {% block content %}
-<a href="{% url 'article_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Knowledge base" %}</span></a>
+<a href="{% url 'article_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Back to the knowledge base" %}</span></a>
 
 <div class="mt-2 flex flex-wrap items-start gap-3">
   <h1 class="page-title min-w-0 flex-1">{{ a.title }}</h1>

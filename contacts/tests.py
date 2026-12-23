@@ -114,3 +114,16 @@ class PrimaryPickTests(TestCase):
     def test_remove(self):
         self.post(**{"emails-primary-pick": "emails-1", "emails-0-DELETE": "on"})
         self.assertEqual(list(self.c.emails.values_list("address", flat=True)), ["ana.p@example.com"])
+
+
+class ContactPageTests(TestCase):
+    def test_copy_buttons_and_a_clear_way_back(self):
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+        c = Collaborator.objects.create(name="Ana")
+        c.phones.create(kind="mobile", number="9912345", primary=True)
+        c.emails.create(kind="institutional", address="ana@example.com", primary=True)
+        page = self.client.get(reverse("contact_detail", args=[c.pk]))
+        self.assertContains(page, 'data-copy="(+238) 991 23 45"')
+        self.assertContains(page, 'data-copy="ana@example.com"')
+        self.assertContains(page, "Voltar aos Contactos")
+        self.assertContains(self.client.get(reverse("contact_list")), 'data-copy="ana@example.com"')

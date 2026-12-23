@@ -35,6 +35,11 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- The logo's shine crosses the whole ticket in one go before the turn, and the two never overlap. Its loop keeps time across pages instead of starting over on each one.
+- The toolbar's link button is called **Adicionar link**.
+- Back links say where they go: **Voltar aos Contactos**, **Voltar à Assistência**, **Voltar ao ticket T-0049**…
+- The contacts list keeps every detail on one line (long ones are cut short, with the whole text on hover) and never needs scrolling sideways.
+- **Copy buttons** beside phone numbers and e-mails on the contacts list, a contact's page and the ticket's requester.
 - **Phones, e-mails and links in forms:** the primary phone or e-mail is picked with a radio button (one per list), and a row is removed with a bin button instead of a checkbox. A saved row is struck through until the form is saved and can be kept again; a new row just goes.
 - Attaching a file to a ticket: **Anexo** or **Ficha assinada** are two choices side by side, instead of a checkbox.
 - Archive and Restore have icons, and removing a file is shown in red, like the other removals.

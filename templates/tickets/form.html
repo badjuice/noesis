@@ -3,7 +3,7 @@
 {% block title %}{% if ticket %}{% translate "Edit" %} {{ ticket.code }}{% else %}{% translate "New ticket" %}{% endif %}{% endblock %}
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
-<a href="{% if ticket %}{{ ticket.get_absolute_url }}{% else %}{% url 'ticket_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if ticket %}{{ ticket.code }}{% else %}{% translate "Help desk" %}{% endif %}</span></a>
+<a href="{% if ticket %}{{ ticket.get_absolute_url }}{% else %}{% url 'ticket_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if ticket %}{% blocktranslate with code=ticket.code %}Back to ticket {{ code }}{% endblocktranslate %}{% else %}{% translate "Back to the help desk" %}{% endif %}</span></a>
 <h1 class="mt-2 page-title">{% if ticket %}{% translate "Edit" %} {{ ticket.code }}{% else %}{% translate "New ticket" %}{% endif %}</h1>
 {% if source %}<p class="mt-1 text-sm text-muted-foreground">{% blocktranslate with code=source.code %}Related to {{ code }}: details copied from it. Change only what's different.{% endblocktranslate %}</p>{% endif %}
 

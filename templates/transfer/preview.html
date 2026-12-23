@@ -2,7 +2,7 @@
 {% load i18n noesis %}
 {% block title %}{% if done %}{% translate "Imported" %}{% else %}{% translate "Import" %}{% endif %}{% endblock %}
 {% block content %}
-<a href="{% url 'data' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Export and import" %}</span></a>
+<a href="{% url 'data' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Back to export and import" %}</span></a>
 <h1 class="mt-2 page-title">{% if done %}{% translate "Imported" %}{% else %}{% translate "What this file adds" %}{% endif %}</h1>
 <p class="mt-1 text-sm text-muted-foreground">
   {{ file_name }}{% if manifest %} · {% blocktranslate with date=manifest.exported_at|slice:":10" version=manifest.version %}Noesis {{ version }} backup from {{ date }}{% endblocktranslate %}{% endif %}
