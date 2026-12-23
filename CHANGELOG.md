@@ -39,6 +39,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Search boxes fit their hint:** the search at the top is wider, and the list searches (help desk, contacts, inventory) have room for theirs. Where a box is too narrow, as on a phone, it shows a short hint ("Pesquisar…") instead of a cut one. "Mais filtros" uses three columns only on wide screens.
 - The menu links no longer show hints; the search box's hint shows both "/" and Ctrl K.
 - **Copy buttons** are outlined and in the link colour, filled when the pointer is on them, so they are easy to spot.
 - **Contacts and inventory lists:** the search and filters stay at the top of the screen while the list scrolls, with the column names right under them; the help desk list keeps its column names in view too. The top bar is solid, so nothing shows through it.

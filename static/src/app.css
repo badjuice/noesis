@@ -476,3 +476,7 @@ html.dark .kind-phone { --hue: #f9a8d4; } html.dark .kind-other { --hue: #cbd5e1
 .whats-new-quote { margin: 2.5rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); text-align: center; color: var(--muted-foreground); }
 .whats-new-quote blockquote { font-style: italic; font-size: 0.95rem; }
 .whats-new-quote figcaption { margin-top: 0.25rem; font-size: 0.8125rem; }
+
+/* ---- Hint text: ends in "…" if it still can't fit ---- */
+input[placeholder] { text-overflow: ellipsis; }
+@media (max-width: 639px) { .search-keys { display: none; } [data-search] input { padding-right: 0.75rem; } }

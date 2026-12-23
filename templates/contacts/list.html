@@ -7,7 +7,7 @@
   <a href="{% url 'contact_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New contact" %}</a>
 </div>
 <form class="list-tools mt-1 flex flex-wrap items-center gap-3" hx-get="{% url 'contact_list' %}" hx-target="#results" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
-  <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'Name, department, phone, e-mail…' %}" aria-label="{% translate 'Search' %}">
+  <input type="search" name="q" value="{{ q }}" class="input w-full sm:w-[22rem]" data-placeholder-short="{% translate 'Search contacts…' %}" placeholder="{% translate 'Name, department, phone, e-mail…' %}" aria-label="{% translate 'Search' %}">
   <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="archived" value="1" {% if archived %}checked{% endif %}> {% translate "Show archived" %}</label>
   <input type="hidden" name="sort" value="{{ sort }}" id="sort-by">
   <div class="ml-auto flex flex-wrap items-center gap-2">{% include "components/sort_pick.html" with always=True %}{% include "components/view_toggle.html" %}</div>

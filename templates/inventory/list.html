@@ -7,7 +7,7 @@
   <a href="{% url 'equipment_new' %}" class="btn btn-primary">{% icon "plus" %} {% translate "New equipment" %}</a>
 </div>
 <form class="list-tools mt-1 flex flex-wrap items-center gap-2" hx-get="{% url 'equipment_list' %}" hx-target="#results" hx-trigger="input changed delay:250ms, change" hx-push-url="true">
-  <input type="search" name="q" value="{{ q }}" class="input max-w-xs" placeholder="{% translate 'N.º Património, serial, model, location…' %}" aria-label="{% translate 'Search' %}">
+  <input type="search" name="q" value="{{ q }}" class="input w-full sm:w-[23rem]" data-placeholder-short="{% translate 'Search equipment…' %}" placeholder="{% translate 'N.º Património, serial, model, location…' %}" aria-label="{% translate 'Search' %}">
   {% iconselect "eq_kind" %}<select name="kind" class="input max-w-[11rem]" aria-label="{% translate 'Type' %}">
     <option value="">{% translate "All types" %}</option>
     {% for k, l in kinds %}<option value="{{ k }}" {% if kind == k %}selected{% endif %}>{{ l }}</option>{% endfor %}

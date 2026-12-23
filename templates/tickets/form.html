@@ -54,7 +54,7 @@
     </div>
     <div class="ficha-body">
     <div data-picker class="relative">
-      <input type="search" form="picker-only" class="input" autocomplete="off" placeholder="{% translate 'Find a saved contact by name, department, phone…' %}"
+      <input type="search" form="picker-only" class="input" autocomplete="off" placeholder="{% translate 'Find a saved contact by name, department, phone…' %}" data-placeholder-short="{% translate 'Find a contact…' %}"
              aria-label="{% translate 'Find a saved contact' %}" name="q"
              hx-get="{% url 'contact_picker' %}" hx-trigger="input changed delay:200ms, focus" hx-target="#req-results">
       <div id="req-results" data-picker-results class="absolute inset-x-0 z-10 mt-1"></div>
@@ -83,7 +83,7 @@
     </div>
     <div class="ficha-body">
     <div data-picker class="relative">
-      <input type="search" form="picker-only" class="input" autocomplete="off" placeholder="{% translate 'Find in the inventory by N.º Património, serial, model…' %}"
+      <input type="search" form="picker-only" class="input" autocomplete="off" placeholder="{% translate 'Find in the inventory by N.º Património, serial, model…' %}" data-placeholder-short="{% translate 'Find equipment…' %}"
              aria-label="{% translate 'Find in the inventory' %}" name="q" data-requester="{{ form.requester_id.value|default:'' }}"
              hx-get="{% url 'equipment_picker' %}" hx-trigger="input changed delay:200ms, focus" hx-target="#eq-results">
       <div id="eq-results" data-picker-results class="absolute inset-x-0 z-10 mt-1"></div>

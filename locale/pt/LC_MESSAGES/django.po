@@ -763,6 +763,10 @@ msgid "Final: closes the ticket"
 msgstr "Final: fecha o ticket"
 
 #: templates/tickets/form.html
+msgid "Find a contact…"
+msgstr "Procurar contacto…"
+
+#: templates/tickets/form.html
 msgid "Find a saved contact"
 msgstr "Procurar um contacto guardado"
 
@@ -773,6 +777,10 @@ msgstr "Procurar contacto por nome, departamento, telefone…"
 #: templates/components/md_editor.html
 msgid "Find a ticket or article"
 msgstr "Procurar um ticket ou artigo"
+
+#: templates/tickets/form.html
+msgid "Find equipment…"
+msgstr "Procurar equipamento…"
 
 #: templates/tickets/form.html
 msgid "Find in the inventory"
@@ -1822,9 +1830,21 @@ msgstr "Scanner"
 msgid "Search"
 msgstr "Pesquisar"
 
+#: templates/contacts/list.html
+msgid "Search contacts…"
+msgstr "Pesquisar contactos…"
+
+#: templates/inventory/list.html
+msgid "Search equipment…"
+msgstr "Pesquisar equipamentos…"
+
 #: templates/base.html
 msgid "Search tickets, articles, contacts and equipment"
 msgstr "Pesquisar tickets, artigos, contactos e equipamentos"
+
+#: templates/tickets/list.html
+msgid "Search tickets…"
+msgstr "Pesquisar tickets…"
 
 #: templates/components/md_editor.html
 msgid "Search what you wrote before…"
@@ -1833,6 +1853,10 @@ msgstr "Pesquisar o que já escreveu…"
 #: templates/base.html
 msgid "Search: T-0003, a name, N.º Património, an article…"
 msgstr "Pesquisar: T-0003, um nome, N.º Património, um artigo…"
+
+#: templates/base.html
+msgid "Search…"
+msgstr "Pesquisar…"
 
 #: tickets/models.py
 msgid "Security"
@@ -2406,7 +2430,7 @@ msgstr "O que foi feito"
 msgid "What was done, step by step."
 msgstr "O que foi feito, passo a passo."
 
-#: templates/whats_new.html
+#: templates/base.html
 msgid "What's new"
 msgstr "Novidades"
 
