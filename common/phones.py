@@ -52,6 +52,16 @@ def display(number, prefix=""):
     return f"(+{settings.PHONE_COUNTRY_CODE}) {n[:3]} {n[3:5]} {n[5:]}"
 
 
+def copy_text(number, prefix=""):
+    """What the copy button puts on the clipboard: an extension with a prefix is copied as the whole
+    direct line (333 40 99), whether or not the prefix is shown; anything else as it is displayed."""
+    if prefix and is_short(number):
+        whole = _digits(prefix) + _digits(number)
+        if len(whole) == NATIONAL_LENGTH:
+            return f"{whole[:3]} {whole[3:5]} {whole[5:]}"
+    return display(number, prefix)
+
+
 def tel_uri(number, prefix=""):
     """tel:+2389912345; an extension with a prefix dials the whole direct line; otherwise the digits as typed."""
     if prefix and is_short(number):

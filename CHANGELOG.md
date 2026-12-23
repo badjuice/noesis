@@ -6,7 +6,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
-- **Phone prefix** (Preferences → Telefones): the prefix in front of the extensions, such as 333, filled in for new contacts; each contact keeps its own (on its form). A switch shows extensions with it (333 4099) or without (4099); with a prefix, tapping an extension dials the direct line. A direct line typed in full (333 4099) is filed as the extension, using the contact's prefix. Backups and spreadsheets carry it.
+- **Phone prefix** (Preferences → Telefones): the prefix in front of the extensions, such as 333, filled in for new contacts; each contact keeps its own (on its form). A switch shows extensions with it (333 4099) or without (4099); with a prefix, tapping an extension dials the direct line and its copy button copies the whole line (333 40 99). A direct line typed in full (333 4099) is filed as the extension, using the contact's prefix. Backups and spreadsheets carry it.
 - **Sorting the cards:** with cards, a "Sort by" field (code, opened, last updated, summary, requester, technician, priority, result for tickets; name, department, office, open tickets, last updated for contacts; type, brand and model, N.º Património, location, user, status, last updated for equipment) and a button for ascending or descending. Contacts and inventory have it in the table view too. Each list remembers its sort, and accents don't change the order ("Élio" comes with the E's).
 - **List or cards:** the help desk, contacts and inventory can each be shown as a table or as cards (the switch is beside the search); each list remembers the last choice.
 - **Language flags** beside Português and English in the preferences.
