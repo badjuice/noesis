@@ -1,5 +1,5 @@
 {% load noesis %}<div class="field {{ class }}"{% if id %} id="{{ id }}"{% endif %}>
-  <label for="{{ f.id_for_label }}">{{ label|default:f.label|capfirst }}{% if f.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
+  <label for="{{ f.id_for_label }}">{% with ic=f.name|field_icon %}{% if ic %}<span class="label-icon" aria-hidden="true">{% icon ic "h-3.5 w-3.5" %}</span>{% endif %}{% endwith %}{{ label|default:f.label|capfirst }}{% if f.field.required %} <span class="text-destructive">*</span>{% endif %}</label>
   {% if icons %}{% iconselect icons %}{{ f }}{% endiconselect %}{% else %}{{ f }}{% endif %}
   {% if f.help_text %}<p class="mt-1 text-xs text-muted-foreground">{{ f.help_text }}</p>{% endif %}
   {{ f.errors }}

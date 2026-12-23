@@ -36,10 +36,10 @@
     <section class="ficha-sec">
       <h2 class="ficha-head"><span class="ficha-num">1</span><span class="ficha-icon">{% icon "clipboard" %}</span>{% translate "Request" %}</h2>
       <dl class="ficha-cells">
-        <div><dt>{% translate "Opened" %}</dt><dd>{{ t.opened_at|stamp }}</dd></div>
-        <div><dt>{% translate "Concluded" %}</dt><dd>{% if t.end_date %}{{ t.end_date|day }}{% if t.end_time %}, {{ t.end_time|clock }}{% endif %}{% else %}—{% endif %}</dd></div>
-        <div><dt>{% translate "Priority" %}</dt><dd><span class="prio prio-{{ t.priority }}">{% icon t.priority|priority_icon "h-3.5 w-3.5" %}{{ t.get_priority_display }}</span></dd></div>
-        <div><dt>{% translate "Technician" %}</dt><dd>
+        <div><dt>{% icon "opened"|field_icon "h-3.5 w-3.5" %}{% translate "Opened" %}</dt><dd>{{ t.opened_at|stamp }}</dd></div>
+        <div><dt>{% icon "closed"|field_icon "h-3.5 w-3.5" %}{% translate "Concluded" %}</dt><dd>{% if t.end_date %}{{ t.end_date|day }}{% if t.end_time %}, {{ t.end_time|clock }}{% endif %}{% else %}—{% endif %}</dd></div>
+        <div><dt>{% icon "priority"|field_icon "h-3.5 w-3.5" %}{% translate "Priority" %}</dt><dd><span class="prio prio-{{ t.priority }}">{% icon t.priority|priority_icon "h-3.5 w-3.5" %}{{ t.get_priority_display }}</span></dd></div>
+        <div><dt>{% icon "assignee"|field_icon "h-3.5 w-3.5" %}{% translate "Technician" %}</dt><dd>
           {% if t.is_closed %}{{ t.assignee.name|default:_("Unassigned") }}
           {% else %}
           <form method="post" action="{% url 'ticket_assign' t.number %}" class="assign">
@@ -63,11 +63,11 @@
     <section class="ficha-sec">
       <h2 class="ficha-head"><span class="ficha-num">2</span><span class="ficha-icon">{% icon "user" %}</span>{% translate "Requester" %}</h2>
       <dl class="ficha-cells">
-        <div><dt>{% translate "Name" %}</dt><dd>{% if t.requester %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ t.req_name }}</a>{% else %}{{ t.req_name }}{% endif %}</dd></div>
-        <div><dt>{% translate "Department" %}</dt><dd>{{ t.req_department|default:"—" }}</dd></div>
-        <div><dt>{% translate "role / function" as role_label %}{{ role_label|capfirst }}</dt><dd>{{ t.req_role|default:"—" }}</dd></div>
-        <div><dt>{% translate "Phone" %}</dt><dd>{% if t.req_phone %}<a class="link" href="{{ t.req_phone|tel }}">{{ t.req_phone|phone }}</a>{% else %}—{% endif %}</dd></div>
-        {% if t.req_email %}<div><dt>{% translate "E-mail" %}</dt><dd>{{ t.req_email }}</dd></div>{% endif %}
+        <div><dt>{% icon "name"|field_icon "h-3.5 w-3.5" %}{% translate "Name" %}</dt><dd>{% if t.requester %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ t.req_name }}</a>{% else %}{{ t.req_name }}{% endif %}</dd></div>
+        <div><dt>{% icon "department"|field_icon "h-3.5 w-3.5" %}{% translate "Department" %}</dt><dd>{{ t.req_department|default:"—" }}</dd></div>
+        <div><dt>{% icon "role"|field_icon "h-3.5 w-3.5" %}{% translate "role / function" as role_label %}{{ role_label|capfirst }}</dt><dd>{{ t.req_role|default:"—" }}</dd></div>
+        <div><dt>{% icon "phone"|field_icon "h-3.5 w-3.5" %}{% translate "Phone" %}</dt><dd>{% if t.req_phone %}<a class="link" href="{{ t.req_phone|tel }}">{{ t.req_phone|phone }}</a>{% else %}—{% endif %}</dd></div>
+        {% if t.req_email %}<div><dt>{% icon "email"|field_icon "h-3.5 w-3.5" %}{% translate "E-mail" %}</dt><dd>{{ t.req_email }}</dd></div>{% endif %}
       </dl>
     </section>
 
@@ -75,14 +75,14 @@
       <h2 class="ficha-head"><span class="ficha-num">3</span><span class="ficha-icon">{% icon "monitor" %}</span>{% translate "Equipment" %}</h2>
       {% if t.has_equipment %}
       <dl class="ficha-cells">
-        <div><dt>{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}{% endif %}</dd></div>
-        {% if t.equipment.alias %}<div><dt>{% translate "Alias" %}</dt><dd><a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.equipment.alias }}</a></dd></div>{% endif %}
-        <div><dt>{% translate "Brand" %}</dt><dd class="font-medium">{{ t.eq_brand|default:"—" }}</dd></div>
-        <div><dt>{% translate "Model" %}</dt><dd>{% if t.equipment and not t.equipment.alias and t.eq_model %}<a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_model }}</a>{% else %}<span class="font-medium">{{ t.eq_model|default:"—" }}</span>{% endif %}</dd></div>
-        <div><dt>{% translate "N.º Património" %}</dt><dd class="font-mono">{{ t.eq_asset_code|default:"—" }}</dd></div>
-        <div><dt>{% translate "Serial number" %}</dt><dd class="font-mono">{{ t.eq_serial|default:"—" }}</dd></div>
-        {% if t.eq_has_os %}<div><dt>{% translate "Operating system" %}</dt><dd>{{ t.eq_os|default:"—" }}</dd></div>{% endif %}
-        <div><dt>{% translate "Location / office" %}</dt><dd>{{ t.eq_location|default:"—" }}</dd></div>
+        <div><dt>{% icon "kind"|field_icon "h-3.5 w-3.5" %}{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}{% endif %}</dd></div>
+        {% if t.equipment.alias %}<div><dt>{% icon "alias"|field_icon "h-3.5 w-3.5" %}{% translate "Alias" %}</dt><dd><a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.equipment.alias }}</a></dd></div>{% endif %}
+        <div><dt>{% icon "brand"|field_icon "h-3.5 w-3.5" %}{% translate "Brand" %}</dt><dd class="font-medium">{{ t.eq_brand|default:"—" }}</dd></div>
+        <div><dt>{% icon "model"|field_icon "h-3.5 w-3.5" %}{% translate "Model" %}</dt><dd>{% if t.equipment and not t.equipment.alias and t.eq_model %}<a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_model }}</a>{% else %}<span class="font-medium">{{ t.eq_model|default:"—" }}</span>{% endif %}</dd></div>
+        <div><dt>{% icon "asset_code"|field_icon "h-3.5 w-3.5" %}{% translate "N.º Património" %}</dt><dd class="font-mono">{{ t.eq_asset_code|default:"—" }}</dd></div>
+        <div><dt>{% icon "serial"|field_icon "h-3.5 w-3.5" %}{% translate "Serial number" %}</dt><dd class="font-mono">{{ t.eq_serial|default:"—" }}</dd></div>
+        {% if t.eq_has_os %}<div><dt>{% icon "os"|field_icon "h-3.5 w-3.5" %}{% translate "Operating system" %}</dt><dd>{{ t.eq_os|default:"—" }}</dd></div>{% endif %}
+        <div><dt>{% icon "location"|field_icon "h-3.5 w-3.5" %}{% translate "Location / office" %}</dt><dd>{{ t.eq_location|default:"—" }}</dd></div>
       </dl>
       {% if t.equipment %}<p class="border-t border-border px-3 py-2 text-xs"><a class="link inline-flex items-center gap-1.5" href="{{ t.equipment.get_absolute_url }}">{% icon "box" "h-3.5 w-3.5" %}{% translate "Open the device in the inventory" %}</a></p>
       {% else %}<p class="border-t border-border px-3 py-2 text-xs text-muted-foreground">{% translate "Not tracked in the inventory." %}</p>{% endif %}

@@ -1,6 +1,6 @@
 {% load i18n noesis %}<section class="card p-5">
   <div class="flex items-center justify-between">
-    <h2 class="section-title">{{ title }} <span class="font-normal text-muted-foreground">({% translate "optional" %})</span></h2>
+    <h2 class="section-title flex items-center gap-1.5">{% with ic=prefix|field_icon %}{% if ic %}<span class="label-icon" aria-hidden="true">{% icon ic "h-4 w-4" %}</span>{% endif %}{% endwith %}{{ title }} <span class="font-normal text-muted-foreground">({% translate "optional" %})</span></h2>
     <button type="button" class="btn btn-outline btn-sm" data-formset-add="{{ prefix }}">{% icon "plus" %} {{ add_label }}</button>
   </div>
   {{ fs.management_form }}

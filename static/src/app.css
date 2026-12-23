@@ -74,7 +74,7 @@
     @apply h-9 w-full rounded-md border border-border bg-card px-3 text-sm outline-none placeholder:text-muted-foreground focus:border-link focus:ring-3 focus:ring-link/25;
   }
   .field textarea { @apply block h-auto py-2; }
-  .field label { @apply mb-1.5 block text-sm font-medium; }
+  .field label { @apply mb-1.5 flex items-center gap-1.5 text-sm font-medium; }
   .field .errorlist { @apply mt-1 text-xs text-destructive; }
   .field [aria-invalid=true]:not([type=checkbox]) { @apply border-destructive!; }
   .field input[readonly] { @apply bg-muted! text-muted-foreground!; }
@@ -125,7 +125,7 @@
   .ficha-cells { @apply grid grid-cols-2 gap-px bg-border text-sm; }
   .ficha-cells > div { @apply min-w-0 bg-card px-3 pb-2 pt-1.5; }
   .ficha-cells > div:last-child:nth-child(odd) { @apply col-span-2; }
-  .ficha-cells dt { @apply text-xs text-muted-foreground; }
+  .ficha-cells dt { @apply flex items-center gap-1.5 text-xs text-muted-foreground; }
   .ficha-cells dd { @apply font-medium wrap-anywhere; }
 }
 
@@ -335,3 +335,6 @@ dialog.shortcuts::backdrop { background: rgb(0 0 0 / 0.4); }
 .facts dt { display: flex; align-items: center; gap: 0.3rem; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.03em;
   text-transform: uppercase; color: var(--muted-foreground); }
 .facts dd { font-weight: 500; }
+
+/* ---- A field's icon beside its label ---- */
+.label-icon { display: inline-flex; flex: none; color: var(--muted-foreground); }
