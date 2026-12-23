@@ -17,7 +17,8 @@
     {% for k, l in statuses %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
   </select>{% endiconselect %}
   <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="archived" value="1" {% if archived %}checked{% endif %}> {% translate "Show archived" %}</label>
-  <div class="ml-auto">{% include "components/view_toggle.html" %}</div>
+  <input type="hidden" name="sort" value="{{ sort }}" id="sort-by">
+  <div class="ml-auto flex flex-wrap items-center gap-2">{% include "components/sort_pick.html" with always=True %}{% include "components/view_toggle.html" %}</div>
 </form>
 <div id="results">{% include "inventory/_results.html" %}</div>
 {% endblock %}

@@ -748,7 +748,41 @@
       const c = h.dataset.sortCol;
       h.setAttribute("aria-sort", input.value === c ? "ascending" : input.value === "-" + c ? "descending" : "none");
     });
+    syncSortPick();
     htmx.trigger(input.form, "submit");
+  });
+
+  // The sort picker (components/sort_pick.html): a field and a direction, written to the hidden sort field.
+  // Its select changes in the capture phase, so the field is set before the list form sends itself.
+  function syncSortPick() {
+    const input = document.getElementById("sort-by"), pick = $("[data-sort-pick]");
+    if (!input || !pick) return;
+    const key = input.value.replace(/^-/, "");
+    const select = $("[data-sort-key]", pick);
+    if ([...select.options].some((o) => o.value === key) && select.value !== key) {
+      select.value = key;
+      select.dispatchEvent(new Event("input"));  // its icon list and mark follow
+    }
+    $("[data-sort-dir]", pick).setAttribute("aria-pressed", input.value.startsWith("-"));
+  }
+  document.addEventListener("change", (ev) => {
+    const select = ev.target.closest("[data-sort-key]");
+    const input = select && document.getElementById("sort-by");
+    if (!input) return;
+    input.value = (select.selectedOptions[0].dataset.first || "") + select.value;
+    syncSortPick();
+  }, true);
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-sort-dir]");
+    const input = btn && document.getElementById("sort-by");
+    if (!input) return;
+    input.value = input.value.startsWith("-") ? input.value.slice(1) : "-" + input.value;
+    syncSortPick();
+    $$("[data-sort-col]").forEach((h) => {
+      const c = h.dataset.sortCol;
+      h.setAttribute("aria-sort", input.value === c ? "ascending" : input.value === "-" + c ? "descending" : "none");
+    });
+    input.dispatchEvent(new Event("change", { bubbles: true }));
   });
 
   // A page brought back from the browser's memory (Back/Forward) may be out of date: load it again.

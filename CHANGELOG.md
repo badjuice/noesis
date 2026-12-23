@@ -6,6 +6,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **Sorting the cards:** with cards, a "Sort by" field (code, opened, last updated, summary, requester, technician, priority, result for tickets; name, department, office, open tickets, last updated for contacts; type, brand and model, N.º Património, location, user, status, last updated for equipment) and a button for ascending or descending. Contacts and inventory have it in the table view too. Each list remembers its sort, and accents don't change the order ("Élio" comes with the E's).
 - **List or cards:** the help desk, contacts and inventory can each be shown as a table or as cards (the switch is beside the search); each list remembers the last choice.
 - **Language flags** beside Português and English in the preferences.
 - The technician's photo beside their name in "Trabalho recente" and in the help desk list.
@@ -233,3 +234,7 @@ Problems found while testing this version, fixed before release:
 ### Fixed
 - Django PoC: opening the Preview tab no longer clears the work log text you were writing.
 - Ticket codes no longer wrap onto two lines in the ticket list.
+
+---
+
+*"Information wants to be free." — Stewart Brand*

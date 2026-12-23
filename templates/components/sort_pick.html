@@ -1,0 +1,12 @@
+{% load i18n noesis %}{% comment %}Sort by a field, ascending or descending. Writes the list form's hidden sort field (#sort-by): "key" or "-key".
+"always" shows it in the table view too; otherwise only with cards.{% endcomment %}
+<div class="sort-pick{% if always %} always{% endif %}" data-sort-pick>
+  {% iconselect "sort" %}<select class="input w-auto" data-sort-key aria-label="{% translate 'Sort by' %}">
+    {% for key, label, first in sort_options %}<option value="{{ key }}" data-first="{{ first }}"{% if sort == key or sort == "-"|add:key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>{% endiconselect %}
+  <button type="button" class="btn btn-outline sort-dir" data-sort-dir aria-pressed="{% if sort|slice:':1' == '-' %}true{% else %}false{% endif %}"
+          title="{% translate 'Ascending or descending' %}">
+    <span class="dir-asc">{% icon "arrow-up" %}<span>{% translate "Ascending" %}</span></span>
+    <span class="dir-desc">{% icon "arrow-down" %}<span>{% translate "Descending" %}</span></span>
+  </button>
+</div>

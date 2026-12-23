@@ -6,15 +6,16 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Case, Count, F, IntegerField, Q, Value, When
-from django.db.models.functions import Coalesce, Lower, NullIf
+from django.db.models.functions import Coalesce, NullIf
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone, translation
 from django.utils.dateparse import parse_date
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
-from common.lists import chosen_view
+from common.lists import Folded, chosen_sort, chosen_view
 from common.markdown import attachment_ids
 from common.models import Attachment
 from common.suggest import suggestions, unique_values
@@ -125,14 +126,22 @@ def _rank(field, choices):
 # Columns of the list that sort when their heading is clicked. "-" in front means descending.
 SORTS = {
     "code": lambda: F("number"),
-    "title": lambda: Lower("title"),
-    "requester": lambda: Lower("req_name"),
-    "tech": lambda: Lower(Coalesce(NullIf("assignee__display_name", Value("")),
+    "opened": lambda: F("opened_at"),
+    "updated": lambda: F("updated_at"),
+    "title": lambda: Folded("title"),
+    "requester": lambda: Folded("req_name"),
+    "tech": lambda: Folded(Coalesce(NullIf("assignee__display_name", Value("")),
                                    NullIf("assignee__first_name", Value("")), "assignee__username")),
     "priority": lambda: _rank("priority", PRIORITIES),
     "result": lambda: _rank("status", STATUSES),
 }
 DEFAULT_SORT = "-code"  # newest first
+# The card view's sort picker: key, label, first direction.
+SORT_OPTIONS = [
+    ("code", gettext_lazy("Code"), "-"), ("opened", gettext_lazy("Opened"), "-"), ("updated", gettext_lazy("Last updated"), "-"),
+    ("title", gettext_lazy("Summary"), ""), ("requester", gettext_lazy("Requester"), ""), ("tech", gettext_lazy("Technician"), ""),
+    ("priority", gettext_lazy("Priority"), "-"), ("result", gettext_lazy("Result"), ""),
+]
 
 
 def _sorted(qs, sort):
@@ -191,13 +200,13 @@ def ticket_list(request):
         qs = qs.filter(opened_at__date__gte=since)
     if until:
         qs = qs.filter(opened_at__date__lte=until)
-    tickets, sort = _sorted(qs.distinct(), g.get("sort", ""))
+    tickets, sort = _sorted(qs.distinct(), chosen_sort(request, "tickets", SORTS))
 
     more = {"requester": requester, "equipment": device, "tech": tech, "priority": priority,
             "from": since.isoformat() if since else "", "to": until.isoformat() if until else ""}
     context = {
         "tickets": tickets, "count": tickets.count(), "filters": _filters(), "active": f, "q": q, "result": result,
-        "statuses": STATUSES, "priorities": PRIORITIES, "sort": sort, "more": more, "more_on": sum(bool(v) for v in more.values()),
+        "statuses": STATUSES, "priorities": PRIORITIES, "sort": sort, "sort_options": SORT_OPTIONS, "more": more, "more_on": sum(bool(v) for v in more.values()),
         "filtered": f != "all" or bool(result or q) or any(more.values()),
         "view": chosen_view(request, "tickets"),
     }

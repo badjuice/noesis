@@ -444,3 +444,44 @@ class CardViewTests(TestCase):
     def test_language_choice_has_flags(self):
         page = self.client.get("/preferences/")
         self.assertContains(page, 'class="flag"', count=2)
+
+
+class ListSortTests(TestCase):
+    def setUp(self):
+        from contacts.models import Collaborator
+        from inventory.models import Equipment
+
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+        for name in ("Rui", "Élio", "Ana"):
+            Collaborator.objects.create(name=name)
+        Equipment.objects.create(kind="printer", brand="Zeta", model="P1")
+        Equipment.objects.create(kind="laptop", brand="Acme", model="Book 14")
+
+    def order(self, page, *names):
+        text = page.content.decode()
+        spots = [text.index(n) for n in names]
+        self.assertEqual(spots, sorted(spots), names)
+
+    def test_contacts_sort_both_ways_without_minding_accents(self):
+        self.order(self.client.get("/contacts/?view=cards&sort=name"), "Ana", "Élio", "Rui")
+        self.order(self.client.get("/contacts/?view=cards&sort=-name"), "Rui", "Élio", "Ana")
+
+    def test_the_sort_is_remembered(self):
+        self.client.get("/contacts/?sort=-name")
+        page = self.client.get("/contacts/?view=cards")
+        self.order(page, "Rui", "Élio", "Ana")
+        self.assertContains(page, 'id="sort-by"')
+        self.assertContains(page, 'value="-name"')
+
+    def test_inventory_sorts(self):
+        self.order(self.client.get("/inventory/?view=cards&sort=make"), "Book 14", "P1")
+        self.order(self.client.get("/inventory/?view=cards&sort=-make"), "P1", "Book 14")
+
+    def test_an_unknown_sort_falls_back(self):
+        self.assertEqual(self.client.get("/inventory/?sort=nope").status_code, 200)
+        self.assertEqual(self.client.get("/tickets/?sort=nope").status_code, 200)
+
+    def test_ticket_cards_offer_the_picker(self):
+        page = self.client.get("/tickets/?view=cards")
+        self.assertContains(page, "data-sort-pick")
+        self.assertContains(page, 'value="opened"')

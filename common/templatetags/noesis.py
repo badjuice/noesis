@@ -154,7 +154,7 @@ def picker_attrs():
 # Dropdowns with a mark for the chosen value: {% iconselect "priority" %}<select …>…</select>{% endiconselect %}
 # The mark sits inside the box on the left and follows the choice (static/js/app.js setupIconSelects).
 OPTION = re.compile(r'<option value="([^"]*)"([^>]*)>')
-STATIC_SELECT_ICONS = {"user": "user", "language": "globe", "link": "link", "result": "check-circle"}
+STATIC_SELECT_ICONS = {"sort": "sliders", "user": "user", "language": "globe", "link": "link", "result": "check-circle"}
 
 
 def _select_mark(kind, value):
