@@ -4,7 +4,7 @@
 {% block title %}{% if c.pk %}{% translate "Edit contact" %}{% else %}{% translate "New contact" %}{% endif %}{% endblock %}
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
-<a href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contact_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if c.pk %}{{ c.name }}{% else %}{% translate "Contacts" %}{% endif %}</span></a>
+<a href="{% if c.pk %}{{ c.get_absolute_url }}{% else %}{% url 'contact_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if c.pk %}{% blocktranslate with name=c.name %}Back to {{ name }}{% endblocktranslate %}{% else %}{% translate "Back to contacts" %}{% endif %}</span></a>
 <h1 class="mt-2 page-title">{% if c.pk %}{% translate "Edit contact" %}{% else %}{% translate "New contact" %}{% endif %}</h1>
 {% if c.pk %}<p class="mt-1 text-sm text-muted-foreground">{% translate "Open tickets of this person will show the new details. Closed tickets keep what they had." %}</p>{% endif %}
 

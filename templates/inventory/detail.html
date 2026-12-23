@@ -2,7 +2,7 @@
 {% load i18n noesis %}
 {% block title %}{{ e }}{% endblock %}
 {% block content %}
-<a href="{% url 'equipment_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Inventory" %}</span></a>
+<a href="{% url 'equipment_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Back to the inventory" %}</span></a>
 <div class="mt-2 flex flex-wrap items-start gap-3">
   <span class="tile tile-lg hue-inventory" title="{{ e.kind_label }}">{% icon e.kind|kind_icon "h-5 w-5" %}</span>
   <div class="min-w-0 flex-1">

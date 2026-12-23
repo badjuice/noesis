@@ -2,7 +2,7 @@
 {% load i18n noesis %}
 {% block title %}{% translate "History" %} · {{ a.title }}{% endblock %}
 {% block content %}
-<a href="{{ a.get_absolute_url }}" class="back-link">{% icon "arrow-left" %}<span>{{ a.title }}</span></a>
+<a href="{{ a.get_absolute_url }}" class="back-link">{% icon "arrow-left" %}<span>{% blocktranslate with name=a.title %}Back to {{ name }}{% endblocktranslate %}</span></a>
 <h1 class="mt-2 page-title">{% translate "History" %}</h1>
 <p class="mt-1 text-sm text-muted-foreground">{% translate "Every saved version of this article. Open one to read it or bring it back." %}</p>
 

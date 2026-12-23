@@ -3,7 +3,7 @@
 {% block title %}{% if e.pk %}{% translate "Edit equipment" %}{% else %}{% translate "New equipment" %}{% endif %}{% endblock %}
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
-<a href="{% if e.pk %}{{ e.get_absolute_url }}{% else %}{% url 'equipment_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if e.pk %}{{ e }}{% else %}{% translate "Inventory" %}{% endif %}</span></a>
+<a href="{% if e.pk %}{{ e.get_absolute_url }}{% else %}{% url 'equipment_list' %}{% endif %}" class="back-link">{% icon "arrow-left" %}<span>{% if e.pk %}{% blocktranslate with name=e.title %}Back to {{ name }}{% endblocktranslate %}{% else %}{% translate "Back to the inventory" %}{% endif %}</span></a>
 <h1 class="mt-2 page-title">{% if e.pk %}{% translate "Edit equipment" %}{% else %}{% translate "New equipment" %}{% endif %}</h1>
 {% if e.pk %}<p class="mt-1 text-sm text-muted-foreground">{% translate "Open tickets with this device will show the new details. Closed tickets keep what they had." %}</p>{% endif %}
 

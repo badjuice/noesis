@@ -1236,8 +1236,11 @@
   /* ---------------------------------------------------------- code blocks in saved text */
   // ```python blocks get a header with the language and a Copy button.
   function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
-    const t = document.createElement("textarea");  // plain http on the network: the old way
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(() => copyOld(text));
+    return copyOld(text);
+  }
+  function copyOld(text) {
+    const t = document.createElement("textarea");  // plain http on the network, or a refused clipboard: the old way
     t.value = text;
     t.setAttribute("readonly", "");
     t.style.cssText = "position:fixed;opacity:0";
@@ -1272,6 +1275,22 @@
       box.append(head, pre);
     });
   }
+
+  // Copy buttons beside phones and e-mails.
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest && ev.target.closest("[data-copy]");
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const ok = () => {
+      btn.classList.add("is-copied");
+      const was = btn.getAttribute("title") || btn.dataset.tip || "";
+      btn.dataset.tip = PT ? "Copiado" : "Copied";
+      if (tipFor === btn) showTip(btn); else showTip(btn);
+      setTimeout(() => { btn.classList.remove("is-copied"); btn.dataset.tip = was; hideTip(); }, 1400);
+    };
+    copyText(btn.dataset.copy).then(ok, () => {});
+  });
 
   /* ---------------------------------------------------------- pictures in saved text */
   // Shown as thumbnails; a click opens the picture whole, with a link to the file.
@@ -1438,6 +1457,10 @@
     const a = ev.target.closest && ev.target.closest("a[href][title]");
     if (a && ticketOf(a)) { a.dataset.tip = ""; a.removeAttribute("title"); }
   }, true);
+
+  /* ---------------------------------------------------------- the logo keeps its rhythm across pages */
+  // Its 8 s loop is set from the clock, so a new page picks it up where the last one was.
+  $$(".logo").forEach((l) => l.style.setProperty("--logo-phase", `-${Math.round((performance.timeOrigin + performance.now()) % 8000)}ms`));
 
   /* ---------------------------------------------------------- boot */
   function boot(scope) {

@@ -4,7 +4,7 @@
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
 {% if a.pk %}{% url 'article_detail' a.pk as back %}{% elif source %}{% url 'ticket_detail' source.number as back %}{% else %}{% url 'article_list' as back %}{% endif %}
-<a href="{{ back }}" class="back-link">{% icon "arrow-left" %}<span>{% if a.pk %}{{ a.title }}{% elif source %}{{ source.code }}{% else %}{% translate "Knowledge base" %}{% endif %}</span></a>
+<a href="{{ back }}" class="back-link">{% icon "arrow-left" %}<span>{% if a.pk %}{% blocktranslate with name=a.title %}Back to {{ name }}{% endblocktranslate %}{% elif source %}{% blocktranslate with code=source.code %}Back to ticket {{ code }}{% endblocktranslate %}{% else %}{% translate "Back to the knowledge base" %}{% endif %}</span></a>
 <h1 class="mt-2 page-title">{% if a.pk %}{% translate "Edit article" %}{% else %}{% translate "New article" %}{% endif %}</h1>
 
 {% if source %}
