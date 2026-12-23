@@ -218,6 +218,10 @@ msgstr "Anexar ficheiro"
 msgid "Attach signed form"
 msgstr "Anexar ficha assinada"
 
+#: templates/tickets/detail.html
+msgid "Attachment"
+msgstr "Anexo"
+
 #: templates/tickets/dashboard.html
 msgid "Average time to close"
 msgstr "Tempo médio até fechar"
@@ -234,7 +238,7 @@ msgstr "Voltar"
 msgid "Backup (.zip)"
 msgstr "Cópia de segurança (.zip)"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Bold"
 msgstr "Negrito"
 
@@ -250,7 +254,7 @@ msgstr "marca"
 msgid "Bring this version back"
 msgstr "Repor esta versão"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Bulleted list"
 msgstr "Lista com marcas"
 
@@ -286,7 +290,7 @@ msgstr "Alterado"
 msgid "Check the file"
 msgstr "Verificar o ficheiro"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Checklist"
 msgstr "Lista de verificação"
 
@@ -346,7 +350,7 @@ msgstr "Fechados"
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
 msgstr "Fechado a %(date)s. Este registo é só de leitura; trabalho posterior vai num novo ticket relacionado."
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Code"
 msgstr "Código"
 
@@ -570,7 +574,7 @@ msgstr "E-mail"
 msgid "e-mail"
 msgstr "e-mail"
 
-#: templates/contacts/detail.html
+#: templates/contacts/form.html
 msgid "E-mails"
 msgstr "E-mails"
 
@@ -850,9 +854,13 @@ msgstr "Pertence à pessoa que o usa, não à instituição."
 msgid "it belongs to the person, not to the institution"
 msgstr "pertence à pessoa, não à instituição"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Italic"
 msgstr "Itálico"
+
+#: templates/components/row_remove.html
+msgid "Keep"
+msgstr "Manter"
 
 #: templates/accounts/preferences.html
 msgid "Keep the photo"
@@ -902,7 +910,7 @@ msgstr "Claro"
 msgid "light / dark"
 msgstr "claro / escuro"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Link"
 msgstr "Ligar"
 
@@ -1094,7 +1102,7 @@ msgstr "Novo"
 msgid "New article"
 msgstr "Novo artigo"
 
-#: templates/contacts/list.html
+#: templates/contacts/form.html
 msgid "New contact"
 msgstr "Novo contacto"
 
@@ -1189,6 +1197,10 @@ msgstr "Sem resultado"
 #: templates/contacts/_picker.html
 msgid "No saved contact matches. Fill in the fields below; it will be saved as a new contact."
 msgstr "Nenhum contacto corresponde. Preencha os campos abaixo; será guardado como contacto novo."
+
+#: templates/tickets/_peek.html
+msgid "No technician"
+msgstr "Sem técnico"
 
 #: tickets/views.py
 msgid "No technician now."
@@ -1306,7 +1318,7 @@ msgstr "Agora"
 msgid "number"
 msgstr "número"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Numbered list"
 msgstr "Lista numerada"
 
@@ -1458,7 +1470,7 @@ msgstr "pessoal"
 msgid "Personal"
 msgstr "Pessoal"
 
-#: templates/inventory/detail.html
+#: templates/inventory/form.html
 msgid "Personal device"
 msgstr "Equipamento pessoal"
 
@@ -1546,11 +1558,11 @@ msgstr "Perfil"
 msgid "profile picture"
 msgstr "foto de perfil"
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Quote"
 msgstr "Citação"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Reason for the request"
 msgstr "Motivo da solicitação"
 
@@ -1610,11 +1622,7 @@ msgstr "Lembretes"
 msgid "Reminders are private: only yours are exported. Accounts and passwords are never exported."
 msgstr "Os lembretes são privados: só os seus são exportados. Contas e palavras-passe nunca são exportadas."
 
-#: templates/contacts/_formset_row.html
-msgid "remove"
-msgstr "remover"
-
-#: templates/tickets/detail.html
+#: templates/components/row_remove.html
 msgid "Remove"
 msgstr "Remover"
 
@@ -1642,11 +1650,11 @@ msgstr "Removido"
 msgid "Replacement necessary"
 msgstr "Substituição necessária"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Request"
 msgstr "Solicitação"
 
-#: templates/tickets/form.html
+#: templates/tickets/list.html
 msgid "Requester"
 msgstr "Solicitante"
 
@@ -1670,7 +1678,7 @@ msgstr "Resultado alterado para **%(result)s**"
 msgid "Result cleared"
 msgstr "Resultado removido"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Result of the intervention"
 msgstr "Resultado da intervenção"
 
@@ -1882,7 +1890,7 @@ msgstr "estado"
 msgid "Still needed: print the form, get it signed and attach the signed copy below."
 msgstr "Falta: imprimir a ficha, recolher as assinaturas e anexar abaixo a cópia assinada."
 
-#: templates/components/md_editor.html
+#: templates/components/shortcuts.html
 msgid "Strikethrough"
 msgstr "Riscado"
 
@@ -1938,6 +1946,10 @@ msgstr "Essa importação expirou. Escolha o ficheiro de novo."
 msgid "That technician could not be found."
 msgstr "Esse técnico não foi encontrado."
 
+#: templates/contacts/_formset_row.html
+msgid "The address to write to first"
+msgstr "O endereço a usar primeiro"
+
 #: templates/transfer/index.html
 msgid "The backup holds everything, attached files and images included, and can be imported back into Noesis."
 msgstr "A cópia de segurança guarda tudo, incluindo ficheiros anexados e imagens, e pode ser importada de volta para o Noesis."
@@ -1957,6 +1969,10 @@ msgstr "O ficheiro é demasiado grande."
 #: inventory/models.py
 msgid "The name people know it by, like “Computador de Reuniões”."
 msgstr "O nome pelo qual é conhecido, como “Computador de Reuniões”."
+
+#: templates/contacts/_formset_row.html
+msgid "The number to call first"
+msgstr "O número a ligar primeiro"
 
 #: templates/400.html
 msgid "The page couldn't understand what was sent. Go back and try again."
@@ -2025,10 +2041,6 @@ msgstr "Este ficheiro não é uma imagem que o Noesis consiga ler."
 #: templates/accounts/setup.html
 msgid "This is the first account, so it can do everything. This screen disappears once it exists."
 msgstr "Esta é a primeira conta, por isso pode fazer tudo. Este ecrã desaparece depois de a criar."
-
-#: templates/tickets/detail.html
-msgid "This is the signed form"
-msgstr "É a ficha assinada"
 
 #: transfer/backup.py
 msgid "This isn't a ZIP file."
@@ -2294,6 +2306,10 @@ msgstr "Bem-vindo ao Noesis! A sua conta está pronta."
 msgid "Welcome! Create your account"
 msgstr "Bem-vindo! Crie a sua conta"
 
+#: templates/tickets/detail.html
+msgid "What the file is"
+msgstr "O que é o ficheiro"
+
 #: templates/transfer/preview.html
 msgid "What this file adds"
 msgstr "O que este ficheiro acrescenta"
@@ -2329,6 +2345,10 @@ msgstr "quando"
 #: transfer/sheets.py
 msgid "Who"
 msgstr "Quem"
+
+#: templates/components/row_remove.html
+msgid "Will be removed when you save."
+msgstr "Será removido quando guardar."
 
 #: templates/tickets/detail.html
 msgid "work log"

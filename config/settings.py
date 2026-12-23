@@ -137,7 +137,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 # Only what browsers load. static/src holds the Tailwind sources, which are built into static/build.
-STATICFILES_DIRS = [(d, BASE_DIR / "static" / d) for d in ("build", "js", "vendor")]
+STATICFILES_DIRS = [(d, BASE_DIR / "static" / d) for d in ("build", "js", "vendor", "img")]
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {

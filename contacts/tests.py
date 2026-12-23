@@ -83,3 +83,34 @@ class CorrectionFormTests(TestCase):
     def test_pages_are_not_kept_by_the_browser(self):
         r = self.client.get(reverse("contact_list"))
         self.assertIn("no-store", r["Cache-Control"])
+
+
+class PrimaryPickTests(TestCase):
+    """The primary phone or e-mail is picked with a radio button; rows are removed with a button."""
+
+    def setUp(self):
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+        self.c = Collaborator.objects.create(name="Ana")
+        self.a = self.c.emails.create(kind="institutional", address="ana@example.com", primary=True)
+        self.b = self.c.emails.create(kind="personal", address="ana.p@example.com")
+
+    def post(self, **extra):
+        data = {"name": "Ana", "phones-TOTAL_FORMS": "0", "phones-INITIAL_FORMS": "0",
+                "emails-TOTAL_FORMS": "2", "emails-INITIAL_FORMS": "2",
+                "emails-0-id": self.a.pk, "emails-0-kind": "institutional", "emails-0-address": "ana@example.com",
+                "emails-1-id": self.b.pk, "emails-1-kind": "personal", "emails-1-address": "ana.p@example.com", **extra}
+        return self.client.post(reverse("contact_edit", args=[self.c.pk]), data)
+
+    def test_the_form_shows_radios_and_a_remove_button(self):
+        page = self.client.get(reverse("contact_edit", args=[self.c.pk]))
+        self.assertContains(page, 'type="radio" name="emails-primary-pick" value="emails-0" checked')
+        self.assertContains(page, "data-row-remove")
+        self.assertNotContains(page, 'name="emails-0-primary"')
+
+    def test_the_picked_row_becomes_the_only_primary(self):
+        self.assertEqual(self.post(**{"emails-primary-pick": "emails-1"}).status_code, 302)
+        self.assertEqual(list(self.c.emails.filter(primary=True).values_list("address", flat=True)), ["ana.p@example.com"])
+
+    def test_remove(self):
+        self.post(**{"emails-primary-pick": "emails-1", "emails-0-DELETE": "on"})
+        self.assertEqual(list(self.c.emails.values_list("address", flat=True)), ["ana.p@example.com"])

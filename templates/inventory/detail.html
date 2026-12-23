@@ -13,7 +13,7 @@
   <a href="{% url 'ticket_new' %}?equipment={{ e.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>
   <a href="{% url 'equipment_edit' e.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>
   <form method="post" action="{% url 'equipment_archive' e.pk %}">{% csrf_token %}
-    <button class="btn btn-outline btn-sm">{% if e.archived %}{% translate "Restore" %}{% else %}{% translate "Archive" %}{% endif %}</button></form>
+    <button class="btn btn-outline btn-sm">{% if e.archived %}{% icon "refresh" %}{% translate "Restore" %}{% else %}{% icon "archive" %}{% translate "Archive" %}{% endif %}</button></form>
 </div>
 
 <div class="mt-6 grid gap-4 lg:grid-cols-3">

@@ -1,7 +1,9 @@
-{% load i18n %}<div class="field flex flex-wrap items-start gap-2">
+{% load i18n noesis %}<div class="field formset-row flex flex-wrap items-start gap-2" data-formset-row>
   {{ f.id }}
   <div class="w-40">{{ f.kind }}</div>
   <div class="min-w-48 flex-1">{% if value_field == "number" %}{{ f.number }}{{ f.number.errors }}{% else %}{{ f.address }}{{ f.address.errors }}{% endif %}</div>
-  <label class="!mb-0 flex items-center gap-1.5 pt-2 !text-sm">{{ f.primary }} {% translate "primary" %}</label>
-  {% if f.instance.pk %}<label class="!mb-0 flex items-center gap-1.5 pt-2 !text-sm">{{ f.DELETE }} {% translate "remove" %}</label>{% endif %}
+  {# One primary per list: a radio. The form's own primary box is set from it when saving (OnePrimaryFormSet). #}
+  <label class="primary-pick" title="{% if value_field == 'number' %}{% translate 'The number to call first' %}{% else %}{% translate 'The address to write to first' %}{% endif %}">
+    <input type="radio" name="{{ prefix }}-primary-pick" value="{{ f.prefix }}"{% if f.primary.value %} checked{% endif %}>{% translate "primary" %}</label>
+  {% include "components/row_remove.html" %}
 </div>

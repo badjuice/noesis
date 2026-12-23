@@ -290,6 +290,12 @@ def _last_update(t):
     return {"last_update": t.updated_at, "last_by": ""}
 
 
+def ticket_peek(request, number):
+    """The small card shown when the pointer rests on a link to a ticket."""
+    t = get_object_or_404(Ticket.objects.select_related("assignee", "equipment"), number=number)
+    return render(request, "tickets/_peek.html", {"t": t, **_last_update(t)})
+
+
 def ticket_detail(request, number):
     t = get_object_or_404(Ticket.objects.select_related("assignee", "requester", "equipment", "closed_by"), number=number)
     return render(request, "tickets/detail.html", {

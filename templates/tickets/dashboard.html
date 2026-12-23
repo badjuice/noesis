@@ -7,7 +7,7 @@
 
 <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
   {% for label, value, qs, ic, hue in stats %}
-  <a href="{% url 'ticket_list' %}{{ qs }}" class="card p-4 transition-colors hover:bg-muted">
+  <a href="{% url 'ticket_list' %}{{ qs }}" class="card stat-card {{ hue }} p-4">
     <div class="flex items-start justify-between gap-2"><span class="text-sm text-muted-foreground">{{ label }}</span><span class="tile {{ hue }}">{% icon ic %}</span></div>
     <div class="mt-1 text-3xl font-semibold tabular-nums">{{ value }}</div>
   </a>
@@ -15,7 +15,7 @@
 </div>
 
 <div class="mt-6 grid gap-4 lg:grid-cols-3">
-  <section class="card lg:col-span-2">
+  <section class="card dash-card hue-tickets lg:col-span-2">
     <header class="card-head">
       <h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-tickets">{% icon "ticket" "h-3.5 w-3.5" %}</span>{% translate "My open tickets" %}</h2>
       <a href="{% url 'ticket_list' %}?f=mine" class="btn btn-ghost btn-sm">{% translate "See all" %}</a>
@@ -36,7 +36,7 @@
   </section>
 
   <div class="space-y-4">
-    <section class="card">
+    <section class="card dash-card hue-reminders">
       <header class="card-head">
         <h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-reminders">{% icon "bell" "h-3.5 w-3.5" %}</span>{% translate "Reminders" %}</h2>
         <a href="{% url 'reminder_list' %}" class="btn btn-ghost btn-sm">{% icon "plus" %}{% translate "New" %}</a>
@@ -47,7 +47,7 @@
       </ul>
     </section>
 
-    <section class="card">
+    <section class="card dash-card hue-success">
       <header class="card-head"><h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-success">{% icon "clock" "h-3.5 w-3.5" %}</span>{% translate "Average time to close" %}</h2></header>
       <div class="p-4">
         {% if avg_hours is not None %}
@@ -62,8 +62,8 @@
 </div>
 
 <div class="mt-6 grid gap-4 lg:grid-cols-3">
-<section class="card lg:col-span-2">
-  <header class="card-head"><h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-neutral">{% icon "activity" "h-3.5 w-3.5" %}</span>{% translate "Recent work" %}</h2></header>
+<section class="card dash-card hue-home lg:col-span-2">
+  <header class="card-head"><h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-home">{% icon "activity" "h-3.5 w-3.5" %}</span>{% translate "Recent work" %}</h2></header>
   <ul class="divide-y divide-border text-sm">
     {% for e in recent %}
     <li class="flex items-baseline gap-3 px-4 py-2.5">
@@ -78,7 +78,7 @@
   </ul>
 </section>
 
-<section class="card h-fit">
+<section class="card dash-card hue-warning h-fit">
   <header class="card-head">
     <h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-warning">{% icon "star-fill" "h-3.5 w-3.5" %}</span>{% translate "Starred" %}</h2>
     {% if starred %}<a href="{% url 'ticket_list' %}?f=starred" class="btn btn-ghost btn-sm">{% translate "See all" %}</a>{% endif %}
