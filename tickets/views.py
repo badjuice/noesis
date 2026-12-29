@@ -535,9 +535,38 @@ def add_link(request, number):
     kind = request.POST.get("kind", "related")
     if not other or other == t or kind not in dict(TicketLink.KINDS):
         messages.error(request, _("Ticket not found."))
-    else:
-        TicketLink.objects.get_or_create(from_ticket=t, to_ticket=other, defaults={"kind": kind})
+        return redirect(t)
+    link, created = TicketLink.objects.get_or_create(from_ticket=t, to_ticket=other, defaults={"kind": kind})
+    if kind == "solves" and link.kind != "solves":
+        link.kind = "solves"
+        link.save(update_fields=["kind"])
+    if kind == "solves":
+        if solve_by_link(other, t, request.user):
+            messages.success(request, _("%(code)s is closed as solved by this ticket.") % {"code": other.code})
+        else:
+            messages.info(request, _("%(code)s was already closed; it is only linked.") % {"code": other.code})
+        if created:
+            WorkLogEntry.log_event(t, request.user, "solves", code=other.code)
     return redirect(t)
+
+
+def solve_by_link(other, solver, user):
+    """Close `other` as solved by `solver`, back-dated to when `solver` was closed (now, if it is still open).
+    A ticket that is already closed stays as it was."""
+    if other.is_closed:
+        return False
+    other.status = "solved"
+    other.closed_at = solver.closed_at if solver.is_closed and solver.closed_at else timezone.now()
+    other.closed_by = user
+    if solver.is_closed and solver.end_date:
+        other.end_date, other.end_time = solver.end_date, solver.end_time
+    elif not other.end_date:
+        local = timezone.localtime(other.closed_at)
+        other.end_date, other.end_time = local.date(), local.time().replace(second=0, microsecond=0)
+    other.save()
+    WorkLogEntry.objects.create(ticket=other, author=user, is_event=True, event="solved_by", event_data={"code": solver.code},
+                                text=WorkLogEntry.sentence("solved_by", {"code": solver.code}), created_at=other.closed_at)
+    return True
 
 
 @require_POST

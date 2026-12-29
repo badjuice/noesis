@@ -6,6 +6,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **"Solves" link between tickets:** linking a ticket as "Solves T-0014" closes T-0014 as solved, back-dated to when this ticket was closed (today, if it is still open); both work logs say so. A ticket already closed is only linked. It asks first.
 - **Phone prefix** (Preferences → Telefones): the prefix in front of the extensions, such as 333, filled in for new contacts; each contact keeps its own (on its form). A switch shows extensions as the whole line (333 40 99) or alone (4099); with a prefix, tapping an extension dials the direct line and its copy button copies the whole line (333 40 99). A direct line typed in full (333 4099) is filed as the extension, using the contact's prefix. Backups and spreadsheets carry it.
 - **Sorting the cards:** with cards, a "Sort by" field (code, opened, last updated, summary, requester, technician, priority, result for tickets; name, department, office, open tickets, last updated for contacts; type, brand and model, N.º Património, location, user, status, last updated for equipment) and a button for ascending or descending. Contacts and inventory have it in the table view too. Each list remembers its sort, and accents don't change the order ("Élio" comes with the E's).
 - **List or cards:** the help desk, contacts and inventory can each be shown as a table or as cards (the switch is beside the search); each list remembers the last choice.
@@ -82,6 +83,9 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Add phone**, **Add e-mail** and **Add link** kept adding blank rows. While a row is still blank, the button now takes you to it instead of adding another.
 - A form sent from an out-of-date page (left open across a login, logout or restart, or sent again with the back button) showed Django's bare "Forbidden (403)". It now shows a "Page expired" page with a button to open the page again; a login sent again while already signed in just goes on into the app; an out-of-date HTMX action reloads the page.
 - Noesis's cookies have their own names (`noesis_session`, `noesis_csrftoken`), so another app running on the same computer can no longer overwrite them and break every form. Everyone is signed out once after updating.
+
+### Fixed
+- **Two numbers in one box** ("4009 / 4015", "4009, 4015", "4009 ou 4015") on a ticket now show as separate numbers, each with its own link and copy button; e-mails too. Saving the contact from the ticket files each number in its own row, and a contact's phone row now takes one number.
 
 ## 0.2.1 — 2026-12-18
 

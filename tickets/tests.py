@@ -1,4 +1,5 @@
 import json
+from datetime import timedelta
 
 from django.conf import settings
 from django.test import TestCase
@@ -642,3 +643,83 @@ class PeekTests(Base):
         for text in ("T-0007", "Impressora encrava", "Rui", "Laser 1", "Alta", "Última atualização"):
             self.assertContains(page, text)
         self.assertEqual(self.client.get(reverse("ticket_peek", args=[99])).status_code, 404)
+
+
+class SeveralNumbersTests(Base):
+    """A box with two numbers ("4009 / 4015") shows each with its own link and copy button."""
+
+    def test_each_number_gets_its_own_copy_button(self):
+        c = Collaborator.objects.create(name="Rita Gomes", phone_prefix="333")
+        t = make_ticket(1, requester=c, req_phone="4009 / 4015", req_email="a@example.cv; b@example.cv")
+        page = self.client.get(t.get_absolute_url())
+        for wanted in ('data-copy="333 40 09"', 'data-copy="333 40 15"', 'tel:+2383334009', 'tel:+2383334015',
+                       'data-copy="a@example.cv"', 'data-copy="b@example.cv"'):
+            self.assertContains(page, wanted)
+        self.assertNotContains(page, 'data-copy="4009 / 4015"')
+
+    def test_saving_the_contact_from_the_ticket_files_each_number(self):
+        self.client.post(reverse("ticket_new"), form_data(number="1", req_phone="4009 / 4015"))
+        c = Ticket.objects.get(number=1).requester
+        self.assertEqual(sorted(p.number for p in c.phones.all()), ["4009", "4015"])
+        self.assertEqual(c.primary_phone.number, "4009")
+
+    def test_split(self):
+        from common import phones
+
+        self.assertEqual(phones.split("4009 / 4015"), ["4009", "4015"])
+        self.assertEqual(phones.split("4009, 991 23 45 ou 4015"), ["4009", "991 23 45", "4015"])
+        self.assertEqual(phones.split("(+238) 991 23 45"), ["(+238) 991 23 45"])
+        self.assertEqual(phones.split(""), [])
+
+    def test_a_contact_phone_row_holds_one_number(self):
+        from contacts.forms import PhoneForm
+
+        self.assertFalse(PhoneForm({"kind": "extension", "number": "4009/4015"}).is_valid())
+        self.assertTrue(PhoneForm({"kind": "extension", "number": "4009"}).is_valid())
+
+
+class SolvesLinkTests(Base):
+    """“Solves T-0014” closes T-0014 as solved, back-dated to the solving ticket's closing."""
+
+    def link(self, frm, to, kind="solves"):
+        return self.client.post(reverse("ticket_add_link", args=[frm]), {"kind": kind, "other": f"T-{to:04d}"})
+
+    def test_it_closes_an_open_ticket_with_the_solvers_dates(self):
+        when = timezone.now() - timedelta(days=3)
+        solver = make_ticket(20, status="solved", closed_at=when, end_date=when.date())
+        make_ticket(14)
+        self.link(20, 14)
+        other = Ticket.objects.get(number=14)
+        self.assertTrue(other.is_closed)
+        self.assertEqual((other.status, other.closed_at, other.end_date), ("solved", when, when.date()))
+        self.assertTrue(other.log.filter(event="solved_by", event_data__code=solver.code).exists())
+        self.assertTrue(TicketLink.objects.filter(from_ticket=solver, to_ticket=other, kind="solves").exists())
+
+    def test_an_open_solver_closes_it_today(self):
+        make_ticket(20)
+        make_ticket(14)
+        self.link(20, 14)
+        other = Ticket.objects.get(number=14)
+        self.assertTrue(other.is_closed)
+        self.assertLess(timezone.now() - other.closed_at, timedelta(minutes=1))
+
+    def test_a_closed_ticket_is_only_linked(self):
+        when = timezone.now() - timedelta(days=9)
+        make_ticket(20, status="solved", closed_at=timezone.now())
+        make_ticket(14, status="unsolved", closed_at=when)
+        self.link(20, 14)
+        other = Ticket.objects.get(number=14)
+        self.assertEqual((other.status, other.closed_at), ("unsolved", when))
+        self.assertFalse(other.log.filter(event="solved_by").exists())
+
+    def test_other_kinds_leave_it_open(self):
+        make_ticket(20)
+        make_ticket(14)
+        self.link(20, 14, kind="related")
+        self.assertFalse(Ticket.objects.get(number=14).is_closed)
+
+    def test_the_form_asks_first(self):
+        make_ticket(20)
+        page = self.client.get(reverse("ticket_detail", args=[20]))
+        self.assertContains(page, 'data-confirm-when="kind=solves"')
+        self.assertContains(page, 'value="solves"')

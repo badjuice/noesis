@@ -18,6 +18,21 @@ SHOW_PREFIX = ContextVar("show_phone_prefix", default=False)
 NATIONAL_LENGTH = 7
 
 
+# Between two numbers written in one box: "4009 / 4015", "4009, 4015", "4009 ou 4015".
+SEPARATORS = re.compile(r"\s*(?:[/,;|]|\s(?:ou|or|e|and)\s)\s*", re.IGNORECASE)
+EMAIL_SEPARATORS = re.compile(r"[\s,;/|]+")
+
+
+def split(text):
+    """The numbers written in one box, each on its own: "4009 / 4015" → ["4009", "4015"]."""
+    return [p for p in SEPARATORS.split(str(text or "").strip()) if p.strip()]
+
+
+def split_emails(text):
+    """The addresses written in one box: "a@x.cv; b@x.cv" → ["a@x.cv", "b@x.cv"]."""
+    return [p for p in EMAIL_SEPARATORS.split(str(text or "").strip()) if p]
+
+
 def _digits(number):
     return re.sub(r"\D", "", str(number or ""))
 

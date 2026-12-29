@@ -133,7 +133,9 @@ class TicketForm(forms.ModelForm):
         def agrees(c):
             known = {"req_role": [c.role], "req_department": [c.department],
                      "req_phone": [p.number for p in c.phones.all()], "req_email": [e.address for e in c.emails.all()]}
-            return all(not data.get(f) or any(same(data[f], v) for v in values) for f, values in known.items())
+            parts = {"req_phone": phones.split, "req_email": phones.split_emails}
+            typed = {f: [x for x in parts.get(f, lambda v: [v])(data.get(f) or "") if x] for f in known}
+            return all(all(any(same(x, v) for v in values) for x in typed[f]) for f, values in known.items())
 
         if len(matches) == 1 and agrees(matches[0]):
             self.collaborator = matches[0]
@@ -153,10 +155,10 @@ class TicketForm(forms.ModelForm):
         elif data.get("save_contact") and t.req_name:
             c = Collaborator.objects.create(name=t.req_name, role=t.req_role, department=t.req_department,
                                             phone_prefix=getattr(user, "phone_prefix", ""))
-            if t.req_phone:
-                c.phones.create(kind=phones.guess_kind(t.req_phone), number=t.req_phone, primary=True)
-            if t.req_email:
-                c.emails.create(kind="institutional", address=t.req_email, primary=True)
+            for i, number in enumerate(phones.split(t.req_phone)):
+                c.phones.create(kind=phones.guess_kind(number), number=number, primary=i == 0)
+            for i, address in enumerate(phones.split_emails(t.req_email)):
+                c.emails.create(kind="institutional", address=address, primary=i == 0)
             t.requester = c
         else:
             t.requester = None

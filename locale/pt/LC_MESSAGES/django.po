@@ -10,6 +10,14 @@ msgstr ""
 msgid "%(ago)s ago"
 msgstr "há %(ago)s"
 
+#: tickets/views.py
+msgid "%(code)s is closed as solved by this ticket."
+msgstr "%(code)s ficou fechado como resolvido por este ticket."
+
+#: tickets/views.py
+msgid "%(code)s was already closed; it is only linked."
+msgstr "%(code)s já estava fechado; fica só ligado."
+
 #: templates/knowledge/_count.html
 msgid "%(count)s articles"
 msgstr "%(count)s artigos"
@@ -482,7 +490,7 @@ msgstr "Contactos"
 msgid "Copy"
 msgstr "Copiar"
 
-#: templates/contacts/_cards.html
+#: templates/contacts/_rows.html
 msgid "Copy the e-mail"
 msgstr "Copiar o e-mail"
 
@@ -570,7 +578,7 @@ msgstr "Eliminar este lembrete?"
 msgid "Department"
 msgstr "Departamento"
 
-#: templates/contacts/_cards.html
+#: templates/contacts/_rows.html
 msgid "Department / service"
 msgstr "Departamento / serviço"
 
@@ -642,7 +650,7 @@ msgstr "Em atraso"
 msgid "Duplicate of"
 msgstr "Duplicado de"
 
-#: templates/contacts/_results.html
+#: templates/contacts/_cards.html
 msgid "E-mail"
 msgstr "E-mail"
 
@@ -1198,7 +1206,7 @@ msgstr "Novo"
 msgid "New article"
 msgstr "Novo artigo"
 
-#: templates/contacts/list.html
+#: templates/contacts/form.html
 msgid "New contact"
 msgstr "Novo contacto"
 
@@ -1246,7 +1254,7 @@ msgstr "Ainda não há artigos"
 msgid "No closed tickets yet."
 msgstr "Ainda não há tickets fechados."
 
-#: templates/contacts/_cards.html
+#: templates/contacts/_rows.html
 msgid "No contacts found."
 msgstr "Nenhum contacto encontrado."
 
@@ -1254,7 +1262,7 @@ msgstr "Nenhum contacto encontrado."
 msgid "No contacts or equipment found in this spreadsheet. The first row must hold the column names, such as “Name” or “N.º Património / Inventário”."
 msgstr "Não foram encontrados contactos nem equipamentos nesta folha de cálculo. A primeira linha tem de ter os nomes das colunas, como “Nome” ou “N.º Património / Inventário”."
 
-#: templates/inventory/_cards.html
+#: templates/inventory/_rows.html
 msgid "No equipment found."
 msgstr "Nenhum equipamento encontrado."
 
@@ -1302,7 +1310,7 @@ msgstr "Sem técnico"
 msgid "No technician now."
 msgstr "O ticket ficou sem técnico."
 
-#: templates/tickets/_cards.html
+#: templates/tickets/_rows.html
 msgid "No tickets match."
 msgstr "Nenhum ticket corresponde."
 
@@ -1430,13 +1438,17 @@ msgstr "Observações / recomendações"
 msgid "observations / recommendations"
 msgstr "observações / recomendações"
 
+#: templates/contacts/_rows.html
+msgid "Office"
+msgstr "Gabinete"
+
 #: templates/contacts/_results.html
 msgid "office"
 msgstr "gabinete"
 
-#: templates/contacts/_cards.html
-msgid "Office"
-msgstr "Gabinete"
+#: contacts/forms.py
+msgid "One number per row: add another row for the next one."
+msgstr "Um número por linha: adicione outra linha para o seguinte."
 
 #: knowledge/models.py
 msgid "One per line: a name and a web address, or just a citation."
@@ -1466,7 +1478,7 @@ msgstr "Abrir o equipamento no inventário"
 msgid "Open the page again"
 msgstr "Abrir a página de novo"
 
-#: templates/contacts/_results.html
+#: templates/contacts/_cards.html
 msgid "Open tickets"
 msgstr "Tickets abertos"
 
@@ -1574,7 +1586,7 @@ msgstr "Equipamento pessoal"
 msgid "personal device"
 msgstr "equipamento pessoal"
 
-#: templates/contacts/_results.html
+#: templates/contacts/_cards.html
 msgid "Phone"
 msgstr "Telefone"
 
@@ -1806,7 +1818,7 @@ msgstr "Reutilizar texto"
 msgid "role"
 msgstr "cargo"
 
-#: templates/contacts/_cards.html
+#: templates/contacts/_rows.html
 msgid "Role / function"
 msgstr "Cargo / função"
 
@@ -1962,6 +1974,14 @@ msgstr "Resolvido"
 msgid "Solved, Unsolved and Replacement necessary close the ticket. The others keep it open."
 msgstr "Resolvido, Não resolvido e Substituição necessária fecham o ticket. Os outros mantêm-no aberto."
 
+#: tickets/models.py
+msgid "Solves"
+msgstr "Resolve"
+
+#: tickets/models.py
+msgid "Solves **%(code)s**"
+msgstr "Resolve **%(code)s**"
+
 #: templates/400.html
 msgid "Something in the request was wrong"
 msgstr "Algo no pedido estava errado"
@@ -2106,6 +2126,10 @@ msgstr "O nome pelo qual é conhecido, como “Computador de Reuniões”."
 msgid "The number to call first"
 msgstr "O número a ligar primeiro"
 
+#: templates/tickets/detail.html
+msgid "The other ticket closes as solved by this one, with this ticket’s closing date (today, if this one is still open). Closed tickets don’t reopen. Continue?"
+msgstr "O outro ticket fecha como resolvido por este, com a data de fecho deste ticket (hoje, se este ainda estiver aberto). Tickets fechados não reabrem. Continuar?"
+
 #: templates/400.html
 msgid "The page couldn't understand what was sent. Go back and try again."
 msgstr "A página não percebeu o que foi enviado. Volte atrás e tente de novo."
@@ -2242,6 +2266,10 @@ msgstr "Ticket fechado. Imprima a ficha, recolha as assinaturas e anexe a cópia
 msgid "Ticket closed: **%(result)s**"
 msgstr "Ticket fechado: **%(result)s**"
 
+#: tickets/models.py
+msgid "Ticket closed: solved by **%(code)s**"
+msgstr "Ticket fechado: resolvido por **%(code)s**"
+
 #: templates/tickets/detail.html
 msgid "Ticket code"
 msgstr "Código do ticket"
@@ -2358,7 +2386,7 @@ msgstr "Tipo de solicitação"
 msgid "Unassign"
 msgstr "Remover técnico"
 
-#: templates/tickets/_cards.html
+#: templates/tickets/_rows.html
 msgid "Unassigned"
 msgstr "Sem técnico"
 
@@ -2426,7 +2454,7 @@ msgstr "Ligações úteis"
 msgid "Username or e-mail"
 msgstr "Utilizador ou e-mail"
 
-#: templates/components/view_toggle.html
+#: templates/components/md_editor.html
 msgid "View"
 msgstr "Vista"
 

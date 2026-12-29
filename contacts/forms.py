@@ -2,6 +2,8 @@ from django import forms
 from django.forms import inlineformset_factory
 from django.utils.translation import gettext_lazy as _
 
+from common import phones
+
 from .models import Collaborator, Email, Phone
 
 
@@ -62,5 +64,17 @@ class OnePrimaryFormSet(forms.BaseInlineFormSet):
             raise forms.ValidationError(_("Only one can be marked as primary."))
 
 
-PhoneFormSet = inlineformset_factory(Collaborator, Phone, formset=OnePrimaryFormSet, fields=("kind", "number", "primary"), extra=0, can_delete=True)
+class PhoneForm(forms.ModelForm):
+    class Meta:
+        model = Phone
+        fields = ("kind", "number", "primary")
+
+    def clean_number(self):
+        number = self.cleaned_data["number"]
+        if len(phones.split(number)) > 1:
+            raise forms.ValidationError(_("One number per row: add another row for the next one."))
+        return number
+
+
+PhoneFormSet = inlineformset_factory(Collaborator, Phone, form=PhoneForm, formset=OnePrimaryFormSet, fields=("kind", "number", "primary"), extra=0, can_delete=True)
 EmailFormSet = inlineformset_factory(Collaborator, Email, formset=OnePrimaryFormSet, fields=("kind", "address", "primary"), extra=0, can_delete=True)

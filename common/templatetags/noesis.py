@@ -46,6 +46,18 @@ def phone(number, prefix=""):
 
 
 @register.filter
+def phone_parts(text):
+    """Each number of a box that holds several ("4009 / 4015"), to show each with its own link and copy button."""
+    return phones.split(text)
+
+
+@register.filter
+def email_parts(text):
+    """Each address of a box that holds several."""
+    return phones.split_emails(text)
+
+
+@register.filter
 def phone_copy(number, prefix=""):
     """The number the copy button copies: an extension with a prefix becomes the whole line (333 40 99)."""
     return phones.copy_text(number, prefix or "")

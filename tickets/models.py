@@ -207,7 +207,8 @@ class WorkLogEntry(models.Model):
     minutes = models.PositiveIntegerField(_("time spent (minutes)"), null=True, blank=True)
     is_event = models.BooleanField(default=False)  # written by the app (status change, link, …)
     # What the app recorded, so it reads as a sentence in the language of whoever looks:
-    # "status" {"status"}, "assigned" {"name"}, "unassigned" {"name"}, "signed_form" {}.
+    # "status" {"status"}, "assigned" {"name"}, "unassigned" {"name"}, "signed_form" {},
+    # "solves" {"code"} and "solved_by" {"code"} (a "solves" link).
     # `text` keeps the sentence as first written, for search, exports and older entries.
     event = models.CharField(max_length=20, blank=True)
     event_data = models.JSONField(default=dict, blank=True)
@@ -237,6 +238,10 @@ class WorkLogEntry(models.Model):
             return gettext("%(name)s is no longer the technician") % {"name": data.get("name", "")}
         if event == "signed_form":
             return gettext("Signed form attached")
+        if event == "solved_by":
+            return gettext("Ticket closed: solved by **%(code)s**") % {"code": data.get("code", "")}
+        if event == "solves":
+            return gettext("Solves **%(code)s**") % {"code": data.get("code", "")}
         return ""
 
     @property
@@ -255,7 +260,9 @@ class WorkLogEntry(models.Model):
 class TicketLink(models.Model):
     """Closed tickets never reopen; new work links back instead (SPEC §5)."""
 
-    KINDS = [("follow_up", _("Follow-up of")), ("related", _("Related to")), ("duplicate", _("Duplicate of"))]
+    # "solves" closes the other ticket too, if it is still open, with this one's closing date (views.add_link).
+    KINDS = [("follow_up", _("Follow-up of")), ("related", _("Related to")), ("duplicate", _("Duplicate of")),
+             ("solves", _("Solves"))]
 
     from_ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="links_out")
     to_ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="links_in")
