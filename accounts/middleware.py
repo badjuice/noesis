@@ -41,10 +41,13 @@ class UserPreferencesMiddleware:
         translation.activate(language)
         request.LANGUAGE_CODE = language
         formats.activate(user)
-        shown = phones.SHOW_PREFIX.set(bool(user and user.is_authenticated and user.show_phone_prefix))
+        signed_in = bool(user and user.is_authenticated)
+        shown = phones.SHOW_PREFIX.set(signed_in and user.show_phone_prefix)
+        country = phones.SHOW_COUNTRY.set(signed_in and user.show_phone_prefix and user.show_phone_country)
         try:
             response = self.get_response(request)
         finally:
+            phones.SHOW_COUNTRY.reset(country)
             phones.SHOW_PREFIX.reset(shown)
         response.headers.setdefault("Content-Language", language)
         return response

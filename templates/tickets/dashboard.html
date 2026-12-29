@@ -18,7 +18,7 @@
   <section class="card dash-card hue-tickets lg:col-span-2">
     <header class="card-head">
       <h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-tickets">{% icon "ticket" "h-3.5 w-3.5" %}</span>{% translate "My open tickets" %}</h2>
-      <a href="{% url 'ticket_list' %}?f=mine" class="btn btn-ghost btn-sm">{% translate "See all" %}</a>
+      <a href="{% url 'ticket_list' %}?f=mine" class="btn btn-ghost btn-sm">{% translate "See all" %}{% icon "chevron-right" "h-3.5 w-3.5" %}</a>
     </header>
     <ul class="divide-y divide-border">
       {% for t in my_open %}
@@ -26,7 +26,7 @@
         <span class="whitespace-nowrap text-sm tabular-nums text-muted-foreground">{{ t.code }}</span>
         <span class="flex-1 truncate text-sm font-medium">{{ t.title }}</span>
         <span class="hidden max-w-[35%] truncate text-xs text-muted-foreground sm:inline">{{ t.req_name }}</span>
-        {% include "tickets/_badge.html" %}
+        <span class="dash-status">{% include "tickets/_badge.html" %}</span>
       </a></li>
       {% empty %}
       <li class="px-4 py-8 text-center text-sm text-muted-foreground">{% translate "Nothing open. Nice." %}<br>
@@ -81,7 +81,7 @@
 <section class="card dash-card hue-warning h-fit">
   <header class="card-head">
     <h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-warning">{% icon "star-fill" "h-3.5 w-3.5" %}</span>{% translate "Starred" %}</h2>
-    {% if starred %}<a href="{% url 'ticket_list' %}?f=starred" class="btn btn-ghost btn-sm">{% translate "See all" %}</a>{% endif %}
+    {% if starred %}<a href="{% url 'ticket_list' %}?f=starred" class="btn btn-ghost btn-sm">{% translate "See all" %}{% icon "chevron-right" "h-3.5 w-3.5" %}</a>{% endif %}
   </header>
   <ul class="divide-y divide-border text-sm">
     {% for t in starred %}

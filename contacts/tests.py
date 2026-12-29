@@ -195,3 +195,35 @@ class PhonePrefixTests(TestCase):
         page = self.client.get("/preferences/")
         self.assertContains(page, 'name="phone_prefix"')
         self.assertContains(page, 'name="show_phone_prefix"')
+
+
+class CountryCodeTests(TestCase):
+    """With the prefix shown, the country code can go in front of extensions too."""
+
+    def setUp(self):
+        from accounts.models import User
+
+        self.user = User.objects.create_user("tech", password="x-pass-12345", show_phone_prefix=True)
+        self.client.force_login(self.user)
+        c = Collaborator.objects.create(name="Ana", phone_prefix="333")
+        c.phones.create(kind="extension", number="4099", primary=True)
+
+    def test_off_by_default(self):
+        page = self.client.get("/contacts/")
+        self.assertContains(page, ">333 40 99</a>")
+        self.assertContains(page, 'data-copy="333 40 99"')
+
+    def test_on_shows_and_copies_it(self):
+        self.user.show_phone_country = True
+        self.user.save()
+        page = self.client.get("/contacts/")
+        self.assertContains(page, ">(+238) 333 40 99</a>")
+        self.assertContains(page, 'data-copy="(+238) 333 40 99"')
+
+    def test_needs_the_prefix_shown(self):
+        self.user.show_phone_country, self.user.show_phone_prefix = True, False
+        self.user.save()
+        self.assertContains(self.client.get("/contacts/"), ">4099</a>")
+
+    def test_the_copy_buttons_have_their_own_column(self):
+        self.assertContains(self.client.get("/contacts/"), 'class="copy-col', count=2)

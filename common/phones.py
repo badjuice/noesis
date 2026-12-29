@@ -14,6 +14,8 @@ from django.conf import settings
 
 # Show extensions with their prefix: "333 4099" rather than "4099".
 SHOW_PREFIX = ContextVar("show_phone_prefix", default=False)
+# With the prefix shown, also the country code in front: (+238) 333 40 99 (accounts.User.show_phone_country).
+SHOW_COUNTRY = ContextVar("show_phone_country", default=False)
 
 NATIONAL_LENGTH = 7
 
@@ -69,17 +71,23 @@ def display(number, prefix=""):
     """(+238) 991 23 45 for national numbers; an extension as its whole line (333 40 99) when the technician
     shows prefixes and the contact has one; anything else as typed."""
     if SHOW_PREFIX.get() and direct_line(number, prefix):
-        return direct_line(number, prefix)
+        return with_country(direct_line(number, prefix))
     n = national(number)
     if not n:
         return str(number or "").strip()
     return f"(+{settings.PHONE_COUNTRY_CODE}) {n[:3]} {n[3:5]} {n[5:]}"
 
 
+def with_country(line):
+    """(+238) 333 40 99 when the technician shows the country code on extensions; else the line as is."""
+    return f"(+{settings.PHONE_COUNTRY_CODE}) {line}" if line and SHOW_COUNTRY.get() else line
+
+
 def copy_text(number, prefix=""):
     """What the copy button puts on the clipboard: an extension with a prefix is copied as the whole
-    direct line (333 40 99), whether or not the prefix is shown; anything else as it is displayed."""
-    return direct_line(number, prefix) or display(number, prefix)
+    direct line (333 40 99, with the country code when that is shown), whether or not the prefix is
+    shown; anything else as it is displayed."""
+    return with_country(direct_line(number, prefix)) or display(number, prefix)
 
 
 def tel_uri(number, prefix=""):

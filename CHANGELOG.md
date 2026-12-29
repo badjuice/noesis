@@ -6,6 +6,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **Country code on extensions** (Preferences → Phones): with the prefix shown, extensions can read (+238) 333 40 99, and copy that way too.
 - **What changed since a ticket:** when the linked contact or device has changed since a ticket recorded it (a new department, another number, a corrected model), the ticket says so above the requester and marks each such value with an icon and a striped badge. The ticket keeps what it recorded; a toggle switches between "On this ticket" and "Now", and resting the pointer on a marked value shows the other one. The choice is remembered.
 - **File viewer:** attached files open over the page instead of in a new tab: PDFs, pictures, videos, sound and text files. ← and → step through the ticket's files; Download and "open in a new tab" are at the top. Files linked in saved text open the same way. Other kinds (Word, Excel…) offer a download for now; support is added as they turn up.
 - **"Solves" link between tickets:** linking a ticket as "Solves T-0014" closes T-0014 as solved, back-dated to when this ticket was closed (today, if it is still open); both work logs say so. A ticket already closed is only linked. It asks first.
@@ -43,6 +44,8 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Contacts list:** phone numbers line up on the right (so 333 40 23 and (+238) 972 67 32 end together), and the copy buttons of phones and e-mails each sit in a column of their own.
+- **Dashboard:** "See all" and "New" in the cards' headings are outlined in the link colour and fill on hover; the results in "My open tickets" sit in one column, so their dots line up.
 - **Result changes in the work log** say what the result was and what it became: "Result changed: **Partially solved** → **Pending**", "Ticket closed: **Pending** → **Solved**". Earlier entries learn their previous result from the entry before them.
 - **Attaching files to a ticket** (§6 Signatures and files): two clear boxes, "Attach the signed form" and "Attach other files". Choosing a file sends it at once (no separate button), several files can go together, and files can be dropped on a box. The list shows a thumbnail or an icon per file, a Download button and the signed form's badge.
 - **Cards line up:** every card of a list has the same rows in the same places, whatever is filled in; an empty one shows "—".

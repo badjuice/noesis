@@ -1982,6 +1982,14 @@ msgstr "Mostrar arquivados"
 msgid "show extensions with their prefix"
 msgstr "mostrar as extensões com o indicativo"
 
+#: accounts/models.py
+msgid "show the country code on extensions"
+msgstr "mostrar o indicativo do país nas extensões"
+
+#: templates/accounts/preferences.html
+msgid "Shows (+%(cc)s) 333 40 99, and copies it so. Only with the prefix shown."
+msgstr "Mostra (+%(cc)s) 333 40 99 e copia assim. Só com o indicativo visível."
+
 #: templates/accounts/preferences.html
 msgid "Shows 333 40 99 instead of 4099, for contacts that have a prefix."
 msgstr "Mostra 333 40 99 em vez de 4099, nos contactos que têm indicativo."

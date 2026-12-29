@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_not_required
@@ -37,7 +38,7 @@ def preferences(request):
         translation.activate(user.language)
         messages.success(request, _("Preferences saved."))
         return redirect("preferences")
-    return render(request, "accounts/preferences.html", {"form": form})
+    return render(request, "accounts/preferences.html", {"form": form, "phone_country_code": settings.PHONE_COUNTRY_CODE})
 
 
 @require_POST
