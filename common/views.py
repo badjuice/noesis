@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -29,13 +30,19 @@ def upload(request):
     return JsonResponse({"id": att.pk, "url": att.url, "name": att.original_name, "is_image": att.is_image})
 
 
+# Types the in-app viewer shows (static/js/app.js VIEWERS); anything else is downloaded. Never HTML or SVG.
+INLINE_TYPES = ("image/", "video/", "audio/", "application/pdf", "text/plain", "text/csv", "text/markdown")
+
+
+@xframe_options_sameorigin  # the viewer shows PDFs in a frame of this page
 def serve_attachment(request, pk, name=None):
     att = get_object_or_404(Attachment, pk=pk)
     try:
         fh = att.file.open("rb")
     except FileNotFoundError:
         raise Http404
-    inline = att.is_image or att.content_type == "application/pdf"
+    shown = (att.is_image or att.content_type.startswith(INLINE_TYPES)) and "svg" not in att.content_type
+    inline = shown and not request.GET.get("download")
     response = FileResponse(fh, content_type=att.content_type, as_attachment=not inline, filename=att.original_name)
     response["X-Content-Type-Options"] = "nosniff"
     response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"

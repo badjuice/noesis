@@ -34,6 +34,10 @@ msgstr "%(n)s já no Noesis, ficam como estão"
 msgid "%(n)s attached files come along."
 msgstr "Vêm também %(n)s ficheiros anexados."
 
+#: tickets/views.py
+msgid "%(n)s files attached."
+msgstr "%(n)s ficheiros anexados."
+
 #: templates/common/search.html
 msgid "%(n)s results"
 msgstr "%(n)s resultados"
@@ -231,20 +235,20 @@ msgid "At most %(n)s tags."
 msgstr "No máximo %(n)s etiquetas."
 
 #: templates/tickets/detail.html
-msgid "Attach"
-msgstr "Anexar"
+msgid "Attach another signed form"
+msgstr "Anexar outra ficha assinada"
 
 #: templates/components/md_editor.html
 msgid "Attach file"
 msgstr "Anexar ficheiro"
 
 #: templates/tickets/detail.html
-msgid "Attach signed form"
-msgstr "Anexar ficha assinada"
+msgid "Attach other files"
+msgstr "Anexar outros ficheiros"
 
 #: templates/tickets/detail.html
-msgid "Attachment"
-msgstr "Anexo"
+msgid "Attach the signed form"
+msgstr "Anexar a ficha assinada"
 
 #: templates/tickets/dashboard.html
 msgid "Average time to close"
@@ -393,6 +397,10 @@ msgstr "Escolha quando."
 #: templates/tickets/_count.html
 msgid "Clear filters"
 msgstr "Limpar filtros"
+
+#: templates/tickets/detail.html
+msgid "Click to choose, or drop the files on a box. Up to %(mb)s MB each."
+msgstr "Clique para escolher, ou largue os ficheiros numa caixa. Até %(mb)s MB cada."
 
 #: templates/components/shortcuts.html
 msgid "Close"
@@ -630,6 +638,10 @@ msgstr "feito"
 msgid "Done %(when)s"
 msgstr "Feito: %(when)s"
 
+#: templates/tickets/detail.html
+msgid "Download"
+msgstr "Descarregar"
+
 #: templates/transfer/index.html
 msgid "Download a backup first"
 msgstr "Descarregar antes uma cópia de segurança"
@@ -754,7 +766,7 @@ msgstr "As extensões ligam-se dentro do edifício; com o indicativo à frente (
 msgid "Fault"
 msgstr "Avaria"
 
-#: templates/tickets/detail.html
+#: templates/transfer/index.html
 msgid "File"
 msgstr "Ficheiro"
 
@@ -1275,10 +1287,6 @@ msgid "No file received."
 msgstr "Nenhum ficheiro recebido."
 
 #: templates/tickets/detail.html
-msgid "No files yet."
-msgstr "Ainda sem ficheiros."
-
-#: templates/tickets/detail.html
 msgid "No linked articles."
 msgstr "Sem artigos ligados."
 
@@ -1609,6 +1617,10 @@ msgstr "Telefones"
 #: templates/accounts/preferences.html
 msgid "Photo position: drag, or use the arrow keys"
 msgstr "Posição da foto: arraste, ou use as setas"
+
+#: templates/tickets/detail.html
+msgid "Photos, reports, invoices…"
+msgstr "Fotografias, relatórios, faturas…"
 
 #: templates/components/md_editor.html
 msgid "Plain text"
@@ -1954,6 +1966,10 @@ msgstr "Ficha assinada"
 msgid "Signed form attached"
 msgstr "Ficha assinada anexada"
 
+#: tickets/views.py
+msgid "Signed form attached."
+msgstr "Ficha assinada anexada."
+
 #: templates/reminders/_item.html
 msgid "Snooze"
 msgstr "Adiar"
@@ -2114,10 +2130,6 @@ msgstr "A conclusão não pode ser antes da abertura."
 msgid "The entry could not be saved."
 msgstr "Não foi possível guardar o registo."
 
-#: tickets/views.py
-msgid "The file is too large."
-msgstr "O ficheiro é demasiado grande."
-
 #: inventory/models.py
 msgid "The name people know it by, like “Computador de Reuniões”."
 msgstr "O nome pelo qual é conhecido, como “Computador de Reuniões”."
@@ -2149,6 +2161,10 @@ msgstr "O problema, o que o causa e os passos que o resolvem."
 #: tickets/views.py
 msgid "The result could not be changed."
 msgstr "Não foi possível alterar o resultado."
+
+#: templates/tickets/detail.html
+msgid "The scan or photo of the signed paper (PDF or picture)"
+msgstr "A digitalização ou fotografia da ficha em papel (PDF ou imagem)"
 
 #: templates/transfer/index.html
 msgid "The spreadsheet is for reading or sharing: one sheet per kind of data, without the attached files."
@@ -2350,6 +2366,10 @@ msgstr "Amanhã, %(time)s"
 msgid "Tomorrow, same time"
 msgstr "Adiar para amanhã, à mesma hora"
 
+#: tickets/views.py
+msgid "Too large (over %(mb)s MB): %(names)s"
+msgstr "Demasiado grande (mais de %(mb)s MB): %(names)s"
+
 #: tickets/models.py
 msgid "Took on the ticket"
 msgstr "Ficou com o ticket"
@@ -2469,10 +2489,6 @@ msgstr "Bem-vindo ao Noesis! A sua conta está pronta."
 #: templates/accounts/setup.html
 msgid "Welcome! Create your account"
 msgstr "Bem-vindo! Crie a sua conta"
-
-#: templates/tickets/detail.html
-msgid "What the file is"
-msgstr "O que é o ficheiro"
 
 #: templates/transfer/preview.html
 msgid "What this file adds"

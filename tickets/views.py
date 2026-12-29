@@ -319,6 +319,7 @@ def ticket_detail(request, number):
         "links_out": t.links_out.select_related("to_ticket"),
         "links_in": t.links_in.select_related("from_ticket"),
         "files": t.attachments.all(),
+        "upload_max_bytes": settings.UPLOAD_MAX_BYTES, "upload_max_mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024),
         "open_statuses": [(s, STATUS_LABELS[s]) for s in OPEN_STATUSES],
         "final_statuses": [(s, STATUS_LABELS[s]) for s, _l in STATUSES if s in FINAL_STATUSES],
         "link_kinds": TicketLink.KINDS,
@@ -581,19 +582,24 @@ def upload_file(request, number):
     """Attach a file to the ticket. After closing, only the signed form can still be added."""
     t = get_object_or_404(Ticket, number=number)
     kind = "signed_form" if request.POST.get("kind") == "signed_form" else "file"
-    f = request.FILES.get("file")
-    if not f:
+    files = request.FILES.getlist("file")
+    big = [f.name for f in files if f.size > settings.UPLOAD_MAX_BYTES]
+    if not files:
         messages.error(request, _("Choose a file first."))
     elif t.is_closed and kind != "signed_form":
         messages.error(request, _("This ticket is closed."))
-    elif f.size > settings.UPLOAD_MAX_BYTES:
-        messages.error(request, _("The file is too large."))
+    elif big:
+        messages.error(request, _("Too large (over %(mb)s MB): %(names)s") % {
+            "mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024), "names": ", ".join(big)})
     else:
-        Attachment.from_upload(f, request.user, ticket=t, kind=kind)
+        for f in files:
+            Attachment.from_upload(f, request.user, ticket=t, kind=kind)
         if kind == "signed_form":
             WorkLogEntry.log_event(t, request.user, "signed_form")
-        messages.success(request, _("File attached."))
-    return redirect(t)
+            messages.success(request, _("Signed form attached."))
+        else:
+            messages.success(request, _("File attached.") if len(files) == 1 else _("%(n)s files attached.") % {"n": len(files)})
+    return redirect(f"{t.get_absolute_url()}#files")
 
 
 @require_POST

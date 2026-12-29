@@ -57,6 +57,33 @@ class AttachmentTests(TestCase):
         self.assertEqual(r.status_code, 413)
 
 
+class ViewerServingTests(TestCase):
+    """Files the viewer can show come inline (and may sit in a frame of the app); ?download=1 saves them."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("tech")
+        self.client.force_login(self.user)
+
+    def get(self, name, data, ctype, query=""):
+        a = Attachment.from_upload(SimpleUploadedFile(name, data, ctype), self.user)
+        return self.client.get(a.url + query)
+
+    def test_pdf_opens_inline_in_a_frame_of_the_app(self):
+        r = self.get("scan.pdf", b"%PDF-1.4 x", "application/pdf")
+        self.assertTrue(r["Content-Disposition"].startswith("inline"))
+        self.assertEqual(r["X-Frame-Options"], "SAMEORIGIN")
+
+    def test_download_asks_to_save(self):
+        r = self.get("scan.pdf", b"%PDF-1.4 y", "application/pdf", "?download=1")
+        self.assertTrue(r["Content-Disposition"].startswith("attachment"))
+
+    def test_text_and_video_inline_html_and_svg_never(self):
+        self.assertTrue(self.get("notes.txt", b"hi", "text/plain")["Content-Disposition"].startswith("inline"))
+        self.assertTrue(self.get("clip.mp4", b"\0\0", "video/mp4")["Content-Disposition"].startswith("inline"))
+        self.assertTrue(self.get("page.html", b"<b>x</b>", "text/html")["Content-Disposition"].startswith("attachment"))
+        self.assertTrue(self.get("pic.svg", b"<svg/>", "image/svg+xml")["Content-Disposition"].startswith("attachment"))
+
+
 class MarkdownTests(TestCase):
     def test_ticket_mentions_become_links(self):
         from tickets.models import Ticket

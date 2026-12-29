@@ -1340,29 +1340,176 @@
     copyText(btn.dataset.copy).then(ok, () => {});
   });
 
-  /* ---------------------------------------------------------- pictures in saved text */
-  // Shown as thumbnails; a click opens the picture whole, with a link to the file.
-  let lightbox = null;
-  function openPicture(img) {
-    if (!lightbox) {
-      lightbox = document.createElement("dialog");
-      lightbox.className = "lightbox";
-      lightbox.innerHTML = `<div class="lightbox-bar"><a target="_blank" rel="noopener">${PT ? "Abrir o ficheiro" : "Open the file"}</a>`
-        + `<button type="button" data-close>${PT ? "Fechar" : "Close"}</button></div><img alt="">`;
-      lightbox.addEventListener("click", (ev) => { if (ev.target === lightbox || ev.target.closest("[data-close]")) lightbox.close(); });
-      document.body.appendChild(lightbox);
-    }
-    const big = $("img", lightbox);
-    big.src = img.currentSrc || img.src;
-    big.alt = img.alt;
-    $("a", lightbox).href = img.src;
-    lightbox.showModal();
+  const svg = (d) => `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON_SVG = {
+    prev: svg('<path d="m15 18-6-6 6-6"/>'), next: svg('<path d="m9 18 6-6-6-6"/>'),
+    download: svg('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
+    external: svg('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
+    close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+    file: svg('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/>'),
+  };
+  /* ---------------------------------------------------------- file viewer */
+  // Attached files open here, over the page, instead of in a new tab: <a href="…" data-view data-type="…">,
+  // links to stored files inside saved text, and pictures in saved text. Files of one list (the closest
+  // [data-view-group], or one text) step with ← and →. A type joins VIEWERS when it turns up in use;
+  // anything else shows its name with a download button. Ctrl/⌘-click still opens the file in a tab.
+  const EXT_TYPES = {
+    pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
+    mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", m4a: "audio/mp4",
+    txt: "text/plain", log: "text/plain", csv: "text/csv", md: "text/markdown", json: "application/json", xml: "text/xml",
+    ini: "text/plain", cfg: "text/plain", conf: "text/plain",
+  };
+  const fileName = (url) => decodeURIComponent((url.split("?")[0].split("/").pop()) || "");
+  const typeOf = (el, url) => el.dataset.type || EXT_TYPES[(fileName(url).split(".").pop() || "").toLowerCase()] || "";
+  const isText = (t) => (t.startsWith("text/") && t !== "text/html") || t === "application/json";
+  const VIEWERS = [
+    { test: (t) => t.startsWith("image/"), show: (url, name) => h("img", { src: url, alt: name, className: "viewer-img" }) },
+    { test: (t) => t === "application/pdf", show: (url, name) => h("iframe", { src: url, title: name, className: "viewer-frame" }) },
+    { test: (t) => t.startsWith("video/"), show: (url) => h("video", { src: url, controls: true, className: "viewer-media" }) },
+    { test: (t) => t.startsWith("audio/"), show: (url) => h("audio", { src: url, controls: true, className: "viewer-audio" }) },
+    { test: isText, show: (url) => {
+        const pre = h("pre", { className: "viewer-text" });
+        pre.textContent = PT ? "A carregar…" : "Loading…";
+        fetch(url, { credentials: "same-origin" }).then((r) => r.ok ? r.text() : Promise.reject(r.status))
+          .then((text) => { pre.textContent = text.length > 2e6 ? text.slice(0, 2e6) + "\n…" : text; },
+                () => { pre.textContent = PT ? "Não foi possível abrir o ficheiro." : "The file could not be opened."; });
+        return pre;
+      } },
+  ];
+  function h(tag, props) { return Object.assign(document.createElement(tag), props || {}); }
+  const downloadUrl = (url) => url + (url.includes("?") ? "&" : "?") + "download=1";
+
+  let viewer = null, viewItems = [], viewAt = 0;
+  function buildViewer() {
+    viewer = h("dialog", { className: "viewer" });
+    viewer.setAttribute("aria-label", PT ? "Ver ficheiro" : "File viewer");
+    viewer.innerHTML = `<div class="viewer-bar">
+        <div class="viewer-title"><strong data-v-name></strong><span data-v-meta></span></div>
+        <div class="viewer-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-v-prev title="${PT ? "Anterior" : "Previous"} (←)" aria-label="${PT ? "Anterior" : "Previous"}">${ICON_SVG.prev}</button>
+          <span class="viewer-count tabular-nums" data-v-count></span>
+          <button type="button" class="btn btn-ghost btn-sm" data-v-next title="${PT ? "Seguinte" : "Next"} (→)" aria-label="${PT ? "Seguinte" : "Next"}">${ICON_SVG.next}</button>
+          <a class="btn btn-outline btn-sm" data-v-download>${ICON_SVG.download}<span>${PT ? "Descarregar" : "Download"}</span></a>
+          <a class="btn btn-ghost btn-sm" data-v-tab target="_blank" rel="noopener" title="${PT ? "Abrir num separador novo" : "Open in a new tab"}" aria-label="${PT ? "Abrir num separador novo" : "Open in a new tab"}">${ICON_SVG.external}</a>
+          <button type="button" class="btn btn-ghost btn-sm" data-v-close title="${PT ? "Fechar" : "Close"} (Esc)" aria-label="${PT ? "Fechar" : "Close"}">${ICON_SVG.close}</button>
+        </div>
+      </div>
+      <div class="viewer-stage" data-v-stage></div>`;
+    viewer.addEventListener("click", (ev) => {
+      if (ev.target === viewer || ev.target.matches("[data-v-stage]") || ev.target.closest("[data-v-close]")) viewer.close();
+      else if (ev.target.closest("[data-v-prev]")) step(-1);
+      else if (ev.target.closest("[data-v-next]")) step(1);
+    });
+    viewer.addEventListener("keydown", (ev) => {
+      if (ev.target.closest("video, audio")) return;
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); step(-1); }
+      if (ev.key === "ArrowRight") { ev.preventDefault(); step(1); }
+    });
+    viewer.addEventListener("close", () => { $("[data-v-stage]", viewer).replaceChildren(); });
+    document.body.appendChild(viewer);
   }
+  function step(by) {
+    if (viewItems.length < 2) return;
+    viewAt = (viewAt + by + viewItems.length) % viewItems.length;
+    render();
+  }
+  function render() {
+    const item = viewItems[viewAt];
+    $("[data-v-name]", viewer).textContent = item.name;
+    $("[data-v-meta]", viewer).textContent = item.meta || "";
+    const many = viewItems.length > 1;
+    for (const sel of ["[data-v-prev]", "[data-v-next]", "[data-v-count]"]) $(sel, viewer).hidden = !many;
+    $("[data-v-count]", viewer).textContent = `${viewAt + 1} / ${viewItems.length}`;
+    $("[data-v-download]", viewer).href = downloadUrl(item.url);
+    $("[data-v-tab]", viewer).href = item.url;
+    const viewerFor = VIEWERS.find((v) => v.test(item.type));
+    let body;
+    if (viewerFor) body = viewerFor.show(item.url, item.name);
+    else {
+      body = h("div", { className: "viewer-none" });
+      body.innerHTML = `${ICON_SVG.file}<p><strong></strong></p><p class="text-sm text-muted-foreground">${PT
+        ? "Este tipo de ficheiro ainda não se pode ver aqui. Descarregue-o para o abrir."
+        : "This kind of file can’t be shown here yet. Download it to open it."}</p>`
+        + `<a class="btn btn-primary" href="${downloadUrl(item.url)}">${ICON_SVG.download}<span>${PT ? "Descarregar" : "Download"}</span></a>`;
+      $("strong", body).textContent = item.name;
+    }
+    $("[data-v-stage]", viewer).replaceChildren(body);
+  }
+  function itemFrom(el) {
+    const url = el.tagName === "IMG" ? (el.closest(STORED)?.getAttribute("href") || el.getAttribute("src")) : el.getAttribute("href");
+    return { url, el, name: el.dataset.name || el.getAttribute("alt") || fileName(url), meta: el.dataset.meta || "",
+             type: el.tagName === "IMG" ? (el.dataset.type || "image/*") : typeOf(el, url) };
+  }
+  const STORED = `a[href^='/files/a/'], a[href^='${location.origin}/files/a/']`;
+  const PROSE = `.prose-md a[href^='/files/a/'], .prose-md a[href^='${location.origin}/files/a/'], .prose-md img`;
+  function viewable(group) {
+    return [...group.querySelectorAll(`[data-view], ${PROSE}`)]
+      .filter((el) => !wrapsPicture(el) && !el.closest("[data-no-view]") && !foreignImage(el));
+  }
+  // A picture inside a link to somewhere else keeps its link.
+  const foreignImage = (el) => el.tagName === "IMG" && !el.closest("[data-view]") && el.closest("a") && !el.closest(STORED);
+  // In saved text, a link around a picture counts as the picture (once).
+  const wrapsPicture = (el) => el.tagName === "A" && !el.matches("[data-view]") && el.querySelector("img");
+  function openViewer(el) {
+    if (!viewer) buildViewer();
+    const group = el.closest("[data-view-group], .prose-md") || document.body;
+    const els = viewable(group);
+    viewItems = els.map(itemFrom);
+    viewAt = Math.max(0, els.indexOf(el));
+    if (!viewItems.length) { viewItems = [itemFrom(el)]; viewAt = 0; }
+    render();
+    if (typeof hideTip === "function") hideTip();
+    viewer.showModal();
+  }
+  window.noesisView = openViewer;
   document.addEventListener("click", (ev) => {
-    const img = ev.target.closest && ev.target.closest(".prose-md img");
-    if (!img || img.closest("a") || ev.ctrlKey || ev.metaKey) return;
+    if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    const el = ev.target.closest && (ev.target.closest("[data-view]") || ev.target.closest(PROSE));
+    if (!el || el.closest(".viewer, [data-no-view], .cm-editor") || foreignImage(el)) return;
     ev.preventDefault();
-    openPicture(img);
+    openViewer(wrapsPicture(el) ? el.querySelector("img") : el);
+  });
+
+  /* ---------------------------------------------------------- attaching files */
+  // Each box is its own form: choosing a file sends it at once, and so does dropping files on the box.
+  function sendAttach(form, files) {
+    const input = $("input[type=file]", form);
+    const max = Number(form.closest("[data-max-bytes]")?.dataset.maxBytes || 0);
+    const big = [...files].filter((f) => max && f.size > max).map((f) => f.name);
+    if (big.length) {
+      window.noesisConfirm((PT ? "Demasiado grande (mais de " : "Too large (over ") + Math.round(max / 1048576) + " MB): " + big.join(", "), "OK");
+      input.value = "";
+      return;
+    }
+    if (files !== input.files) {
+      const dt = new DataTransfer();
+      [...files].slice(0, input.multiple ? files.length : 1).forEach((f) => dt.items.add(f));
+      input.files = dt.files;
+    }
+    form.classList.add("is-busy");
+    $(".font-medium", form).textContent = PT ? "A enviar…" : "Sending…";
+    form.requestSubmit ? form.requestSubmit() : form.submit();
+  }
+  document.addEventListener("change", (ev) => {
+    const form = ev.target.closest && ev.target.closest("form[data-attach]");
+    if (form && ev.target.files && ev.target.files.length) sendAttach(form, ev.target.files);
+  });
+  for (const type of ["dragenter", "dragover"]) document.addEventListener(type, (ev) => {
+    const form = ev.target.closest && ev.target.closest("form[data-attach]");
+    if (!form || !ev.dataTransfer || ![...ev.dataTransfer.types].includes("Files")) return;
+    ev.preventDefault();
+    form.classList.add("is-over");
+  });
+  document.addEventListener("dragleave", (ev) => {
+    const form = ev.target.closest && ev.target.closest("form[data-attach]");
+    if (form && !form.contains(ev.relatedTarget)) form.classList.remove("is-over");
+  });
+  document.addEventListener("drop", (ev) => {
+    const form = ev.target.closest && ev.target.closest("form[data-attach]");
+    if (!form || !ev.dataTransfer || !ev.dataTransfer.files.length) return;
+    ev.preventDefault();
+    form.classList.remove("is-over");
+    sendAttach(form, ev.dataTransfer.files);
   });
 
   /* ---------------------------------------------------------- loading */

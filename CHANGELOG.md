@@ -6,6 +6,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
+- **File viewer:** attached files open over the page instead of in a new tab: PDFs, pictures, videos, sound and text files. ← and → step through the ticket's files; Download and "open in a new tab" are at the top. Files linked in saved text open the same way. Other kinds (Word, Excel…) offer a download for now; support is added as they turn up.
 - **"Solves" link between tickets:** linking a ticket as "Solves T-0014" closes T-0014 as solved, back-dated to when this ticket was closed (today, if it is still open); both work logs say so. A ticket already closed is only linked. It asks first.
 - **Phone prefix** (Preferences → Telefones): the prefix in front of the extensions, such as 333, filled in for new contacts; each contact keeps its own (on its form). A switch shows extensions as the whole line (333 40 99) or alone (4099); with a prefix, tapping an extension dials the direct line and its copy button copies the whole line (333 40 99). A direct line typed in full (333 4099) is filed as the extension, using the contact's prefix. Backups and spreadsheets carry it.
 - **Sorting the cards:** with cards, a "Sort by" field (code, opened, last updated, summary, requester, technician, priority, result for tickets; name, department, office, open tickets, last updated for contacts; type, brand and model, N.º Património, location, user, status, last updated for equipment) and a button for ascending or descending. Contacts and inventory have it in the table view too. Each list remembers its sort, and accents don't change the order ("Élio" comes with the E's).
@@ -41,6 +42,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Attaching files to a ticket** (§6 Signatures and files): two clear boxes, "Attach the signed form" and "Attach other files". Choosing a file sends it at once (no separate button), several files can go together, and files can be dropped on a box. The list shows a thumbnail or an icon per file, a Download button and the signed form's badge.
 - **Cards line up:** every card of a list has the same rows in the same places, whatever is filled in; an empty one shows "—".
 - **Switching between list and cards no longer moves the page:** the help desk's "Sort by" stays in the toolbar in both views, and the results start at the same height.
 - Fixed: the short search hints showed even where the full one fits (the width was measured wrong in Firefox).
