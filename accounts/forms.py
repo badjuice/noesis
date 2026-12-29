@@ -31,7 +31,7 @@ class PreferencesForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("display_name", "email", "avatar", "language", "theme", "color_mode", "date_format", "time_format", "week_start",
-                  "phone_prefix", "show_phone_prefix")
+                  "phone_prefix", "show_phone_prefix", "show_phone_country")
         widgets = {"avatar": forms.ClearableFileInput(attrs={"accept": "image/*", "class": "sr-only", "data-avatar-input": ""})}
 
     def clean_phone_prefix(self):

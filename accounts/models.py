@@ -22,6 +22,7 @@ class User(AbstractUser):
     week_start = models.CharField(_("week starts on"), max_length=3, choices=WEEK_STARTS, default="mon")
     phone_prefix = models.CharField(_("default phone prefix"), max_length=6, blank=True)
     show_phone_prefix = models.BooleanField(_("show extensions with their prefix"), default=False)
+    show_phone_country = models.BooleanField(_("show the country code on extensions"), default=False)
 
     def __str__(self):
         return self.name

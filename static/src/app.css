@@ -432,6 +432,14 @@ html.dark .logo { --logo-line: #020817; }
 .stat-card:hover { border-color: color-mix(in srgb, var(--hue) 45%, var(--border)); transform: translateY(-1px); }
 .dash-card { border-top: 3px solid color-mix(in srgb, var(--hue) 65%, transparent); }
 .dash-card > .card-head { background: linear-gradient(90deg, color-mix(in srgb, var(--hue) 7%, transparent), transparent 70%); }
+/* A card's own links ("See all", "New"): outlined in the link colour, filled on hover, like the copy buttons. */
+.card-head > a.btn-ghost { border: 1px solid color-mix(in srgb, var(--link) 40%, var(--border)); color: var(--link);
+  background: color-mix(in srgb, var(--link) 6%, var(--card)); }
+.card-head > a.btn-ghost:hover, .card-head > a.btn-ghost:focus-visible { border-color: var(--link); background: var(--link); color: var(--card); }
+/* Results in a list end in one column of their own, so their dots line up. */
+.dash-status { display: flex; flex: none; justify-content: flex-start; width: 7.5rem; }
+.dash-status .status { white-space: normal; line-height: 1.2; }  /* on a phone a long result wraps inside its column */
+@media (min-width: 640px) { .dash-status { width: 12.5rem; } .dash-status .status { white-space: nowrap; } }
 html.dark .stat-card { background: linear-gradient(140deg, color-mix(in srgb, var(--hue) 14%, var(--card)) 0%, var(--card) 65%); }
 @media (prefers-reduced-motion: reduce) { .stat-card:hover { transform: none; } }
 
@@ -452,7 +460,8 @@ html.dark .stat-card { background: linear-gradient(140deg, color-mix(in srgb, va
 .contact-cell { max-width: 0; }  /* with the table's width split by its contents, long text is cut, not wrapped */
 .contact-cell:first-child { width: 32%; }
 @media (min-width: 768px) { .contact-cell:nth-child(2) { width: 26%; } }
-@media (min-width: 1024px) { .contact-cell:nth-child(4) { width: 26%; } }
+@media (min-width: 1024px) { .contact-cell:nth-child(5) { width: 26%; } }
+.copy-col { width: 1px; }  /* the copy buttons get their own column, so they line up whatever the length */
 
 /* ---- Copy buttons beside a phone or an e-mail ---- */
 .copy-wrap { display: inline-flex; align-items: center; gap: 0.25rem; max-width: 100%; }
