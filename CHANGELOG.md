@@ -43,6 +43,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Result changes in the work log** say what the result was and what it became: "Result changed: **Partially solved** → **Pending**", "Ticket closed: **Pending** → **Solved**". Earlier entries learn their previous result from the entry before them.
 - **Attaching files to a ticket** (§6 Signatures and files): two clear boxes, "Attach the signed form" and "Attach other files". Choosing a file sends it at once (no separate button), several files can go together, and files can be dropped on a box. The list shows a thumbnail or an icon per file, a Download button and the signed form's badge.
 - **Cards line up:** every card of a list has the same rows in the same places, whatever is filled in; an empty one shows "—".
 - **Switching between list and cards no longer moves the page:** the help desk's "Sort by" stays in the toolbar in both views, and the results start at the same height.

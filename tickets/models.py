@@ -263,7 +263,7 @@ class WorkLogEntry(models.Model):
     minutes = models.PositiveIntegerField(_("time spent (minutes)"), null=True, blank=True)
     is_event = models.BooleanField(default=False)  # written by the app (status change, link, …)
     # What the app recorded, so it reads as a sentence in the language of whoever looks:
-    # "status" {"status"}, "assigned" {"name"}, "unassigned" {"name"}, "signed_form" {},
+    # "status" {"status", "previous"}, "assigned" {"name"}, "unassigned" {"name"}, "signed_form" {},
     # "solves" {"code"} and "solved_by" {"code"} (a "solves" link).
     # `text` keeps the sentence as first written, for search, exports and older entries.
     event = models.CharField(max_length=20, blank=True)
@@ -281,10 +281,20 @@ class WorkLogEntry(models.Model):
         if event == "status":
             status = data.get("status") or ""
             label = dict(STATUSES).get(status)
+            # "previous" is the result before the change ("" for none); entries from before it was kept lack it.
+            before = dict(STATUSES).get(data.get("previous") or "") if "previous" in data else None
             if not label:
+                if before:
+                    return gettext("Result cleared (was **%(before)s**)") % {"before": before}
                 return gettext("Result cleared")
             if status in FINAL_STATUSES:
+                if before:
+                    return gettext("Ticket closed: **%(before)s** → **%(result)s**") % {"before": before, "result": label}
                 return gettext("Ticket closed: **%(result)s**") % {"result": label}
+            if before:
+                return gettext("Result changed: **%(before)s** → **%(result)s**") % {"before": before, "result": label}
+            if "previous" in data:
+                return gettext("Result set to **%(result)s**") % {"result": label}
             return gettext("Result changed to **%(result)s**") % {"result": label}
         if event == "assigned":
             if data.get("name") and data.get("name") == author_name:

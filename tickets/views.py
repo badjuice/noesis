@@ -53,12 +53,13 @@ def apply_status(ticket, status, user):
     """Change the result; a final result closes the ticket. Logged in the work log."""
     if status == ticket.status:
         return
+    previous = ticket.status or ""
     ticket.status = status
     if status in FINAL_STATUSES:
         ticket.closed_at = timezone.now()
         ticket.closed_by = user
     ticket.save()
-    WorkLogEntry.log_event(ticket, user, "status", status=status)
+    WorkLogEntry.log_event(ticket, user, "status", status=status, previous=previous)
 
 
 def log_assignee(ticket, old, user):

@@ -1819,8 +1819,16 @@ msgid "Result changed to **%(result)s**"
 msgstr "Resultado alterado para **%(result)s**"
 
 #: tickets/models.py
+msgid "Result changed: **%(before)s** → **%(result)s**"
+msgstr "Resultado alterado: **%(before)s** → **%(result)s**"
+
+#: tickets/models.py
 msgid "Result cleared"
 msgstr "Resultado removido"
+
+#: tickets/models.py
+msgid "Result cleared (was **%(before)s**)"
+msgstr "Resultado limpo (era **%(before)s**)"
 
 #: templates/tickets/form.html
 msgid "Result of the intervention"
@@ -1829,6 +1837,10 @@ msgstr "Resultado da intervenção"
 #: tickets/views.py
 msgid "Result saved."
 msgstr "Resultado guardado."
+
+#: tickets/models.py
+msgid "Result set to **%(result)s**"
+msgstr "Resultado definido: **%(result)s**"
 
 #: templates/base.html
 msgid "Results"
@@ -2301,6 +2313,10 @@ msgstr "Ticket %(code)s guardado."
 #: tickets/views.py
 msgid "Ticket closed. Print the form, get it signed and attach the signed copy."
 msgstr "Ticket fechado. Imprima a ficha, recolha as assinaturas e anexe a cópia assinada."
+
+#: tickets/models.py
+msgid "Ticket closed: **%(before)s** → **%(result)s**"
+msgstr "Ticket fechado: **%(before)s** → **%(result)s**"
 
 #: tickets/models.py
 msgid "Ticket closed: **%(result)s**"
