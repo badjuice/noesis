@@ -800,3 +800,39 @@ class ChangedSinceTests(Base):
     def test_tickets_without_links_have_no_changes(self):
         t = make_ticket(2)
         self.assertEqual(t.changes(), {})
+
+
+class StatusLogTests(Base):
+    """The work log says what the result was before and what it became."""
+
+    def test_a_change_names_both_results(self):
+        from .views import apply_status
+
+        t = make_ticket(1, status="partial")
+        apply_status(t, "pending", self.user)
+        apply_status(t, "solved", self.user)
+        with translation.override("en"):
+            texts = [e.display_text for e in t.log.filter(event="status").order_by("created_at", "id")]
+        self.assertEqual(texts, ["Result changed: **Partially solved** → **Pending**",
+                                 "Ticket closed: **Pending** → **Solved**"])
+
+    def test_older_entries_keep_their_wording(self):
+        with translation.override("en"):
+            self.assertEqual(WorkLogEntry.sentence("status", {"status": "pending"}), "Result changed to **Pending**")
+            self.assertEqual(WorkLogEntry.sentence("status", {"status": "pending", "previous": ""}), "Result set to **Pending**")
+            self.assertEqual(WorkLogEntry.sentence("status", {"status": "", "previous": "partial"}), "Result cleared (was **Partially solved**)")
+
+    def test_past_entries_are_filled_in(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        t = make_ticket(1)
+        WorkLogEntry.objects.create(ticket=t, is_event=True, event="status", event_data={"status": "partial"}, text="x",
+                                    created_at=t.created_at)
+        later = WorkLogEntry.objects.create(ticket=t, is_event=True, event="status", event_data={"status": "solved"}, text="x",
+                                            created_at=t.created_at + timedelta(days=2))
+        import_module("tickets.migrations.0006_status_log_previous").fill_previous(apps, None)
+        later.refresh_from_db()
+        self.assertEqual(later.event_data["previous"], "partial")
+        self.assertEqual(t.log.order_by("created_at").first().event_data["previous"], "")
