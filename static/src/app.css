@@ -163,6 +163,7 @@ span.flatpickr-weekday { color: var(--muted-foreground); font-weight: 500; }
 /* Search boxes: a magnifier on the left, so they read as search at a glance. */
 input[type=search] { padding-left: 2.25rem !important; background-repeat: no-repeat; background-position: 0.75rem center; background-size: 1rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"); }
+html { scrollbar-gutter: stable; } /* no sideways jump when a page grows past the window (list ↔ cards) */
 html.dark input[type=search] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a1' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"); }
 
 /* Date filters: a calendar on the left, like the magnifier on search boxes. */
@@ -455,6 +456,12 @@ html.dark .kind-phone { --hue: #f9a8d4; } html.dark .kind-other { --hue: #cbd5e1
 .item-body { display: grid; gap: 0.3rem; margin-top: 0.75rem; font-size: 0.8125rem; }
 .item-line { display: flex; align-items: center; gap: 0.45rem; min-width: 0; color: var(--muted-foreground); }
 .item-line > svg { color: var(--muted-foreground); }
+/* Rows line up from card to card: each part keeps its height whether or not it has content. */
+.item-card { display: flex; flex-direction: column; }
+.item-sub { min-height: 1rem; line-height: 1rem; }
+.item-body .item-line { min-height: 1.6rem; } /* as tall as a copy button, so a row with one is no taller */
+.item-title { min-height: calc(2lh); }
+.item-empty { color: var(--muted-foreground); opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .item-card:hover { transform: none; } }
 
 /* ---- Language flags ---- */
@@ -464,8 +471,7 @@ html.dark .kind-phone { --hue: #f9a8d4; } html.dark .kind-other { --hue: #cbd5e1
 [data-search] input:focus, [data-search] input:not(:placeholder-shown) { padding-right: 0.75rem; }
 
 /* ---- Sort picker: a field, and ascending or descending ---- */
-.sort-pick { display: none; align-items: center; gap: 0.375rem; }
-.sort-pick.always, form:has([name=view][value=cards]:checked) .sort-pick { display: inline-flex; }
+.sort-pick { display: inline-flex; align-items: center; gap: 0.375rem; }
 .sort-dir { gap: 0.375rem; padding-inline: 0.65rem; }
 .sort-dir > span { display: inline-flex; align-items: center; gap: 0.375rem; }
 .sort-dir .dir-desc, .sort-dir[aria-pressed=true] .dir-asc { display: none; }

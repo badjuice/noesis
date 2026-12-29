@@ -40,7 +40,7 @@ def query(context, **kwargs):
 
 @register.filter
 def phone(number, prefix=""):
-    """A phone number as people read it: (+238) 991 23 45, or 333 4099 for an extension shown with its
+    """A phone number as people read it: (+238) 991 23 45, or 333 40 99 for an extension shown with its
     prefix ({{ p|phone:c.phone_prefix }}). See common/phones.py."""
     return phones.display(number, prefix or "")
 
