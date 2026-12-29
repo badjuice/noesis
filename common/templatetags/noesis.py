@@ -46,6 +46,21 @@ def phone(number, prefix=""):
 
 
 @register.filter
+def file_icon(att):
+    """The icon for an attached file: picture, PDF / text, video, audio, or a plain file."""
+    t = getattr(att, "content_type", "") or ""
+    if getattr(att, "is_image", False) or t.startswith("image/"):
+        return "image"
+    if t == "application/pdf" or t.startswith("text/"):
+        return "file-text"
+    if t.startswith("video/"):
+        return "film"
+    if t.startswith("audio/"):
+        return "music"
+    return "file"
+
+
+@register.filter
 def phone_parts(text):
     """Each number of a box that holds several ("4009 / 4015"), to show each with its own link and copy button."""
     return phones.split(text)

@@ -723,3 +723,36 @@ class SolvesLinkTests(Base):
         page = self.client.get(reverse("ticket_detail", args=[20]))
         self.assertContains(page, 'data-confirm-when="kind=solves"')
         self.assertContains(page, 'value="solves"')
+
+
+class AttachFilesTests(Base):
+    """§6: a box per kind sends the chosen files at once; the list opens each file in the viewer."""
+
+    def test_several_files_at_once_and_the_viewer_hooks(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        t = make_ticket(1)
+        r = self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": [
+            SimpleUploadedFile("a.txt", b"one", "text/plain"), SimpleUploadedFile("b.pdf", b"%PDF-1.4 two", "application/pdf")]})
+        self.assertRedirects(r, t.get_absolute_url() + "#files", fetch_redirect_response=False)
+        self.assertEqual(t.attachments.count(), 2)
+        page = self.client.get(t.get_absolute_url())
+        self.assertContains(page, "data-view-group")
+        self.assertContains(page, 'data-type="application/pdf"')
+        self.assertContains(page, "?download=1")
+        self.assertContains(page, "data-attach", count=2)
+
+    def test_a_closed_ticket_offers_only_the_signed_form(self):
+        t = make_ticket(1, status="solved", closed_at=timezone.now())
+        page = self.client.get(t.get_absolute_url())
+        self.assertContains(page, "data-attach", count=1)
+        self.assertContains(page, 'name="kind" value="signed_form"')
+
+    def test_too_large_files_are_named(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        t = make_ticket(1)
+        with self.settings(UPLOAD_MAX_BYTES=4):
+            r = self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": SimpleUploadedFile("huge.txt", b"x" * 9)}, follow=True)
+        self.assertContains(r, "huge.txt")
+        self.assertEqual(t.attachments.count(), 0)
