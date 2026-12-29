@@ -41,11 +41,20 @@ def is_short(number):
     return bool(digits) and len(digits) <= 5 and not raw.startswith("+") and not national(number)
 
 
+def direct_line(number, prefix=""):
+    """The whole direct line an extension stands for, as people read it (4099 with 333 → 333 40 99), or ""."""
+    if prefix and is_short(number):
+        whole = _digits(prefix) + _digits(number)
+        if len(whole) == NATIONAL_LENGTH:
+            return f"{whole[:3]} {whole[3:5]} {whole[5:]}"
+    return ""
+
+
 def display(number, prefix=""):
-    """(+238) 991 23 45 for national numbers; an extension with its prefix (333 4099) when the technician
+    """(+238) 991 23 45 for national numbers; an extension as its whole line (333 40 99) when the technician
     shows prefixes and the contact has one; anything else as typed."""
-    if prefix and SHOW_PREFIX.get() and is_short(number) and _digits(prefix):
-        return f"{_digits(prefix)} {_digits(number)}"
+    if SHOW_PREFIX.get() and direct_line(number, prefix):
+        return direct_line(number, prefix)
     n = national(number)
     if not n:
         return str(number or "").strip()
@@ -55,11 +64,7 @@ def display(number, prefix=""):
 def copy_text(number, prefix=""):
     """What the copy button puts on the clipboard: an extension with a prefix is copied as the whole
     direct line (333 40 99), whether or not the prefix is shown; anything else as it is displayed."""
-    if prefix and is_short(number):
-        whole = _digits(prefix) + _digits(number)
-        if len(whole) == NATIONAL_LENGTH:
-            return f"{whole[:3]} {whole[3:5]} {whole[5:]}"
-    return display(number, prefix)
+    return direct_line(number, prefix) or display(number, prefix)
 
 
 def tel_uri(number, prefix=""):

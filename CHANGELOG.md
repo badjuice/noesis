@@ -6,7 +6,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 ## Unreleased
 
 ### Added
-- **Phone prefix** (Preferences → Telefones): the prefix in front of the extensions, such as 333, filled in for new contacts; each contact keeps its own (on its form). A switch shows extensions with it (333 4099) or without (4099); with a prefix, tapping an extension dials the direct line and its copy button copies the whole line (333 40 99). A direct line typed in full (333 4099) is filed as the extension, using the contact's prefix. Backups and spreadsheets carry it.
+- **Phone prefix** (Preferences → Telefones): the prefix in front of the extensions, such as 333, filled in for new contacts; each contact keeps its own (on its form). A switch shows extensions as the whole line (333 40 99) or alone (4099); with a prefix, tapping an extension dials the direct line and its copy button copies the whole line (333 40 99). A direct line typed in full (333 4099) is filed as the extension, using the contact's prefix. Backups and spreadsheets carry it.
 - **Sorting the cards:** with cards, a "Sort by" field (code, opened, last updated, summary, requester, technician, priority, result for tickets; name, department, office, open tickets, last updated for contacts; type, brand and model, N.º Património, location, user, status, last updated for equipment) and a button for ascending or descending. Contacts and inventory have it in the table view too. Each list remembers its sort, and accents don't change the order ("Élio" comes with the E's).
 - **List or cards:** the help desk, contacts and inventory can each be shown as a table or as cards (the switch is beside the search); each list remembers the last choice.
 - **Language flags** beside Português and English in the preferences.
@@ -40,6 +40,8 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Profile photo crop:** a chosen photo opens in a square crop (drag, zoom), with a preview of the round avatar. The file's name isn't shown, and the photo is stored as a 512 px square.
 
 ### Changed
+- **Cards line up:** every card of a list has the same rows in the same places, whatever is filled in; an empty one shows "—".
+- **Switching between list and cards no longer moves the page:** the help desk's "Sort by" stays in the toolbar in both views, and the results start at the same height.
 - Fixed: the short search hints showed even where the full one fits (the width was measured wrong in Firefox).
 - **Search boxes fit their hint:** the search at the top is wider, and the list searches (help desk, contacts, inventory) have room for theirs. Where a box is too narrow, as on a phone, it shows a short hint ("Pesquisar…") instead of a cut one. "Mais filtros" uses three columns only on wide screens.
 - The menu links no longer show hints; the search box's hint shows both "/" and Ctrl K.

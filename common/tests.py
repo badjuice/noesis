@@ -1,4 +1,5 @@
 import io
+import re
 import tempfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -481,10 +482,50 @@ class ListSortTests(TestCase):
         self.assertEqual(self.client.get("/inventory/?sort=nope").status_code, 200)
         self.assertEqual(self.client.get("/tickets/?sort=nope").status_code, 200)
 
-    def test_ticket_cards_offer_the_picker(self):
-        page = self.client.get("/tickets/?view=cards")
+    def test_tickets_offer_the_picker(self):
+        page = self.client.get("/tickets/?view=list")
         self.assertContains(page, "data-sort-pick")
         self.assertContains(page, 'value="opened"')
+
+
+class ViewSwitchTests(TestCase):
+    """Switching between list and cards must not move anything: the toolbar is the same in both views, the
+    spacing sits on #results (not on the table or grid inside it), and every card has the same rows."""
+
+    def setUp(self):
+        from contacts.models import Collaborator
+        from inventory.models import Equipment
+
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+        Collaborator.objects.create(name="Ana", role="Secretária", department="Finanças", office="Piso 2")
+        Collaborator.objects.create(name="Rui")
+        Equipment.objects.create(kind="printer", brand="Zeta", model="P1", asset_code="A-1", location="Sala 1")
+        Equipment.objects.create(kind="laptop")
+
+    def form(self, url):
+        text = self.client.get(url).content.decode()
+        start = text.index("<form", text.index("<main"))
+        chunk = text[start:text.index("</form>", start)]
+        return re.sub(r'value="(list|cards)" class="sr-only"( checked)?', "", chunk)
+
+    def test_the_toolbar_is_the_same_in_both_views(self):
+        for url in ("/tickets/", "/contacts/", "/inventory/"):
+            self.assertEqual(self.form(url + "?view=list"), self.form(url + "?view=cards"), url)
+            self.assertIn("data-sort-pick", self.form(url + "?view=list"), url)
+
+    def test_the_results_carry_the_spacing(self):
+        for url in ("/tickets/", "/contacts/", "/inventory/"):
+            for view in ("list", "cards"):
+                text = self.client.get(f"{url}?view={view}").content.decode()
+                first = re.search(r'<div id="results"[^>]*>\s*<div class="([^"]*)"', text).group(1)
+                self.assertNotRegex(first, r"\bm[ty]?-\d", (url, view))
+
+    def test_every_card_has_the_same_rows(self):
+        for url in ("/contacts/?view=cards", "/inventory/?view=cards"):
+            cards = self.client.get(url).content.decode().split("<article")[1:]
+            self.assertEqual(len(cards), 2, url)
+            rows = [len(re.findall(r'class="item-(?:line|sub)', c)) for c in cards]
+            self.assertEqual(rows[0], rows[1], (url, rows))
 
 
 class WhatsNewQuoteTests(TestCase):

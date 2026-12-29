@@ -145,7 +145,7 @@ class PhonePrefixTests(TestCase):
         self.assertEqual(phones.display("4099", "333"), "4099")  # hidden unless the technician shows it
         token = phones.SHOW_PREFIX.set(True)
         try:
-            self.assertEqual(phones.display("4099", "333"), "333 4099")
+            self.assertEqual(phones.display("4099", "333"), "333 40 99")
             self.assertEqual(phones.display("4099", ""), "4099")
             self.assertEqual(phones.display("9912345", "333"), "(+238) 991 23 45")
         finally:
@@ -155,13 +155,13 @@ class PhonePrefixTests(TestCase):
         self.assertEqual(phones.extension("2614099", "261"), "4099")
 
     def test_the_preference_shows_or_hides_the_prefix(self):
-        self.assertNotContains(self.client.get("/contacts/"), "333 4099")
+        self.assertNotContains(self.client.get("/contacts/"), ">333 40 99</a>")
         self.user.show_phone_prefix = True
         self.user.save()
         page = self.client.get("/contacts/")
-        self.assertContains(page, "333 4099")
+        self.assertContains(page, ">333 40 99</a>")
         self.assertContains(page, "tel:+2383334099")
-        self.assertContains(self.client.get(f"/contacts/{self.c.pk}/"), "333 4099")
+        self.assertContains(self.client.get(f"/contacts/{self.c.pk}/"), ">333 40 99</a>")
 
     def test_the_copy_button_copies_the_whole_line(self):
         from common import phones
