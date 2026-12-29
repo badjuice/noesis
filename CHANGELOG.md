@@ -84,7 +84,6 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - A form sent from an out-of-date page (left open across a login, logout or restart, or sent again with the back button) showed Django's bare "Forbidden (403)". It now shows a "Page expired" page with a button to open the page again; a login sent again while already signed in just goes on into the app; an out-of-date HTMX action reloads the page.
 - Noesis's cookies have their own names (`noesis_session`, `noesis_csrftoken`), so another app running on the same computer can no longer overwrite them and break every form. Everyone is signed out once after updating.
 
-### Fixed
 - **Two numbers in one box** ("4009 / 4015", "4009, 4015", "4009 ou 4015") on a ticket now show as separate numbers, each with its own link and copy button; e-mails too. Saving the contact from the ticket files each number in its own row, and a contact's phone row now takes one number.
 
 ## 0.2.1 — 2026-12-18
