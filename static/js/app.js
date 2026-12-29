@@ -1057,6 +1057,20 @@
       form.requestSubmit ? form.requestSubmit(ev.submitter) : form.submit();
     }
   });
+  // Forms that ask only for one choice: <form data-confirm-when="kind=solves" data-confirm-text="…">
+  document.addEventListener("submit", async (ev) => {
+    const form = ev.target;
+    if (!form.matches("[data-confirm-when]") || form.dataset.confirmed) return;
+    const [name, value] = form.dataset.confirmWhen.split("=");
+    if (!form.elements[name] || form.elements[name].value !== value) return;
+    ev.preventDefault();
+    const label = ev.submitter ? ev.submitter.textContent.trim() : "";
+    if (await window.noesisConfirm(form.dataset.confirmText, label)) {
+      form.dataset.confirmed = "1";
+      form.requestSubmit ? form.requestSubmit(ev.submitter) : form.submit();
+      delete form.dataset.confirmed;
+    }
+  });
   // Plain confirm for destructive buttons: <button data-confirm="…">
   document.addEventListener("click", async (ev) => {
     const btn = ev.target.closest("[data-confirm]");
