@@ -60,14 +60,25 @@
       </dl>
     </section>
 
+    {% if changes %}
+    <div class="changed-bar" data-changed-bar>
+      <span class="changed-icon">{% icon "history" "h-4 w-4" %}</span>
+      <p class="min-w-0 flex-1 text-sm">{% if changes|length == 1 %}{% translate "One detail of the contact or device changed since this ticket." %}{% else %}{% blocktranslate with n=changes|length %}{{ n }} details of the contact or device changed since this ticket.{% endblocktranslate %}{% endif %}
+        <span class="block text-xs text-muted-foreground">{% translate "The ticket keeps what it recorded. Rest the pointer on a marked value to see the other one." %}</span></p>
+      <div class="flex gap-1.5" role="radiogroup" aria-label="{% translate 'Show' %}">
+        <label class="seg seg-sm"><input type="radio" name="changed-show" value="orig" class="sr-only" checked>{% translate "On this ticket" %}</label>
+        <label class="seg seg-sm"><input type="radio" name="changed-show" value="now" class="sr-only">{% translate "Now" %}</label>
+      </div>
+    </div>
+    {% endif %}
     <section class="ficha-sec">
       <h2 class="ficha-head"><span class="ficha-num">2</span><span class="ficha-icon">{% icon "user" %}</span>{% translate "Requester" %}</h2>
       <dl class="ficha-cells">
-        <div><dt>{% icon "name"|field_icon "h-3.5 w-3.5" %}{% translate "Name" %}</dt><dd>{% if t.requester %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ t.req_name }}</a>{% else %}{{ t.req_name }}{% endif %}</dd></div>
-        <div><dt>{% icon "department"|field_icon "h-3.5 w-3.5" %}{% translate "Department" %}</dt><dd>{{ t.req_department|default:"—" }}</dd></div>
-        <div><dt>{% icon "role"|field_icon "h-3.5 w-3.5" %}{% translate "role / function" as role_label %}{{ role_label|capfirst }}</dt><dd>{{ t.req_role|default:"—" }}</dd></div>
-        <div><dt>{% icon "phone"|field_icon "h-3.5 w-3.5" %}{% translate "Phone" %}</dt><dd class="flex flex-wrap gap-x-3 gap-y-1">{% for n in t.req_phone|phone_parts %}<span class="copy-wrap"><a class="link tabular-nums" href="{{ n|tel:t.requester.phone_prefix }}">{{ n|phone:t.requester.phone_prefix }}</a>{% include "components/copy.html" with value=n|phone_copy:t.requester.phone_prefix what=_("Copy the number") %}</span>{% empty %}—{% endfor %}</dd></div>
-        {% if t.req_email %}<div><dt>{% icon "email"|field_icon "h-3.5 w-3.5" %}{% translate "E-mail" %}</dt><dd class="flex flex-wrap gap-x-3 gap-y-1">{% for m in t.req_email|email_parts %}<span class="copy-wrap min-w-0"><a class="link truncate" href="mailto:{{ m }}">{{ m }}</a>{% include "components/copy.html" with value=m what=_("Copy the e-mail") %}</span>{% endfor %}</dd></div>{% endif %}
+        <div><dt>{% icon "name"|field_icon "h-3.5 w-3.5" %}{% translate "Name" %}</dt><dd>{% changed changes.req_name %}{% if t.requester %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ t.req_name }}</a>{% else %}{{ t.req_name }}{% endif %}{% current %}<a class="link" href="{{ t.requester.get_absolute_url }}">{{ changes.req_name.now }}</a>{% endchanged %}</dd></div>
+        <div><dt>{% icon "department"|field_icon "h-3.5 w-3.5" %}{% translate "Department" %}</dt><dd>{% changed changes.req_department %}{{ t.req_department|default:"—" }}{% endchanged %}</dd></div>
+        <div><dt>{% icon "role"|field_icon "h-3.5 w-3.5" %}{% translate "role / function" as role_label %}{{ role_label|capfirst }}</dt><dd>{% changed changes.req_role %}{{ t.req_role|default:"—" }}{% endchanged %}</dd></div>
+        <div><dt>{% icon "phone"|field_icon "h-3.5 w-3.5" %}{% translate "Phone" %}</dt><dd class="flex flex-wrap gap-x-3 gap-y-1">{% changed changes.req_phone %}{% for n in t.req_phone|phone_parts %}<span class="copy-wrap"><a class="link tabular-nums" href="{{ n|tel:t.requester.phone_prefix }}">{{ n|phone:t.requester.phone_prefix }}</a>{% include "components/copy.html" with value=n|phone_copy:t.requester.phone_prefix what=_("Copy the number") %}</span>{% empty %}—{% endfor %}{% current %}{% with n=changes.req_phone.now_value %}{% if n %}<span class="copy-wrap"><a class="link tabular-nums" href="{{ n|tel:t.requester.phone_prefix }}">{{ n|phone:t.requester.phone_prefix }}</a>{% include "components/copy.html" with value=n|phone_copy:t.requester.phone_prefix what=_("Copy the number") %}</span>{% else %}—{% endif %}{% endwith %}{% endchanged %}</dd></div>
+        {% if t.req_email or changes.req_email %}<div><dt>{% icon "email"|field_icon "h-3.5 w-3.5" %}{% translate "E-mail" %}</dt><dd class="flex flex-wrap gap-x-3 gap-y-1">{% changed changes.req_email %}{% for m in t.req_email|email_parts %}<span class="copy-wrap min-w-0"><a class="link truncate" href="mailto:{{ m }}">{{ m }}</a>{% include "components/copy.html" with value=m what=_("Copy the e-mail") %}</span>{% empty %}—{% endfor %}{% current %}{% with m=changes.req_email.now_value %}{% if m %}<span class="copy-wrap min-w-0"><a class="link truncate" href="mailto:{{ m }}">{{ m }}</a>{% include "components/copy.html" with value=m what=_("Copy the e-mail") %}</span>{% else %}—{% endif %}{% endwith %}{% endchanged %}</dd></div>{% endif %}
       </dl>
     </section>
 
@@ -75,13 +86,13 @@
       <h2 class="ficha-head"><span class="ficha-num">3</span><span class="ficha-icon">{% icon "monitor" %}</span>{% translate "Equipment" %}</h2>
       {% if t.has_equipment %}
       <dl class="ficha-cells">
-        <div><dt>{% icon "kind"|field_icon "h-3.5 w-3.5" %}{% translate "Type" %}</dt><dd>{% if t.eq_kind %}<span class="inline-flex items-center gap-1.5"><span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{{ t.eq_kind_label }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}</span>{% else %}{{ t.eq_kind_label|default:"—" }}{% if t.eq_personal %} <span class="badge">{% translate "personal" %}</span>{% endif %}{% endif %}</dd></div>
+        <div><dt>{% icon "kind"|field_icon "h-3.5 w-3.5" %}{% translate "Type" %}</dt><dd><span class="inline-flex flex-wrap items-center gap-1.5">{% if t.eq_kind %}<span class="hue-icon hue-inventory">{% icon t.eq_kind|kind_icon %}</span>{% endif %}{% changed changes.eq_kind %}{{ t.eq_kind_label|default:"—" }}{% endchanged %}{% if changes.eq_personal %}{% changed changes.eq_personal %}<span class="badge">{{ changes.eq_personal.orig }}</span>{% current %}<span class="badge">{{ changes.eq_personal.now }}</span>{% endchanged %}{% elif t.eq_personal %}<span class="badge">{% translate "personal" %}</span>{% endif %}</span></dd></div>
         {% if t.equipment.alias %}<div><dt>{% icon "alias"|field_icon "h-3.5 w-3.5" %}{% translate "Alias" %}</dt><dd><a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.equipment.alias }}</a></dd></div>{% endif %}
-        <div><dt>{% icon "brand"|field_icon "h-3.5 w-3.5" %}{% translate "Brand" %}</dt><dd class="font-medium">{{ t.eq_brand|default:"—" }}</dd></div>
-        <div><dt>{% icon "model"|field_icon "h-3.5 w-3.5" %}{% translate "Model" %}</dt><dd>{% if t.equipment and not t.equipment.alias and t.eq_model %}<a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_model }}</a>{% else %}<span class="font-medium">{{ t.eq_model|default:"—" }}</span>{% endif %}</dd></div>
-        <div><dt>{% icon "asset_code"|field_icon "h-3.5 w-3.5" %}{% translate "N.º Património" %}</dt><dd class="font-mono">{{ t.eq_asset_code|default:"—" }}</dd></div>
-        <div><dt>{% icon "serial"|field_icon "h-3.5 w-3.5" %}{% translate "Serial number" %}</dt><dd class="font-mono">{{ t.eq_serial|default:"—" }}</dd></div>
-        {% if t.eq_has_os %}<div><dt>{% icon "os"|field_icon "h-3.5 w-3.5" %}{% translate "Operating system" %}</dt><dd>{{ t.eq_os|default:"—" }}</dd></div>{% endif %}
+        <div><dt>{% icon "brand"|field_icon "h-3.5 w-3.5" %}{% translate "Brand" %}</dt><dd class="font-medium">{% changed changes.eq_brand %}{{ t.eq_brand|default:"—" }}{% endchanged %}</dd></div>
+        <div><dt>{% icon "model"|field_icon "h-3.5 w-3.5" %}{% translate "Model" %}</dt><dd>{% changed changes.eq_model %}{% if t.equipment and not t.equipment.alias and t.eq_model %}<a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ t.eq_model }}</a>{% else %}<span class="font-medium">{{ t.eq_model|default:"—" }}</span>{% endif %}{% current %}{% if not t.equipment.alias %}<a class="link font-medium" href="{{ t.equipment.get_absolute_url }}">{{ changes.eq_model.now }}</a>{% else %}<span class="font-medium">{{ changes.eq_model.now }}</span>{% endif %}{% endchanged %}</dd></div>
+        <div><dt>{% icon "asset_code"|field_icon "h-3.5 w-3.5" %}{% translate "N.º Património" %}</dt><dd class="font-mono">{% changed changes.eq_asset_code %}{{ t.eq_asset_code|default:"—" }}{% endchanged %}</dd></div>
+        <div><dt>{% icon "serial"|field_icon "h-3.5 w-3.5" %}{% translate "Serial number" %}</dt><dd class="font-mono">{% changed changes.eq_serial %}{{ t.eq_serial|default:"—" }}{% endchanged %}</dd></div>
+        {% if t.eq_has_os %}<div><dt>{% icon "os"|field_icon "h-3.5 w-3.5" %}{% translate "Operating system" %}</dt><dd>{% changed changes.eq_os %}{{ t.eq_os|default:"—" }}{% endchanged %}</dd></div>{% endif %}
         <div><dt>{% icon "location"|field_icon "h-3.5 w-3.5" %}{% translate "Location / office" %}</dt><dd>{{ t.eq_location|default:"—" }}</dd></div>
       </dl>
       {% if t.equipment %}<p class="border-t border-border px-3 py-2 text-xs"><a class="link inline-flex items-center gap-1.5" href="{{ t.equipment.get_absolute_url }}">{% icon "box" "h-3.5 w-3.5" %}{% translate "Open the device in the inventory" %}</a></p>

@@ -319,6 +319,7 @@ def ticket_detail(request, number):
         "links_out": t.links_out.select_related("to_ticket"),
         "links_in": t.links_in.select_related("from_ticket"),
         "files": t.attachments.all(),
+        "changes": t.changes(),
         "upload_max_bytes": settings.UPLOAD_MAX_BYTES, "upload_max_mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024),
         "open_statuses": [(s, STATUS_LABELS[s]) for s in OPEN_STATUSES],
         "final_statuses": [(s, STATUS_LABELS[s]) for s, _l in STATUSES if s in FINAL_STATUSES],

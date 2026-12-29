@@ -1,6 +1,7 @@
 import re
 
 from django import template
+from django.template.loader import render_to_string
 from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
 
@@ -43,6 +44,42 @@ def phone(number, prefix=""):
     """A phone number as people read it: (+238) 991 23 45, or 333 40 99 for an extension shown with its
     prefix ({{ p|phone:c.phone_prefix }}). See common/phones.py."""
     return phones.display(number, prefix or "")
+
+
+class ChangedNode(template.Node):
+    def __init__(self, change, original, current):
+        self.change, self.original, self.current = change, original, current
+
+    def render(self, context):
+        change = self.change.resolve(context, ignore_failures=True)
+        original = self.original.render(context)
+        if not change:
+            return original
+        current = self.current.render(context) if self.current is not None else conditional_escape(change["now"])
+        return render_to_string("components/changed.html", {
+            "original": mark_safe(original), "current": mark_safe(current),
+            "orig_text": change["orig"], "now_text": change["now"]})
+
+
+@register.tag
+def changed(parser, token):
+    """A value the linked contact or device has changed since the ticket recorded it (Ticket.changes):
+
+        {% changed changes.req_department %}{{ t.req_department }}{% current %}…{% endchanged %}
+
+    Without a change, only the first part shows. With one, both are written: the page shows the ticket's
+    own value (striped badge, an icon, the new value on hover) or the current one, by the toggle on top.
+    {% current %} is optional: without it the new value shows as plain text.
+    """
+    bits = token.split_contents()
+    if len(bits) != 2:
+        raise template.TemplateSyntaxError("{% changed <change> %}")
+    original = parser.parse(("current", "endchanged"))
+    current = None
+    if parser.next_token().contents == "current":
+        current = parser.parse(("endchanged",))
+        parser.delete_first_token()
+    return ChangedNode(parser.compile_filter(bits[1]), original, current)
 
 
 @register.filter

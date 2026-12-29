@@ -276,6 +276,23 @@ html.dark .prose-md pre :is(.nf, .fm, .nc, .nn) { color: #93c5fd; }
 html.dark .prose-md pre :is(.nb, .bp, .nt) { color: #5eead4; }
 html.dark .prose-md pre :is(.na, .nv, .vc, .vg, .vi) { color: #fcd34d; }
 
+/* ---- Changed since the ticket (Ticket.changes, components/changed.html): striped badge + icon; the bar's
+   toggle (html[data-changed-show]) shows the ticket's own value or the current one. */
+.changed { display: inline-flex; align-items: center; gap: 0.3rem; max-width: 100%; vertical-align: middle; }
+.badge-changed { --hue: var(--warning); display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-width: 0;
+  padding: 0.05rem 0.4rem; border: 1px solid color-mix(in srgb, var(--hue) 55%, transparent); border-radius: 0.375rem; cursor: help;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--hue) 30%, transparent) 0 4px, color-mix(in srgb, var(--hue) 7%, transparent) 4px 8px); }
+.badge-changed.is-now { --hue: var(--link); }
+.changed-icon { display: inline-grid; flex: none; place-items: center; color: var(--warning); }
+html[data-changed-show="now"] .changed-icon { color: var(--link); }
+.changed-now, html[data-changed-show="now"] .changed-orig { display: none; }
+html[data-changed-show="now"] .changed-now { display: inline-flex; }
+.changed-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; padding: 0.625rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border)); border-radius: 0.5rem;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--warning) 9%, var(--card)) 0 8px, var(--card) 8px 16px); }
+.changed-bar > .changed-icon { width: 2rem; height: 2rem; border-radius: 999px; background: color-mix(in srgb, var(--warning) 16%, var(--card)); }
+.seg-sm { height: 2rem; padding-inline: 0.625rem; font-size: 0.8125rem; }
+
 /* ---- Files: a list that opens in the viewer, and boxes to attach more (tickets/detail.html §6). */
 .file-list { display: grid; gap: 0.375rem; }
 .file-row { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--card); }

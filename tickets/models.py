@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from common import phones
 from inventory.models import COMPUTER_KINDS, KINDS, normalize_code
 
 PRIORITIES = [("low", _("Low")), ("normal", _("Normal")), ("high", _("High")), ("critical", _("Critical"))]
@@ -169,6 +170,61 @@ class Ticket(models.Model):
         # The location is where the work was done, which isn't always where the device usually is:
         # the device's own location only fills it when nothing was typed.
         self.eq_location = self.eq_location or d["location"]
+
+    def changes(self):
+        """Where the linked contact or device now says something else than this ticket recorded.
+
+        {field: {"orig": text, "now": text, "now_value": raw}} for the requester and equipment fields. The
+        ticket keeps what it recorded (SPEC §3); the page can show either. The location is left out: it is
+        where the work was done, which isn't always where the device usually is.
+        """
+        out = {}
+
+        def same(a, b):
+            return " ".join(str(a or "").split()) == " ".join(str(b or "").split())
+
+        def put(field, orig, now, orig_text=None, now_text=None):
+            if not same(orig, now):
+                out[field] = {"orig": orig_text if orig_text is not None else (orig or "—"),
+                              "now": now_text if now_text is not None else (now or "—"), "now_value": now}
+
+        c = self.requester
+        if c is not None:
+            d = c.form_data()
+            put("req_name", self.req_name, d["name"])
+            put("req_role", self.req_role, d["role"])
+            put("req_department", self.req_department, d["department"])
+            prefix = c.phone_prefix
+
+            def whole(n):
+                digits = "".join(ch for ch in n if ch.isdigit())
+                return phones.direct_line(n, prefix).replace(" ", "") if phones.direct_line(n, prefix) else digits
+
+            known = {whole(p.number) for p in c.phones.all()}
+            typed = [whole(n) for n in phones.split(self.req_phone)]
+            if (typed and not set(typed) <= known) or (not typed and d["phone"]):
+                put("req_phone", self.req_phone, d["phone"], self.req_phone or "—",
+                    phones.display(d["phone"], prefix) if d["phone"] else "—")
+            mails = {e.address.casefold() for e in c.emails.all()}
+            typed = [m.casefold() for m in phones.split_emails(self.req_email)]
+            if (typed and not set(typed) <= mails) or (not typed and d["email"]):
+                put("req_email", self.req_email, d["email"])
+        e = self.equipment
+        if e is not None:
+            d = e.form_data()
+            if self.eq_kind != d["kind"] or (d["kind"] == "other" and not same(self.eq_kind_other, d["kind_other"])):
+                now = d["kind_other"] if d["kind"] == "other" and d["kind_other"] else dict(KINDS).get(d["kind"], d["kind"])
+                out["eq_kind"] = {"orig": self.eq_kind_label or "—", "now": str(now or "—"), "now_value": d["kind"]}
+            put("eq_brand", self.eq_brand, d["brand"])
+            put("eq_model", self.eq_model, d["model"])
+            put("eq_asset_code", self.eq_asset_code, normalize_code(d["asset_code"]))
+            put("eq_serial", self.eq_serial, normalize_code(d["serial"]))
+            if self.eq_kind in COMPUTER_KINDS and d["kind"] in COMPUTER_KINDS:
+                put("eq_os", self.eq_os, d["os"])
+            if self.eq_personal != d["personal"]:
+                label = lambda p: str(_("personal") if p else _("institutional"))  # noqa: E731
+                out["eq_personal"] = {"orig": label(self.eq_personal), "now": label(d["personal"]), "now_value": d["personal"]}
+        return out
 
     def save(self, *args, **kwargs):
         self.eq_asset_code = normalize_code(self.eq_asset_code)

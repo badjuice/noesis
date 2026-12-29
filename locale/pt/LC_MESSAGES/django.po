@@ -34,6 +34,10 @@ msgstr "%(n)s já no Noesis, ficam como estão"
 msgid "%(n)s attached files come along."
 msgstr "Vêm também %(n)s ficheiros anexados."
 
+#: templates/tickets/detail.html
+msgid "%(n)s details of the contact or device changed since this ticket."
+msgstr "%(n)s dados do contacto ou do equipamento mudaram desde este ticket."
+
 #: tickets/views.py
 msgid "%(n)s files attached."
 msgstr "%(n)s ficheiros anexados."
@@ -954,6 +958,10 @@ msgstr "Instituição"
 msgid "Institutional"
 msgstr "Institucional"
 
+#: tickets/models.py
+msgid "institutional"
+msgstr "institucional"
+
 #: templates/base.html
 msgid "Inventory"
 msgstr "Inventário"
@@ -1422,7 +1430,7 @@ msgstr "Nada foi importado: nenhum tipo de dados estava marcado."
 msgid "Nothing you wrote before matches."
 msgstr "Nada do que escreveu antes corresponde."
 
-#: common/templatetags/noesis.py
+#: templates/components/changed.html
 msgid "Now"
 msgstr "Agora"
 
@@ -1453,6 +1461,14 @@ msgstr "Gabinete"
 #: templates/contacts/_results.html
 msgid "office"
 msgstr "gabinete"
+
+#: templates/components/changed.html
+msgid "On this ticket"
+msgstr "Neste ticket"
+
+#: templates/tickets/detail.html
+msgid "One detail of the contact or device changed since this ticket."
+msgstr "Um dado do contacto ou do equipamento mudou desde este ticket."
 
 #: contacts/forms.py
 msgid "One number per row: add another row for the next one."
@@ -1942,6 +1958,10 @@ msgstr "n.º de série"
 msgid "Set reminder"
 msgstr "Criar lembrete"
 
+#: templates/tickets/detail.html
+msgid "Show"
+msgstr "Mostrar"
+
 #: templates/contacts/list.html
 msgid "Show archived"
 msgstr "Mostrar arquivados"
@@ -2181,6 +2201,10 @@ msgstr "O texto como vai ficar, escrito diretamente. As marcas da linha onde est
 #: common/views.py
 msgid "The text changed. Reload the page."
 msgstr "O texto mudou entretanto. Recarregue a página."
+
+#: templates/tickets/detail.html
+msgid "The ticket keeps what it recorded. Rest the pointer on a marked value to see the other one."
+msgstr "O ticket guarda o que registou. Passe o ponteiro por um valor marcado para ver o outro."
 
 #: knowledge/views.py
 msgid "The version of %(date)s is back."

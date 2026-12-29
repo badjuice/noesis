@@ -1348,6 +1348,21 @@
     close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
     file: svg('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/>'),
   };
+  /* ---------------------------------------------------------- changed since the ticket */
+  // The toggle above a ticket's requester: its own values, or what the contact and device say now.
+  // Remembered on this computer.
+  const SHOW_KEY = "noesis.changedShow";
+  function changedShow(value) {
+    if (value === "now") root.dataset.changedShow = "now"; else delete root.dataset.changedShow;
+    document.querySelectorAll("input[name=changed-show]").forEach((i) => { i.checked = i.value === (value === "now" ? "now" : "orig"); });
+  }
+  try { changedShow(localStorage.getItem(SHOW_KEY)); } catch (e) {}
+  document.addEventListener("change", (ev) => {
+    if (ev.target.name !== "changed-show") return;
+    changedShow(ev.target.value);
+    try { localStorage.setItem(SHOW_KEY, ev.target.value); } catch (e) {}
+  });
+
   /* ---------------------------------------------------------- file viewer */
   // Attached files open here, over the page, instead of in a new tab: <a href="…" data-view data-type="…">,
   // links to stored files inside saved text, and pictures in saved text. Files of one list (the closest

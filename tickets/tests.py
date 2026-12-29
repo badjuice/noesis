@@ -756,3 +756,47 @@ class AttachFilesTests(Base):
             r = self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": SimpleUploadedFile("huge.txt", b"x" * 9)}, follow=True)
         self.assertContains(r, "huge.txt")
         self.assertEqual(t.attachments.count(), 0)
+
+
+class ChangedSinceTests(Base):
+    """A past ticket keeps what it recorded; the page marks what the contact or device says now."""
+
+    def setUp(self):
+        super().setUp()
+        self.c = Collaborator.objects.create(name="Rita Gomes", department="Cultura", phone_prefix="333")
+        self.c.phones.create(kind="extension", number="4009", primary=True)
+        self.c.phones.create(kind="extension", number="4015")
+        self.e = Equipment.objects.create(kind="desktop", brand="Dell", model="Vostro", asset_code="CMS-1")
+        self.t = make_ticket(1, status="solved", closed_at=timezone.now())
+        self.t.copy_requester(self.c)
+        self.t.copy_equipment(self.e)
+        self.t.req_phone = "4009 / 4015"
+        self.t.save()
+
+    def test_nothing_changed_right_after_copying(self):
+        self.assertEqual(self.t.changes(), {})
+        self.assertNotContains(self.client.get(self.t.get_absolute_url()), "data-changed-bar")
+
+    def test_edits_after_closing_are_marked_and_the_original_kept(self):
+        self.c.department = "Ação Social"
+        self.c.save()
+        self.c.phones.filter(number="4015").delete()
+        self.c.phones.filter(number="4009").update(number="4021")
+        self.e.model = "OptiPlex"
+        self.e.personal = True
+        self.e.save()
+        self.t.refresh_from_db()
+        ch = self.t.changes()
+        self.assertEqual(set(ch), {"req_department", "req_phone", "eq_model", "eq_personal"})
+        self.assertEqual((ch["req_department"]["orig"], ch["req_department"]["now"]), ("Cultura", "Ação Social"))
+        self.assertEqual(self.t.req_department, "Cultura")
+        page = self.client.get(self.t.get_absolute_url())
+        self.assertContains(page, "data-changed-bar")
+        self.assertContains(page, 'class="changed-orig badge-changed"', count=4)
+        self.assertContains(page, "Ação Social")
+        self.assertContains(page, 'data-tip="Agora: Ação Social"')
+        self.assertContains(page, 'data-tip="Neste ticket: Cultura"')
+
+    def test_tickets_without_links_have_no_changes(self):
+        t = make_ticket(2)
+        self.assertEqual(t.changes(), {})
