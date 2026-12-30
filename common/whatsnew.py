@@ -17,6 +17,18 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.9.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "No visualizador: botões grandes de anterior e seguinte nos lados, e uma fila de miniaturas numeradas para saltar entre ficheiros.",
+             "In the viewer: large previous and next buttons on the sides, and a row of numbered thumbnails to jump between files."),
+            ("added", "“Recolher tudo” nos ficheiros de um ticket.",
+             "“Collapse all” for a ticket's files."),
+            ("changed", "Cada grupo de ficheiros tem a sua cor, com uma barra ao lado, para se ver melhor ao percorrer a página.",
+             "Each group of files has its own colour, with a bar on its side, so it stands out while scrolling."),
+        ],
+    },
+    {
         "version": "0.8.1",
         "date": "2026-12-30",
         "notes": [

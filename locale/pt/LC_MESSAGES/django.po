@@ -298,7 +298,7 @@ msgstr "Anexado por"
 msgid "Average time to close"
 msgstr "Tempo médio até fechar"
 
-#: tickets/views.py
+#: tickets/models.py
 msgid "Awaiting part / material"
 msgstr "A aguardar peça / material"
 
@@ -310,7 +310,7 @@ msgstr "Voltar"
 msgid "Back to %(name)s"
 msgstr "Voltar a %(name)s"
 
-#: templates/contacts/form.html
+#: templates/contacts/detail.html
 msgid "Back to contacts"
 msgstr "Voltar aos Contactos"
 
@@ -466,13 +466,13 @@ msgstr "Fechar"
 msgid "Close a dialog or a list"
 msgstr "Fechar uma janela ou uma lista"
 
-#: tickets/views.py
-msgid "Closed"
-msgstr "Fechados"
-
 #: tickets/models.py
 msgid "closed"
 msgstr "fechado"
+
+#: tickets/views.py
+msgid "Closed"
+msgstr "Fechados"
 
 #: templates/tickets/detail.html
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
@@ -493,6 +493,10 @@ msgstr "Código (várias linhas: um bloco de código, ```python para a linguagem
 #: templates/tickets/list.html
 msgid "Code, summary, requester, N.º Património…"
 msgstr "Código, resumo, solicitante, N.º Património…"
+
+#: templates/tickets/detail.html
+msgid "Collapse all"
+msgstr "Recolher tudo"
 
 #: accounts/models.py
 msgid "color theme"
@@ -762,7 +766,7 @@ msgstr "E-mail"
 msgid "e-mail"
 msgstr "e-mail"
 
-#: templates/contacts/form.html
+#: templates/contacts/detail.html
 msgid "E-mails"
 msgstr "E-mails"
 
@@ -861,6 +865,10 @@ msgstr "Todas as versões guardadas deste artigo. Abra uma para a ler ou repor."
 #: templates/credits.html
 msgid "Everything stays on the computer where Noesis runs: the database and the attached files, in its data folder."
 msgstr "Tudo fica no computador onde o Noesis corre: a base de dados e os ficheiros anexados, na sua pasta de dados."
+
+#: templates/tickets/detail.html
+msgid "Expand all"
+msgstr "Expandir tudo"
 
 #: templates/transfer/index.html
 msgid "Export"
@@ -1234,7 +1242,7 @@ msgstr "Ligações"
 msgid "lists and forms that refresh without reloading the page"
 msgstr "listas e formulários que se atualizam sem recarregar a página"
 
-#: templates/inventory/detail.html
+#: templates/inventory/_cards.html
 msgid "Location"
 msgstr "Localização"
 
@@ -1398,7 +1406,7 @@ msgstr "N.º de Ordem / Ticket"
 msgid "N.º Ficha"
 msgstr "N.º Ficha"
 
-#: templates/inventory/detail.html
+#: templates/inventory/_cards.html
 msgid "N.º Património"
 msgstr "N.º Património"
 
@@ -1470,11 +1478,11 @@ msgstr "Novo"
 msgid "New article"
 msgstr "Novo artigo"
 
-#: templates/contacts/form.html
+#: templates/contacts/list.html
 msgid "New contact"
 msgstr "Novo contacto"
 
-#: templates/inventory/form.html
+#: templates/inventory/list.html
 msgid "New equipment"
 msgstr "Novo equipamento"
 
@@ -1814,7 +1822,7 @@ msgstr "Data de abertura"
 msgid "Opening time"
 msgstr "Hora de abertura"
 
-#: templates/inventory/detail.html
+#: templates/inventory/_cards.html
 msgid "Operating system"
 msgstr "Sistema operativo"
 
@@ -2450,7 +2458,7 @@ msgstr "Começar um artigo da base de conhecimento a partir deste ticket"
 msgid "Started from <strong>%(code)s</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to %(code)s."
 msgstr "Começado a partir de <strong>%(code)s</strong>: o problema, os passos do registo de trabalho e as observações. Retire nomes e o que só dizia respeito a esse ticket, para que sirva a qualquer pessoa. O artigo fica ligado a %(code)s."
 
-#: templates/inventory/detail.html
+#: templates/inventory/_results.html
 msgid "Status"
 msgstr "Estado"
 
@@ -2954,7 +2962,7 @@ msgstr "Usar esta foto"
 msgid "Used before:"
 msgstr "Já usadas:"
 
-#: templates/inventory/detail.html
+#: templates/inventory/_cards.html
 msgid "Used by"
 msgstr "Utilizado por"
 

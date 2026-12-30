@@ -8,7 +8,7 @@ The grip moves it (drag, or ↑ ↓ on the keyboard); the pencil changes its nam
     <span class="file-thumb">{% if a.is_image %}<img src="{{ a.url }}" alt="" loading="lazy">{% else %}{% icon a|file_icon "h-5 w-5" %}{% endif %}</span>
     <span class="min-w-0"><span class="file-name block truncate font-medium">{{ a.name }}</span>
       <span class="file-meta flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-        {% if a.of %}<span class="file-of tabular-nums"><span data-row-group>{% blocktranslate with g=a.group_number %}Group {{ g }}{% endblocktranslate %}</span><span class="file-of-sep"> · </span><span data-row-of>{% blocktranslate with n=a.number of=a.of %}File {{ n }} of {{ of }}{% endblocktranslate %}</span></span>{% endif %}
+        {% if a.of %}<span class="file-of tabular-nums">{% icon "layers" "h-3 w-3" %}<span data-row-group>{% blocktranslate with g=a.group_number %}Group {{ g }}{% endblocktranslate %}</span><span class="file-of-sep"> · </span><span data-row-of>{% blocktranslate with n=a.number of=a.of %}File {{ n }} of {{ of }}{% endblocktranslate %}</span></span>{% endif %}
         {% if a.kind == "signed_form" %}<span class="badge badge-signed">{% icon "signature" "h-3 w-3" %}{% translate "Signed form" %}</span>{% endif %}
         {% if a.tag and not a.group_id %}{% include "tickets/_tag.html" with tag=a.tag %}{% endif %}
         <span>{{ a.size|filesizeformat }}</span><span aria-hidden="true">·</span>

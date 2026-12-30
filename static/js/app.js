@@ -1541,13 +1541,20 @@
           <button type="button" class="btn btn-ghost btn-sm" data-v-close title="${PT ? "Fechar" : "Close"} (Esc)" aria-label="${PT ? "Fechar" : "Close"}">${ICON_SVG.close}</button>
         </div>
       </div>
-      <div class="viewer-body"><div class="viewer-stage" data-v-stage></div>
+      <div class="viewer-body">
+        <div class="viewer-main">
+          <div class="viewer-stage" data-v-stage></div>
+          <button type="button" class="viewer-side is-prev" data-v-prev aria-label="${PT ? "Anterior" : "Previous"}" title="${PT ? "Anterior" : "Previous"} (←)">${ICON_SVG.prev}</button>
+          <button type="button" class="viewer-side is-next" data-v-next aria-label="${PT ? "Seguinte" : "Next"}" title="${PT ? "Seguinte" : "Next"} (→)">${ICON_SVG.next}</button>
+          <nav class="viewer-roll" data-v-roll aria-label="${PT ? "Ficheiros" : "Files"}"></nav>
+        </div>
         <aside class="viewer-info" data-v-info-panel aria-label="${PT ? "Mais informações" : "More info"}"></aside></div>`;
     viewer.addEventListener("click", (ev) => {
       if (ev.target === viewer || ev.target.matches("[data-v-stage]") || ev.target.closest("[data-v-close]")) viewer.close();
       else if (ev.target.closest("[data-v-info]")) toggleInfo();
       else if (ev.target.closest("[data-v-prev]")) step(-1);
       else if (ev.target.closest("[data-v-next]")) step(1);
+      else if (ev.target.closest("[data-v-go]")) { viewAt = Number(ev.target.closest("[data-v-go]").dataset.vGo); render(); }
     });
     viewer.addEventListener("keydown", (ev) => {
       if (ev.target.closest("video, audio")) return;
@@ -1569,13 +1576,46 @@
     $("[data-v-name]", viewer).textContent = item.name;
     $("[data-v-meta]", viewer).textContent = item.meta || "";
     const many = viewItems.length > 1;
-    for (const sel of ["[data-v-prev]", "[data-v-next]", "[data-v-count]"]) $(sel, viewer).hidden = !many;
+    for (const sel of ["[data-v-prev]", "[data-v-next]", "[data-v-count]"]) $$(sel, viewer).forEach((el) => { el.hidden = !many; });
+    showRoll(many);
     $("[data-v-count]", viewer).textContent = `${viewAt + 1} / ${viewItems.length}`;
     $("[data-v-download]", viewer).href = downloadUrl(item.url);
     $("[data-v-tab]", viewer).href = item.url;
     const viewerFor = VIEWERS.find((v) => v.test(item.type, item));
     $("[data-v-stage]", viewer).replaceChildren(viewerFor ? viewerFor.show(item.url, item.name, item) : noViewer(item));
     showInfo(item);
+  }
+  // The filmstrip under the file: one thumbnail a file (the picture, or the icon its row shows), numbered in the
+  // top left corner over a shade so the number reads on any picture. Built once a viewer opens, then only marked.
+  let rollFor = null;
+  function showRoll(many) {
+    const roll = $("[data-v-roll]", viewer);
+    viewer.classList.toggle("has-roll", many);
+    roll.hidden = !many;
+    if (!many) return;
+    if (rollFor !== viewItems) {
+      rollFor = viewItems;
+      roll.replaceChildren(...viewItems.map((item, i) => {
+        const b = h("button", { type: "button", className: "viewer-thumb", title: item.name });
+        b.dataset.vGo = i;
+        b.setAttribute("aria-label", `${i + 1}: ${item.name}`);
+        const thumb = item.el.closest(".file-row")?.querySelector(".file-thumb");
+        if (item.type.startsWith("image/")) b.append(h("img", { src: item.url, alt: "", loading: "lazy" }));
+        else if (thumb) b.innerHTML = thumb.innerHTML;
+        else b.innerHTML = ICON_SVG.file;
+        const group = item.el.closest(".file-group");
+        if (group) b.style.setProperty("--g-h", getComputedStyle(group).getPropertyValue("--g-h"));
+        b.classList.toggle("in-group", !!group);
+        b.append(h("span", { className: "viewer-thumb-num tabular-nums", textContent: i + 1 }));
+        return b;
+      }));
+    }
+    $$(".viewer-thumb", roll).forEach((b, i) => {
+      const on = i === viewAt;
+      b.classList.toggle("is-on", on);
+      if (on) { b.setAttribute("aria-current", "true"); b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); }
+      else b.removeAttribute("aria-current");
+    });
   }
   // "More info": what the app knows about the file (common.views.file_info) and what the media says once it
   // loads (a picture's size, a video's length). Stays open from one file to the next, and next time.
@@ -1879,6 +1919,7 @@
     // Groups are numbered as they come: "Group 2 · File 3 of 5".
     $$(":scope > .file-group", top).forEach((g, i) => {
       const label = (top.dataset.groupText || "{g}").replace("{g}", i + 1);
+      g.style.setProperty("--g-h", GROUP_HUES[i % GROUP_HUES.length]);
       const head = $("[data-group-num]", g);
       if (head) head.textContent = label;
       $$("[data-row-group]", g).forEach((el) => { el.textContent = label; });
@@ -1926,10 +1967,27 @@
   }
   const shutNow = collapsed();
   $$("[data-collapse]").forEach((btn) => { if (shutNow[btn.dataset.collapse]) setCollapsed(btn, true, false); });
+  // "Collapse all" in §6: every group at once; reads "Expand all" while they are all collapsed.
+  function syncCollapseAll() {
+    $$("[data-collapse-all]").forEach((all) => {
+      const btns = $$(".file-group [data-collapse]", all.closest(".ficha-body"));
+      const shut = btns.length > 0 && btns.every((b) => b.getAttribute("aria-expanded") === "false");
+      all.setAttribute("aria-pressed", String(shut));
+      $("[data-collapse-all-text]", all).textContent = shut ? all.dataset.textOpen : all.dataset.textShut;
+    });
+  }
   document.addEventListener("click", (ev) => {
+    const all = ev.target.closest && ev.target.closest("[data-collapse-all]");
+    if (all) {
+      const shut = all.getAttribute("aria-pressed") !== "true";
+      $$(".file-group [data-collapse]", all.closest(".ficha-body")).forEach((b) => setCollapsed(b, shut, true));
+      syncCollapseAll();
+      return;
+    }
     const btn = ev.target.closest && ev.target.closest("[data-collapse]");
-    if (btn) setCollapsed(btn, btn.getAttribute("aria-expanded") === "true", true);
+    if (btn) { setCollapsed(btn, btn.getAttribute("aria-expanded") === "true", true); syncCollapseAll(); }
   });
+  syncCollapseAll();
 
   // Search: a file shows when every word typed is in its name, original name, description, tag or group; a group
   // shows with the files that match. Cards or list: remembered.
