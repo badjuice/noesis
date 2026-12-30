@@ -192,6 +192,30 @@ class Attachment(models.Model):
 EXIF_KEPT = {0x9003: "taken", 0x010F: "camera_make", 0x0110: "camera_model", 0x0131: "software"}
 
 
+def _pdf_text(data, at, limit=200):
+    """A PDF literal string that starts at `at` (just after its "("): escapes undone, nested brackets kept."""
+    out, depth, i = bytearray(), 0, at
+    while i < len(data) and len(out) < limit:
+        c = data[i]
+        if c == 0x5C and i + 1 < len(data):  # backslash
+            nxt = data[i + 1]
+            out.append({0x6E: 10, 0x72: 13, 0x74: 9}.get(nxt, nxt))
+            i += 2
+            continue
+        if c == 0x28:
+            depth += 1
+        elif c == 0x29:
+            if depth == 0:
+                break
+            depth -= 1
+        out.append(c)
+        i += 1
+    raw = bytes(out)
+    if raw[:2] == b"\xfe\xff":
+        return raw[2:].decode("utf-16-be", "replace").strip()
+    return raw.decode("latin-1").strip()
+
+
 def file_meta(data, content_type=""):
     """What a file says about itself, for the viewer's "More info": a picture's size, format and camera details,
     a PDF's pages and the program that made it. Small and best-effort: anything unreadable is left out."""
@@ -212,13 +236,12 @@ def file_meta(data, content_type=""):
         pass
     if data[:5] == b"%PDF-":
         meta["pages"] = len(re.findall(rb"/Type\s*/Page(?![s\w])", data)) or None
-        for key, field in (("creator", rb"/Creator\s*\(([^)]{1,120})\)"), ("producer", rb"/Producer\s*\(([^)]{1,120})\)"),
-                           ("title", rb"/Title\s*\(([^)]{1,200})\)"), ("created", rb"/CreationDate\s*\(D:(\d{8,14})")):
+        for key, field in (("creator", rb"/Creator\s*\("), ("producer", rb"/Producer\s*\("), ("title", rb"/Title\s*\(")):
             m = re.search(field, data)
             if m:
-                try:
-                    meta[key] = m.group(1).decode("latin-1").strip()
-                except UnicodeDecodeError:
-                    pass
+                meta[key] = _pdf_text(data, m.end())
+        m = re.search(rb"/CreationDate\s*\(D:(\d{8,14})", data)
+        if m:
+            meta["created"] = m.group(1).decode()
         meta = {k: v for k, v in meta.items() if v}
     return meta

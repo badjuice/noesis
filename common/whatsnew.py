@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.5.1",
+        "date": "2026-12-30",
+        "notes": [
+            ("fixed", "Em “Mais informações”, o programa que fez um PDF já aparece por inteiro.",
+             "In “More info”, the program that made a PDF now shows in full."),
+        ],
+    },
+    {
         "version": "0.5.0",
         "date": "2026-12-30",
         "notes": [
