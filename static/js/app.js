@@ -1702,6 +1702,21 @@
         } else { pill.textContent = L.alone; pill.style.removeProperty("--tag-h"); r.style.removeProperty("--tag-h"); single++; }
       });
       const groups = Object.keys(number).length;
+      // One name field per group, in the order the groups come; what was typed stays while groups change.
+      const box = $("[data-up-groups]", dlg);
+      $$(".upload-group-name", box).forEach((row) => { groupNames[row.dataset.key] = $("input", row).value; });
+      $$(".upload-group-name", box).forEach((row) => row.remove());
+      Object.entries(number).forEach(([key, n]) => {
+        const row = h("label", { className: "upload-group-name" });
+        row.dataset.key = key;
+        row.innerHTML = `<span class="upload-pill"></span><input type="text" class="input input-sm w-full" maxlength="120">`;
+        const pill = $(".upload-pill", row);
+        pill.textContent = `${L.groupWord} ${n}`;
+        pill.style.setProperty("--tag-h", GROUP_HUES[(n - 1) % GROUP_HUES.length]);
+        Object.assign($("input", row), { value: groupNames[key] || "", placeholder: box.dataset.placeholder });
+        box.append(row);
+      });
+      box.hidden = !groups;
       $("[data-up-summary]", dlg).textContent = PT
         ? `${groups} ${groups === 1 ? "grupo" : "grupos"}, ${single} ${single === 1 ? "solto" : "soltos"}`
         : `${groups} ${groups === 1 ? "group" : "groups"}, ${single} on ${single === 1 ? "its" : "their"} own`;
@@ -1712,6 +1727,8 @@
       $("[data-up-all]", dlg).indeterminate = ticked > 0 && ticked < rows().length;
     }
     let nextGroup = 1;
+    const groupNames = {};
+    $$(".upload-group-name", $("[data-up-groups]", dlg)).forEach((row) => row.remove());
     const ticked = () => rows().filter((r) => $("[data-up-tick]", r).checked);
     const untick = () => rows().forEach((r) => { $("[data-up-tick]", r).checked = false; });
     dlg.onclick = (ev) => {
@@ -1739,6 +1756,7 @@
       sendAttach(form, input.files, {
         group: order.map((r) => r.dataset.group), name: order.map((r) => $("[data-up-name]", r).value),
         description: order.map((r) => $("[data-up-desc]", r).value),
+        group_name: $$(".upload-group-name", dlg).map((row) => `${row.dataset.key}:${$("input", row).value}`),
         tag: data.get("tag") || "", tag_name: data.get("tag_name") || "", tag_hue: data.get("tag_hue") || "" });
     };
     dlg.onchange = (ev) => {
@@ -1810,7 +1828,7 @@
         const text = of.replace("{n}", i + 1).replace("{of}", rows.length);
         const label = $(".file-of", row), open = $(".file-open", row);
         if (label) label.textContent = text;
-        if (open && label) open.dataset.meta = [text, ...open.dataset.meta.split(" · ").slice(1)].join(" · ");
+        if (open && label) open.dataset.meta = open.dataset.meta.replace(/[^·]*\d+[^·]*\d+(?= ·|$)/, (m) => (m.startsWith(" ") ? " " : "") + text);
       });
     });
     clearTimeout(top._saveTimer);
@@ -1868,11 +1886,14 @@
     const title = $("[data-edit-title]", dlg);
     title.textContent = isFile ? title.dataset.fileTitle : title.dataset.groupTitle;
     $("[data-edit-group-name]", dlg).textContent = isFile ? "" : open.dataset.editOriginal || "";
-    const fileFields = $("[data-edit-file-fields]", dlg);
+    const fileFields = $("[data-edit-file-fields]", dlg), groupFields = $("[data-edit-group-fields]", dlg);
     fileFields.hidden = !isFile;
     $$("input, textarea", fileFields).forEach((el) => { el.disabled = !isFile; });
+    groupFields.hidden = isFile;
+    $("input", groupFields).disabled = isFile;
+    if (!isFile) $("input", groupFields).value = open.dataset.editStem || "";
     if (isFile) {
-      $("[name=name]", dlg).value = open.dataset.editStem || "";
+      $("#edit-name", dlg).value = open.dataset.editStem || "";
       $("[data-edit-ext]", dlg).textContent = open.dataset.editExt || "";
       $("[data-edit-original]", dlg).textContent = open.dataset.editOriginal || "";
       $("[name=description]", dlg).value = open.dataset.editDesc || "";
@@ -1884,7 +1905,7 @@
     resetTagFields(dlg, open.dataset.editTag);
     if (typeof hideTip === "function") hideTip();
     dlg.showModal();
-    (isFile ? $("[name=name]", dlg) : $("input[name=tag]:checked", dlg)).focus();
+    (isFile ? $("#edit-name", dlg) : $("#edit-group-name", dlg)).focus();
   });
   document.addEventListener("submit", (ev) => {
     const dlg = ev.target.closest && ev.target.closest("[data-edit-dialog]");

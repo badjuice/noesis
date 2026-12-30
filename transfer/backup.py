@@ -205,6 +205,7 @@ def export_backup(sections, user=None, out=None):
                 "tag": _tag(att.tag), "group": att.group_id, "position": att.position,
                 "group_tag": _tag(att.group.tag) if att.group else None,
                 "group_order": att.group.order if att.group else None,
+                "group_name": att.group.name if att.group else "",
                 "display_name": att.display_name, "description": att.description, "order": att.order,
             })
         zf.writestr("attachments.json", json.dumps(attachments, ensure_ascii=False, indent=1))
@@ -404,7 +405,8 @@ class Importer:
                 if old_group and "ticket" in owner:
                     if old_group not in self.groups:
                         self.groups[old_group] = FileGroup.objects.create(ticket=owner["ticket"], tag=self.tag(meta.get("group_tag")),
-                                                                          order=small(meta.get("group_order")))
+                                                                          order=small(meta.get("group_order")),
+                                                                          name=str(meta.get("group_name") or "")[:120])
                     att.group = self.groups[old_group]
                     att.position = meta.get("position") if isinstance(meta.get("position"), int) and 0 <= meta["position"] < 32000 else 0
                 att.save(update_fields=[*owner, "tag", "group", "position", "display_name", "description", "order"])

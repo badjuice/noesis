@@ -1,7 +1,7 @@
 {% load i18n noesis %}{% comment %}The two dialogs of §6 (static/js/app.js, "attaching files" and "editing files"):
 - several files chosen or dropped at once: put the ticked ones together in a group (as many groups as wanted), the
   rest go on their own; drag to change the order; rename them and describe them; one tag for all, if wanted;
-- a file's name, description and tag, or a group's tag.{% endcomment %}
+- a file's name, description and tag, or a group's name and tag.{% endcomment %}
 <dialog class="file-dialog is-wide" data-group-dialog aria-labelledby="group-title">
   <form method="dialog" class="p-5">
     <h2 id="group-title" class="font-semibold" data-group-title></h2>
@@ -16,6 +16,9 @@
         data-alone="{% translate 'On its own' %}" data-group-word="{% translate 'Group' %}"
         data-name-label="{% translate 'Name' %}" data-desc-label="{% translate 'Description (optional)' %}"
         data-tick-label="{% translate 'Tick' %}" data-move-label="{% translate 'Move: drag, or use ↑ and ↓' %}"></ol>
+    <div class="upload-groups mt-3" data-up-groups data-placeholder="{% translate 'Name of the group (optional)' %}" hidden>
+      <p class="text-sm font-medium">{% translate "Names of the groups" %}</p>
+    </div>
     <div class="mt-4">{% include "tickets/_tag_fields.html" %}</div>
     <p class="mt-1 text-xs text-muted-foreground">{% translate "The tag goes on each group and on each single file." %}</p>
     <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
@@ -29,7 +32,7 @@
 <dialog class="file-dialog" data-edit-dialog aria-labelledby="edit-title">
   <form method="post" action="{% url 'ticket_edit_files' t.number %}" class="p-5">
     {% csrf_token %}<input type="hidden" name="target">
-    <h2 id="edit-title" class="font-semibold" data-edit-title data-file-title="{% translate 'Edit the file' %}" data-group-title="{% translate 'Tag of the group' %}"></h2>
+    <h2 id="edit-title" class="font-semibold" data-edit-title data-file-title="{% translate 'Edit the file' %}" data-group-title="{% translate 'Edit the group' %}"></h2>
     <p class="mt-0.5 truncate text-xs text-muted-foreground" data-edit-group-name></p>
     <div class="mt-4 space-y-3" data-edit-file-fields>
       <div class="field">
@@ -41,6 +44,11 @@
         <label for="edit-desc">{% translate "Description" %}</label>
         <textarea id="edit-desc" name="description" rows="3" maxlength="2000" class="input w-full" placeholder="{% translate 'What it is, what it shows…' %}"></textarea>
       </div>
+    </div>
+    <div class="field mt-4" data-edit-group-fields>
+      <label for="edit-group-name">{% translate "Name of the group" %}</label>
+      <input type="text" id="edit-group-name" name="name" maxlength="120" class="input w-full" autocomplete="off" placeholder="{% translate 'e.g. Photos of the fault' %}">
+      <p class="mt-1 text-xs text-muted-foreground">{% translate "Empty: shown as “Group of N files”." %}</p>
     </div>
     <div class="mt-4" data-edit-tag-fields>{% include "tickets/_tag_fields.html" %}</div>
     <p class="mt-3 text-xs text-muted-foreground" data-edit-grouped-note hidden>{% translate "This file is in a group: the group's tag is its tag." %}</p>

@@ -157,12 +157,14 @@
           <div class="file-group-head">
             <button type="button" class="file-grip" data-order-grip draggable="true" title="{% translate 'Move: drag, or use ↑ and ↓' %}" aria-label="{% translate 'Move the group' %}">{% icon "grip" "h-4 w-4" %}</button>
             <span class="text-muted-foreground">{% icon "layers" "h-4 w-4" %}</span>
-            <span class="text-sm font-medium">{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}</span>
+            {% if item.group.name %}<span class="min-w-0 truncate text-sm font-medium">{{ item.group.name }}</span>
+            <span class="shrink-0 text-xs text-muted-foreground tabular-nums">· {% blocktranslate with n=item.files|length %}{{ n }} files{% endblocktranslate %}</span>
+            {% else %}<span class="text-sm font-medium">{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}</span>{% endif %}
             {% if item.group.tag %}{% include "tickets/_tag.html" with tag=item.group.tag %}{% endif %}
             <span class="ml-auto flex items-center gap-0.5">
               <button type="button" class="btn btn-ghost btn-sm" data-edit-open="group-{{ item.group.pk }}" data-edit-tag="{{ item.group.tag_id|default:'' }}"
-                      data-edit-original="{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}"
-                      title="{% if item.group.tag %}{% translate 'Change the tag' %}{% else %}{% translate 'Add a tag' %}{% endif %}">{% icon "tag" "h-4 w-4" %}<span class="sr-only">{% translate "Tag" %}</span></button>
+                      data-edit-stem="{{ item.group.name }}" data-edit-original="{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}"
+                      title="{% translate 'Name and tag of the group' %}" aria-label="{% translate 'Name and tag of the group' %}">{% icon "pencil" "h-4 w-4" %}</button>
               <form method="post" action="{% url 'ticket_ungroup_files' t.number item.group.pk %}">{% csrf_token %}
                 <button class="btn btn-ghost btn-sm" title="{% translate 'Make them single files again' %}">{% translate "Separate" %}</button></form>
             </span>

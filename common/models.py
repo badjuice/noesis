@@ -60,8 +60,10 @@ class FileTag(models.Model):
 
 class FileGroup(models.Model):
     """Files attached together, as one: the pages of a scan, the photos of one fault. Its files are numbered
-    "file 2 of 3" in the order they came; a tag on the group stands for all of them."""
+    "file 2 of 3" in the order they came; a tag on the group stands for all of them. It can have a name
+    ("Photos of the fuser"); without one it is shown as "Group of 3 files"."""
 
+    name = models.CharField(max_length=120, blank=True)
     ticket = models.ForeignKey("tickets.Ticket", null=True, blank=True, on_delete=models.CASCADE, related_name="file_groups")
     tag = models.ForeignKey(FileTag, null=True, blank=True, on_delete=models.SET_NULL, related_name="groups")
     created_at = models.DateTimeField(auto_now_add=True)
