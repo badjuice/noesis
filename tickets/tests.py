@@ -1060,6 +1060,8 @@ class FileOrderNamesTests(Base):
         pdf = b"%PDF-1.4\n1 0 obj<</Type /Pages /Count 2>>\n2 0 obj<</Type /Page>>\n3 0 obj<</Type/Page>>\n<</Producer (NAPS2) /CreationDate (D:20261222094200)>>"
         meta = file_meta(pdf, "application/pdf")
         self.assertEqual((meta["pages"], meta["producer"], meta["created"]), (2, "NAPS2", "20261222094200"))
+        meta = file_meta(b"%PDF-1.4\n<</Producer (Lib 1.5 \\(https://example.org/lib\\)) /Title (Report (draft))>>", "application/pdf")
+        self.assertEqual((meta["producer"], meta["title"]), ("Lib 1.5 (https://example.org/lib)", "Report (draft)"))
 
 
 class LinkBadgeTests(Base):

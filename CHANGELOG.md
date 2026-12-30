@@ -5,6 +5,11 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.5.1 — 2026-12-30
+
+### Fixed
+- "More info" showed a PDF's program with its brackets escaped and cut short ("\\(https://…\\"); it now reads as the PDF says.
+
 ## 0.5.0 — 2026-12-30
 
 ### Added
