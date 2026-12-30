@@ -34,6 +34,14 @@ msgstr "%(n)s já no Noesis, ficam como estão"
 msgid "%(n)s attached files come along."
 msgstr "Vêm também %(n)s ficheiros anexados."
 
+#: templates/tickets/overview.html
+msgid "%(n)s d"
+msgstr "%(n)s d"
+
+#: tickets/stats.py
+msgid "%(n)s days"
+msgstr "%(n)s dias"
+
 #: templates/tickets/detail.html
 msgid "%(n)s details of the contact or device changed since this ticket."
 msgstr "%(n)s dados do contacto ou do equipamento mudaram desde este ticket."
@@ -49,6 +57,14 @@ msgstr "%(n)s ficheiros anexados como um grupo."
 #: tickets/views.py
 msgid "%(n)s files attached."
 msgstr "%(n)s ficheiros anexados."
+
+#: tickets/stats.py
+msgid "%(n)s h"
+msgstr "%(n)s h"
+
+#: tickets/stats.py
+msgid "%(n)s min"
+msgstr "%(n)s min"
 
 #: templates/tickets/_file_row.html
 msgid "%(n)s of %(of)s"
@@ -110,6 +126,10 @@ msgstr "1 ticket"
 msgid "1 week"
 msgstr "1 semana"
 
+#: tickets/stats.py
+msgid "12 months"
+msgstr "12 meses"
+
 #: accounts/models.py
 msgid "2 weeks"
 msgstr "2 semanas"
@@ -117,6 +137,10 @@ msgstr "2 semanas"
 #: accounts/models.py
 msgid "30 days"
 msgstr "30 dias"
+
+#: tickets/stats.py
+msgid "90 days"
+msgstr "90 dias"
 
 #: tickets/views.py
 msgid "A closed ticket can't change technician."
@@ -386,7 +410,7 @@ msgstr "avatares"
 msgid "Average time to close"
 msgstr "Tempo médio até fechar"
 
-#: tickets/views.py
+#: tickets/models.py
 msgid "Awaiting part / material"
 msgstr "A aguardar peça / material"
 
@@ -570,7 +594,7 @@ msgstr "Fechar uma janela ou uma lista"
 msgid "Close the menu"
 msgstr "Fechar o menu"
 
-#: tickets/views.py
+#: templates/tickets/overview.html
 msgid "Closed"
 msgstr "Fechados"
 
@@ -833,6 +857,10 @@ msgstr "Dados alterados"
 #: templates/tickets/detail.html
 msgid "device notes"
 msgstr "notas do equipamento"
+
+#: templates/tickets/overview.html
+msgid "Device type"
+msgstr "Tipo de equipamento"
 
 #: contacts/forms.py
 msgid "Digits only, such as 333."
@@ -1290,6 +1318,10 @@ msgstr "Honorário: vê e acrescenta, não altera nada"
 msgid "Horizontal line"
 msgstr "Linha horizontal"
 
+#: templates/tickets/overview.html
+msgid "Hours logged"
+msgstr "Horas registadas"
+
 #: templates/accounts/preferences.html
 msgid "How contacts and technicians without a photo are shown. Everything comes from the name, so each person always looks the same."
 msgstr "Como aparecem os contactos e os técnicos sem fotografia. Tudo vem do nome, por isso cada pessoa aparece sempre igual."
@@ -1562,6 +1594,10 @@ msgstr "eu"
 msgid "Me"
 msgstr "Eu"
 
+#: templates/tickets/overview.html
+msgid "Median time to close"
+msgstr "Tempo mediano até fechar"
+
 #: templates/tickets/detail.html
 msgid "Mentioned in (#%(code)s)"
 msgstr "Mencionado em (#%(code)s)"
@@ -1806,6 +1842,14 @@ msgstr "Nenhum contacto encontrado."
 msgid "No contacts or equipment found in this spreadsheet. The first row must hold the column names, such as “Name” or “N.º Património / Inventário”."
 msgstr "Não foram encontrados contactos nem equipamentos nesta folha de cálculo. A primeira linha tem de ter os nomes das colunas, como “Nome” ou “N.º Património / Inventário”."
 
+#: tickets/stats.py
+msgid "No department"
+msgstr "Sem departamento"
+
+#: tickets/stats.py
+msgid "No device"
+msgstr "Sem equipamento"
+
 #: templates/inventory/_cards.html
 msgid "No equipment found."
 msgstr "Nenhum equipamento encontrado."
@@ -1838,6 +1882,10 @@ msgstr "sem nome"
 msgid "No one yet"
 msgstr "Ninguém, por agora"
 
+#: templates/tickets/overview.html
+msgid "No open tickets."
+msgstr "Sem tickets abertos."
+
 #: templates/tickets/dashboard.html
 msgid "No reminders."
 msgstr "Sem lembretes."
@@ -1865,6 +1913,10 @@ msgstr "Sem técnico"
 #: tickets/views.py
 msgid "No technician now."
 msgstr "O ticket ficou sem técnico."
+
+#: templates/tickets/overview.html
+msgid "No tickets in this period."
+msgstr "Sem tickets neste período."
 
 #: templates/tickets/_cards.html
 msgid "No tickets match."
@@ -1986,6 +2038,10 @@ msgstr "Nada foi importado: nenhum tipo de dados estava marcado."
 msgid "Nothing was restored. To confirm, type %(word)s and your password."
 msgstr "Nada foi reposto. Para confirmar, escreva %(word)s e a sua palavra-passe."
 
+#: templates/tickets/overview.html
+msgid "Nothing yet."
+msgstr "Ainda nada."
+
 #: templates/tickets/_reuse.html
 msgid "Nothing you wrote before matches."
 msgstr "Nada do que escreveu antes corresponde."
@@ -2082,9 +2138,17 @@ msgstr "Abertos"
 msgid "Open it again and repeat what you were doing."
 msgstr "Abra-a de novo e repita o que estava a fazer."
 
+#: templates/tickets/overview.html
+msgid "Open now"
+msgstr "Abertos agora"
+
 #: templates/tickets/detail.html
 msgid "Open the device in the inventory"
 msgstr "Abrir o equipamento no inventário"
+
+#: templates/tickets/overview.html
+msgid "Open the longest"
+msgstr "Abertos há mais tempo"
 
 #: templates/403_csrf.html
 msgid "Open the page again"
@@ -2109,6 +2173,10 @@ msgstr "Aberto"
 #: tickets/models.py
 msgid "opened"
 msgstr "data de abertura"
+
+#: templates/tickets/overview.html
+msgid "Opened and closed"
+msgstr "Abertos e fechados"
 
 #: templates/tickets/list.html
 msgid "Opened from"
@@ -2233,6 +2301,10 @@ msgstr "Pendente"
 #: templates/accounts/preferences.html
 msgid "People without a photo"
 msgstr "Pessoas sem fotografia"
+
+#: templates/tickets/overview.html
+msgid "Period"
+msgstr "Período"
 
 #: templates/contacts/detail.html
 msgid "personal"
@@ -2662,6 +2734,10 @@ msgstr "Ver todos (%(n)s)"
 msgid "See all results"
 msgstr "Ver todos os resultados"
 
+#: templates/tickets/overview.html
+msgid "See as a table"
+msgstr "Ver como tabela"
+
 #: tickets/models.py
 msgid "Sent to repair"
 msgstr "Encaminhado para reparação"
@@ -2742,6 +2818,10 @@ msgstr "Ficha assinada anexada"
 msgid "Signed form attached."
 msgstr "Ficha assinada anexada."
 
+#: templates/tickets/overview.html
+msgid "Since %(since)s."
+msgstr "Desde %(since)s."
+
 #: common/views.py
 msgid "Size"
 msgstr "Tamanho"
@@ -2765,6 +2845,10 @@ msgstr "Resolvido"
 #: tickets/models.py
 msgid "Solved by"
 msgstr "Resolvido por"
+
+#: templates/tickets/overview.html
+msgid "Solved, of those closed"
+msgstr "Resolvidos, dos fechados"
 
 #: templates/tickets/form.html
 msgid "Solved, Unsolved and Replacement necessary close the ticket. The others keep it open."
@@ -3046,6 +3130,10 @@ msgstr "A ficha impressa segue a Ficha de Assistência Técnica em papel, para q
 msgid "The problem, what causes it and the steps that solve it."
 msgstr "O problema, o que o causa e os passos que o resolvem."
 
+#: tickets/stats.py
+msgid "The rest"
+msgstr "Restantes"
+
 #: tickets/views.py
 msgid "The result could not be changed."
 msgstr "Não foi possível alterar o resultado."
@@ -3294,6 +3382,18 @@ msgstr "Tickets e artigos"
 msgid "Tickets and lists"
 msgstr "Tickets e listas"
 
+#: templates/tickets/overview.html
+msgid "Tickets closed"
+msgstr "Tickets fechados"
+
+#: templates/tickets/overview.html
+msgid "Tickets opened"
+msgstr "Tickets abertos"
+
+#: templates/tickets/overview.html
+msgid "Tickets opened and closed in each period; the table below has the numbers."
+msgstr "Tickets abertos e fechados em cada período; a tabela abaixo tem os números."
+
 #: templates/credits.html
 msgid "Tickets, technical forms, contacts and inventory, in one place."
 msgstr "Tickets, fichas técnicas, contactos e inventário, num só lugar."
@@ -3394,13 +3494,13 @@ msgstr "Escreva %(word)s para confirmar"
 msgid "Type a name for the new tag."
 msgstr "Escreva um nome para a etiqueta nova."
 
+#: templates/tickets/overview.html
+msgid "Type of request"
+msgstr "Tipo de solicitação"
+
 #: tickets/models.py
 msgid "type of request"
 msgstr "tipo de solicitação"
-
-#: transfer/sheets.py
-msgid "Type of request"
-msgstr "Tipo de solicitação"
 
 #: templates/tickets/detail.html
 msgid "Unassign"

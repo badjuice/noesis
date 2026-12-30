@@ -5,6 +5,17 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.17.0 — 2026-12-30
+
+### Added
+- **Overview** (statistics), in the sidebar where "soon" was: for the last 30 or 90 days, 12 months, or everything:
+  - open now, opened, closed, median time to close, share solved of those closed, hours logged;
+  - opened and closed over time (by week, or by month), with the numbers on hover or as a table;
+  - tickets by type of request, department, device type and result;
+  - per technician: open now, closed, hours logged; and the tickets open the longest.
+
+  Drawn by the page itself, no chart library; the colours work in light and dark mode. View-only accounts see it too.
+
 ## 0.16.0 — 2026-12-30
 
 ### Added

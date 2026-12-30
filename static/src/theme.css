@@ -108,6 +108,7 @@ html.dark .st-replacement   { --st: #fb8a4c; }
 .hue-contacts  { --hue: #db2777; }
 .hue-inventory { --hue: #0d9488; }
 .hue-home      { --hue: var(--link); }
+.hue-overview  { --hue: #7c3aed; }
 .hue-neutral   { --hue: var(--muted-foreground); }
 .hue-warning   { --hue: var(--warning); }
 .hue-danger    { --hue: var(--destructive); }
@@ -117,6 +118,7 @@ html.dark .hue-knowledge { --hue: #fbbf24; }
 html.dark .hue-reminders { --hue: #7dd3fc; }
 html.dark .hue-contacts  { --hue: #f9a8d4; }
 html.dark .hue-inventory { --hue: #5eead4; }
+html.dark .hue-overview  { --hue: #c4b5fd; }
 .hue-icon { color: var(--hue, currentColor); }
 .tile { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 0.5rem;
         color: var(--hue, var(--muted-foreground)); background: color-mix(in srgb, var(--hue, var(--muted-foreground)) 13%, transparent); }

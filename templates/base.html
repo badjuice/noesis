@@ -18,7 +18,7 @@
     </div>
     <nav class="flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 text-sm" aria-label="{% translate 'Main' %}">
       {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") icon="home" hue="hue-home" match_name="dashboard" %}
-      {% include "components/nav.html" with label=_("Overview") icon="chart" soon=1 %}
+      {% url 'overview' as u %}{% include "components/nav.html" with href=u label=_("Overview") icon="chart" hue="hue-overview" match_name="overview" %}
       {% url 'ticket_list' as u %}{% include "components/nav.html" with href=u label=_("Help desk") icon="ticket" hue="hue-tickets" match_path="/tickets/" %}
       {% url 'article_list' as u %}{% include "components/nav.html" with href=u label=_("Knowledge base") icon="book" hue="hue-knowledge" match_path="/kb/" %}
       {% url 'reminder_list' as u %}{% include "components/nav.html" with href=u label=_("Reminders") icon="bell" hue="hue-reminders" match_path="/reminders/" nav_badge=reminders_due nav_badge_label=_("due") %}

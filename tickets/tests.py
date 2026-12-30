@@ -1318,3 +1318,29 @@ class WorkLogEventsTests(Base):
         self.client.post(reverse("ticket_delete_file", args=[3, att.pk]))
         self.assertEqual(self.events(3)[-1].event, "file_removed")
         self.assertEqual(self.events(3)[-1].style, {"icon": "trash", "tone": "file"})
+
+
+class OverviewTests(Base):
+    def test_overview_counts_and_periods(self):
+        now = timezone.now()
+        make_ticket(1, category="printing", req_department="Finanças", eq_kind="printer", opened_at=now - timedelta(days=3))
+        t = make_ticket(2, category="network", opened_at=now - timedelta(days=10))
+        t.status, t.closed_at, t.closed_by = "solved", now - timedelta(days=9), self.user
+        t.save()
+        make_ticket(3, opened_at=now - timedelta(days=400))
+        page = self.client.get(reverse("overview") + "?p=30d").content.decode()
+        self.assertIn("Visão geral", page)
+        self.assertIn("Finanças", page)
+        self.assertIn("Impressão", page)
+        self.assertIn('class="series s-1"', page)
+        from tickets import stats
+        data = stats.overview("30d")
+        self.assertEqual((data["kpis"]["opened"], data["kpis"]["closed"], data["kpis"]["open_now"], data["kpis"]["solved_pct"]), (2, 1, 2, 100))
+        self.assertEqual(sum(s["opened"] for s in data["series"]), 2)
+        self.assertEqual(stats.overview("all")["kpis"]["opened"], 3)
+        self.assertEqual(self.client.get(reverse("overview") + "?p=nonsense").status_code, 200)
+
+    def test_viewers_see_it(self):
+        self.user.access = "viewer"
+        self.user.save()
+        self.assertEqual(self.client.get(reverse("overview")).status_code, 200)
