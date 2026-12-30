@@ -883,3 +883,11 @@ html.dark .file-group-num { background: oklch(0.62 0.13 var(--g-h)); color: oklc
 html.is-page-loading, html.is-page-loading body { overflow: hidden; overscroll-behavior: none; }
 html.is-page-loading body > :not(.page-loading) { pointer-events: none; user-select: none; }
 .page-loading { touch-action: none; overscroll-behavior: contain; }
+
+/* Preferences → Technicians. */
+.people-list { display: grid; gap: 0.5rem; }
+.person { display: grid; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius, 0.5rem); }
+.person.is-off { opacity: 0.65; }
+.person-who { display: flex; min-width: 0; align-items: center; gap: 0.75rem; }
+.person-edit { display: grid; gap: 0.5rem; align-items: center; }
+@media (min-width: 768px) { .person-edit { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto auto; } }

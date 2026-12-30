@@ -10,7 +10,7 @@
     <h1 class="page-title">{% if e.alias or not e.make %}{{ e.title }}{% else %}{% include "components/make.html" with brand=e.brand model=e.model %}{% endif %}{% if e.archived %} <span class="badge align-middle">{% translate "archived" %}</span>{% endif %}</h1>
     {% if e.alias and e.make %}<div class="mt-1 text-sm">{% include "components/make.html" with brand=e.brand model=e.model %}</div>{% endif %}
   </div>
-  <a href="{% url 'ticket_new' %}?equipment={{ e.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>
+  {% if user.can_add %}<a href="{% url 'ticket_new' %}?equipment={{ e.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>{% endif %}
   {% if user.can_change %}<a href="{% url 'equipment_edit' e.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>
   <form method="post" action="{% url 'equipment_archive' e.pk %}">{% csrf_token %}
     <button class="btn btn-outline btn-sm">{% if e.archived %}{% icon "refresh" %}{% translate "Restore" %}{% else %}{% icon "archive" %}{% translate "Archive" %}{% endif %}</button></form>{% endif %}

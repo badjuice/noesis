@@ -58,6 +58,10 @@ msgstr "%(n)s de %(of)s"
 msgid "%(n)s results"
 msgstr "%(n)s resultados"
 
+#: accounts/views.py
+msgid "%(name)s can now log in as %(username)s."
+msgstr "%(name)s já pode entrar como %(username)s."
+
 #: transfer/backup.py
 msgid "%(name)s in this backup is damaged."
 msgstr "%(name)s nesta cópia de segurança está danificado."
@@ -65,6 +69,10 @@ msgstr "%(name)s nesta cópia de segurança está danificado."
 #: tickets/models.py
 msgid "%(name)s is no longer the technician"
 msgstr "%(name)s deixou de ser o técnico"
+
+#: accounts/views.py
+msgid "%(name)s: saved."
+msgstr "%(name)s: guardado."
 
 #: templates/transfer/preview.html
 msgid "1 already in Noesis, left as it is"
@@ -130,9 +138,17 @@ msgstr "Acesso"
 msgid "Access from other devices"
 msgstr "Acesso a partir de outros aparelhos"
 
+#: templates/accounts/preferences.html
+msgid "Access of %(name)s"
+msgstr "Acesso de %(name)s"
+
 #: templates/transfer/index.html
 msgid "Accounts, passwords, preferences and profile photos are kept. This can't be undone: take a backup first if you may want any of it."
 msgstr "As contas, palavras-passe, preferências e fotos de perfil ficam. Não se pode desfazer: faça antes uma cópia de segurança se puder vir a precisar de alguma coisa."
+
+#: templates/accounts/preferences.html
+msgid "Add a technician"
+msgstr "Adicionar um técnico"
 
 #: templates/contacts/form.html
 msgid "Add e-mail"
@@ -150,9 +166,17 @@ msgstr "Adicionar ligação"
 msgid "Add phone"
 msgstr "Adicionar telefone"
 
+#: templates/accounts/preferences.html
+msgid "Add the technician"
+msgstr "Adicionar o técnico"
+
 #: common/whatsnew.py
 msgid "Added"
 msgstr "Adicionado"
+
+#: templates/accounts/preferences.html
+msgid "admin"
+msgstr "administra"
 
 #: templates/accounts/preferences.html
 msgid "After logging in, and when opening the installed app."
@@ -370,11 +394,11 @@ msgstr "Voltar aos Lembretes"
 msgid "Back to the help desk"
 msgstr "Voltar à Assistência"
 
-#: templates/inventory/detail.html
+#: templates/inventory/form.html
 msgid "Back to the inventory"
 msgstr "Voltar ao Inventário"
 
-#: templates/knowledge/detail.html
+#: templates/knowledge/form.html
 msgid "Back to the knowledge base"
 msgstr "Voltar à Base de conhecimento"
 
@@ -429,6 +453,10 @@ msgstr "por %(who)s"
 #: common/views.py
 msgid "Camera"
 msgstr "Câmara"
+
+#: templates/accounts/preferences.html
+msgid "Can log in"
+msgstr "Pode entrar"
 
 #: templates/accounts/preferences.html
 msgid "Cancel"
@@ -934,6 +962,10 @@ msgstr "Equipamento usado"
 msgid "Every saved version of this article. Open one to read it or bring it back."
 msgstr "Todas as versões guardadas deste artigo. Abra uma para a ler ou repor."
 
+#: templates/accounts/preferences.html
+msgid "Everyone who can log in, and what they may do. Full: everything. Honorary: sees and adds, changes and deletes nothing. View only: sees, and nothing else."
+msgstr "Todos os que podem entrar, e o que podem fazer. Completo: tudo. Honorário: vê e acrescenta, não altera nem apaga nada. Só ver: vê, e mais nada."
+
 #: templates/transfer/index.html
 msgid "Everything in one file: every record, every attached file, and the accounts with their preferences. Restore it on another computer (or here, later) and log in with the same account to carry on where you left off."
 msgstr "Tudo num ficheiro: todos os registos, todos os ficheiros anexados, e as contas com as suas preferências. Reponha-a noutro computador (ou aqui, mais tarde) e entre com a mesma conta para continuar onde parou."
@@ -1097,6 +1129,10 @@ msgstr "Da abertura ao resultado final, em horas de calendário. A contagem em h
 #: accounts/models.py
 msgid "Full"
 msgstr "Completo"
+
+#: templates/accounts/preferences.html
+msgid "Full access"
+msgstr "Acesso completo"
 
 #: accounts/models.py
 msgid "Generated pattern"
@@ -1326,6 +1362,10 @@ msgstr "Portátil"
 msgid "last edited by %(who)s, %(date)s"
 msgstr "editado por último por %(who)s, %(date)s"
 
+#: templates/accounts/preferences.html
+msgid "last in %(when)s"
+msgstr "última entrada %(when)s"
+
 #: templates/tickets/_peek.html
 msgid "Last updated"
 msgstr "Última atualização"
@@ -1433,6 +1473,10 @@ msgstr "Voltar a pô-los como ficheiros soltos"
 #: templates/knowledge/history.html
 msgid "Make this version the current one? The current text stays in the history."
 msgstr "Tornar esta versão a atual? O texto atual fica no histórico."
+
+#: templates/accounts/preferences.html
+msgid "Manages the technicians"
+msgstr "Gere os técnicos"
 
 #: templates/reminders/_item.html
 msgid "Mark as done"
@@ -1614,6 +1658,10 @@ msgstr "Rede"
 msgid "Network / Internet"
 msgstr "Rede / Internet"
 
+#: templates/accounts/preferences.html
+msgid "never logged in"
+msgstr "nunca entrou"
+
 #: templates/tickets/dashboard.html
 msgid "New"
 msgstr "Novo"
@@ -1629,6 +1677,14 @@ msgstr "Novo contacto"
 #: templates/inventory/list.html
 msgid "New equipment"
 msgstr "Novo equipamento"
+
+#: templates/accounts/preferences.html
+msgid "New password (optional)"
+msgstr "Nova palavra-passe (opcional)"
+
+#: templates/accounts/preferences.html
+msgid "New password for %(name)s"
+msgstr "Nova palavra-passe para %(name)s"
 
 #: templates/accounts/preferences.html
 msgid "New photo ready. Save to keep it."
@@ -1890,6 +1946,10 @@ msgstr "Observações / recomendações"
 msgid "observations / recommendations"
 msgstr "observações / recomendações"
 
+#: templates/accounts/preferences.html
+msgid "off"
+msgstr "desligada"
+
 #: templates/contacts/_results.html
 msgid "office"
 msgstr "gabinete"
@@ -2106,7 +2166,7 @@ msgstr "pessoal"
 msgid "Personal"
 msgstr "Pessoal"
 
-#: templates/inventory/detail.html
+#: templates/inventory/form.html
 msgid "Personal device"
 msgstr "Equipamento pessoal"
 
@@ -2798,9 +2858,17 @@ msgstr "Técnico de um ticket novo"
 msgid "technician of a new ticket"
 msgstr "técnico de um ticket novo"
 
+#: templates/accounts/preferences.html
+msgid "Technicians"
+msgstr "Técnicos"
+
 #: templates/tickets/form.html
 msgid "Technicians who also worked on this ticket, such as an intern. Pick a contact or type a new name (saved to contacts, in the IT office). Shown in the app, not on the printed form."
 msgstr "Técnicos que também trabalharam neste ticket, como um estagiário. Escolha um contacto ou escreva um nome novo (fica nos contactos, no Gabinete de Informática). Aparece na aplicação, não na ficha impressa."
+
+#: accounts/views.py
+msgid "That access can't be given to %(name)s."
+msgstr "Esse acesso não pode ser dado a %(name)s."
 
 #: transfer/views.py
 msgid "That import has expired. Choose the file again."
@@ -2809,6 +2877,10 @@ msgstr "Essa importação expirou. Escolha o ficheiro de novo."
 #: tickets/views.py
 msgid "That technician could not be found."
 msgstr "Esse técnico não foi encontrado."
+
+#: accounts/views.py
+msgid "The account wasn't made: check the fields under Technicians."
+msgstr "A conta não foi criada: veja os campos em Técnicos."
 
 #: templates/contacts/_formset_row.html
 msgid "The address to write to first"
@@ -3331,6 +3403,10 @@ msgid "View"
 msgstr "Vista"
 
 #: accounts/models.py
+msgid "View only: sees, adds and changes nothing"
+msgstr "Só ver: vê, não acrescenta nem altera nada"
+
+#: accounts/models.py
 msgid "week starts on"
 msgstr "a semana começa à"
 
@@ -3426,6 +3502,10 @@ msgstr "Sim"
 msgid "Yesterday, %(time)s"
 msgstr "Ontem, %(time)s"
 
+#: templates/accounts/preferences.html
+msgid "you"
+msgstr "você"
+
 #: templates/whats_new.html
 msgid "You're using Noesis %(version)s."
 msgstr "Está a usar o Noesis %(version)s."
@@ -3434,9 +3514,17 @@ msgstr "Está a usar o Noesis %(version)s."
 msgid "Your access is honorary: you see everything and add new tickets, contacts, devices, articles, notes and files, but don't change or delete what exists."
 msgstr "O seu acesso é honorário: vê tudo e acrescenta tickets, contactos, equipamentos, artigos, registos e ficheiros novos, mas não altera nem apaga o que já existe."
 
+#: templates/accounts/preferences.html
+msgid "Your access is view only: you see everything, but don't add, change or delete anything."
+msgstr "O seu acesso é só de ver: vê tudo, mas não acrescenta, altera nem apaga nada."
+
 #: accounts/access.py
 msgid "Your access lets you see and add, not change or delete."
 msgstr "O seu acesso permite ver e acrescentar, não alterar nem apagar."
+
+#: accounts/access.py
+msgid "Your access lets you see, not add, change or delete."
+msgstr "O seu acesso permite ver, não acrescentar, alterar nem apagar."
 
 #: templates/403.html
 msgid "Your account can't open this page."
@@ -3449,6 +3537,10 @@ msgstr "Os seus dados"
 #: accounts/forms.py
 msgid "Your name"
 msgstr "O seu nome"
+
+#: accounts/views.py
+msgid "Your own access can't be changed here."
+msgstr "O seu próprio acesso não se muda aqui."
 
 #: templates/transfer/index.html
 msgid "Your password"

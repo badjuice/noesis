@@ -17,6 +17,16 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.14.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Acesso só de ver: vê tudo, e não acrescenta, altera nem apaga nada.",
+             "View-only access: sees everything, and adds, changes and deletes nothing."),
+            ("added", "Preferências → Técnicos: ver quem pode entrar, mudar o acesso de cada um, desligar uma conta, dar-lhe uma nova palavra-passe, e adicionar técnicos.",
+             "Preferences → Technicians: see who can log in, change each one's access, turn an account off, give it a new password, and add technicians."),
+        ],
+    },
+    {
         "version": "0.13.0",
         "date": "2026-12-30",
         "notes": [

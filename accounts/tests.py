@@ -153,3 +153,64 @@ class SettingsGroupsTests(TestCase):
         self.client.post("/preferences/logout-others/")
         self.assertEqual(other.get("/").status_code, 302)  # sent to log in again
         self.assertEqual(self.client.get("/").status_code, 200)  # this one stays
+
+
+class PeopleTests(TestCase):
+    """Preferences → Technicians (superusers only), and view-only access."""
+
+    def setUp(self):
+        self.admin = User.objects.create_user("admin", password="x-pass-12345", display_name="Ana Lopes", is_superuser=True, is_staff=True)
+        self.other = User.objects.create_user("rui", password="x-pass-12345", display_name="Rui Tavares")
+
+    def test_only_superusers_see_and_manage(self):
+        self.client.force_login(self.other)
+        self.assertNotIn('id="people"', self.client.get("/preferences/").content.decode())
+        self.assertEqual(self.client.post(f"/preferences/people/{self.admin.pk}/", {"access": "viewer"}).status_code, 404)
+        self.client.force_login(self.admin)
+        page = self.client.get("/preferences/").content.decode()
+        self.assertIn('id="people"', page)
+        self.assertIn("Rui Tavares", page)
+
+    def test_change_access_password_and_off(self):
+        self.client.force_login(self.admin)
+        self.client.post(f"/preferences/people/{self.other.pk}/", {"access": "viewer", "active": "on"})
+        self.other.refresh_from_db()
+        self.assertEqual(self.other.access, "viewer")
+        self.assertTrue(self.other.is_active)
+        self.client.post(f"/preferences/people/{self.other.pk}/", {"access": "viewer", "password": "nova-senha-2027x"})
+        self.other.refresh_from_db()
+        self.assertFalse(self.other.is_active)
+        self.assertTrue(self.other.check_password("nova-senha-2027x"))
+        self.client.post(f"/preferences/people/{self.admin.pk}/", {"access": "viewer"})  # not oneself
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.access, "full")
+
+    def test_add_a_technician(self):
+        self.client.force_login(self.admin)
+        r = self.client.post("/preferences/people/", {"display_name": "Rita Gomes", "username": "rita", "password1": "um-teste-2027x",
+                                                       "password2": "um-teste-2027x", "access": "honorary"})
+        self.assertEqual(r.status_code, 302)
+        rita = User.objects.get(username="rita")
+        self.assertEqual((rita.access, rita.is_superuser), ("honorary", False))
+        self.assertTrue(rita.check_password("um-teste-2027x"))
+
+    def test_view_only(self):
+        from tickets.models import Ticket
+        from django.utils import timezone
+        Ticket.objects.create(number=1, title="Uma avaria", req_name="Alguém", category="fault", opened_at=timezone.now())
+        self.other.access = "viewer"
+        self.other.save()
+        self.client.force_login(self.other)
+        page = self.client.get("/tickets/1/").content.decode()
+        self.assertIn("Uma avaria", page)
+        self.assertNotIn('/tickets/1/log/"', page)
+        self.assertNotIn('href="/tickets/new/"', page)
+        self.client.post("/tickets/1/log/", {"text": "Não devia ficar"})
+        self.assertFalse(Ticket.objects.get(number=1).log.exists())
+        self.assertEqual(self.client.get("/tickets/new/").status_code, 302)
+        self.client.post("/reminders/", {"text": "Não", "due": "2027-01-01"})
+        from reminders.models import Reminder
+        self.assertFalse(Reminder.objects.exists())
+        self.assertIn("ver, não acrescentar", self.client.get("/").content.decode())
+        r = self.client.post("/tickets/1/star/")
+        self.assertEqual(r.status_code, 200)  # its own star: fine

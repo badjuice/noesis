@@ -5,6 +5,12 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.14.0 — 2026-12-30
+
+### Added
+- **View-only access** (`viewer`): sees everything, adds, changes and deletes nothing; only its own preferences, password, sessions and starred tickets change. No reminders (they are added). The add buttons and forms are hidden for it.
+- **Preferences → Technicians** (superusers only): everyone who can log in, with when they last did; change another account's access (full, honorary, view only), turn its login off or on, or give it a new password (either ends its open sessions); add a technician. One's own access, and a superuser's, can't be lowered there.
+
 ## 0.13.0 — 2026-12-30
 
 ### Added

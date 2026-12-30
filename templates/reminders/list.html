@@ -28,9 +28,11 @@
     </details>
     {% endif %}
   </div>
+  {% if user.can_add %}
   <section class="card h-fit p-5">
     <h2 class="font-semibold">{% translate "New reminder" %}</h2>
     <div class="mt-3">{% include "reminders/_form.html" %}</div>
   </section>
+  {% endif %}
 </div>
 {% endblock %}

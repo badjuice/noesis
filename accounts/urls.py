@@ -13,4 +13,6 @@ urlpatterns = [
     path("preferences/", views.preferences, name="preferences"),
     path("preferences/appearance/", views.set_appearance, name="set_appearance"),
     path("preferences/logout-others/", views.logout_others, name="logout_others"),
+    path("preferences/people/", views.person_add, name="person_add"),
+    path("preferences/people/<int:pk>/", views.person_save, name="person_save"),
 ]

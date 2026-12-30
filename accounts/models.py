@@ -3,7 +3,8 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
-ACCESS_LEVELS = [("full", _("Full")), ("honorary", _("Honorary: sees and adds, changes nothing"))]
+ACCESS_LEVELS = [("full", _("Full")), ("honorary", _("Honorary: sees and adds, changes nothing")),
+                 ("viewer", _("View only: sees, adds and changes nothing"))]
 
 
 class User(AbstractUser):
@@ -42,8 +43,8 @@ class User(AbstractUser):
     new_ticket_technician = models.CharField(_("technician of a new ticket"), max_length=4, choices=NEW_TECHNICIAN, default="me")
     new_ticket_priority = models.CharField(_("priority of a new ticket"), max_length=10, default="normal")
     session_length = models.PositiveIntegerField(_("stay logged in"), choices=SESSION_LENGTHS, default=60 * 60 * 24 * 14)
-    # Honorary access: sees everything and adds new things, but changes and deletes nothing that exists
-    # (accounts/access.py lists what it may do).
+    # Honorary access sees everything and adds new things, but changes and deletes nothing that exists; view only
+    # sees and nothing else (accounts/access.py lists what each may do). Superusers manage everyone's.
     access = models.CharField(_("access"), max_length=10, choices=ACCESS_LEVELS, default="full")
 
     def __str__(self):
@@ -51,7 +52,11 @@ class User(AbstractUser):
 
     @property
     def can_change(self):
-        return self.access != "honorary"
+        return self.access not in ("honorary", "viewer")
+
+    @property
+    def can_add(self):
+        return self.access != "viewer"
 
     @property
     def name(self):
