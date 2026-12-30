@@ -17,6 +17,18 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.19.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("changed", "Permissões em interruptores, para cada técnico: Ver, Adicionar, Alterar e Apagar.",
+             "Permissions as switches, for each technician: See, Add, Change and Delete."),
+            ("changed", "Técnicos mais arrumados, com o e-mail e emblemas coloridos; cada grupo das Preferências com a sua cor.",
+             "Technicians laid out with room, their e-mail and coloured badges; each Preferences group in its own colour."),
+            ("fixed", "O botão de escolher ficheiro da cópia completa já não tem um espaço à esquerda.",
+             "The choose-file button of the complete copy no longer has a gap on its left."),
+        ],
+    },
+    {
         "version": "0.18.0",
         "date": "2026-12-30",
         "notes": [

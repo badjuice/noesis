@@ -72,7 +72,7 @@
         <p>{% translate "Restoring replaces everything here, accounts included, with what is in the copy. What is here now is set aside first, in a folder next to the database, so it isn't lost." %}</p>
         <div class="field">
           <label for="snap-file">{% translate "Complete copy (.zip)" %}</label>
-          <input id="snap-file" name="file" type="file" accept=".zip,application/zip" required class="input">
+          <input id="snap-file" name="file" type="file" accept=".zip,application/zip" required class="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-sm file:font-medium hover:file:bg-muted">
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="field">
@@ -89,7 +89,8 @@
     </div>
   </section>
   {% endif %}
-
+  {% endif %}{# change #}
+  {% if user.can_delete %}
   <section class="card border-destructive/40 lg:col-span-2" aria-labelledby="clear-title">
     <header class="card-head"><h2 id="clear-title" class="flex items-center gap-2 font-semibold text-destructive">{% icon "trash" %}{% translate "Delete all data" %}</h2></header>
     <form method="post" action="{% url 'data_clear' %}" class="grid gap-4 p-4 md:grid-cols-2">

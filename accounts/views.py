@@ -136,8 +136,7 @@ def people_context(request, new_form=None):
     if not request.user.is_superuser:
         return {}
     people = sorted(User.objects.order_by("-is_active", "display_name", "username"), key=lambda p: p != request.user)  # oneself first
-    return {"people": people, "access_levels": User._meta.get_field("access").choices,
-            "new_person_form": new_form or NewPersonForm()}
+    return {"people": people, "new_person_form": new_form or NewPersonForm()}
 
 
 def _superuser_only(request):
@@ -163,8 +162,8 @@ def person_add(request):
 
 @require_POST
 def person_save(request, pk):
-    """Change another account's access, turn it off or on, or give it a new password. Not one's own (no locking
-    oneself out); a superuser's access stays full."""
+    """Another account's switches (see, that is log in; add; change; delete) and, if given, a new password. Not
+    one's own (no locking oneself out); a superuser keeps every permission."""
     from django.contrib.auth import password_validation
     from django.core.exceptions import ValidationError
     from django.shortcuts import get_object_or_404
@@ -175,11 +174,8 @@ def person_save(request, pk):
     if person == request.user:
         messages.error(request, _("Your own access can't be changed here."))
         return redirect(back)
-    access = request.POST.get("access", person.access)
-    if access not in dict(User._meta.get_field("access").choices) or (person.is_superuser and access != "full"):
-        messages.error(request, _("That access can't be given to %(name)s.") % {"name": person.name})
-        return redirect(back)
-    person.access = access
+    if not person.is_superuser:  # a superuser may always do everything
+        person.may_add, person.may_change, person.may_delete = (request.POST.get(k) == "on" for k in ("add", "change", "delete"))
     person.is_active = request.POST.get("active") == "on"
     password = request.POST.get("password", "")
     if password:
