@@ -1086,3 +1086,27 @@ class CreditsTests(Base):
         self.assertContains(r, "https://github.com/badjuice")
         self.assertContains(r, "https://badjuice.github.io/")
         self.assertContains(r, "GNU General Public License")
+
+
+class GroupNameTests(Base):
+    """A group can have a name, given when the files are attached or later; without one it is "Group of N files"."""
+
+    def test_named_on_upload_and_renamed(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from common.models import FileGroup
+
+        t = make_ticket(1)
+        files = [SimpleUploadedFile(n, n.encode(), "text/plain") for n in ("a.txt", "b.txt", "c.txt", "d.txt")]
+        r = self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": files, "group": ["1", "1", "2", "2"],
+                             "group_name": ["1:  Fotos   da avaria ", "2:"]}, follow=True)
+        named, unnamed = FileGroup.objects.get(name="Fotos da avaria"), FileGroup.objects.get(name="")
+        self.assertContains(r, "Fotos da avaria")
+        self.assertContains(r, "Grupo de 2 ficheiros")
+        self.client.post(reverse("ticket_edit_files", args=[1]), {"target": f"group-{unnamed.pk}", "name": "Relatórios", "tag": ""})
+        unnamed.refresh_from_db()
+        self.assertEqual(unnamed.name, "Relatórios")
+        a = named.files.order_by("position").first()
+        rows = dict(self.client.get(reverse("attachment_info", args=[a.pk])).json()["rows"])
+        self.assertEqual(rows["Grupo"], "Fotos da avaria · Ficheiro 1 de 2")
+        self.assertEqual(t.file_groups.count(), 2)

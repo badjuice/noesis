@@ -81,7 +81,8 @@ def file_info(request, pk):
         add(_("Ticket"), f"{att.ticket.code} · {att.ticket.title}")
     if att.group_id:
         files = list(att.group.files.order_by("position", "pk").values_list("pk", flat=True))
-        add(_("Group"), _("File %(n)s of %(of)s") % {"n": files.index(att.pk) + 1, "of": len(files)})
+        place = _("File %(n)s of %(of)s") % {"n": files.index(att.pk) + 1, "of": len(files)}
+        add(_("Group"), f"{att.group.name} · {place}" if att.group.name else place)
     if att.shown_tag:
         add(_("Tag"), att.shown_tag.name)
     if meta.get("width"):

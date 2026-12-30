@@ -5,6 +5,11 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-30
+
+### Added
+- **Names for groups of files:** when several files are attached, each group can be given a name ("Photos of the fault") right in the dialog; the pencil on a group changes its name, and its tag, later. A group without a name is still shown as "Group of N files". The name shows in the group's header, in the viewer and in "More info", and backups carry it.
+
 ## 0.5.1 — 2026-12-30
 
 ### Fixed

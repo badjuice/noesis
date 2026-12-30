@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.6.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Os grupos de ficheiros podem ter um nome, dado ao anexar ou mudado depois com o lápis.",
+             "Groups of files can have a name, given when attaching or changed later with the pencil."),
+        ],
+    },
+    {
         "version": "0.5.1",
         "date": "2026-12-30",
         "notes": [

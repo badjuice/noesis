@@ -662,6 +662,10 @@ html.dark .upload-row.in-group { background: oklch(0.26 0.03 var(--tag-h)); }
   color: var(--muted-foreground); background: var(--muted); }
 .upload-row.in-group .upload-pill { color: #fff; background: oklch(0.58 0.14 var(--tag-h)); }
 .upload-fields { display: grid; flex: 1; min-width: 0; gap: 0.25rem; }
+.upload-groups { display: grid; gap: 0.375rem; }
+.upload-groups[hidden] { display: none; }
+.upload-group-name { display: flex; align-items: center; gap: 0.5rem; }
+.upload-group-name .upload-pill { color: #fff; background: oklch(0.58 0.14 var(--tag-h)); }
 .input-sm { height: 1.875rem !important; padding-block: 0.125rem !important; font-size: 0.8125rem !important; }
 @media (max-width: 639px) { .upload-row { flex-wrap: wrap; } .upload-fields { flex-basis: 100%; } }
 

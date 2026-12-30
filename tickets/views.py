@@ -652,6 +652,10 @@ def upload_file(request, number):
                 counts[p] = counts.get(p, 0) + 1
         places = [p if p and counts[p] > 1 else "" for p in places]  # a group of one is just a file
         n_items = len({p for p in places if p}) + places.count("")
+        group_names = {}
+        for pair in request.POST.getlist("group_name"):
+            key, _sep, name = pair.partition(":")
+            group_names[key] = " ".join(name.split())[:120]
         order = _top_order(t) - n_items
         groups, positions = {}, {}
         with transaction.atomic():
@@ -663,7 +667,7 @@ def upload_file(request, number):
                 place = places[i]
                 if place:
                     if place not in groups:
-                        groups[place] = FileGroup.objects.create(ticket=t, tag=tag, order=order)
+                        groups[place] = FileGroup.objects.create(ticket=t, tag=tag, order=order, name=group_names.get(place, ""))
                         order += 1
                     positions[place] = positions.get(place, 0) + 1
                     att.group, att.position = groups[place], positions[place]
@@ -684,7 +688,7 @@ def upload_file(request, number):
 
 @require_POST
 def edit_files(request, number):
-    """A file's name, description and tag, or a group's tag (target=file-<pk> or group-<pk>). The tag is one there
+    """A file's name, description and tag, or a group's name and tag (target=file-<pk> or group-<pk>). The tag is one there
     is, a new one, or none (tag=""). The original file name always stays as it came."""
     t = get_object_or_404(Ticket, number=number)
     what, _sep, pk = request.POST.get("target", "").partition("-")
@@ -698,6 +702,9 @@ def edit_files(request, number):
         return redirect(f"{t.get_absolute_url()}#files")
     target.tag = tag
     fields = ["tag"]
+    if model is FileGroup and "name" in request.POST:
+        target.name = " ".join(request.POST["name"].split())[:120]
+        fields.append("name")
     if model is Attachment:
         if "name" in request.POST:
             target.rename(request.POST["name"])

@@ -38,6 +38,10 @@ msgstr "Vêm também %(n)s ficheiros anexados."
 msgid "%(n)s details of the contact or device changed since this ticket."
 msgstr "%(n)s dados do contacto ou do equipamento mudaram desde este ticket."
 
+#: templates/tickets/detail.html
+msgid "%(n)s files"
+msgstr "%(n)s ficheiros"
+
 #: tickets/views.py
 msgid "%(n)s files attached as a group."
 msgstr "%(n)s ficheiros anexados como um grupo."
@@ -97,10 +101,6 @@ msgstr "Acesso"
 #: templates/transfer/index.html
 msgid "Accounts, passwords, preferences and profile photos are kept. This can't be undone: take a backup first if you may want any of it."
 msgstr "As contas, palavras-passe, preferências e fotos de perfil ficam. Não se pode desfazer: faça antes uma cópia de segurança se puder vir a precisar de alguma coisa."
-
-#: templates/tickets/detail.html
-msgid "Add a tag"
-msgstr "Pôr uma etiqueta"
 
 #: templates/contacts/form.html
 msgid "Add e-mail"
@@ -390,10 +390,6 @@ msgstr "Alterar palavra-passe"
 msgid "Change photo"
 msgstr "Mudar foto"
 
-#: templates/tickets/detail.html
-msgid "Change the tag"
-msgstr "Mudar a etiqueta"
-
 #: common/whatsnew.py
 msgid "Changed"
 msgstr "Alterado"
@@ -662,13 +658,13 @@ msgstr "departamento / serviço"
 msgid "Descending"
 msgstr "Descendente"
 
-#: templates/tickets/detail.html
-msgid "description"
-msgstr "descrição"
-
 #: templates/tickets/_file_dialogs.html
 msgid "Description"
 msgstr "Descrição"
+
+#: templates/tickets/detail.html
+msgid "description"
+msgstr "descrição"
 
 #: templates/tickets/_file_dialogs.html
 msgid "Description (optional)"
@@ -770,6 +766,10 @@ msgstr "ex.: Instalado o Windows 11 e o Office"
 msgid "e.g. Invoice, Before the repair"
 msgstr "ex.: Fatura, Antes da reparação"
 
+#: templates/tickets/_file_dialogs.html
+msgid "e.g. Photos of the fault"
+msgstr "ex.: Fotografias da avaria"
+
 #: templates/contacts/detail.html
 msgid "Edit"
 msgstr "Editar"
@@ -794,6 +794,10 @@ msgstr "Editar lembrete"
 msgid "Edit the file"
 msgstr "Editar o ficheiro"
 
+#: templates/tickets/_file_dialogs.html
+msgid "Edit the group"
+msgstr "Editar o grupo"
+
 #: templates/tickets/_log_entry.html
 msgid "edited"
 msgstr "editado"
@@ -801,6 +805,10 @@ msgstr "editado"
 #: transfer/sheets.py
 msgid "Empty"
 msgstr "Vazio"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Empty: shown as “Group of N files”."
+msgstr "Vazio: aparece como “Grupo de N ficheiros”."
 
 #: config/settings.py
 msgid "English"
@@ -1330,7 +1338,7 @@ msgstr "Mover"
 msgid "Move the group"
 msgstr "Mover o grupo"
 
-#: templates/tickets/_file_row.html
+#: templates/tickets/_file_dialogs.html
 msgid "Move: drag, or use ↑ and ↓"
 msgstr "Mover: arraste, ou use ↑ e ↓"
 
@@ -1382,6 +1390,18 @@ msgstr "Nome"
 msgid "name"
 msgstr "nome"
 
+#: templates/tickets/detail.html
+msgid "Name and tag of the group"
+msgstr "Nome e etiqueta do grupo"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Name of the group"
+msgstr "Nome do grupo"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Name of the group (optional)"
+msgstr "Nome do grupo (opcional)"
+
 #: templates/tickets/_tag_fields.html
 msgid "Name of the new tag"
 msgstr "Nome da etiqueta nova"
@@ -1393,6 +1413,10 @@ msgstr "Nome, departamento, telefone, e-mail…"
 #: templates/tickets/_file_row.html
 msgid "Name, description and tag"
 msgstr "Nome, descrição e etiqueta"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Names of the groups"
+msgstr "Nomes dos grupos"
 
 #: tickets/views.py
 msgid "Needs signed form"
@@ -2417,10 +2441,6 @@ msgstr "T-0003, um nome, N.º Património, um artigo…"
 #: templates/tickets/_tag_fields.html
 msgid "Tag"
 msgstr "Etiqueta"
-
-#: templates/tickets/_file_dialogs.html
-msgid "Tag of the group"
-msgstr "Etiqueta do grupo"
 
 #: templates/knowledge/list.html
 msgid "Tags"
