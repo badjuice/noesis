@@ -5,6 +5,14 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.15.0 — 2026-12-30
+
+### Added
+- **Ready to be reached from the internet** (Tailscale Funnel; README "From other devices, and from the internet"):
+  - Wrong passwords pause logging in: 5 for one username, or 20 from one address, within 15 minutes (`accounts/throttle.py`, kept in the database). While paused the password isn't even checked.
+  - `NOESIS_HSTS_SECONDS`, and the usual headers (nosniff, same-origin referrer and opener).
+  - `robots.txt` and `X-Robots-Tag: noindex` on everything.
+
 ## 0.14.0 — 2026-12-30
 
 ### Added

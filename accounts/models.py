@@ -66,3 +66,11 @@ class User(AbstractUser):
     def initials(self):
         parts = self.name.split()
         return "".join(p[0] for p in parts[:2]).upper() or "?"
+
+
+class LoginFailure(models.Model):
+    """A wrong password, for slowing down guessing (accounts/throttle.py). Kept for a day."""
+
+    username = models.CharField(max_length=150, db_index=True)
+    ip = models.CharField(max_length=45, db_index=True)
+    at = models.DateTimeField(auto_now_add=True, db_index=True)

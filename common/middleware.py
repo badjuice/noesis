@@ -16,4 +16,6 @@ class FreshPagesMiddleware:
         response = self.get_response(request)
         if response.get("Content-Type", "").startswith("text/html") and not response.has_header("Cache-Control"):
             add_never_cache_headers(response)
+        # Private records: never in a search engine, if the app is ever reachable from the internet.
+        response.setdefault("X-Robots-Tag", "noindex, nofollow")
         return response
