@@ -344,7 +344,8 @@ class TicketLink(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["from_ticket", "to_ticket"], name="unique_ticket_link")]
+        # One link of each kind between two tickets: "Follow-up of" and "Solves" can both hold (adding one keeps the other).
+        constraints = [models.UniqueConstraint(fields=["from_ticket", "to_ticket", "kind"], name="unique_ticket_link_kind")]
 
     def get_inverse_display(self):
         return self.INVERSE.get(self.kind, self.get_kind_display())

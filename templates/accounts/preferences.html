@@ -160,6 +160,7 @@ theme and light / dark (at once) and logging out other devices (its own button).
 
   <section class="card settings-sec space-y-4 p-5" id="security">
     <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "shield" %}</span>{% translate "Security and session" %}</h2>
+    {% if not user.can_change %}<p class="flash flash-info">{% icon "eye" %}<span>{% translate "Your access is honorary: you see everything and add new tickets, contacts, devices, articles, notes and files, but don't change or delete what exists." %}</span></p>{% endif %}
     <div class="grid gap-4 md:grid-cols-2">
       <div class="field">
         <label for="id_session_length">{% icon "clock" "h-3.5 w-3.5 text-muted-foreground" %}{% translate "Stay logged in" %}</label>

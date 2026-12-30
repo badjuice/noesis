@@ -5,6 +5,15 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.13.0 — 2026-12-30
+
+### Added
+- **Honorary access** (`User.access`): an account that sees everything and adds new tickets, contacts, devices, articles, work log entries, files and links, but doesn't change, archive, remove or delete what exists, and has no import, delete-all or complete copy. Its own preferences, password, sessions, reminders and stars stay its own. The server refuses everything not on the list in `accounts/access.py` (so new actions are closed to it until allowed on purpose); the buttons it can't use are hidden, and Preferences → Security says what the access allows.
+
+### Changed
+- **Ticket links:** two tickets can have one link of each kind, so linking as "Solves" no longer replaces a "Follow-up of" link between the same tickets.
+- **Loading overlay:** from the moment a page change starts, the page being left can't be scrolled, clicked or typed in (Escape and "Stay on this page" still work). Not for downloads, including the complete copy.
+
 ## 0.12.2 — 2026-12-30
 
 ### Changed

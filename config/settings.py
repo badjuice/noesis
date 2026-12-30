@@ -76,6 +76,7 @@ MIDDLEWARE = [
     "accounts.middleware.UserPreferencesMiddleware",
     "common.middleware.FreshPagesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "accounts.access.HonoraryAccessMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 

@@ -875,3 +875,11 @@ html.dark .file-group-num { background: oklch(0.62 0.13 var(--g-h)); color: oklc
 @media (max-width: 640px) {
   .wrap-phone { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
+
+/* Honorary access (accounts/access.py): no moving or renaming files; the server refuses them anyway. */
+.read-only .file-grip, .read-only [data-edit-open] { display: none; }
+
+/* While a page loads (app.js showLoading): the page being left can't be scrolled or used. */
+html.is-page-loading, html.is-page-loading body { overflow: hidden; overscroll-behavior: none; }
+html.is-page-loading body > :not(.page-loading) { pointer-events: none; user-select: none; }
+.page-loading { touch-action: none; overscroll-behavior: contain; }

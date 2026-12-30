@@ -17,6 +17,18 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.13.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Acesso honorário: uma conta que vê tudo e acrescenta coisas novas, mas não altera nem apaga o que já existe.",
+             "Honorary access: an account that sees everything and adds new things, but changes and deletes nothing that exists."),
+            ("changed", "Ligar um ticket como “Resolve” já não tira a ligação “Seguimento de” entre os mesmos tickets.",
+             "Linking a ticket as “Solves” no longer removes a “Follow-up of” link between the same tickets."),
+            ("changed", "Enquanto uma página carrega, a anterior já não se desloca nem responde a toques.",
+             "While a page loads, the one being left no longer scrolls or responds."),
+        ],
+    },
+    {
         "version": "0.12.2",
         "date": "2026-12-30",
         "notes": [

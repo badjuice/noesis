@@ -23,7 +23,7 @@
   <div class="flex flex-wrap items-center gap-2">
     {% include "tickets/_badge.html" %}
     <a href="{% url 'ticket_print' t.number %}" target="_blank" class="btn btn-outline btn-sm">{% icon "printer" %} {% translate "Print form" %}</a>
-    {% if not t.is_closed %}<a href="{% url 'ticket_edit' t.number %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>{% endif %}
+    {% if not t.is_closed and user.can_change %}<a href="{% url 'ticket_edit' t.number %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>{% endif %}
     <a href="{% url 'ticket_new' %}?from={{ t.number }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New related ticket" %}</a>
     <a href="{% url 'article_new' %}?ticket={{ t.number }}" class="btn btn-outline btn-sm" title="{% translate 'Start a knowledge base article from this ticket' %}">{% icon "file-text" %} {% translate "Turn into article" %}</a>
   </div>
@@ -65,7 +65,7 @@
         <div><dt>{% icon "closed"|field_icon "h-3.5 w-3.5" %}{% translate "Concluded" %}</dt><dd>{% if t.end_date %}{{ t.end_date|day }}{% if t.end_time %}, {{ t.end_time|clock }}{% endif %}{% else %}—{% endif %}</dd></div>
         <div><dt>{% icon "priority"|field_icon "h-3.5 w-3.5" %}{% translate "Priority" %}</dt><dd><span class="prio prio-{{ t.priority }}">{% icon t.priority|priority_icon "h-3.5 w-3.5" %}{{ t.get_priority_display }}</span></dd></div>
         <div><dt>{% icon "assignee"|field_icon "h-3.5 w-3.5" %}{% translate "Technician" %}</dt><dd>
-          {% if t.is_closed %}{{ t.assignee.name|default:_("Unassigned") }}
+          {% if t.is_closed or not user.can_change %}{{ t.assignee.name|default:_("Unassigned") }}
           {% else %}
           <form method="post" action="{% url 'ticket_assign' t.number %}" class="assign">
             {% csrf_token %}
@@ -131,7 +131,9 @@
     <section class="ficha-sec">
       <h2 class="ficha-head"><span class="ficha-num">5</span><span class="ficha-icon">{% icon "check-circle" %}</span>{% translate "Result of the intervention" %}</h2>
       <div class="ficha-body">
-      {% if t.is_closed %}
+      {% if not t.is_closed and not user.can_change %}
+        <div class="flex flex-wrap items-center gap-2">{% include "tickets/_badge.html" %}</div>
+      {% elif t.is_closed %}
         <div class="flex flex-wrap items-center gap-2">{% include "tickets/_badge.html" %} <span class="text-xs text-muted-foreground">{% blocktranslate with who=t.closed_by.name %}by {{ who }}{% endblocktranslate %}</span></div>
       {% else %}
       <form method="post" action="{% url 'ticket_status' t.number %}"
@@ -198,9 +200,9 @@
               <button type="button" class="btn btn-ghost btn-sm" data-edit-open="group-{{ item.group.pk }}" data-edit-tag="{{ item.group.tag_id|default:'' }}"
                       data-edit-stem="{{ item.group.name }}" data-edit-original="{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}"
                       title="{% translate 'Name and tag of the group' %}" aria-label="{% translate 'Name and tag of the group' %}">{% icon "pencil" "h-4 w-4" %}</button>
-              <form method="post" action="{% url 'ticket_ungroup_files' t.number item.group.pk %}">{% csrf_token %}
+              {% if user.can_change %}<form method="post" action="{% url 'ticket_ungroup_files' t.number item.group.pk %}">{% csrf_token %}
                 <button class="btn btn-ghost btn-sm" title="{% translate 'Make them single files again' %}" aria-label="{% translate 'Separate the group' %}"
-                        data-confirm="{% if item.group.name %}{% blocktranslate with name=item.group.name n=item.files|length %}Separate the group “{{ name }}”? Its {{ n }} files become single files, and the group's name and numbering are lost.{% endblocktranslate %}{% else %}{% blocktranslate with n=item.files|length %}Separate this group? Its {{ n }} files become single files, and their numbering is lost.{% endblocktranslate %}{% endif %}">{% icon "ungroup" "h-4 w-4" %}<span class="hidden sm:inline">{% translate "Separate" %}</span></button></form>
+                        data-confirm="{% if item.group.name %}{% blocktranslate with name=item.group.name n=item.files|length %}Separate the group “{{ name }}”? Its {{ n }} files become single files, and the group's name and numbering are lost.{% endblocktranslate %}{% else %}{% blocktranslate with n=item.files|length %}Separate this group? Its {{ n }} files become single files, and their numbering is lost.{% endblocktranslate %}{% endif %}">{% icon "ungroup" "h-4 w-4" %}<span class="hidden sm:inline">{% translate "Separate" %}</span></button></form>{% endif %}
             </span>
           </div>
           <ul class="file-list" id="group-files-{{ item.group.pk }}" data-order-list data-order-group="{{ item.group.pk }}">{% for a in item.files %}{% include "tickets/_file_row.html" %}{% endfor %}</ul>
@@ -243,11 +245,11 @@
       <ul class="mt-3 space-y-1 text-sm">
         {% for l in links_out %}
         <li class="flex items-center gap-2">{% include "components/link_icon.html" with kind=l.kind %}{{ l.get_kind_display }} <a class="link tabular-nums" href="{{ l.to_ticket.get_absolute_url }}">{{ l.to_ticket.code }}</a> <span class="truncate text-muted-foreground">{{ l.to_ticket.title }}</span>
-          <form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}" aria-label="{% translate 'Remove link' %}">{% icon "x" %}</button></form></li>
+          {% if user.can_change %}<form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}" aria-label="{% translate 'Remove link' %}">{% icon "x" %}</button></form>{% endif %}</li>
         {% endfor %}
         {% for l in links_in %}
         <li class="flex items-center gap-2">{% include "components/link_icon.html" with kind=l.kind %}{{ l.get_inverse_display }} <a class="link tabular-nums" href="{{ l.from_ticket.get_absolute_url }}">{{ l.from_ticket.code }}</a> <span class="truncate text-muted-foreground">{{ l.from_ticket.title }}</span>
-          <form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}" aria-label="{% translate 'Remove link' %}">{% icon "x" %}</button></form></li>
+          {% if user.can_change %}<form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}" aria-label="{% translate 'Remove link' %}">{% icon "x" %}</button></form>{% endif %}</li>
         {% endfor %}
         {% if not links_out and not links_in %}<li class="text-muted-foreground">{% translate "No linked tickets." %}</li>{% endif %}
       </ul>
@@ -280,7 +282,7 @@
       <ul class="mt-3 space-y-1 text-sm">
         {% for a in articles %}
         <li class="flex items-center gap-2">{% icon "book" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ a.get_absolute_url }}">{{ a.title }}</a>
-          <form method="post" action="{% url 'ticket_unlink_article' t.number a.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Unlink article' %}" aria-label="{% translate 'Unlink article' %}">{% icon "x" %}</button></form></li>
+          {% if user.can_change %}<form method="post" action="{% url 'ticket_unlink_article' t.number a.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Unlink article' %}" aria-label="{% translate 'Unlink article' %}">{% icon "x" %}</button></form>{% endif %}</li>
         {% empty %}
         <li class="text-muted-foreground">{% translate "No linked articles." %}</li>
         {% endfor %}

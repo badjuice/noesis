@@ -33,6 +33,7 @@
     </form>
   </section>
 
+  {% if user.can_change %}
   <section class="card">
     <header class="card-head"><h2 class="flex items-center gap-2 font-semibold">{% icon "upload" %}{% translate "Import" %}</h2></header>
     <form method="post" action="{% url 'data_import' %}" enctype="multipart/form-data" class="space-y-4 p-4">
@@ -114,5 +115,6 @@
       </div>
     </form>
   </section>
+  {% endif %}
 </div>
 {% endblock %}

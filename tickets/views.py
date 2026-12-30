@@ -547,10 +547,7 @@ def add_link(request, number):
     if not other or other == t or kind not in dict(TicketLink.KINDS):
         messages.error(request, _("Ticket not found."))
         return redirect(t)
-    link, created = TicketLink.objects.get_or_create(from_ticket=t, to_ticket=other, defaults={"kind": kind})
-    if kind == "solves" and link.kind != "solves":
-        link.kind = "solves"
-        link.save(update_fields=["kind"])
+    link, created = TicketLink.objects.get_or_create(from_ticket=t, to_ticket=other, kind=kind)
     if kind == "solves":
         if solve_by_link(other, t, request.user):
             messages.success(request, _("%(code)s is closed as solved by this ticket.") % {"code": other.code})
