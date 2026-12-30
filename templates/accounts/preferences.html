@@ -16,8 +16,10 @@ theme and light / dark (at once) and logging out other devices (its own button).
   <a href="#security">{% icon "shield" %}<span>{% translate "Security and session" %}</span></a>
   <a href="#access">{% icon "globe" %}<span>{% translate "Access from other devices" %}</span></a>
   <a href="#data">{% icon "database" %}<span>{% translate "Data and backups" %}</span></a>
+  {% if people %}<a href="#people">{% icon "users" %}<span>{% translate "Technicians" %}</span></a>{% endif %}
 </nav>
-<form method="post" enctype="multipart/form-data" class="settings-body grid gap-4" data-dirty-form>
+<div class="settings-body grid gap-4">
+<form method="post" enctype="multipart/form-data" class="grid gap-4" data-dirty-form>
   {% csrf_token %}
   <section class="card settings-sec space-y-3 p-5" id="profile">
     <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "user" %}</span>{% translate "Profile" %}</h2>
@@ -160,7 +162,8 @@ theme and light / dark (at once) and logging out other devices (its own button).
 
   <section class="card settings-sec space-y-4 p-5" id="security">
     <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "shield" %}</span>{% translate "Security and session" %}</h2>
-    {% if not user.can_change %}<p class="flash flash-info">{% icon "eye" %}<span>{% translate "Your access is honorary: you see everything and add new tickets, contacts, devices, articles, notes and files, but don't change or delete what exists." %}</span></p>{% endif %}
+    {% if user.access == "viewer" %}<p class="flash flash-info">{% icon "eye" %}<span>{% translate "Your access is view only: you see everything, but don't add, change or delete anything." %}</span></p>
+    {% elif not user.can_change %}<p class="flash flash-info">{% icon "eye" %}<span>{% translate "Your access is honorary: you see everything and add new tickets, contacts, devices, articles, notes and files, but don't change or delete what exists." %}</span></p>{% endif %}
     <div class="grid gap-4 md:grid-cols-2">
       <div class="field">
         <label for="id_session_length">{% icon "clock" "h-3.5 w-3.5 text-muted-foreground" %}{% translate "Stay logged in" %}</label>
@@ -204,6 +207,54 @@ theme and light / dark (at once) and logging out other devices (its own button).
     <span data-dirty-note data-clean="{% translate 'The theme and light / dark apply at once; the rest is saved with this button.' %}" data-dirty="{% translate 'Unsaved changes' %}">{% translate "The theme and light / dark apply at once; the rest is saved with this button." %}</span>
   </div>
 </form>
+{% if people %}
+{% comment %}Superusers only (accounts/views.py person_add, person_save): everyone's accounts and what they may do.
+Outside the form above, so each account saves on its own.{% endcomment %}
+<section class="card settings-sec space-y-4 p-5" id="people">
+  <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "users" %}</span>{% translate "Technicians" %}</h2>
+  <p class="text-sm text-muted-foreground">{% translate "Everyone who can log in, and what they may do. Full: everything. Honorary: sees and adds, changes and deletes nothing. View only: sees, and nothing else." %}</p>
+  <ul class="people-list">
+    {% for p in people %}
+    <li class="person{% if not p.is_active %} is-off{% endif %}">
+      <div class="person-who">
+        {% if p.avatar %}<img src="{{ p.avatar.url }}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover">{% else %}{% avatar p.name "h-9 w-9 text-sm" %}{% endif %}
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 font-medium"><span class="truncate">{{ p.name }}</span>{% if p == user %}<span class="badge">{% translate "you" %}</span>{% endif %}{% if p.is_superuser %}<span class="badge" title="{% translate 'Manages the technicians' %}">{% icon "shield" "h-3 w-3" %}{% translate "admin" %}</span>{% endif %}{% if not p.is_active %}<span class="badge">{% translate "off" %}</span>{% endif %}</div>
+          <div class="truncate text-xs text-muted-foreground">{{ p.username }} · {% if p.last_login %}{% blocktranslate with when=p.last_login|stamp %}last in {{ when }}{% endblocktranslate %}{% else %}{% translate "never logged in" %}{% endif %}</div>
+        </div>
+      </div>
+      {% if p == user %}
+      <p class="text-sm text-muted-foreground">{% translate "Full access" %}</p>
+      {% else %}
+      <form method="post" action="{% url 'person_save' p.pk %}" class="person-edit">
+        {% csrf_token %}
+        <select name="access" class="input" aria-label="{% blocktranslate with name=p.name %}Access of {{ name }}{% endblocktranslate %}"{% if p.is_superuser %} disabled{% endif %}>
+          {% for k, label in access_levels %}<option value="{{ k }}"{% if p.access == k %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        {% if p.is_superuser %}<input type="hidden" name="access" value="full">{% endif %}
+        <input name="password" type="password" class="input" autocomplete="new-password" placeholder="{% translate 'New password (optional)' %}" aria-label="{% blocktranslate with name=p.name %}New password for {{ name }}{% endblocktranslate %}">
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" role="switch" name="active" class="switch"{% if p.is_active %} checked{% endif %}>{% translate "Can log in" %}</label>
+        <button class="btn btn-outline btn-sm">{% icon "check" "h-4 w-4" %}{% translate "Save" %}</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <details class="border-t border-border pt-4"{% if new_person_form.errors %} open{% endif %}>
+    <summary class="btn btn-outline btn-sm list-none [&::-webkit-details-marker]:hidden">{% icon "plus" %}{% translate "Add a technician" %}</summary>
+    <form method="post" action="{% url 'person_add' %}" class="mt-4 grid gap-3 md:grid-cols-2">
+      {% csrf_token %}
+      {% include "components/field.html" with f=new_person_form.display_name %}
+      {% include "components/field.html" with f=new_person_form.username %}
+      {% include "components/field.html" with f=new_person_form.password1 %}
+      {% include "components/field.html" with f=new_person_form.password2 %}
+      {% include "components/field.html" with f=new_person_form.access %}
+      <div class="flex items-end"><button class="btn btn-primary">{% icon "plus" %}{% translate "Add the technician" %}</button></div>
+    </form>
+  </details>
+</section>
+{% endif %}
+</div>
 </div>
 <form method="post" action="{% url 'logout_others' %}" id="logout-others">{% csrf_token %}</form>
 

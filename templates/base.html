@@ -66,7 +66,7 @@
         <div id="search-pop" class="search-pop" role="listbox" aria-label="{% translate 'Results' %}" hidden></div>
       </form>
       <div class="ml-auto flex items-center gap-1.5">
-        <a href="{% url 'ticket_new' %}" class="btn btn-primary" title="{% translate 'New ticket' %}" data-keys="N" aria-keyshortcuts="N" data-new-ticket>{% icon "plus" %}<span class="hidden sm:inline">{% translate "New ticket" %}</span></a>
+        {% if user.can_add %}<a href="{% url 'ticket_new' %}" class="btn btn-primary" title="{% translate 'New ticket' %}" data-keys="N" aria-keyshortcuts="N" data-new-ticket>{% icon "plus" %}<span class="hidden sm:inline">{% translate "New ticket" %}</span></a>{% endif %}
       </div>
     </header>
 

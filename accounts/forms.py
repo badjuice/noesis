@@ -22,6 +22,16 @@ class SetupForm(UserCreationForm):
         fields = ("display_name", "email", "username")
 
 
+class NewPersonForm(UserCreationForm):
+    """Another technician's account, made by a superuser in Preferences → Technicians."""
+
+    display_name = forms.CharField(label=_("Name"), max_length=120)
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("display_name", "username", "access")
+
+
 AVATAR_SIZE = 512
 
 

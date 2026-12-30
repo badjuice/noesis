@@ -1,4 +1,7 @@
-"""What an account with honorary access may do (User.access == "honorary").
+"""What an account with honorary or view-only access may do (User.access).
+
+View only ("viewer"): sees everything, and only its own account changes: preferences, password, sessions and
+its starred tickets. No reminders either (they are added). Honorary, below, may also add.
 
 It sees everything and adds new things: tickets, contacts, devices, articles, work log entries, files and links.
 It changes, archives, removes and deletes nothing that already exists, and doesn't import, delete all, or take or
@@ -31,10 +34,18 @@ MAY_NOT_OPEN = {
 }
 
 
-def allowed(name, method):
+# View only: its own account, nothing else.
+VIEWER_MAY_SEND = {"ticket_star", "ticket_reuse", "ticket_mention", "markdown_preview",
+                   "preferences", "set_appearance", "password_change", "logout_others", "logout", "login",
+                   "search", "data_export"}
+VIEWER_MAY_NOT_OPEN = MAY_NOT_OPEN | {"ticket_new", "contact_new", "equipment_new", "article_new", "reminder_edit"}
+
+
+def allowed(name, method, access="honorary"):
+    viewer = access == "viewer"
     if method in ("GET", "HEAD", "OPTIONS"):
-        return name not in MAY_NOT_OPEN
-    return name in MAY_SEND
+        return name not in (VIEWER_MAY_NOT_OPEN if viewer else MAY_NOT_OPEN)
+    return name in (VIEWER_MAY_SEND if viewer else MAY_SEND)
 
 
 class HonoraryAccessMiddleware:
@@ -49,9 +60,10 @@ class HonoraryAccessMiddleware:
         if not user or not user.is_authenticated or user.can_change:
             return None
         match = request.resolver_match
-        if allowed(match.url_name if match else None, request.method):
+        if allowed(match.url_name if match else None, request.method, user.access):
             return None
-        text = _("Your access lets you see and add, not change or delete.")
+        text = (_("Your access lets you see, not add, change or delete.") if user.access == "viewer"
+                else _("Your access lets you see and add, not change or delete."))
         back = request.headers.get("Referer") or ""
         if not url_has_allowed_host_and_scheme(back, {request.get_host()}, request.is_secure()):
             back = "/"

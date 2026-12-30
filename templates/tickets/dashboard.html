@@ -30,7 +30,7 @@
       </a></li>
       {% empty %}
       <li class="px-4 py-8 text-center text-sm text-muted-foreground">{% translate "Nothing open. Nice." %}<br>
-        <a href="{% url 'ticket_new' %}" class="btn btn-outline btn-sm mt-3">{% icon "plus" %}{% translate "Create a ticket" %}</a></li>
+        {% if user.can_add %}<a href="{% url 'ticket_new' %}" class="btn btn-outline btn-sm mt-3">{% icon "plus" %}{% translate "Create a ticket" %}</a></li>{% endif %}
       {% endfor %}
     </ul>
   </section>
@@ -39,7 +39,7 @@
     <section class="card dash-card hue-reminders">
       <header class="card-head">
         <h2 class="flex items-center gap-2.5 font-semibold"><span class="tile tile-sm hue-reminders">{% icon "bell" "h-3.5 w-3.5" %}</span>{% translate "Reminders" %}</h2>
-        <a href="{% url 'reminder_list' %}" class="btn btn-ghost btn-sm">{% icon "plus" %}{% translate "New" %}</a>
+        {% if user.can_add %}<a href="{% url 'reminder_list' %}" class="btn btn-ghost btn-sm">{% icon "plus" %}{% translate "New" %}</a>{% endif %}
       </header>
       <ul class="divide-y divide-border">
         {% for r in reminders %}{% include "reminders/_item.html" with compact=1 %}

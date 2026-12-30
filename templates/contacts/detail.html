@@ -13,7 +13,7 @@
       {% if c.office %}<div><dt>{% icon "map-pin" "h-3.5 w-3.5" %}{% translate "Office" %}</dt><dd>{{ c.office }}</dd></div>{% endif %}
     </dl>{% endif %}
   </div>
-  <a href="{% url 'ticket_new' %}?requester={{ c.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>
+  {% if user.can_add %}<a href="{% url 'ticket_new' %}?requester={{ c.pk }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New ticket" %}</a>{% endif %}
   {% if user.can_change %}<a href="{% url 'contact_edit' c.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>
   <form method="post" action="{% url 'contact_archive' c.pk %}">{% csrf_token %}
     <button class="btn btn-outline btn-sm">{% if c.archived %}{% icon "refresh" %}{% translate "Restore" %}{% else %}{% icon "archive" %}{% translate "Archive" %}{% endif %}</button></form>{% endif %}

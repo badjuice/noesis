@@ -24,8 +24,8 @@
     {% include "tickets/_badge.html" %}
     <a href="{% url 'ticket_print' t.number %}" target="_blank" class="btn btn-outline btn-sm">{% icon "printer" %} {% translate "Print form" %}</a>
     {% if not t.is_closed and user.can_change %}<a href="{% url 'ticket_edit' t.number %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>{% endif %}
-    <a href="{% url 'ticket_new' %}?from={{ t.number }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New related ticket" %}</a>
-    <a href="{% url 'article_new' %}?ticket={{ t.number }}" class="btn btn-outline btn-sm" title="{% translate 'Start a knowledge base article from this ticket' %}">{% icon "file-text" %} {% translate "Turn into article" %}</a>
+    {% if user.can_add %}<a href="{% url 'ticket_new' %}?from={{ t.number }}" class="btn btn-outline btn-sm">{% icon "plus" %} {% translate "New related ticket" %}</a>{% endif %}
+    {% if user.can_add %}<a href="{% url 'article_new' %}?ticket={{ t.number }}" class="btn btn-outline btn-sm" title="{% translate 'Start a knowledge base article from this ticket' %}">{% icon "file-text" %} {% translate "Turn into article" %}</a>{% endif %}
   </div>
 </div>
 {% if links_out or links_in %}
@@ -213,6 +213,7 @@
       {% endif %}
       <p class="file-none mt-3 text-sm text-muted-foreground" data-file-none hidden>{% translate "No file matches the search." %}</p>
       <div class="attach-tiles mt-3" data-max-bytes="{{ upload_max_bytes }}">
+{% if user.can_add %}
         <form method="post" action="{% url 'ticket_upload' t.number %}" enctype="multipart/form-data" class="attach-tile{% if not t.has_signed_form %} is-wanted{% endif %}" data-attach>
           {% csrf_token %}<input type="hidden" name="kind" value="signed_form">
           <label>
@@ -222,7 +223,9 @@
               <span class="block text-xs text-muted-foreground">{% translate "The scan or photo of the signed paper (PDF or picture)" %}</span></span>
           </label>
         </form>
+{% endif %}
         {% if not t.is_closed %}
+{% if user.can_add %}
         <form method="post" action="{% url 'ticket_upload' t.number %}" enctype="multipart/form-data" class="attach-tile" data-attach>
           {% csrf_token %}<input type="hidden" name="kind" value="file">
           <label>
@@ -232,6 +235,7 @@
               <span class="block text-xs text-muted-foreground">{% translate "Photos, reports, invoices…" %}</span></span>
           </label>
         </form>
+{% endif %}
         {% endif %}
       </div>
       <p class="mt-2 text-xs text-muted-foreground">{% blocktranslate with mb=upload_max_mb %}Click to choose, or drop the files on a box; several at once can go as a group. Up to {{ mb }} MB each.{% endblocktranslate %}</p>
@@ -268,6 +272,7 @@
         {% endfor %}
       </ul>
       {% endif %}
+{% if user.can_add %}
       <form method="post" action="{% url 'ticket_add_link' t.number %}" class="mt-3 flex flex-wrap items-center gap-2 text-sm"
             data-confirm-when="kind=solves" data-confirm-text="{% translate 'The other ticket closes as solved by this one, with this ticket’s closing date (today, if this one is still open). Closed tickets don’t reopen. Continue?' %}">
         {% csrf_token %}
@@ -275,6 +280,7 @@
         <input name="other" class="input max-w-[9rem]" placeholder="T-0001" required aria-label="{% translate 'Ticket code' %}">
         <button class="btn btn-outline">{% icon "link" %}{% translate "Link" %}</button>
       </form>
+{% endif %}
     </section>
 
     <section class="card p-5" id="articles">
@@ -292,17 +298,21 @@
       <ul class="mt-1.5 space-y-1 text-sm">
         {% for a in suggested %}
         <li class="flex items-center gap-2">{% icon "sparkles" "h-4 w-4 shrink-0 text-muted-foreground" %}<a class="link min-w-0 truncate" href="{{ a.get_absolute_url }}">{{ a.title }}</a>
-          <form method="post" action="{% url 'ticket_link_article' t.number %}" class="ml-auto">{% csrf_token %}<input type="hidden" name="article" value="{{ a.pk }}"><button class="btn btn-ghost btn-sm">{% icon "link" "h-3.5 w-3.5" %}{% translate "Link" %}</button></form></li>
+{% if user.can_add %}
+          <form method="post" action="{% url 'ticket_link_article' t.number %}" class="ml-auto">{% csrf_token %}<input type="hidden" name="article" value="{{ a.pk }}"><button class="btn btn-ghost btn-sm">{% icon "link" "h-3.5 w-3.5" %}{% translate "Link" %}</button></form>
+{% endif %}</li>
         {% endfor %}
       </ul>
       {% endif %}
       {% if other_articles %}
+{% if user.can_add %}
       <form method="post" action="{% url 'ticket_link_article' t.number %}" class="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {% csrf_token %}
         <input name="article" list="kb-articles" class="input max-w-xs" placeholder="{% translate 'Article title' %}" required autocomplete="off" aria-label="{% translate 'Article title' %}">
         <datalist id="kb-articles">{% for a in other_articles %}<option value="{{ a.pk }} · {{ a.title }}"></option>{% endfor %}</datalist>
         <button class="btn btn-outline">{% icon "link" %}{% translate "Link" %}</button>
       </form>
+{% endif %}
       {% endif %}
     </section>
 
@@ -310,10 +320,12 @@
       <header class="card-head"><h2 class="section-title flex items-center gap-2"><span class="hue-icon hue-reminders">{% icon "bell" %}</span>{% translate "Reminders" %}</h2>
         <a href="{% url 'reminder_list' %}" class="text-xs text-muted-foreground hover:text-foreground">{% translate "All reminders" %}</a></header>
       {% if my_reminders %}<ul class="divide-y divide-border border-b border-border">{% for r in my_reminders %}{% include "reminders/_item.html" with hide_ticket=1 compact=1 %}{% endfor %}</ul>{% endif %}
+{% if user.can_add %}
       <details class="group px-5 py-3">
         <summary class="btn btn-outline btn-sm list-none group-open:mb-3 [&::-webkit-details-marker]:hidden">{% icon "bell" %} {% translate "Remind me about this ticket" %}</summary>
         {% with next=request.get_full_path|add:"#reminders" %}{% include "reminders/_form.html" with form=reminder_form ticket=t placeholder=_("Optional: what to do. Without text, the reminder shows this ticket.") %}{% endwith %}
       </details>
+{% endif %}
     </section>
   </div>
 
@@ -326,6 +338,7 @@
         <p class="text-xs text-muted-foreground">{% translate "What was done, step by step." %}</p></div>
       </header>
       {% if not t.is_closed %}
+{% if user.can_add %}
       <form class="space-y-2 border-b border-border p-4" hx-post="{% url 'ticket_add_log' t.number %}" hx-target="#log" hx-swap="afterbegin"
             hx-on::after-request="if(event.detail.elt===this&&event.detail.successful){this.reset();this.querySelectorAll('textarea').forEach(function(t){t.dispatchEvent(new Event('input'))})}">
         {% md_editor log_form.text rows=4 placeholder=_("e.g. Installed Windows 11 and Office") reuse="log" ticket=t %}
@@ -335,6 +348,7 @@
           <button class="btn btn-primary ml-auto">{% translate "Add entry" %}</button>
         </div>
       </form>
+{% endif %}
       {% endif %}
       <ol id="log" class="divide-y divide-border">
         {% for e in entries %}{% include "tickets/_log_entry.html" %}{% empty %}<li class="px-4 py-6 text-center text-sm text-muted-foreground" id="log-empty">{% translate "Nothing logged yet." %}</li>{% endfor %}
