@@ -14,14 +14,14 @@
       <div class="flex items-center gap-4">
         <span class="relative grid h-16 w-16 shrink-0 place-items-center" data-avatar-preview>
           {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="avatar-ring h-16 w-16 rounded-full object-cover">
-          {% else %}<span class="avatar avatar-ring avatar-lg h-16! w-16! text-xl! {{ user.name|avatar_hue }}">{{ user.initials }}</span>{% endif %}
+          {% else %}{% avatar user.name "avatar-ring avatar-lg h-16! w-16! text-xl!" %}{% endif %}
         </span>
         <div class="flex flex-wrap items-center gap-2">
           <label for="{{ form.avatar.id_for_label }}" class="btn btn-outline btn-sm cursor-pointer">{% icon "image" %}{% if user.avatar %}{% translate "Change photo" %}{% else %}{% translate "Choose a photo" %}{% endif %}</label>
           {% if user.avatar %}
           <input type="checkbox" class="hidden" name="{{ form.avatar.html_name }}-clear" id="{{ form.avatar.html_name }}-clear_id" data-avatar-clear>
           <button type="button" class="btn btn-ghost btn-sm text-destructive" data-avatar-remove data-undo-label="{% translate 'Keep the photo' %}">{% icon "trash" %}<span>{% translate "Remove photo" %}</span></button>
-          <template data-avatar-initials><span class="avatar avatar-ring avatar-lg h-16! w-16! text-xl! {{ user.name|avatar_hue }}">{{ user.initials }}</span></template>
+          <template data-avatar-initials>{% avatar user.name "avatar-ring avatar-lg h-16! w-16! text-xl!" %}</template>
           {% endif %}
         </div>
       </div>
@@ -62,6 +62,20 @@
           <input type="radio" name="color_mode" value="{{ value }}" class="sr-only" {% if form.color_mode.value == value %}checked{% endif %}>
           {% if value == "light" %}{% icon "sun" %}{% elif value == "dark" %}{% icon "moon" %}{% else %}{% icon "monitor" %}{% endif %}
           <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="mb-1.5 text-sm font-medium">{% translate "People without a photo" %}</legend>
+      <p class="mb-2 text-xs text-muted-foreground">{% translate "How contacts and technicians without a photo are shown. Everything comes from the name, so each person always looks the same." %}</p>
+      <div class="avatar-styles">
+        {% for value, label in form.fields.avatar_style.choices %}
+        <label class="seg avatar-style">
+          <input type="radio" name="avatar_style" value="{{ value }}" class="sr-only" {% if form.avatar_style.value == value %}checked{% endif %}>
+          <span class="flex -space-x-1.5" aria-hidden="true">{% avatar user.name "avatar-md" style=value %}{% avatar "Ana Lopes" "avatar-md" style=value %}{% avatar "Rui Tavares" "avatar-md" style=value %}</span>
+          <span class="min-w-0 leading-tight">{{ label }}</span>
         </label>
         {% endfor %}
       </div>

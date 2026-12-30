@@ -1,0 +1,15 @@
+{% extends "base_bare.html" %}
+{% load i18n %}
+{% block title %}{% translate "No connection" %}{% endblock %}
+{% block body %}
+{% comment %}Shown by the service worker (common/pwa.py) when the page can't be reached: no network, or the
+computer running Noesis is off. Kept in the browser, so it can't count on the server for anything.{% endcomment %}
+<main class="grid min-h-screen place-items-center p-6">
+  <div class="page-loading-card">
+    {% include "components/logo.html" with id="offline" class="logo-lg" %}
+    <h1 class="text-lg font-semibold">{% translate "Noesis can't be reached" %}</h1>
+    <p class="text-sm text-muted-foreground">{% translate "There's no connection, or the computer running Noesis is off. Check the connection (and Tailscale, on another device), then try again." %}</p>
+    <button type="button" class="btn btn-primary" onclick="location.reload()">{% translate "Try again" %}</button>
+  </div>
+</main>
+{% endblock %}

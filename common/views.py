@@ -47,6 +47,8 @@ def serve_attachment(request, pk, name=None):
     response = FileResponse(fh, content_type=att.content_type, as_attachment=not inline, filename=att.name)  # the name it was given
     response["X-Content-Type-Options"] = "nosniff"
     response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
+    # A stored file never changes under its address: let the browser keep it for a day instead of asking again.
+    response["Cache-Control"] = "private, max-age=86400"
     return response
 
 
@@ -128,9 +130,13 @@ def serve_preview(request, pk):
 
 
 def serve_thumbnail(request, pk):
-    """The first page of a PDF or an office document as a small picture, for the hover preview."""
+    """A small picture of a file, for thumbnails and the hover preview: a photo made smaller, or the first page
+    of a PDF or an office document."""
     att = get_object_or_404(Attachment, pk=pk)
-    path = previews.thumbnail(att)
+    if att.is_image:  # ?w=s: the small one for lists
+        path = previews.image_thumbnail(att, previews.SMALL_WIDTH if request.GET.get("w") == "s" else previews.THUMB_WIDTH)
+    else:
+        path = previews.thumbnail(att)
     if not path:
         raise Http404
     response = FileResponse(path.open("rb"), content_type="image/webp")
@@ -145,7 +151,10 @@ def serve_media(request, path):
     target = (root / path).resolve()
     if root not in target.parents or not target.is_file() or target.parts[len(root.parts)] in ("attachments", "previews"):
         raise Http404
-    return FileResponse(target.open("rb"))
+    response = FileResponse(target.open("rb"))
+    # Profile pictures get a new random name when changed, so a kept copy is never out of date.
+    response["Cache-Control"] = "private, max-age=2592000"
+    return response
 
 
 # What Noesis is built with, for the credits page: (name, what it does here, its site).

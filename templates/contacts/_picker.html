@@ -2,7 +2,7 @@
 <ul class="card max-h-72 overflow-y-auto py-1 text-sm shadow-lg" role="listbox">
   {% for c, data in items %}
   <li><button type="button" class="flex w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-muted" data-pick='{{ data }}' data-label="{{ c.name }}">
-    <span class="avatar avatar-sm {{ c.name|avatar_hue }}" aria-hidden="true">{{ c.name|initials }}</span>
+    {% avatar c.name "avatar-sm" %}
     <span class="font-medium">{{ c.name }}</span>
     <span class="truncate text-xs text-muted-foreground">{{ c.department }}{% if c.primary_phone %} · {{ c.primary_phone|phone:c.phone_prefix }}{% endif %}</span>
   </button></li>

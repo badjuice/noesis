@@ -5,12 +5,17 @@
 {% with url=request.resolver_match.url_name path=request.path %}
 <div class="flex min-h-screen">
   <!-- Sidebar -->
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-72 shrink-0 flex-col border-r border-border bg-sidebar md:sticky md:top-0 md:flex md:h-screen">
-    <a href="{% url 'dashboard' %}" class="brand flex items-center gap-3 px-5 py-5">
+  {% comment %}On a phone or a narrow window the sidebar is a drawer: the menu button (top bar) slides it in over the
+  page; a tap outside, the X, Escape, a swipe to the left or choosing a page closes it (static/js/app.js "sidebar").{% endcomment %}
+  <aside id="sidebar" class="sidebar flex w-72 shrink-0 flex-col border-r border-border bg-sidebar" aria-label="{% translate 'Menu' %}">
+    <div class="flex items-center">
+    <a href="{% url 'dashboard' %}" class="brand flex min-w-0 flex-1 items-center gap-3 px-5 py-5">
       {% include "components/logo.html" with id="nav" class="logo-nav" %}
       <span class="min-w-0"><span class="block text-lg font-semibold leading-tight tracking-tight">Noesis</span>
       <span class="block truncate text-xs text-muted-foreground">{{ org_name }}</span></span>
     </a>
+    <button type="button" class="btn btn-ghost btn-sm mr-3 md:hidden" data-close-sidebar aria-label="{% translate 'Close the menu' %}">{% icon "x" %}</button>
+    </div>
     <nav class="flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 text-sm" aria-label="{% translate 'Main' %}">
       {% url 'dashboard' as u %}{% include "components/nav.html" with href=u label=_("Dashboard") icon="home" hue="hue-home" match_name="dashboard" %}
       {% include "components/nav.html" with label=_("Overview") icon="chart" soon=1 %}
@@ -28,7 +33,7 @@
     <details class="group relative border-t border-border" data-menu>
       <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-4 hover:bg-sidebar-accent [&::-webkit-details-marker]:hidden">
         {% if user.avatar %}<img src="/files/{{ user.avatar.name }}" alt="" class="avatar-ring h-9 w-9 shrink-0 rounded-full object-cover">
-        {% else %}<span class="avatar avatar-nav avatar-ring {{ user.name|avatar_hue }}" aria-hidden="true">{{ user.initials }}</span>{% endif %}
+        {% else %}{% avatar user.name "avatar-nav avatar-ring" %}{% endif %}
         <div class="min-w-0 flex-1 text-sm">
           <div class="truncate font-medium">{{ user.name }}</div>
           <div class="truncate text-xs text-muted-foreground">{{ user.email|default:user.username }}</div>
@@ -52,7 +57,7 @@
   <div class="flex min-w-0 flex-1 flex-col">
     <!-- Top bar -->
     <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-card px-3 md:px-6">
-      <button type="button" class="btn btn-ghost btn-sm md:hidden" data-toggle-sidebar aria-label="{% translate 'Menu' %}">{% icon "menu" %}</button>
+      <button type="button" class="btn btn-ghost btn-sm md:hidden" data-toggle-sidebar aria-label="{% translate 'Menu' %}" aria-controls="sidebar" aria-expanded="false">{% icon "menu" %}</button>
       <form action="{% url 'search' %}" class="relative max-w-xl flex-1" role="search" data-search>
         <input type="search" name="q" class="input" autocomplete="off" placeholder="{% translate 'Search: T-0003, a name, N.º Património, an article…' %}" data-placeholder-short="{% translate 'Search…' %}" aria-label="{% translate 'Search tickets, articles, contacts and equipment' %}"
                role="combobox" aria-expanded="false" aria-controls="search-pop" aria-autocomplete="list"
@@ -78,7 +83,18 @@
   </div>
 </div>
 {% include "components/shortcuts.html" %}
-<div id="sidebar-backdrop" class="fixed inset-0 z-20 hidden bg-black/40 md:hidden" data-toggle-sidebar></div>
+{% comment %}While the next page loads: the logo, pulsing slowly, and a word on what is happening (static/js/app.js,
+"loading overlay"). Comes up only when the page takes a moment; says more if it takes long.{% endcomment %}
+<div class="page-loading" data-page-loading hidden role="status" aria-live="polite">
+  <div class="page-loading-card">
+    {% include "components/logo.html" with id="loading" class="logo-lg page-loading-logo" %}
+    <p class="page-loading-text" data-loading-text
+       data-slow="{% translate 'Still loading: the connection seems slow.' %}"
+       data-stuck="{% translate 'This is taking longer than usual. You can keep waiting, or stay on this page.' %}">{% translate "Opening the page…" %}</p>
+    <button type="button" class="btn btn-ghost btn-sm" data-loading-stay hidden>{% icon "x" "h-4 w-4" %}<span>{% translate "Stay on this page" %}</span></button>
+  </div>
+</div>
+<div id="sidebar-backdrop" class="sidebar-backdrop md:hidden" data-close-sidebar aria-hidden="true"></div>
 <form id="appearance-form" hx-post="{% url 'set_appearance' %}" hx-trigger="save" hx-swap="none" class="hidden">
   <input type="hidden" name="theme"><input type="hidden" name="color_mode">
 </form>

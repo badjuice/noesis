@@ -19,7 +19,7 @@ class FirstRunMiddleware:
         if not self.has_users:
             self.has_users = User.objects.exists()
             setup = reverse("setup")
-            if not self.has_users and request.path not in (setup, "/healthz") and not request.path.startswith("/static/"):
+            if not self.has_users and request.path not in (setup, "/healthz", "/manifest.webmanifest", "/sw.js", "/offline/") and not request.path.startswith("/static/"):
                 return redirect(setup)
         return self.get_response(request)
 

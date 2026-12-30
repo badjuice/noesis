@@ -298,6 +298,10 @@ msgstr "Anexado a %(when)s"
 msgid "Attached by"
 msgstr "Anexado por"
 
+#: accounts/models.py
+msgid "avatars"
+msgstr "avatares"
+
 #: templates/tickets/dashboard.html
 msgid "Average time to close"
 msgstr "Tempo médio até fechar"
@@ -470,6 +474,10 @@ msgstr "Fechar"
 msgid "Close a dialog or a list"
 msgstr "Fechar uma janela ou uma lista"
 
+#: templates/base.html
+msgid "Close the menu"
+msgstr "Fechar o menu"
+
 #: tickets/models.py
 msgid "closed"
 msgstr "fechado"
@@ -513,6 +521,10 @@ msgstr "Cor"
 #: common/models.py
 msgid "colour"
 msgstr "cor"
+
+#: accounts/models.py
+msgid "Coloured initials"
+msgstr "Iniciais coloridas"
 
 #: templates/reminders/list.html
 msgid "Coming up"
@@ -1010,6 +1022,14 @@ msgstr "Software livre feito por muita gente, com agradecimento."
 msgid "From opening to a final result, calendar hours. Working-hours timing comes in a later version."
 msgstr "Da abertura ao resultado final, em horas de calendário. A contagem em horário de trabalho chega numa versão futura."
 
+#: accounts/models.py
+msgid "Generated pattern"
+msgstr "Padrão gerado"
+
+#: accounts/models.py
+msgid "Geometric shapes"
+msgstr "Formas geométricas"
+
 #: templates/500.html
 msgid "Go back"
 msgstr "Voltar"
@@ -1066,6 +1086,10 @@ msgstr "Olá, %(name)s"
 msgid "Help desk"
 msgstr "Assistência"
 
+#: common/pwa.py
+msgid "Help desk, knowledge base, inventory and contacts of an IT office."
+msgstr "Assistência, base de conhecimento, inventário e contactos de um gabinete de informática."
+
 #: templates/tickets/dashboard.html
 msgid "Here's where things stand today."
 msgstr "O ponto da situação de hoje."
@@ -1093,6 +1117,10 @@ msgstr "Histórico"
 #: templates/components/md_editor.html
 msgid "Horizontal line"
 msgstr "Linha horizontal"
+
+#: templates/accounts/preferences.html
+msgid "How contacts and technicians without a photo are shown. Everything comes from the name, so each person always looks the same."
+msgstr "Como aparecem os contactos e os técnicos sem fotografia. Tudo vem do nome, por isso cada pessoa aparece sempre igual."
 
 #: templates/accounts/preferences.html
 msgid "How dates and times are shown and typed in the app. The printed form always uses dd/mm/yyyy."
@@ -1129,6 +1157,10 @@ msgstr "Em armazém"
 #: inventory/models.py
 msgid "In use"
 msgstr "Em uso"
+
+#: accounts/models.py
+msgid "Initials on a gradient"
+msgstr "Iniciais num degradê"
 
 #: tickets/models.py
 msgid "Installation / Configuration"
@@ -1370,6 +1402,10 @@ msgstr "Segunda 08:00"
 msgid "Monitor"
 msgstr "Monitor"
 
+#: accounts/models.py
+msgid "Monochrome initials"
+msgstr "Iniciais monocromáticas"
+
 #: templates/tickets/list.html
 msgid "More filters"
 msgstr "Mais filtros"
@@ -1534,6 +1570,10 @@ msgstr "Ainda não há artigos"
 msgid "No closed tickets yet."
 msgstr "Ainda não há tickets fechados."
 
+#: templates/offline.html
+msgid "No connection"
+msgstr "Sem ligação"
+
 #: templates/contacts/_cards.html
 msgid "No contacts found."
 msgstr "Nenhum contacto encontrado."
@@ -1613,6 +1653,10 @@ msgstr "Ainda não há trabalho registado."
 #: templates/transfer/preview.html
 msgid "Noesis %(version)s backup from %(date)s"
 msgstr "Cópia de segurança do Noesis %(version)s de %(date)s"
+
+#: templates/offline.html
+msgid "Noesis can't be reached"
+msgstr "Não é possível chegar ao Noesis"
 
 #: templates/credits.html
 msgid "Noesis is free software under the GNU General Public License, version 2: it can be used, studied, changed and shared. Changed copies that are shared carry the same licence and their source code."
@@ -1818,6 +1862,10 @@ msgstr "Abertura"
 msgid "Opening date"
 msgstr "Data de abertura"
 
+#: templates/base.html
+msgid "Opening the page…"
+msgstr "A abrir a página…"
+
 #: tickets/forms.py
 msgid "Opening time"
 msgstr "Hora de abertura"
@@ -1894,6 +1942,10 @@ msgstr "páginas web coladas passadas a Markdown"
 msgid "Pending"
 msgstr "Pendente"
 
+#: templates/accounts/preferences.html
+msgid "People without a photo"
+msgstr "Pessoas sem fotografia"
+
 #: templates/contacts/detail.html
 msgid "personal"
 msgstr "pessoal"
@@ -1941,6 +1993,10 @@ msgstr "Fotografias, relatórios, faturas…"
 #: common/views.py
 msgid "pictures: smaller copies, sizes, camera details"
 msgstr "imagens: cópias mais pequenas, tamanhos, dados da câmara"
+
+#: accounts/models.py
+msgid "Pixel faces"
+msgstr "Caras em píxeis"
 
 #: templates/components/md_editor.html
 msgid "Plain text"
@@ -2466,6 +2522,14 @@ msgstr "Estado"
 msgid "status"
 msgstr "estado"
 
+#: templates/base.html
+msgid "Stay on this page"
+msgstr "Ficar nesta página"
+
+#: templates/base.html
+msgid "Still loading: the connection seems slow."
+msgstr "Ainda a carregar: a ligação parece lenta."
+
 #: templates/tickets/detail.html
 msgid "Still needed: print the form, get it signed and attach the signed copy below."
 msgstr "Falta: imprimir a ficha, recolher as assinaturas e anexar abaixo a cópia assinada."
@@ -2666,6 +2730,10 @@ msgstr "a framework web: páginas, formulários, a base de dados"
 msgid "Theme and light / dark change straight away."
 msgstr "O tema e o modo claro / escuro mudam logo."
 
+#: templates/offline.html
+msgid "There's no connection, or the computer running Noesis is off. Check the connection (and Tailscale, on another device), then try again."
+msgstr "Não há ligação, ou o computador onde corre o Noesis está desligado. Verifique a ligação (e o Tailscale, noutro aparelho) e tente de novo."
+
 #: templates/404.html
 msgid "There's nothing at this address. The link may be wrong, or what it pointed to was deleted."
 msgstr "Não há nada neste endereço. O link pode estar errado, ou o que indicava foi apagado."
@@ -2693,6 +2761,10 @@ msgstr "Este ficheiro está num grupo: a etiqueta do grupo é a sua."
 #: accounts/forms.py
 msgid "This file isn't a picture Noesis can read."
 msgstr "Este ficheiro não é uma imagem que o Noesis consiga ler."
+
+#: templates/base.html
+msgid "This is taking longer than usual. You can keep waiting, or stay on this page."
+msgstr "Está a demorar mais do que o costume. Pode continuar a esperar, ou ficar nesta página."
 
 #: templates/accounts/setup.html
 msgid "This is the first account, so it can do everything. This screen disappears once it exists."
@@ -2873,6 +2945,10 @@ msgstr "Ficou com o ticket"
 #: tickets/forms.py
 msgid "Track in inventory"
 msgstr "Registar no inventário"
+
+#: templates/offline.html
+msgid "Try again"
+msgstr "Tentar de novo"
 
 #: templates/tickets/detail.html
 msgid "Turn into article"

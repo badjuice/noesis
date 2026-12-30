@@ -1,7 +1,7 @@
 {% load i18n noesis %}{% for c in contacts %}
 <article class="item-card" onclick="if (!event.target.closest('a, button')) location.href='{{ c.get_absolute_url }}'">
   <div class="flex items-start gap-3">
-    <span class="avatar avatar-lg {{ c.name|avatar_hue }}" aria-hidden="true">{{ c.name|initials }}</span>
+    {% avatar c.name "avatar-lg" %}
     <div class="min-w-0 flex-1">
       <a href="{{ c.get_absolute_url }}" class="block truncate font-semibold" title="{{ c.name }}">{{ c.name }}</a>
       <div class="item-line item-sub text-xs" title="{% translate 'Role / function' %}">{% icon "briefcase" "h-3.5 w-3.5 shrink-0" %}{% if c.role %}<span class="truncate">{{ c.role }}</span>{% else %}<span class="item-empty">—</span>{% endif %}</div>

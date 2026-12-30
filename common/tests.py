@@ -656,3 +656,51 @@ class OfficePreviewTests(TestCase):
 
     def test_previews_are_not_served_as_media(self):
         self.assertEqual(self.client.get("/files/previews/x.pdf").status_code, 404)
+
+
+class AvatarStyleTests(TestCase):
+    """People without a photo, in the style chosen in Preferences (common/avatars.py)."""
+
+    def setUp(self):
+        from accounts.models import User
+        self.user = User.objects.create_user("tec", password="x", display_name="Rita Gomes")
+        self.client.force_login(self.user)
+
+    def test_every_style_renders_and_is_stable(self):
+        from common import avatars
+        for style in avatars.STYLES:
+            a, b = avatars.render("Ana Lopes", style, "avatar-sm"), avatars.render("Ana Lopes", style, "avatar-sm")
+            self.assertEqual(a, b)  # the same person always looks the same
+            self.assertIn('class="avatar avatar-sm', a)
+            if style in avatars.GENERATED:
+                self.assertIn("<svg", a)
+            else:
+                self.assertIn(">AL<", a)
+        self.assertNotEqual(avatars.pixel("Ana Lopes"), avatars.pixel("Rui Tavares"))
+
+    def test_preference_changes_the_pages(self):
+        from contacts.models import Collaborator
+        Collaborator.objects.create(name="Ana Lopes")
+        self.assertIn(">AL</span>", self.client.get("/contacts/").content.decode())
+        self.user.avatar_style = "pixel"
+        self.user.save()
+        page = self.client.get("/contacts/").content.decode()
+        self.assertIn("avatar-art", page)
+        self.assertNotIn(">AL</span>", page)
+        self.assertContains(self.client.get("/preferences/"), 'name="avatar_style" value="shapes"')
+
+
+class InstallTests(TestCase):
+    """Installing as an app: the manifest and the service worker answer without logging in (common/pwa.py)."""
+
+    def test_manifest_and_worker(self):
+        r = self.client.get("/manifest.webmanifest")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r["Content-Type"], "application/manifest+json")
+        data = r.json()
+        self.assertEqual(data["display"], "standalone")
+        self.assertTrue(any(i["purpose"] == "maskable" for i in data["icons"]))
+        sw = self.client.get("/sw.js")
+        self.assertEqual(sw.status_code, 200)
+        self.assertIn("/offline/", sw.content.decode())
+        self.assertEqual(self.client.get("/offline/").status_code, 200)

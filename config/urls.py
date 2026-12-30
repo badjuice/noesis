@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.http import HttpResponse
 from django.urls import include, path
 
+from common import pwa
 from common import views as common_views
 
 
@@ -13,6 +14,9 @@ def healthz(request):
 
 urlpatterns = [
     path("healthz", healthz),
+    path("manifest.webmanifest", pwa.manifest, name="manifest"),
+    path("sw.js", pwa.service_worker, name="service_worker"),
+    path("offline/", pwa.offline, name="offline"),
     path("whats-new/", common_views.whats_new, name="whats_new"),
     path("credits/", common_views.credits, name="credits"),
     path("search/", common_views.search, name="search"),

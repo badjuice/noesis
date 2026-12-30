@@ -190,6 +190,14 @@ def initials(name):
     return (words[0][0] + (words[-1][0] if len(words) > 1 else "")).upper()
 
 
+@register.simple_tag
+def avatar(name, size="", extra="", style=None):
+    """A person without a photo, in the style chosen in Preferences: {% avatar c.name "avatar-sm" %}.
+    style= draws one style whatever the choice (the examples in Preferences)."""
+    from common import avatars
+    return avatars.render(name, style or formats.current().get("avatar", "initials"), size, extra)
+
+
 @register.filter
 def avatar_hue(name):
     """A stable color for a person, picked from their name: av-0 … av-7."""

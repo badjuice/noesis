@@ -4,7 +4,7 @@
 {% block content %}
 <a href="{% url 'contact_list' %}" class="back-link">{% icon "arrow-left" %}<span class="hue-icon back-icon hue-contacts">{% icon "users" "h-3.5 w-3.5" %}</span><span>{% translate "Back to contacts" %}</span></a>
 <div class="mt-2 flex flex-wrap items-start gap-3">
-  <span class="avatar avatar-lg {{ c.name|avatar_hue }}" aria-hidden="true">{{ c.name|initials }}</span>
+  {% avatar c.name "avatar-lg" %}
   <div class="min-w-0 flex-1">
     <h1 class="page-title">{{ c.name }}{% if c.archived %} <span class="badge align-middle">{% translate "archived" %}</span>{% endif %}</h1>
     {% if c.role or c.department or c.office %}<dl class="facts mt-1">

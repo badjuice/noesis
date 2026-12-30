@@ -8,7 +8,7 @@
   </div>
   <a href="{{ t.get_absolute_url }}" class="mt-2 flex items-start gap-2 font-semibold leading-snug"><span class="mt-0.5 text-muted-foreground" title="{% if t.category == 'other' and t.category_other %}{{ t.category_other }}{% else %}{{ t.get_category_display }}{% endif %}">{% icon t.category|category_icon %}</span><span class="item-title line-clamp-2">{{ t.title }}</span></a>
   <div class="item-body">
-    <div class="item-line" title="{% translate 'Requester' %}">{% if t.req_name %}<span class="avatar avatar-sm {{ t.req_name|avatar_hue }}" aria-hidden="true">{{ t.req_name|initials }}</span><span class="truncate text-foreground">{{ t.req_name }}</span>{% if t.req_department %}<span class="truncate">· {{ t.req_department }}</span>{% endif %}{% else %}{% icon "user" "h-3.5 w-3.5 shrink-0" %}<span class="item-empty">—</span>{% endif %}</div>
+    <div class="item-line" title="{% translate 'Requester' %}">{% if t.req_name %}{% avatar t.req_name "avatar-sm" %}<span class="truncate text-foreground">{{ t.req_name }}</span>{% if t.req_department %}<span class="truncate">· {{ t.req_department }}</span>{% endif %}{% else %}{% icon "user" "h-3.5 w-3.5 shrink-0" %}<span class="item-empty">—</span>{% endif %}</div>
     <div class="item-line" title="{% translate 'Technician' %}">{% if t.assignee %}{% include "components/user_avatar.html" with u=t.assignee %}<span class="truncate">{{ t.assignee.name }}</span>{% else %}{% icon "user-x" "h-3.5 w-3.5 shrink-0" %}<span class="italic">{% translate "Unassigned" %}</span>{% endif %}</div>
     <div class="item-line" title="{% translate 'Opened' %}">{% icon "calendar" "h-3.5 w-3.5 shrink-0" %}<span>{{ t.opened_at|stamp:"short" }}</span></div>
   </div>
