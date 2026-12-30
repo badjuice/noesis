@@ -5,6 +5,8 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-30
+
 ### Added
 - **Order of the files:** a ticket's files and groups, and the files inside a group, move by dragging their grip (or with ↑ ↓ on it from the keyboard); the order is saved as it changes and the numbers in a group follow it. New files go on top, in the order they were chosen.
 - **Names and descriptions of files:** the pencil on a file changes its name (the extension stays) and adds a description, shown under the name; downloads use the new name. The original name is kept, and shown under "More info".
