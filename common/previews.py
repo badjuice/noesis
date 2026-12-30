@@ -1,7 +1,9 @@
 """In-app previews of office documents (Word, Excel, PowerPoint and the like).
 
 The browser can show a PDF but not a .docx, so LibreOffice, run headless, turns the file into a PDF once; the
-PDF is kept under MEDIA_ROOT/previews/<sha256>.pdf and served from then on. Conversion starts as soon as such a
+PDF is kept under MEDIA_ROOT/previews/<sha256>.pdf and served from then on. A PDF or such a document also gets
+a small picture of its first page, MEDIA_ROOT/previews/<sha256>.thumb.webp, shown when the pointer rests on
+its thumbnail (thumbnail()). Conversion starts as soon as such a
 file is attached (in the background) and again on demand if it isn't ready. Without LibreOffice (running from
 source without it installed) there's no preview and the viewer offers the download, as for any other file.
 """
@@ -84,7 +86,75 @@ def convert(att):
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+THUMB_WIDTH = 480  # px: the hover box is about half that, so it stays sharp on a high-density screen
+
+
+def has_thumbnail(att):
+    return bool(att.file) and (att.extension in OFFICE or att.extension == "pdf")
+
+
+def cached_thumbnail(att):
+    path = folder() / f"{att.sha256}.thumb.webp"
+    return path if path.is_file() and path.stat().st_size else None
+
+
+def thumbnail(att):
+    """A small WebP of the first page of a PDF or an office document, made once with LibreOffice. None if it
+    can't be made (no LibreOffice, a damaged file)."""
+    if not has_thumbnail(att):
+        return None
+    done = cached_thumbnail(att)
+    if done or not available():
+        return done
+    # An office document goes through its PDF, which the viewer needs anyway.
+    source = convert(att) if att.extension in OFFICE else None
+    if att.extension in OFFICE and not source:
+        return None
+    with open(folder() / ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            done = cached_thumbnail(att)
+            if done:
+                return done
+            with tempfile.TemporaryDirectory(prefix="noesis-thumb-") as tmp:
+                src = Path(tmp) / "source.pdf"
+                if source:
+                    shutil.copyfile(source, src)
+                else:
+                    with att.file.open("rb") as fh, open(src, "wb") as out:
+                        shutil.copyfileobj(fh, out)
+                cmd = [soffice(), f"-env:UserInstallation=file://{tmp}/profile", "--headless", "--norestore",
+                       "--nolockcheck", "--convert-to", "png", "--outdir", tmp, str(src)]
+                try:
+                    subprocess.run(cmd, cwd=tmp, timeout=TIMEOUT, check=False, capture_output=True,
+                                   env={**os.environ, "HOME": tmp})
+                except (OSError, subprocess.SubprocessError) as e:
+                    log.warning("thumbnail of attachment %s failed: %s", att.pk, e)
+                    return None
+                made = Path(tmp) / "source.png"
+                if not made.is_file() or not made.stat().st_size:
+                    log.warning("thumbnail of attachment %s: LibreOffice made no picture", att.pk)
+                    return None
+                from PIL import Image
+                with Image.open(made) as img:
+                    img = img.convert("RGB")
+                    if img.width > THUMB_WIDTH:
+                        img = img.resize((THUMB_WIDTH, round(img.height * THUMB_WIDTH / img.width)), Image.LANCZOS)
+                    target = folder() / f"{att.sha256}.thumb.webp"
+                    partial = target.with_suffix(".part")
+                    img.save(partial, "WEBP", quality=82)
+                os.replace(partial, target)
+                return target
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def _warm(att):
+    convert(att)
+    thumbnail(att)
+
+
 def warm(att):
-    """Start making the preview now, so it's ready by the time someone opens the file."""
-    if att.extension in OFFICE and available() and not cached(att):
-        threading.Thread(target=convert, args=(att,), daemon=True).start()
+    """Start making the preview and the first-page picture now, so they're ready when someone wants them."""
+    if available() and has_thumbnail(att) and not (cached_thumbnail(att) and (att.extension not in OFFICE or cached(att))):
+        threading.Thread(target=_warm, args=(att,), daemon=True).start()

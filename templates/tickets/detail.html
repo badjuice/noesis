@@ -172,7 +172,8 @@
       </div>
       {% endif %}
       <ul class="file-list mt-3" data-view-group data-order-list data-order-url="{% url 'ticket_order_files' t.number %}"
-          data-of-text="{% blocktranslate with n='{n}' of='{of}' %}File {{ n }} of {{ of }}{% endblocktranslate %}"
+          data-of-text="{% blocktranslate with n='{n}' of='{of}' %}{{ n }} of {{ of }}{% endblocktranslate %}"
+          data-of-long="{% blocktranslate with n='{n}' of='{of}' %}File {{ n }} of {{ of }}{% endblocktranslate %}"
           data-group-text="{% blocktranslate with g='{g}' %}Group {{ g }}{% endblocktranslate %}">
         {% for item in file_items %}
         {% if item.group %}

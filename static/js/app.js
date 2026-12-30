@@ -1600,8 +1600,12 @@
         b.dataset.vGo = i;
         b.setAttribute("aria-label", `${i + 1}: ${item.name}`);
         const thumb = item.el.closest(".file-row")?.querySelector(".file-thumb");
-        if (item.type.startsWith("image/")) b.append(h("img", { src: item.url, alt: "", loading: "lazy" }));
-        else if (thumb) b.innerHTML = thumb.innerHTML;
+        const pic = item.type.startsWith("image/") ? item.url : thumb?.dataset.thumb;
+        if (pic) {
+          const img = h("img", { src: pic, alt: "", loading: "lazy" });
+          img.addEventListener("error", () => { img.replaceWith(...[...(thumb ? thumb.cloneNode(true).childNodes : [])]); });
+          b.append(img);
+        } else if (thumb) b.innerHTML = thumb.innerHTML;
         else b.innerHTML = ICON_SVG.file;
         const group = item.el.closest(".file-group");
         if (group) b.style.setProperty("--g-h", getComputedStyle(group).getPropertyValue("--g-h"));
@@ -1922,20 +1926,19 @@
       g.style.setProperty("--g-h", GROUP_HUES[i % GROUP_HUES.length]);
       const head = $("[data-group-num]", g);
       if (head) head.textContent = label;
-      $$("[data-row-group]", g).forEach((el) => { el.textContent = label; });
       $$(".file-open", g).forEach((o) => { o.dataset.meta = o.dataset.meta.replace(/^[^·]*(?= · )/, label); });
     });
     $$(":scope > [data-order-item]", top).forEach((el) => data.append("item", el.dataset.orderItem));
     $$("[data-order-group]", top).forEach((g) => {
-      const rows = $$(":scope > [data-order-item]", g), of = top.dataset.ofText || "";
+      const rows = $$(":scope > [data-order-item]", g), of = top.dataset.ofText || "", long = top.dataset.ofLong || of;
       rows.forEach((row, i) => {
         data.append("in", `${g.dataset.orderGroup}:${row.dataset.orderItem.split("-")[1]}`);
-        const text = of.replace("{n}", i + 1).replace("{of}", rows.length);
+        const fill = (t) => t.replace("{n}", i + 1).replace("{of}", rows.length);
         const label = $("[data-row-of]", row), open = $(".file-open", row);
-        if (label) label.textContent = text;
+        if (label) label.textContent = fill(of);  // "3 of 5", before the name
         if (open && label) {
           const parts = open.dataset.meta.split(" · ");
-          parts[1] = text;  // "Group 2 · File 3 of 5 · …"
+          parts[1] = fill(long);  // the viewer's line: "Group 2 · File 3 of 5 · …"
           open.dataset.meta = parts.join(" · ");
         }
       });
@@ -2267,6 +2270,88 @@
     const a = ev.target.closest && ev.target.closest("a[href][title]");
     if (a && ticketOf(a)) { a.dataset.tip = ""; a.removeAttribute("title"); }
   }, true);
+
+  /* ---------------------------------------------------------- floating cards: whole text, file previews */
+  // Two cards in the look of the ticket previews, for the whole app:
+  // - Text cut short with an ellipsis (text-overflow, or line-clamp) shows whole when the pointer rests on it.
+  //   Nothing to mark up: any such text that is actually cut gets it.
+  // - [data-hover-preview] shows a small preview after a longer rest: data-thumb="<picture>" (a photo, or the
+  //   first page of a PDF or a document, common/previews.py), or data-text="<file>" for its first lines.
+  const fcard = document.createElement("div");
+  fcard.className = "peek fcard";
+  fcard.setAttribute("role", "tooltip");
+  let fcardFor = null, fcardTimer = 0;
+  const textCache = new Map();
+  const isCut = (el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+  function cutText(start) {
+    for (let el = start, i = 0; el && el !== document.body && i < 4; el = el.parentElement, i++) {
+      if (el.matches("input, textarea, select, .cm-editor *, .peek, .peek *")) return null;
+      const cs = getComputedStyle(el);
+      const clamps = cs.webkitLineClamp && cs.webkitLineClamp !== "none";
+      if ((cs.textOverflow === "ellipsis" || clamps) && isCut(el) && el.textContent.trim()) return el;
+    }
+    return null;
+  }
+  function placeCard(el, over) {
+    (el.closest("dialog[open]") || document.body).appendChild(fcard);
+    fcard.classList.add("is-on");
+    const r = el.getBoundingClientRect(), w = fcard.offsetWidth, h = fcard.offsetHeight;
+    if (over) {  // the whole text sits where the cut one was, as if it had grown
+      fcard.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left - 9)) + "px";
+      fcard.style.top = Math.max(6, Math.min(innerHeight - h - 6, r.top - 7)) + "px";
+      return;
+    }
+    const right = r.right + 10 + w < innerWidth;
+    fcard.style.left = (right ? r.right + 10 : Math.max(6, r.left - 10 - w)) + "px";
+    fcard.style.top = Math.max(6, Math.min(innerHeight - h - 6, r.top + r.height / 2 - h / 2)) + "px";
+  }
+  function showWhole(el) {
+    if (fcardFor !== el) return;
+    hideTip();
+    fcard.className = "peek fcard is-whole";
+    fcard.textContent = el.textContent.trim().replace(/\s+/g, " ");
+    placeCard(el, true);
+  }
+  function showPreview(el) {
+    if (fcardFor !== el) return;
+    hideTip();
+    fcard.className = "peek fcard is-preview";
+    const name = el.closest("[data-name]")?.dataset.name || "";
+    const cap = h("span", { className: "fcard-name", textContent: name });
+    if (el.dataset.thumb) {
+      const img = h("img", { alt: "", src: el.dataset.thumb });
+      const box = h("span", { className: "fcard-pic is-loading" }, );
+      box.append(img);
+      img.addEventListener("load", () => { box.classList.remove("is-loading"); if (fcardFor === el) placeCard(el, false); });
+      img.addEventListener("error", () => { box.classList.remove("is-loading"); box.classList.add("is-none");
+        box.textContent = PT ? "Sem pré-visualização" : "No preview"; });
+      fcard.replaceChildren(box, cap);
+    } else if (el.dataset.text) {
+      const pre = h("pre", { className: "fcard-text", textContent: PT ? "A carregar…" : "Loading…" });
+      fcard.replaceChildren(pre, cap);
+      const url = el.dataset.text;
+      if (!textCache.has(url)) textCache.set(url, fetch(url, { credentials: "same-origin" })
+        .then((r) => (r.ok ? r.text() : "")).then((t) => t.slice(0, 1200)).catch(() => ""));
+      textCache.get(url).then((t) => { if (fcardFor === el) { pre.textContent = t.split("\n").slice(0, 14).join("\n") || "—"; placeCard(el, false); } });
+    } else return;
+    placeCard(el, false);
+  }
+  function hideCard() { clearTimeout(fcardTimer); fcardFor = null; fcard.classList.remove("is-on"); }
+  document.addEventListener("pointerover", (ev) => {
+    if (ev.pointerType === "touch" || !ev.target.closest) return;
+    const prev = ev.target.closest("[data-hover-preview]");
+    const el = prev && (prev.dataset.thumb || prev.dataset.text) ? prev : (ticketOf(ev.target.closest("a[href]")) ? null : cutText(ev.target));
+    if (el === fcardFor) return;
+    hideCard();
+    if (!el) return;
+    fcardFor = el;
+    fcardTimer = setTimeout(() => (el === prev ? showPreview(el) : showWhole(el)), el === prev ? 700 : 400);
+  });
+  document.addEventListener("pointerout", (ev) => {
+    if (fcardFor && !(ev.relatedTarget && fcardFor.contains(ev.relatedTarget))) hideCard();
+  });
+  ["pointerdown", "scroll", "keydown"].forEach((t) => document.addEventListener(t, hideCard, true));
+  window.addEventListener("blur", hideCard);
 
   /* ---------------------------------------------------------- the logo keeps its rhythm across pages */
   // Its 8 s loop is set from the clock, so a new page picks it up where the last one was.
