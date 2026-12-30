@@ -1,0 +1,21 @@
+{% load i18n noesis %}{% comment %}One attached file in §6 of a ticket (tickets/detail.html): opens in the viewer. In a group it says
+"File 2 of 3" and the group carries the tag; alone, it has its own tag button.{% endcomment %}
+<li class="file-row">
+  <a href="{{ a.url }}" class="file-open" data-view data-type="{{ a.content_type }}" data-name="{{ a.original_name }}"{% if a.preview_url %} data-preview="{{ a.preview_url }}"{% endif %}
+     data-meta="{% if a.of %}{% blocktranslate with n=a.number of=a.of %}File {{ n }} of {{ of }}{% endblocktranslate %} · {% endif %}{% if a.kind == 'signed_form' %}{% translate 'Signed form' %} · {% endif %}{% if a.shown_tag %}{{ a.shown_tag.name }} · {% endif %}{{ a.size|filesizeformat }}" title="{% translate 'Open' %}">
+    <span class="file-thumb">{% if a.is_image %}<img src="{{ a.url }}" alt="" loading="lazy">{% else %}{% icon a|file_icon "h-5 w-5" %}{% endif %}</span>
+    <span class="min-w-0"><span class="block truncate font-medium">{{ a.original_name }}</span>
+      <span class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+        {% if a.of %}<span class="file-of tabular-nums">{% blocktranslate with n=a.number of=a.of %}File {{ n }} of {{ of }}{% endblocktranslate %}</span>{% endif %}
+        {% if a.kind == "signed_form" %}<span class="badge badge-signed">{% icon "signature" "h-3 w-3" %}{% translate "Signed form" %}</span>{% endif %}
+        {% if a.tag and not a.group_id %}{% include "tickets/_tag.html" with tag=a.tag %}{% endif %}
+        {{ a.size|filesizeformat }}</span></span>
+  </a>
+  {% if not a.group_id %}<button type="button" class="btn btn-ghost btn-sm" data-tag-open="file-{{ a.pk }}" data-tag-current="{{ a.tag_id|default:'' }}" data-tag-for="{{ a.original_name }}"
+          title="{% if a.tag %}{% translate 'Change the tag' %}{% else %}{% translate 'Add a tag' %}{% endif %}" aria-label="{% translate 'Tag' %}: {{ a.original_name }}">{% icon "tag" "h-4 w-4" %}</button>{% endif %}
+  <a href="{{ a.url }}?download=1" class="btn btn-ghost btn-sm" title="{% translate 'Download' %}" aria-label="{% translate 'Download' %}: {{ a.original_name }}">{% icon "download" "h-4 w-4" %}</a>
+  {% if not t.is_closed %}
+  <form method="post" action="{% url 'ticket_delete_file' t.number a.pk %}">{% csrf_token %}
+    <button class="btn btn-ghost btn-sm text-destructive" data-confirm="{% translate 'Remove this file?' %}" title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}: {{ a.original_name }}">{% icon "trash" "h-4 w-4" %}</button></form>
+  {% endif %}
+</li>

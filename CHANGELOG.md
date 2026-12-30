@@ -5,7 +5,15 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+### Added
+- **Groups of files:** choosing or dropping several files at once asks whether they go **as a group** or **one by one**. A group stays together in one box, its files numbered in the order they came ("File 2 of 3"), also in the viewer; "Separate" makes them single files again. The signed form's box takes several files too (the pages of a scan).
+- **File tags:** a file, or a group, can carry a tag such as "Invoice" or "Before the repair", a badge like the signed form's, in a colour of its own. A new tag gets a colour far from the other tags', or one picked from the swatches; a tag made once is offered again everywhere. Tags can be chosen when the files are attached, and changed or taken off later. Backups carry them.
+- **Word, Excel and PowerPoint files open in the viewer** (.docx, .xlsx, .pptx, the older .doc/.xls/.ppt and the OpenDocument ones), shown as a PDF that LibreOffice makes from them the first time; the Docker image includes LibreOffice for this. GIFs play, as before.
+
 ### Changed
+- **More filters** on the help desk: the panel opens right under its button (the count, sort and view moved to a row after it), with a notch pointing at the button, a heading and a × to close it; the open button is tinted like the panel's outline and its chevron turns.
+- The help desk's result filter starts at "Any status" ("Qualquer estado") instead of "Any result".
+- §6 Signatures and files says what it holds: the signed form and the ticket's other files (and, once closed, that only the signed form can still be added).
 - **What changed since a ticket:** resting the pointer on the clock beside a marked value (or on the gap before it) fades the value into the other one, in the same place, instead of showing it in a hint. The text itself isn't the target, so links and copy buttons in e-mails and phones work as before. A tap or the keyboard does the same.
 - The notice that details changed comes before the form instead of inside it, and "On this ticket" / "Now" is one switch instead of two buttons.
 - **Switches** for things that are on or off: the text editors' Plain text / Markdown view, "Show archived" on contacts and inventory, and the phone preferences.

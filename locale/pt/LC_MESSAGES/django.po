@@ -39,6 +39,10 @@ msgid "%(n)s details of the contact or device changed since this ticket."
 msgstr "%(n)s dados do contacto ou do equipamento mudaram desde este ticket."
 
 #: tickets/views.py
+msgid "%(n)s files attached as a group."
+msgstr "%(n)s ficheiros anexados como um grupo."
+
+#: tickets/views.py
 msgid "%(n)s files attached."
 msgstr "%(n)s ficheiros anexados."
 
@@ -93,6 +97,10 @@ msgstr "Acesso"
 #: templates/transfer/index.html
 msgid "Accounts, passwords, preferences and profile photos are kept. This can't be undone: take a backup first if you may want any of it."
 msgstr "As contas, palavras-passe, preferências e fotos de perfil ficam. Não se pode desfazer: faça antes uma cópia de segurança se puder vir a precisar de alguma coisa."
+
+#: templates/tickets/detail.html
+msgid "Add a tag"
+msgstr "Pôr uma etiqueta"
 
 #: templates/contacts/form.html
 msgid "Add e-mail"
@@ -150,10 +158,6 @@ msgstr "Corrigir também os tickets fechados"
 msgid "Any priority"
 msgstr "Qualquer prioridade"
 
-#: templates/tickets/list.html
-msgid "Any result"
-msgstr "Qualquer resultado"
-
 #: templates/inventory/list.html
 msgid "Any status"
 msgstr "Qualquer estado"
@@ -202,6 +206,10 @@ msgstr "Artigo guardado."
 msgid "Article title"
 msgstr "Título do artigo"
 
+#: templates/tickets/_file_dialogs.html
+msgid "As a group, they stay together and are numbered in this order (file 1 of 3, 2 of 3…); a tag is for the whole group. One by one, each is a file of its own, with the tag on each."
+msgstr "Num grupo, ficam juntos e numerados por esta ordem (ficheiro 1 de 3, 2 de 3…); a etiqueta é do grupo todo. Um a um, cada um fica sozinho, com a etiqueta em cada."
+
 #: templates/components/view_toggle.html
 msgid "As a list"
 msgstr "Em lista"
@@ -242,9 +250,17 @@ msgstr "No máximo %(n)s etiquetas."
 msgid "Attach another signed form"
 msgstr "Anexar outra ficha assinada"
 
+#: templates/tickets/_file_dialogs.html
+msgid "Attach as a group"
+msgstr "Anexar como um grupo"
+
 #: templates/components/md_editor.html
 msgid "Attach file"
 msgstr "Anexar ficheiro"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Attach one by one"
+msgstr "Anexar um a um"
 
 #: templates/tickets/detail.html
 msgid "Attach other files"
@@ -354,6 +370,10 @@ msgstr "Alterar palavra-passe"
 msgid "Change photo"
 msgstr "Mudar foto"
 
+#: templates/tickets/detail.html
+msgid "Change the tag"
+msgstr "Mudar a etiqueta"
+
 #: common/whatsnew.py
 msgid "Changed"
 msgstr "Alterado"
@@ -390,6 +410,10 @@ msgstr "Escolha uma versão à esquerda."
 msgid "Choose at least one kind of data to export."
 msgstr "Escolha pelo menos um tipo de dados para exportar."
 
+#: templates/tickets/_file_dialogs.html
+msgid "Choose the tag"
+msgstr "Escolher a etiqueta"
+
 #: tickets/forms.py
 msgid "Choose the type of equipment to track it in the inventory."
 msgstr "Escolha o tipo de equipamento para o registar no inventário."
@@ -403,8 +427,8 @@ msgid "Clear filters"
 msgstr "Limpar filtros"
 
 #: templates/tickets/detail.html
-msgid "Click to choose, or drop the files on a box. Up to %(mb)s MB each."
-msgstr "Clique para escolher, ou largue os ficheiros numa caixa. Até %(mb)s MB cada."
+msgid "Click to choose, or drop the files on a box; several at once can go as a group. Up to %(mb)s MB each."
+msgstr "Clique para escolher, ou largue os ficheiros numa caixa; vários de uma vez podem ir como um grupo. Até %(mb)s MB cada."
 
 #: templates/components/shortcuts.html
 msgid "Close"
@@ -441,6 +465,14 @@ msgstr "Código, resumo, solicitante, N.º Património…"
 #: accounts/models.py
 msgid "color theme"
 msgstr "tema de cores"
+
+#: templates/tickets/_tag_fields.html
+msgid "Colour"
+msgstr "Cor"
+
+#: common/models.py
+msgid "colour"
+msgstr "cor"
 
 #: templates/reminders/list.html
 msgid "Coming up"
@@ -642,7 +674,7 @@ msgstr "feito"
 msgid "Done %(when)s"
 msgstr "Feito: %(when)s"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_file_row.html
 msgid "Download"
 msgstr "Descarregar"
 
@@ -689,6 +721,10 @@ msgstr "p. ex. Página de suporte HP — https://support.hp.com/…"
 #: templates/tickets/detail.html
 msgid "e.g. Installed Windows 11 and Office"
 msgstr "ex.: Instalado o Windows 11 e o Office"
+
+#: templates/tickets/_tag_fields.html
+msgid "e.g. Invoice, Before the repair"
+msgstr "ex.: Fatura, Antes da reparação"
 
 #: templates/contacts/detail.html
 msgid "Edit"
@@ -773,6 +809,10 @@ msgstr "Avaria"
 #: templates/transfer/index.html
 msgid "File"
 msgstr "Ficheiro"
+
+#: templates/tickets/_file_row.html
+msgid "File %(n)s of %(of)s"
+msgstr "Ficheiro %(n)s de %(of)s"
 
 #: tickets/views.py
 msgid "File attached."
@@ -877,6 +917,10 @@ msgstr "Ir para"
 #: templates/403_csrf.html
 msgid "Go to the start page"
 msgstr "Ir para a página inicial"
+
+#: templates/tickets/detail.html
+msgid "Group of %(n)s files"
+msgstr "Grupo de %(n)s ficheiros"
 
 #: templates/components/md_editor.html
 msgid "Heading"
@@ -1082,6 +1126,10 @@ msgstr "Principal"
 msgid "Maintenance"
 msgstr "Manutenção"
 
+#: templates/tickets/detail.html
+msgid "Make them single files again"
+msgstr "Voltar a pô-los como ficheiros soltos"
+
 #: templates/knowledge/history.html
 msgid "Make this version the current one? The current text stays in the history."
 msgstr "Tornar esta versão a atual? O texto atual fica no histórico."
@@ -1206,6 +1254,10 @@ msgstr "Nome"
 msgid "name"
 msgstr "nome"
 
+#: templates/tickets/_tag_fields.html
+msgid "Name of the new tag"
+msgstr "Nome da etiqueta nova"
+
 #: templates/contacts/list.html
 msgid "Name, department, phone, e-mail…"
 msgstr "Nome, departamento, telefone, e-mail…"
@@ -1257,6 +1309,10 @@ msgstr "Novo ticket relacionado"
 #: templates/reminders/list.html
 msgid "New reminder"
 msgstr "Novo lembrete"
+
+#: templates/tickets/_tag_fields.html
+msgid "New tag"
+msgstr "Etiqueta nova"
 
 #: templates/base.html
 msgid "New ticket"
@@ -1321,6 +1377,10 @@ msgstr "Sem resultado"
 #: templates/contacts/_picker.html
 msgid "No saved contact matches. Fill in the fields below; it will be saved as a new contact."
 msgstr "Nenhum contacto corresponde. Preencha os campos abaixo; será guardado como contacto novo."
+
+#: templates/tickets/_tag_fields.html
+msgid "No tag"
+msgstr "Sem etiqueta"
 
 #: templates/tickets/_peek.html
 msgid "No technician"
@@ -1662,6 +1722,10 @@ msgstr "Preferências"
 msgid "Preferences saved."
 msgstr "Preferências guardadas."
 
+#: templates/tickets/_tag_fields.html
+msgid "Preview:"
+msgstr "Pré-visualização:"
+
 #: templates/contacts/_formset_row.html
 msgid "primary"
 msgstr "principal"
@@ -1673,10 +1737,6 @@ msgstr "Imprimir / guardar como PDF"
 #: templates/tickets/detail.html
 msgid "Print form"
 msgstr "Imprimir ficha"
-
-#: templates/tickets/detail.html
-msgid "Print the form, sign it on paper with the requester, then attach the scan or photo here."
-msgstr "Imprima a ficha, assine-a em papel com o solicitante e anexe aqui a digitalização ou fotografia."
 
 #: inventory/models.py
 msgid "Printer"
@@ -1786,7 +1846,7 @@ msgstr "Remover foto"
 msgid "Remove star"
 msgstr "Tirar estrela"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_file_row.html
 msgid "Remove this file?"
 msgstr "Remover este ficheiro?"
 
@@ -1958,6 +2018,10 @@ msgstr "Ver todos os resultados"
 msgid "Sent to repair"
 msgstr "Encaminhado para reparação"
 
+#: templates/tickets/detail.html
+msgid "Separate"
+msgstr "Separar"
+
 #: knowledge/forms.py
 msgid "Separated by commas, e.g. printer, network, LaserJet M404. Tickets that mention a tag suggest the article."
 msgstr "Separadas por vírgulas, p. ex. impressora, rede, LaserJet M404. Os tickets que mencionam uma etiqueta sugerem o artigo."
@@ -2006,7 +2070,7 @@ msgstr "Mostra 333 40 99 em vez de 4099, nos contactos que têm indicativo."
 msgid "Signatures and files"
 msgstr "Assinaturas e ficheiros"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_file_row.html
 msgid "Signed form"
 msgstr "Ficha assinada"
 
@@ -2110,6 +2174,10 @@ msgstr "Falta: imprimir a ficha, recolher as assinaturas e anexar abaixo a cópi
 msgid "Strikethrough"
 msgstr "Riscado"
 
+#: templates/tickets/_tag_fields.html
+msgid "Suggested: unlike the other tags"
+msgstr "Sugerida: diferente das outras etiquetas"
+
 #: templates/tickets/_table.html
 msgid "Summary"
 msgstr "Resumo"
@@ -2137,6 +2205,10 @@ msgstr "Sistema / Aplicação"
 #: templates/common/search.html
 msgid "T-0003, a name, N.º Património, an article…"
 msgstr "T-0003, um nome, N.º Património, um artigo…"
+
+#: templates/tickets/detail.html
+msgid "Tag"
+msgstr "Etiqueta"
 
 #: templates/knowledge/list.html
 msgid "Tags"
@@ -2217,6 +2289,14 @@ msgstr "Não foi possível alterar o resultado."
 #: templates/tickets/detail.html
 msgid "The scan or photo of the signed paper (PDF or picture)"
 msgstr "A digitalização ou fotografia da ficha em papel (PDF ou imagem)"
+
+#: templates/tickets/detail.html
+msgid "The signed form and the ticket's files. Once a ticket is closed, only the signed form can still be added."
+msgstr "A ficha assinada e os ficheiros do ticket. Depois de fechado, só se pode juntar a ficha assinada."
+
+#: templates/tickets/detail.html
+msgid "The signed form and the ticket's other files. Print the form, sign it on paper with the requester and attach the scan or photo; photos, reports or invoices go in the other box."
+msgstr "A ficha assinada e os outros ficheiros do ticket. Imprima a ficha, assine-a em papel com o requerente e anexe a digitalização ou a fotografia; fotografias, relatórios ou faturas vão na outra caixa."
 
 #: templates/transfer/index.html
 msgid "The spreadsheet is for reading or sharing: one sheet per kind of data, without the attached files."
@@ -2453,6 +2533,10 @@ msgstr "tipo"
 #: templates/transfer/index.html
 msgid "Type %(word)s to confirm"
 msgstr "Escreva %(word)s para confirmar"
+
+#: tickets/views.py
+msgid "Type a name for the new tag."
+msgstr "Escreva um nome para a etiqueta nova."
 
 #: tickets/models.py
 msgid "type of request"

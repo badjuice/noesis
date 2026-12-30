@@ -17,18 +17,19 @@
   <div class="flex flex-wrap items-center gap-2">
     <input type="search" name="q" value="{{ q }}" class="input w-full sm:w-[24rem]" placeholder="{% translate 'Code, summary, requester, N.º Património…' %}" data-placeholder-short="{% translate 'Search tickets…' %}" aria-label="{% translate 'Search' %}">
     {% iconselect "status" %}<select name="result" class="input w-auto max-w-[16rem]" aria-label="{% translate 'Result' %}">
-      <option value="">{% translate "Any result" %}</option>
+      <option value="">{% translate "Any status" %}</option>
       <option value="none" {% if result == "none" %}selected{% endif %}>{% translate "No result yet" %}</option>
       {% for key, label in statuses %}<option value="{{ key }}" {% if result == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>{% endiconselect %}
-    <button type="button" class="btn btn-outline" aria-expanded="{% if more_on %}true{% else %}false{% endif %}" aria-controls="more-filters" id="more-toggle"
-            onclick="const o=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',o);document.getElementById('more-filters').classList.toggle('is-hidden',!o);if(o)document.querySelector('#more-filters input').focus()">
-      {% icon "sliders" %} {% translate "More filters" %}<span id="more-count" class="tabular-nums text-muted-foreground">{% if more_on %}· {{ more_on }}{% endif %}</span>
+    <button type="button" class="btn btn-outline more-toggle" aria-expanded="{% if more_on %}true{% else %}false{% endif %}" aria-controls="more-filters" id="more-toggle" data-more-toggle>
+      {% icon "sliders" %} {% translate "More filters" %}<span id="more-count" class="tabular-nums text-muted-foreground">{% if more_on %}· {{ more_on }}{% endif %}</span>{% icon "chevron-right" "more-chev h-4 w-4" %}
     </button>
-    <div class="ml-auto order-last flex flex-wrap items-center gap-2 sm:order-none">{% include "components/sort_pick.html" %}{% include "components/view_toggle.html" %}</div>
-    <div id="ticket-count" class="flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">{% include "tickets/_count.html" %}</div>
   </div>
-  <div id="more-filters" class="card grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3 {% if not more_on %}is-hidden{% endif %}">
+  <div id="more-filters" class="card more-panel grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3 {% if not more_on %}is-hidden{% endif %}" role="group" aria-labelledby="more-title">
+    <div class="more-head col-span-full">
+      <span id="more-title" class="flex items-center gap-1.5 text-sm font-medium">{% icon "sliders" "h-3.5 w-3.5" %}{% translate "More filters" %}</span>
+      <button type="button" class="btn btn-ghost btn-sm ml-auto" data-more-toggle title="{% translate 'Close' %}" aria-label="{% translate 'Close' %}">{% icon "x" "h-4 w-4" %}</button>
+    </div>
     <div class="field">
       <label for="flt-requester">{% translate "Requester" %}</label>
       <input type="search" id="flt-requester" name="requester" value="{{ more.requester }}" list="flt-requesters" autocomplete="off" placeholder="{% translate 'Name' %}">
@@ -64,6 +65,11 @@
       <label for="flt-to">{% translate "Opened until" %}</label>
       <input type="text" data-picker="date" autocomplete="off" id="flt-to" name="to" value="{{ more.to }}">
     </div>
+  </div>
+  {% comment %}The results' own controls: on a row of their own, after the filters, so "More filters" and its panel stay together.{% endcomment %}
+  <div class="flex flex-wrap items-center gap-2">
+    <div id="ticket-count" class="flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">{% include "tickets/_count.html" %}</div>
+    <div class="ml-auto flex flex-wrap items-center gap-2">{% include "components/sort_pick.html" %}{% include "components/view_toggle.html" %}</div>
   </div>
 </form>
 

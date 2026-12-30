@@ -1,0 +1,29 @@
+{% load i18n noesis %}{% comment %}The two dialogs of §6 (static/js/app.js, "attaching files" and "file tags"):
+- several files chosen or dropped at once: attach them as a group ("file 1 of 3"…) or one by one, with a tag if wanted;
+- the tag of one file or one group: one there is, a new one, or none.{% endcomment %}
+<dialog class="file-dialog" data-group-dialog aria-labelledby="group-title">
+  <form method="dialog" class="p-5">
+    <h2 id="group-title" class="font-semibold" data-group-title></h2>
+    <ol class="file-dialog-list mt-3" data-group-list></ol>
+    <p class="mt-3 text-xs text-muted-foreground">{% translate "As a group, they stay together and are numbered in this order (file 1 of 3, 2 of 3…); a tag is for the whole group. One by one, each is a file of its own, with the tag on each." %}</p>
+    <div class="mt-4">{% include "tickets/_tag_fields.html" %}</div>
+    <div class="mt-5 flex flex-wrap justify-end gap-2">
+      <button type="button" class="btn btn-ghost sm:mr-auto" data-group-cancel>{% translate "Cancel" %}</button>
+      <button type="button" class="btn btn-outline" data-group-send="0">{% translate "Attach one by one" %}</button>
+      <button type="button" class="btn btn-primary" data-group-send="1">{% icon "layers" "h-4 w-4" %}{% translate "Attach as a group" %}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="file-dialog" data-tag-dialog aria-labelledby="tag-title">
+  <form method="post" action="{% url 'ticket_tag_files' t.number %}" class="p-5">
+    {% csrf_token %}<input type="hidden" name="target">
+    <h2 id="tag-title" class="font-semibold">{% translate "Choose the tag" %}</h2>
+    <p class="mt-0.5 truncate text-xs text-muted-foreground" data-tag-name></p>
+    <div class="mt-4">{% include "tickets/_tag_fields.html" %}</div>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" class="btn btn-ghost" data-tag-cancel>{% translate "Cancel" %}</button>
+      <button class="btn btn-primary">{% translate "Save" %}</button>
+    </div>
+  </form>
+</dialog>

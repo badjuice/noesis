@@ -32,7 +32,7 @@ from django.utils.dateparse import parse_date, parse_datetime, parse_time
 from django.utils.translation import gettext as _
 
 from common.markdown import ATTACHMENT_URL, attachment_ids
-from common.models import Attachment
+from common.models import Attachment, FileGroup, FileTag
 from contacts.models import Collaborator, Email, Phone
 from inventory.models import Equipment, EquipmentLink, normalize_code
 from knowledge.models import Article, Revision, Tag
@@ -64,6 +64,10 @@ def fold(text):
 
 def _iso(value):
     return value.isoformat() if value else None
+
+
+def _tag(tag):
+    return {"name": tag.name, "hue": tag.hue} if tag else None
 
 
 def _username(user):
@@ -180,7 +184,8 @@ def export_backup(sections, user=None, out=None):
             files |= used
             zf.writestr(f"{section}.json", json.dumps(rows, ensure_ascii=False, indent=1))
         attachments = []
-        for att in Attachment.objects.filter(pk__in=files).select_related("ticket", "equipment", "article", "uploaded_by"):
+        for att in Attachment.objects.filter(pk__in=files).select_related("ticket", "equipment", "article", "uploaded_by",
+                                                                          "tag", "group__tag"):
             if not att.file:
                 continue
             try:
@@ -197,6 +202,8 @@ def export_backup(sections, user=None, out=None):
                 "uploaded_at": _iso(att.uploaded_at), "uploaded_by": _username(att.uploaded_by),
                 "ticket": att.ticket.number if att.ticket else None,
                 "equipment": att.equipment_id, "article": att.article_id,
+                "tag": _tag(att.tag), "group": att.group_id, "position": att.position,
+                "group_tag": _tag(att.group.tag) if att.group else None,
             })
         zf.writestr("attachments.json", json.dumps(attachments, ensure_ascii=False, indent=1))
         zf.writestr("manifest.json", json.dumps({
@@ -286,6 +293,7 @@ class Importer:
         self.report = Report()
         self.attachments = {a.get("id"): a for a in attachments if isinstance(a, dict)}
         self.new_files = {}            # backup attachment id -> new Attachment (or None in a dry run)
+        self.groups = {}               # backup file group id -> new FileGroup
         self.contacts = {}             # backup id -> Collaborator
         self.devices = {}              # backup id -> Equipment
         self.new_tickets = {}          # number -> Ticket created by this import
@@ -383,7 +391,22 @@ class Importer:
             if att is not None:
                 for field, obj in owner.items():
                     setattr(att, field, obj)
-                att.save(update_fields=list(owner))
+                # Its tag, and the group it was attached with (tickets only), come along too.
+                att.tag = self.tag(meta.get("tag"))
+                old_group = meta.get("group")
+                if old_group and "ticket" in owner:
+                    if old_group not in self.groups:
+                        self.groups[old_group] = FileGroup.objects.create(ticket=owner["ticket"], tag=self.tag(meta.get("group_tag")))
+                    att.group = self.groups[old_group]
+                    att.position = meta.get("position") if isinstance(meta.get("position"), int) and 0 <= meta["position"] < 32000 else 0
+                att.save(update_fields=[*owner, "tag", "group", "position"])
+
+    def tag(self, meta):
+        """A file tag from the backup: the one of the same name here, or a new one in the backup's colour."""
+        if not isinstance(meta, dict):
+            return None
+        hue = meta.get("hue")
+        return FileTag.named(_text(meta.get("name"), 40), hue if isinstance(hue, int) else None)
 
     # -- sections
     def contacts_section(self, rows):

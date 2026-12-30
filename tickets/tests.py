@@ -8,6 +8,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext
 
 from accounts.models import User
+from common.models import Attachment
 from contacts.models import Collaborator
 from inventory.models import Equipment
 
@@ -742,6 +743,12 @@ class AttachFilesTests(Base):
         self.assertContains(page, "?download=1")
         self.assertContains(page, "data-attach", count=2)
 
+    def test_the_section_says_what_it_takes(self):
+        page = self.client.get(make_ticket(1).get_absolute_url())
+        self.assertContains(page, "A ficha assinada e os outros ficheiros do ticket")
+        closed = self.client.get(make_ticket(2, status="solved", closed_at=timezone.now()).get_absolute_url())
+        self.assertContains(closed, "só se pode juntar a ficha assinada")
+
     def test_a_closed_ticket_offers_only_the_signed_form(self):
         t = make_ticket(1, status="solved", closed_at=timezone.now())
         page = self.client.get(t.get_absolute_url())
@@ -756,6 +763,118 @@ class AttachFilesTests(Base):
             r = self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": SimpleUploadedFile("huge.txt", b"x" * 9)}, follow=True)
         self.assertContains(r, "huge.txt")
         self.assertEqual(t.attachments.count(), 0)
+
+
+
+class FileGroupTests(Base):
+    """Several files at once can go as a group, numbered "file 1 of 3"; files and groups can carry a tag."""
+
+    def upload(self, number, names, **extra):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        files = [SimpleUploadedFile(n, n.encode(), "text/plain") for n in names]
+        return self.client.post(reverse("ticket_upload", args=[number]), {"kind": "file", "file": files, **extra}, follow=True)
+
+    def test_as_a_group_numbered_in_order(self):
+        from common.models import FileGroup
+
+        t = make_ticket(1)
+        r = self.upload(1, ["c.txt", "a.txt", "b.txt"], grouped="1")
+        self.assertContains(r, "3 ficheiros anexados como um grupo")
+        group = FileGroup.objects.get(ticket=t)
+        self.assertEqual([a.original_name for a in group.files.order_by("position")], ["c.txt", "a.txt", "b.txt"])
+        self.assertContains(r, "Grupo de 3 ficheiros")
+        for n in (1, 2, 3):
+            self.assertContains(r, f"Ficheiro {n} de 3", count=2)  # in the row, and for the viewer
+
+    def test_one_by_one_and_one_file_never_groups(self):
+        from common.models import FileGroup
+
+        make_ticket(1)
+        self.upload(1, ["a.txt", "b.txt"], grouped="0")
+        self.upload(1, ["c.txt"], grouped="1")
+        self.assertFalse(FileGroup.objects.exists())
+
+    def test_a_new_tag_on_upload_goes_on_the_group(self):
+        from common.models import FileGroup, FileTag
+
+        make_ticket(1)
+        self.upload(1, ["a.txt", "b.txt"], grouped="1", tag="new", tag_name="  Antes   da reparação ", tag_hue="200")
+        tag = FileTag.objects.get()
+        self.assertEqual((tag.name, tag.hue), ("Antes da reparação", 200))
+        self.assertEqual(FileGroup.objects.get().tag, tag)
+        self.assertFalse(Attachment.objects.filter(tag__isnull=False).exists())
+        # One by one, each file gets it; the same name (in any case) is the same tag.
+        self.upload(1, ["c.txt", "d.txt"], grouped="0", tag="new", tag_name="antes DA reparação")
+        self.assertEqual(FileTag.objects.count(), 1)
+        self.assertEqual(Attachment.objects.filter(tag=tag).count(), 2)
+
+    def test_tag_a_file_change_it_and_take_it_off(self):
+        from common.models import FileTag
+
+        t = make_ticket(1)
+        self.upload(1, ["fatura.pdf"])
+        a = t.attachments.get()
+        url = reverse("ticket_tag_files", args=[1])
+        self.client.post(url, {"target": f"file-{a.pk}", "tag": "new", "tag_name": "Fatura", "tag_hue": "40"})
+        a.refresh_from_db()
+        self.assertEqual(a.tag.name, "Fatura")
+        page = self.client.get(t.get_absolute_url())
+        self.assertContains(page, 'class="badge badge-tag" style="--tag-h: 40"')
+        other = FileTag.objects.create(name="Garantia", hue=300)
+        self.client.post(url, {"target": f"file-{a.pk}", "tag": str(other.pk)})
+        a.refresh_from_db()
+        self.assertEqual(a.tag, other)
+        self.client.post(url, {"target": f"file-{a.pk}", "tag": ""})
+        a.refresh_from_db()
+        self.assertIsNone(a.tag)
+        # A new tag needs a name.
+        r = self.client.post(url, {"target": f"file-{a.pk}", "tag": "new", "tag_name": " "}, follow=True)
+        self.assertContains(r, "Escreva um nome para a etiqueta nova")
+
+    def test_files_of_another_ticket_are_refused(self):
+        make_ticket(1)
+        make_ticket(2)
+        self.upload(2, ["x.txt"])
+        a = Attachment.objects.get()
+        r = self.client.post(reverse("ticket_tag_files", args=[1]), {"target": f"file-{a.pk}", "tag": ""})
+        self.assertEqual(r.status_code, 404)
+
+    def test_separate_and_remove(self):
+        from common.models import FileGroup, FileTag
+
+        t = make_ticket(1)
+        self.upload(1, ["a.txt", "b.txt", "c.txt"], grouped="1", tag="new", tag_name="Fotos")
+        group = FileGroup.objects.get()
+        first = group.files.order_by("position").first()
+        self.client.post(reverse("ticket_delete_file", args=[1, first.pk]))
+        page = self.client.get(t.get_absolute_url())
+        self.assertContains(page, "Ficheiro 2 de 2", count=2)  # numbered again
+        self.client.post(reverse("ticket_ungroup_files", args=[1, group.pk]))
+        self.assertFalse(FileGroup.objects.exists())
+        self.assertEqual(set(t.attachments.values_list("tag__name", flat=True)), {"Fotos"})  # the tag stays, on each
+        for a in t.attachments.all():
+            self.client.post(reverse("ticket_delete_file", args=[1, a.pk]))
+        self.assertTrue(FileTag.objects.filter(name="Fotos").exists())
+
+    def test_a_group_goes_when_its_last_file_does(self):
+        from common.models import FileGroup
+
+        make_ticket(1)
+        self.upload(1, ["a.txt", "b.txt"], grouped="1")
+        for a in Attachment.objects.all():
+            self.client.post(reverse("ticket_delete_file", args=[1, a.pk]))
+        self.assertFalse(FileGroup.objects.exists())
+
+    def test_new_tags_get_far_apart_colours(self):
+        from common.models import FileTag
+
+        hues = []
+        for name in "abcdef":
+            hues.append(FileTag.named(name).hue)
+        taken = hues + [FileTag.SIGNED_HUE]
+        gaps = [min(abs(a - b) % 360, 360 - abs(a - b) % 360) for i, a in enumerate(taken) for b in taken[i + 1:]]
+        self.assertGreaterEqual(min(gaps), 20, hues)
 
 
 class ChangedSinceTests(Base):

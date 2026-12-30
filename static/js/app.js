@@ -1347,6 +1347,25 @@
     close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
     file: svg('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/>'),
   };
+  /* ---------------------------------------------------------- "More filters" */
+  // The button opens the panel under it (and the panel's own × closes it); the panel's notch points at the button.
+  function placeMoreNotch() {
+    const btn = document.getElementById("more-toggle"), panel = document.getElementById("more-filters");
+    if (!btn || !panel || panel.classList.contains("is-hidden")) return;
+    const b = btn.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    panel.style.setProperty("--notch-x", Math.max(16, Math.min(p.width - 16, b.left + b.width / 2 - p.left)) + "px");
+  }
+  document.addEventListener("click", (ev) => {
+    if (!ev.target.closest || !ev.target.closest("[data-more-toggle]")) return;
+    const btn = document.getElementById("more-toggle"), panel = document.getElementById("more-filters");
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", open);
+    panel.classList.toggle("is-hidden", !open);
+    if (open) { placeMoreNotch(); panel.querySelector("input, select").focus(); } else btn.focus();
+  });
+  window.addEventListener("resize", placeMoreNotch);
+  placeMoreNotch();
+
   /* ---------------------------------------------------------- switches */
   // A two-sided switch (.switch-field): clicking a side's label picks that side (not "the other one").
   document.addEventListener("click", (ev) => {
@@ -1399,7 +1418,27 @@
   const fileName = (url) => decodeURIComponent((url.split("?")[0].split("/").pop()) || "");
   const typeOf = (el, url) => el.dataset.type || EXT_TYPES[(fileName(url).split(".").pop() || "").toLowerCase()] || "";
   const isText = (t) => (t.startsWith("text/") && t !== "text/html") || t === "application/json";
+  // Word, Excel, PowerPoint…: shown as the PDF the server makes from them (common/previews.py).
+  const OFFICE = new Set(["doc", "docx", "docm", "dot", "dotx", "odt", "rtf", "xls", "xlsx", "xlsm", "xlt", "xltx", "ods",
+                          "ppt", "pptx", "pptm", "pps", "ppsx", "odp"]);
+  const previewOf = (el, url) => {
+    if (el.dataset.preview) return el.dataset.preview;
+    const m = url.match(/\/files\/a\/(\d+)\//);
+    return m && OFFICE.has((fileName(url).split(".").pop() || "").toLowerCase()) ? `/files/a/${m[1]}/preview/` : "";
+  };
   const VIEWERS = [
+    { test: (t, item) => !!item.preview, show: (url, name, item) => {
+        const box = h("div", { className: "viewer-wait" });
+        box.innerHTML = `<span class="viewer-spin" aria-hidden="true"></span><p>${PT ? "A preparar a pré-visualização…" : "Preparing the preview…"}</p>`;
+        fetch(item.preview + "?check=1", { credentials: "same-origin" }).then((r) => r.ok ? r.json() : { ok: false })
+          .then((res) => {
+            if (!box.isConnected) return;
+            if (res.ok) box.replaceWith(h("iframe", { src: item.preview, title: name, className: "viewer-frame" }));
+            else box.replaceWith(noViewer(item, PT ? "Não foi possível preparar a pré-visualização deste ficheiro. Descarregue-o para o abrir."
+                                                      : "The preview of this file couldn’t be made. Download it to open it."));
+          }, () => { if (box.isConnected) box.replaceWith(noViewer(item)); });
+        return box;
+      } },
     { test: (t) => t.startsWith("image/"), show: (url, name) => h("img", { src: url, alt: name, className: "viewer-img" }) },
     { test: (t) => t === "application/pdf", show: (url, name) => h("iframe", { src: url, title: name, className: "viewer-frame" }) },
     { test: (t) => t.startsWith("video/"), show: (url) => h("video", { src: url, controls: true, className: "viewer-media" }) },
@@ -1459,23 +1498,23 @@
     $("[data-v-count]", viewer).textContent = `${viewAt + 1} / ${viewItems.length}`;
     $("[data-v-download]", viewer).href = downloadUrl(item.url);
     $("[data-v-tab]", viewer).href = item.url;
-    const viewerFor = VIEWERS.find((v) => v.test(item.type));
-    let body;
-    if (viewerFor) body = viewerFor.show(item.url, item.name);
-    else {
-      body = h("div", { className: "viewer-none" });
-      body.innerHTML = `${ICON_SVG.file}<p><strong></strong></p><p class="text-sm text-muted-foreground">${PT
-        ? "Este tipo de ficheiro ainda não se pode ver aqui. Descarregue-o para o abrir."
-        : "This kind of file can’t be shown here yet. Download it to open it."}</p>`
-        + `<a class="btn btn-primary" href="${downloadUrl(item.url)}">${ICON_SVG.download}<span>${PT ? "Descarregar" : "Download"}</span></a>`;
-      $("strong", body).textContent = item.name;
-    }
-    $("[data-v-stage]", viewer).replaceChildren(body);
+    const viewerFor = VIEWERS.find((v) => v.test(item.type, item));
+    $("[data-v-stage]", viewer).replaceChildren(viewerFor ? viewerFor.show(item.url, item.name, item) : noViewer(item));
+  }
+  function noViewer(item, why) {
+    const body = h("div", { className: "viewer-none" });
+    body.innerHTML = `${ICON_SVG.file}<p><strong></strong></p><p class="text-sm text-muted-foreground"></p>`
+      + `<a class="btn btn-primary" href="${downloadUrl(item.url)}">${ICON_SVG.download}<span>${PT ? "Descarregar" : "Download"}</span></a>`;
+    $("strong", body).textContent = item.name;
+    $("p.text-sm", body).textContent = why || (PT ? "Este tipo de ficheiro ainda não se pode ver aqui. Descarregue-o para o abrir."
+                                                   : "This kind of file can’t be shown here yet. Download it to open it.");
+    return body;
   }
   function itemFrom(el) {
     const url = el.tagName === "IMG" ? (el.closest(STORED)?.getAttribute("href") || el.getAttribute("src")) : el.getAttribute("href");
     return { url, el, name: el.dataset.name || el.getAttribute("alt") || fileName(url), meta: el.dataset.meta || "",
-             type: el.tagName === "IMG" ? (el.dataset.type || "image/*") : typeOf(el, url) };
+             type: el.tagName === "IMG" ? (el.dataset.type || "image/*") : typeOf(el, url),
+             preview: el.tagName === "IMG" ? "" : previewOf(el, url) };
   }
   const STORED = `a[href^='/files/a/'], a[href^='${location.origin}/files/a/']`;
   const PROSE = `.prose-md a[href^='/files/a/'], .prose-md a[href^='${location.origin}/files/a/'], .prose-md img`;
@@ -1509,7 +1548,7 @@
 
   /* ---------------------------------------------------------- attaching files */
   // Each box is its own form: choosing a file sends it at once, and so does dropping files on the box.
-  function sendAttach(form, files) {
+  function sendAttach(form, files, opts) {
     const input = $("input[type=file]", form);
     const max = Number(form.closest("[data-max-bytes]")?.dataset.maxBytes || 0);
     const big = [...files].filter((f) => max && f.size > max).map((f) => f.name);
@@ -1523,10 +1562,93 @@
       [...files].slice(0, input.multiple ? files.length : 1).forEach((f) => dt.items.add(f));
       input.files = dt.files;
     }
+    // Several at once: ask whether they go as a group, and with which tag.
+    if (input.files.length > 1 && !opts) return askGroup(form, input);
+    $$("[data-attach-extra]", form).forEach((el) => el.remove());
+    for (const [name, value] of Object.entries(opts || {})) {
+      const extra = h("input", { type: "hidden", name, value });
+      extra.setAttribute("data-attach-extra", "");
+      form.append(extra);
+    }
     form.classList.add("is-busy");
     $(".font-medium", form).textContent = PT ? "A enviar…" : "Sending…";
     form.requestSubmit ? form.requestSubmit() : form.submit();
   }
+  function askGroup(form, input) {
+    const dlg = $("[data-group-dialog]");
+    if (!dlg) return sendAttach(form, input.files, {});
+    const files = [...input.files];
+    $("[data-group-title]", dlg).textContent = PT ? `${files.length} ficheiros escolhidos` : `${files.length} files chosen`;
+    $("[data-group-list]", dlg).replaceChildren(...files.map((f) => h("li", { textContent: f.name, title: f.name })));
+    resetTagFields(dlg);
+    dlg.onclick = (ev) => {
+      const send = ev.target.closest("[data-group-send]");
+      if (ev.target.closest("[data-group-cancel]")) { dlg.close(); return; }
+      if (!send) return;
+      const data = new FormData($("form", dlg));
+      if (data.get("tag") === "new" && !String(data.get("tag_name") || "").trim()) { $("[name=tag_name]", dlg).focus(); return; }
+      dlg.onclose = null;
+      dlg.close();
+      sendAttach(form, input.files, { grouped: send.dataset.groupSend, tag: data.get("tag") || "",
+                                      tag_name: data.get("tag_name") || "", tag_hue: data.get("tag_hue") || "" });
+    };
+    dlg.onclose = () => { input.value = ""; };
+    dlg.showModal();
+    $("[data-group-send='1']", dlg).focus();
+  }
+
+  /* ---------------------------------------------------------- file tags */
+  // The tag button of a file or a group opens the tag dialog for it. In the tag fields, a new tag shows a
+  // preview in its colour as it is typed; typing a name picks "New tag".
+  function resetTagFields(scope, current) {
+    const fields = $("[data-tag-fields]", scope);
+    if (!fields) return;
+    const pick = $(`input[name=tag][value="${current || ""}"]`, fields) || $("input[name=tag][value='']", fields);
+    pick.checked = true;
+    $("[name=tag_name]", fields).value = "";
+    const suggested = $(".tag-swatch.is-suggested input", fields);
+    if (suggested) suggested.checked = true;
+    syncTagFields(fields);
+  }
+  function syncTagFields(fields) {
+    const isNew = $("input[name=tag]:checked", fields)?.value === "new";
+    $("[data-tag-new-fields]", fields).hidden = !isNew;
+    const preview = $("[data-tag-preview]", fields);
+    const hue = $("input[name=tag_hue]:checked", fields)?.value;
+    if (hue) preview.style.setProperty("--tag-h", hue);
+    $("span", preview).textContent = $("[name=tag_name]", fields).value.trim() || (PT ? "Nova etiqueta" : "New tag");
+  }
+  document.addEventListener("input", (ev) => {
+    const fields = ev.target.closest && ev.target.closest("[data-tag-fields]");
+    if (!fields) return;
+    if (ev.target.name === "tag_name" && ev.target.value.trim()) $("[data-tag-new]", fields).checked = true;
+    syncTagFields(fields);
+  });
+  document.addEventListener("change", (ev) => {
+    const fields = ev.target.closest && ev.target.closest("[data-tag-fields]");
+    if (!fields) return;
+    syncTagFields(fields);
+    if (ev.target.matches("[data-tag-new]")) $("[name=tag_name]", fields).focus();
+  });
+  document.addEventListener("click", (ev) => {
+    const open = ev.target.closest && ev.target.closest("[data-tag-open]");
+    const dlg = $("[data-tag-dialog]");
+    if (!dlg) return;
+    if (ev.target.closest("[data-tag-cancel]")) { dlg.close(); return; }
+    if (!open) return;
+    $("[name=target]", dlg).value = open.dataset.tagOpen;
+    $("[data-tag-name]", dlg).textContent = open.dataset.tagFor || "";
+    resetTagFields(dlg, open.dataset.tagCurrent);
+    if (typeof hideTip === "function") hideTip();
+    dlg.showModal();
+  });
+  document.addEventListener("submit", (ev) => {
+    const dlg = ev.target.closest && ev.target.closest("[data-tag-dialog]");
+    if (!dlg) return;
+    const name = $("[name=tag_name]", dlg);
+    if ($("[data-tag-new]", dlg).checked && !name.value.trim()) { ev.preventDefault(); name.focus(); }
+  });
+
   document.addEventListener("change", (ev) => {
     const form = ev.target.closest && ev.target.closest("form[data-attach]");
     if (form && ev.target.files && ev.target.files.length) sendAttach(form, ev.target.files);

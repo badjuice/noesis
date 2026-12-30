@@ -12,7 +12,7 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import markdown
+from . import markdown, previews
 from .models import Attachment
 from .whatsnew import releases
 
@@ -49,11 +49,30 @@ def serve_attachment(request, pk, name=None):
     return response
 
 
+@xframe_options_sameorigin
+def serve_preview(request, pk):
+    """A Word, Excel or PowerPoint file as a PDF, for the viewer (common/previews.py). ?check=1 makes it first
+    and says whether it worked, so the viewer can offer the download instead when it didn't."""
+    att = get_object_or_404(Attachment, pk=pk)
+    if not att.is_office:
+        raise Http404
+    pdf = previews.convert(att)
+    if request.GET.get("check"):
+        return JsonResponse({"ok": bool(pdf)})
+    if not pdf:
+        raise Http404
+    name = att.original_name.rsplit(".", 1)[0] + ".pdf"
+    response = FileResponse(pdf.open("rb"), content_type="application/pdf", filename=name)
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
+    return response
+
+
 def serve_media(request, path):
     """Other stored files (profile pictures). Only for logged-in users, like everything else."""
     root = Path(settings.MEDIA_ROOT).resolve()
     target = (root / path).resolve()
-    if root not in target.parents or not target.is_file() or target.parts[len(root.parts)] == "attachments":
+    if root not in target.parents or not target.is_file() or target.parts[len(root.parts)] in ("attachments", "previews"):
         raise Http404
     return FileResponse(target.open("rb"))
 

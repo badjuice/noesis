@@ -13,7 +13,7 @@ from django.utils import timezone
 from openpyxl import Workbook, load_workbook
 
 from accounts.models import User
-from common.models import Attachment
+from common.models import Attachment, FileGroup, FileTag
 from contacts.models import Collaborator, Email, Phone
 from inventory.models import Equipment, EquipmentLink, normalize_code
 from knowledge.models import Article, Tag
@@ -28,7 +28,7 @@ IMPORTS = tempfile.mkdtemp()
 
 
 def everything():
-    return [Collaborator, Equipment, Ticket, Article, Tag, Reminder, Attachment]
+    return [Collaborator, Equipment, Ticket, Article, Tag, Reminder, Attachment, FileGroup, FileTag]
 
 
 @override_settings(MEDIA_ROOT=MEDIA, IMPORT_DIR=IMPORTS)
@@ -340,3 +340,26 @@ class ClearTests(Base):
         self.assertEqual(User.objects.count(), 2)
         self.user.refresh_from_db()
         self.assertEqual(self.user.theme, "logo")
+
+
+class FileGroupsAndTagsBackupTests(Base):
+    def test_groups_and_tags_come_back(self):
+        t = Ticket.objects.create(number=7, title="Fotos", req_name="Rui")
+        invoice, before = FileTag.objects.create(name="Fatura", hue=40), FileTag.objects.create(name="Antes", hue=220)
+        group = FileGroup.objects.create(ticket=t, tag=before)
+        for n, name in enumerate(["b.txt", "a.txt"], 1):
+            a = Attachment.from_upload(SimpleUploadedFile(name, name.encode(), "text/plain"), self.user, ticket=t)
+            a.group, a.position = group, n
+            a.save()
+        alone = Attachment.from_upload(SimpleUploadedFile("fatura.txt", b"f", "text/plain"), self.user, ticket=t)
+        alone.tag = invoice
+        alone.save()
+        backup = export_backup(["tickets"], self.user).read()
+        self.wipe()
+        import_backup(io.BytesIO(backup), self.user)
+
+        t = Ticket.objects.get(number=7)
+        group = FileGroup.objects.get(ticket=t)
+        self.assertEqual(group.tag.name, "Antes")
+        self.assertEqual([a.original_name for a in group.files.order_by("position")], ["b.txt", "a.txt"])
+        self.assertEqual((Attachment.objects.get(original_name="fatura.txt").tag.name, FileTag.objects.get(name="Fatura").hue), ("Fatura", 40))

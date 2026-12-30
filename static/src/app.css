@@ -340,6 +340,31 @@ html[data-changed-show="now"] .changed-peek:hover, html[data-changed-show="now"]
   background: var(--muted); color: var(--muted-foreground); }
 .file-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .badge-signed { --hue: var(--success); color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+/* Files attached together (FileGroup): one box, its files numbered inside. */
+.file-group { padding: 0.375rem; border: 1px solid var(--border); border-radius: 0.625rem; background: color-mix(in srgb, var(--muted) 55%, var(--card)); }
+.file-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.125rem 0.25rem 0.375rem 0.375rem; }
+.file-of { font-weight: 500; color: var(--foreground); }
+/* A tag's colour comes from its hue (FileTag.hue), at the same lightness for every tag, so all read alike. */
+.badge-tag { color: oklch(0.47 0.13 var(--tag-h)); border-color: oklch(0.72 0.11 var(--tag-h) / 0.6); background: oklch(0.965 0.03 var(--tag-h)); }
+html.dark .badge-tag { color: oklch(0.84 0.1 var(--tag-h)); border-color: oklch(0.62 0.1 var(--tag-h) / 0.55); background: oklch(0.3 0.045 var(--tag-h)); }
+.file-dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); margin: auto; padding: 0; overflow: auto;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--foreground); box-shadow: 0 20px 50px rgb(0 0 0 / 0.25); }
+.file-dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.file-dialog-list { display: grid; gap: 0.25rem; max-height: 12rem; overflow: auto; padding: 0.5rem 0.75rem; list-style: decimal inside; font-size: 0.875rem;
+  border: 1px solid var(--border); border-radius: 0.5rem; background: color-mix(in srgb, var(--muted) 50%, var(--card)); }
+.file-dialog-list li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-dialog-list li::marker { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.tag-choices { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.tag-choice { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2rem; padding: 0.2rem 0.5rem; border: 1px solid var(--border);
+  border-radius: 0.5rem; cursor: pointer; }
+.tag-choice:hover { background: var(--muted); }
+.tag-choice:has(:checked) { border-color: var(--link); background: color-mix(in srgb, var(--link) 8%, var(--card)); }
+.tag-choice input { width: 0.875rem; height: 0.875rem; }
+.tag-swatches { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.tag-swatch { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; cursor: pointer; color: #fff;
+  background: oklch(0.66 0.14 var(--tag-h)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); }
+.tag-swatch:has(:checked) { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.tag-swatch:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
 .attach-tiles { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
 .attach-tile label { display: flex; align-items: center; gap: 0.75rem; height: 100%; padding: 0.75rem 0.875rem; cursor: pointer;
   border: 1.5px dashed var(--border); border-radius: 0.5rem; background: var(--card); transition: border-color .15s, background-color .15s; }
@@ -369,6 +394,10 @@ html[data-changed-show="now"] .changed-peek:hover, html[data-changed-show="now"]
 .viewer-media { max-width: 100%; max-height: 100%; }
 .viewer-text { align-self: stretch; justify-self: stretch; margin: 0; padding: 1rem 1.25rem; overflow: auto; white-space: pre-wrap;
   font: 0.8125rem/1.55 var(--font-mono, ui-monospace, monospace); background: var(--card); }
+.viewer-wait { display: grid; justify-items: center; gap: 0.75rem; padding: 2rem; color: var(--muted-foreground); font-size: 0.875rem; }
+.viewer-spin { width: 1.75rem; height: 1.75rem; border: 3px solid var(--border); border-top-color: var(--link); border-radius: 999px; animation: viewer-spin 0.8s linear infinite; }
+@keyframes viewer-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .viewer-spin { animation-duration: 2.4s; } }
 .viewer-none { display: grid; justify-items: center; gap: 0.5rem; max-width: 26rem; padding: 2rem; text-align: center; }
 .viewer-none > svg { width: 2.5rem; height: 2.5rem; color: var(--muted-foreground); }
 @media (max-width: 639px) { .viewer { width: 100vw; height: 100dvh; border-radius: 0; } .viewer-title span { display: none; } }
@@ -585,3 +614,16 @@ html.dark .kind-phone { --hue: #f9a8d4; } html.dark .kind-other { --hue: #cbd5e1
 /* ---- Hint text: ends in "…" if it still can't fit ---- */
 input[placeholder] { text-overflow: ellipsis; }
 @media (max-width: 639px) { .search-keys { display: none; } [data-search] input { padding-right: 0.75rem; } }
+
+/* ---- "More filters" (tickets/list.html): the button and its panel read as one: the open button is tinted like the
+   panel's outline, its chevron turns, and a notch on the panel points up at it (left set by app.js). */
+.more-toggle .more-chev { transform: rotate(90deg); transition: transform 0.15s ease; color: var(--muted-foreground); }
+.more-toggle[aria-expanded="true"] { border-color: var(--link); color: var(--link); background: color-mix(in srgb, var(--link) 8%, var(--card)); }
+.more-toggle[aria-expanded="true"] .more-chev { transform: rotate(-90deg); color: var(--link); }
+.more-panel { position: relative; border-color: color-mix(in srgb, var(--link) 55%, var(--border)); }
+.more-panel::before { content: ""; position: absolute; top: -6px; left: var(--notch-x, 2rem); width: 11px; height: 11px; transform: translateX(-50%) rotate(45deg);
+  background: var(--card); border-left: 1px solid color-mix(in srgb, var(--link) 55%, var(--border)); border-top: 1px solid color-mix(in srgb, var(--link) 55%, var(--border)); }
+.more-panel:not(.is-hidden) { animation: more-in 0.16s ease-out; }
+.more-head { display: flex; align-items: center; margin: -0.25rem -0.25rem 0 0; color: var(--muted-foreground); }
+@keyframes more-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .more-panel:not(.is-hidden) { animation: none; } .more-toggle .more-chev { transition: none; } }
