@@ -113,7 +113,7 @@ def _export_inventory(user):
 def _export_tickets(user):
     rows, files = [], set()
     tickets = (Ticket.objects.select_related("assignee", "closed_by", "created_by", "requester", "equipment")
-               .prefetch_related("log__author", "links_out__to_ticket", "starred_by", "attachments").order_by("number"))
+               .prefetch_related("log__author", "links_out__to_ticket", "starred_by", "attachments", "helpers").order_by("number"))
     for t in tickets:
         log = []
         for entry in sorted(t.log.all(), key=lambda x: (x.created_at, x.pk)):
@@ -129,6 +129,7 @@ def _export_tickets(user):
             "assignee": _username(t.assignee), "closed_by": _username(t.closed_by), "created_by": _username(t.created_by),
             "starred_by": [u.username for u in t.starred_by.all()],
             "requester": contact_ref(t.requester), "equipment": equipment_ref(t.equipment),
+            "helpers": [contact_ref(c) for c in t.helpers.all()],
             "log": log,
             "links": [{"to": link.to_ticket.number, "kind": link.kind, "created_at": _iso(link.created_at)}
                       for link in t.links_out.all()],
@@ -528,6 +529,8 @@ class Importer:
                 created_by=self.person(r.get("created_by")),
                 requester=self.contact(r.get("requester")), equipment=self.device(r.get("equipment")),
             )
+            helpers = [self.contact(ref) for ref in r.get("helpers") or []]
+            t.helpers.set([c for c in helpers if c])
             starred = [self.person(u) for u in r.get("starred_by") or []]
             t.starred_by.set([u for u in starred if u])
             for entry in r.get("log") or []:

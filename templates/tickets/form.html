@@ -36,6 +36,18 @@
       {% include "components/field.html" with f=form.priority icons="priority" %}
       {% include "components/field.html" with f=form.assignee icons="user" %}
       {% include "components/field.html" with f=form.title class="sm:col-span-2 lg:col-span-4" %}
+      {% comment %}Other technicians who took part (an intern…): chips, one hidden "helper" input each (static/js/app.js, chips).
+      In the app only; the printed form keeps one responsible technician, like the paper.{% endcomment %}
+      <div class="field sm:col-span-2 lg:col-span-4" data-chips="helper">
+        <label for="id_helper_input" class="flex items-center gap-1.5">{% icon "users" "h-3.5 w-3.5" %}{% translate "Also took part" %}</label>
+        <div class="chips-box">
+          {% for name in form.helper_names %}<span class="chip-pick" data-chip>{{ name }}<input type="hidden" name="helper" value="{{ name }}"><button type="button" data-chip-remove aria-label="{% translate 'Remove' %}: {{ name }}">{% icon "x" "h-3 w-3" %}</button></span>{% endfor %}
+          <input type="text" id="id_helper_input" class="chips-input" list="known-helpers" autocomplete="off" data-chips-input
+                 placeholder="{% translate 'Another technician: a name, then Enter' %}" data-remove-label="{% translate 'Remove' %}">
+        </div>
+        <datalist id="known-helpers">{% for c in form.helper_choices %}<option value="{{ c.name }}">{{ c.role|default:c.department }}</option>{% endfor %}</datalist>
+        <p class="mt-1 text-xs text-muted-foreground">{% translate "Technicians who also worked on this ticket, such as an intern. Pick a contact or type a new name (saved to contacts, in the IT office). Shown in the app, not on the printed form." %}</p>
+      </div>
       {% translate "Opening" as l %}{% include "components/datetime_pair.html" with legend=l d=form.opened_date t=form.opened_time icon="calendar" %}
       {% translate "Conclusion" as l %}{% include "components/datetime_pair.html" with legend=l d=form.end_date t=form.end_time icon="check-circle" %}
     </div>

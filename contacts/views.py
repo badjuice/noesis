@@ -55,6 +55,7 @@ def contact_detail(request, pk):
     return render(request, "contacts/detail.html", {
         "c": c,
         "tickets": c.tickets.all()[:50],
+        "helped_on": c.helped_on.all()[:50],
         "equipment": c.equipment.filter(archived=False),
     })
 

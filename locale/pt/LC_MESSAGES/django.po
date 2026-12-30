@@ -158,6 +158,22 @@ msgstr "Todos os tipos"
 msgid "Also correct the closed tickets"
 msgstr "Corrigir também os tickets fechados"
 
+#: templates/tickets/form.html
+msgid "Also took part"
+msgstr "Também interveio"
+
+#: tickets/models.py
+msgid "also took part"
+msgstr "também interveio"
+
+#: templates/contacts/detail.html
+msgid "Also took part in"
+msgstr "Também interveio em"
+
+#: templates/tickets/form.html
+msgid "Another technician: a name, then Enter"
+msgstr "Outro técnico: um nome e Enter"
+
 #: templates/tickets/list.html
 msgid "Any priority"
 msgstr "Qualquer prioridade"
@@ -2465,6 +2481,10 @@ msgstr "Técnico"
 #: tickets/models.py
 msgid "technician"
 msgstr "técnico"
+
+#: templates/tickets/form.html
+msgid "Technicians who also worked on this ticket, such as an intern. Pick a contact or type a new name (saved to contacts, in the IT office). Shown in the app, not on the printed form."
+msgstr "Técnicos que também trabalharam neste ticket, como um estagiário. Escolha um contacto ou escreva um nome novo (fica nos contactos, no Gabinete de Informática). Aparece na aplicação, não na ficha impressa."
 
 #: transfer/views.py
 msgid "That import has expired. Choose the file again."

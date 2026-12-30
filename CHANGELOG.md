@@ -5,6 +5,11 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-30
+
+### Added
+- **Also took part:** a ticket can name other technicians who worked on it, such as an intern, in §1 of the form: pick a contact or type a name and press Enter (a new name is saved to contacts, in the IT office). They show in §1 of the ticket, linked to their contact; the contact's page lists the tickets they took part in; searching a name finds them. In the app only: the printed form keeps its one responsible technician, like the paper. Backups carry them.
+
 ## 0.6.1 — 2026-12-30
 
 ### Fixed

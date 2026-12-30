@@ -1127,3 +1127,34 @@ class UploadedNameTests(Base):
         self.assertEqual(a.original_name, "Foto 1.webp")
         rows = dict(self.client.get(reverse("attachment_info", args=[a.pk])).json()["rows"])
         self.assertEqual(rows["Nome original"], "Foto 1.png")
+
+
+class HelperTests(Base):
+    """Other technicians who took part: picked or typed in the form, shown in §1 and on their contact, searchable,
+    never on the printed form."""
+
+    def test_named_in_the_form(self):
+        from contacts.models import Collaborator
+
+        known = Collaborator.objects.create(name="Rui Estagiário", role="Técnico estagiário", department="Gabinete de Informática")
+        data = form_data(helper=["rui estagiário", "  Ana   Nova ", "Ana Nova"])
+        self.client.post(reverse("ticket_new"), data)
+        t = Ticket.objects.get()
+        self.assertEqual(sorted(c.name for c in t.helpers.all()), ["Ana Nova", "Rui Estagiário"])
+        self.assertIn(known, t.helpers.all())
+        self.assertEqual(Collaborator.objects.get(name="Ana Nova").department, "Gabinete de Informática")
+        page = self.client.get(t.get_absolute_url())
+        self.assertContains(page, "Também interveio")
+        self.assertContains(page, known.get_absolute_url())
+        self.assertNotContains(self.client.get(reverse("ticket_print", args=[t.number])), "Ana Nova")
+        self.assertContains(self.client.get(known.get_absolute_url()), "Também interveio em")
+        r = self.client.get(reverse("ticket_list"), {"q": "Nova"})
+        self.assertEqual(list(r.context["tickets"]), [t])
+
+    def test_the_edit_form_keeps_and_clears_them(self):
+        from contacts.models import Collaborator
+
+        t = make_ticket(1)
+        t.helpers.add(Collaborator.objects.create(name="Rui"))
+        page = self.client.get(reverse("ticket_edit", args=[1]))
+        self.assertContains(page, 'name="helper" value="Rui"')

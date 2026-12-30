@@ -76,6 +76,10 @@
           </form>
           {% endif %}
         </dd></div>
+        {% with helpers=t.helpers.all %}{% if helpers %}
+        <div><dt>{% icon "users" "h-3.5 w-3.5" %}{% translate "Also took part" %}</dt><dd class="flex flex-wrap gap-x-3">
+          {% for c in helpers %}<a class="link" href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% if c.role %}<span class="text-muted-foreground">{{ c.role }}</span>{% endif %}{% endfor %}</dd></div>
+        {% endif %}{% endwith %}
       </dl>
     </section>
 

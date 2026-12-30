@@ -49,16 +49,17 @@ class TicketQuerySet(models.QuerySet):
         return self.order_by(rank.desc(), "-number")
 
     def search(self, q):
-        """Code (T-0003, #3, 0003), summary, requester, department, N.º Património, serial or order number."""
+        """Code (T-0003, #3, 0003), summary, requester, department, N.º Património, serial, order number or a technician who also took part."""
         q = (q or "").strip()
         if not q:
             return self
         num = q.upper().removeprefix("#").removeprefix("T-").lstrip("0")
         cond = (models.Q(title__icontains=q) | models.Q(req_name__icontains=q) | models.Q(req_department__icontains=q)
-                | models.Q(eq_asset_code__icontains=q) | models.Q(eq_serial__icontains=q) | models.Q(order_number__icontains=q))
+                | models.Q(eq_asset_code__icontains=q) | models.Q(eq_serial__icontains=q) | models.Q(order_number__icontains=q)
+                | models.Q(helpers__name__icontains=q))
         if num.isdigit():
             cond |= models.Q(number=int(num))
-        return self.filter(cond)
+        return self.filter(cond).distinct()
 
     def open(self):
         return self.exclude(status__in=FINAL_STATUSES)
@@ -82,6 +83,9 @@ class Ticket(models.Model):
 
     # §2 Requester: the ticket keeps its own copy of what the form shows.
     requester = models.ForeignKey("contacts.Collaborator", null=True, blank=True, on_delete=models.SET_NULL, related_name="tickets")
+    # Other technicians who took part (an intern, a colleague of the IT office). Shown in the app only: the printed
+    # form keeps its one responsible technician, like the paper one.
+    helpers = models.ManyToManyField("contacts.Collaborator", blank=True, related_name="helped_on", verbose_name=_("also took part"))
     req_name = models.CharField(_("name"), max_length=150)
     req_role = models.CharField(_("role / function"), max_length=120, blank=True)
     req_department = models.CharField(_("department / service"), max_length=150, blank=True)
