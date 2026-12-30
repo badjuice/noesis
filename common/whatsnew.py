@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.8.1",
+        "date": "2026-12-30",
+        "notes": [
+            ("changed", "O lugar de um ficheiro no grupo (“Grupo 2 · Ficheiro 3 de 5”) aparece num distintivo, mais fácil de ver.",
+             "A file's place in its group (“Group 2 · File 3 of 5”) is in a badge, easier to spot."),
+        ],
+    },
+    {
         "version": "0.8.0",
         "date": "2026-12-30",
         "notes": [

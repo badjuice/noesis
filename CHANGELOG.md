@@ -5,6 +5,11 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.8.1 — 2026-12-30
+
+### Changed
+- A grouped file's place ("Group 2 · File 3 of 5") is in an outlined badge, with no fill, so it is easier to spot next to the size and the date.
+
 ## 0.8.0 — 2026-12-30
 
 ### Added

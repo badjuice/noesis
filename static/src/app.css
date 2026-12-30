@@ -347,7 +347,10 @@ html[data-changed-show="now"] .changed-peek:hover, html[data-changed-show="now"]
 /* Files attached together (FileGroup): one box, its files numbered inside. */
 .file-group { padding: 0.375rem; border: 1px solid var(--border); border-radius: 0.625rem; background: color-mix(in srgb, var(--muted) 55%, var(--card)); }
 .file-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.125rem 0.25rem 0.375rem 0.375rem; }
-.file-of { font-weight: 500; color: var(--foreground); }
+/* "Group 2 · File 3 of 5": an outlined badge, no fill, so it stands out from the size and date beside it. */
+.file-of { display: inline-block; flex: none; padding: 0 0.4rem; line-height: 1.15rem; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--foreground) 35%, transparent); border-radius: 999px; background: none;
+  font-weight: 500; color: var(--foreground); }
 /* A tag's colour comes from its hue (FileTag.hue), at the same lightness for every tag, so all read alike. */
 .badge-tag { color: oklch(0.47 0.13 var(--tag-h)); border-color: oklch(0.72 0.11 var(--tag-h) / 0.6); background: oklch(0.965 0.03 var(--tag-h)); }
 html.dark .badge-tag { color: oklch(0.84 0.1 var(--tag-h)); border-color: oklch(0.62 0.1 var(--tag-h) / 0.55); background: oklch(0.3 0.045 var(--tag-h)); }
