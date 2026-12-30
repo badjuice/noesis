@@ -149,6 +149,35 @@ def thumbnail(att):
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+SMALL_WIDTH = 160  # px: the 40 px thumbnails in a list of files, sharp on a phone's dense screen
+
+
+def image_thumbnail(att, width):
+    """A picture made smaller, as WebP, kept under previews/<sha256>.w<width>.webp. The file list shows 40 px
+    thumbnails: sending the whole photo (hundreds of KB each) made a ticket with photos slow on a phone."""
+    if not (att.is_image and att.file):
+        return None
+    target = folder() / f"{att.sha256}.w{width}.webp"
+    if target.is_file() and target.stat().st_size:
+        return target
+    from PIL import Image, ImageOps
+    try:
+        with att.file.open("rb") as fh, Image.open(fh) as img:
+            img = ImageOps.exif_transpose(img)
+            if getattr(img, "n_frames", 1) > 1:
+                img.seek(0)
+            img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+            if img.width > width:
+                img = img.resize((width, max(1, round(img.height * width / img.width))), Image.LANCZOS)
+            partial = target.with_suffix(".part")
+            img.save(partial, "WEBP", quality=80)
+        os.replace(partial, target)
+        return target
+    except (OSError, ValueError) as e:
+        log.warning("small picture of attachment %s failed: %s", att.pk, e)
+        return None
+
+
 def _warm(att):
     convert(att)
     thumbnail(att)
@@ -156,5 +185,8 @@ def _warm(att):
 
 def warm(att):
     """Start making the preview and the first-page picture now, so they're ready when someone wants them."""
+    if att.is_image:
+        threading.Thread(target=lambda: [image_thumbnail(att, w) for w in (SMALL_WIDTH, THUMB_WIDTH)], daemon=True).start()
+        return
     if available() and has_thumbnail(att) and not (cached_thumbnail(att) and (att.extension not in OFFICE or cached(att))):
         threading.Thread(target=_warm, args=(att,), daemon=True).start()

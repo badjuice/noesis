@@ -17,6 +17,22 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.11.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Instalar o Noesis como uma aplicação (no telemóvel ou no computador), quando aberto por HTTPS.",
+             "Install Noesis as an app (on a phone or a computer), when opened over HTTPS."),
+            ("added", "Um ecrã de espera com o logótipo quando uma página demora a abrir.",
+             "A waiting screen with the logo when a page takes a while to open."),
+            ("added", "Estilos para quem não tem fotografia: iniciais coloridas, num degradê ou monocromáticas, um padrão gerado, formas geométricas ou caras em píxeis.",
+             "Styles for people without a photo: coloured, gradient or monochrome initials, a generated pattern, geometric shapes or pixel faces."),
+            ("changed", "No telemóvel, o menu lateral desliza por cima da página e fecha-se com um toque fora, um deslize ou o X.",
+             "On a phone, the side menu slides over the page and closes with a tap outside, a swipe or the X."),
+            ("changed", "Muito mais rápido no telemóvel: as fotografias da lista de ficheiros são cópias pequenas, e as páginas vão comprimidas.",
+             "Much faster on a phone: photos in the file list are small copies, and pages are sent compressed."),
+        ],
+    },
+    {
         "version": "0.10.0",
         "date": "2026-12-30",
         "notes": [

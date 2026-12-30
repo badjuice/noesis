@@ -160,7 +160,14 @@ class Attachment(models.Model):
     def thumb_url(self):
         """A picture of the first page (PDF and office documents), shown on hover (common/previews.py)."""
         from . import previews
+        if self.is_image:
+            return f"/files/a/{self.pk}/thumb/"
         return f"/files/a/{self.pk}/thumb/" if previews.has_thumbnail(self) and previews.available() else ""
+
+    @property
+    def small_url(self):
+        """The 160 px picture for lists of files (a photo only)."""
+        return f"/files/a/{self.pk}/thumb/?w=s" if self.is_image else ""
 
     @property
     def is_text(self):

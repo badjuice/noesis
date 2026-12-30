@@ -31,7 +31,7 @@ class PreferencesForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("display_name", "email", "avatar", "language", "theme", "color_mode", "date_format", "time_format", "week_start",
-                  "phone_prefix", "show_phone_prefix", "show_phone_country")
+                  "phone_prefix", "show_phone_prefix", "show_phone_country", "avatar_style")
         widgets = {"avatar": forms.ClearableFileInput(attrs={"accept": "image/*", "class": "sr-only", "data-avatar-input": ""})}
 
     def clean_phone_prefix(self):
@@ -50,6 +50,10 @@ class PreferencesForm(forms.ModelForm):
             self.fields[name].choices = [
                 (value, format_html('{}<span class="ml-auto font-normal text-muted-foreground">{}</span>', *patterns[value]))
                 for value, _label in self.fields[name].choices if value in patterns]
+        self.fields["avatar_style"].required = False  # left out: the style stays as it was
+
+    def clean_avatar_style(self):
+        return self.cleaned_data.get("avatar_style") or self.instance.avatar_style or "initials"
 
     def clean_avatar(self):
         """Whatever arrives (cropped in the browser or not) is stored as a 512 × 512 square WebP,

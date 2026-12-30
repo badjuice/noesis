@@ -5,6 +5,17 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.11.0 — 2026-12-30
+
+### Added
+- **Install as an app:** a web app manifest (name, icons, colours, shortcuts), app icons drawn from the logo (`tools/make_icons.py`), and a service worker that keeps only the app's own files and shows an "can't be reached" page without a connection; pages and attached files are never stored by it. Browsers offer to install it when Noesis is served over HTTPS.
+- **Loading overlay:** when the next page takes a moment, the page dims and the logo pulses slowly in the middle with "Opening the page…"; after a few seconds it says the connection seems slow, and later offers to stay on the page (Escape too). It replaces the sketch of the page.
+- **Avatar styles** (Preferences → Appearance → People without a photo): coloured initials, initials on a gradient, monochrome initials, a generated pattern, geometric shapes or pixel faces, each made from the name so a person always looks the same. A photo still comes first.
+
+### Changed
+- **The sidebar on a phone** is a drawer that slides in over the page: a close button, a tap outside, Escape, a swipe to the left or choosing a page closes it; a swipe from the left edge opens it; the page behind doesn't scroll.
+- **Faster on a phone:** the file list shows small copies of photos (about 9 KB instead of the whole photo, ~400 KB each: a ticket with 14 photos went from ~4 MB to ~0.1 MB); stored files and profile pictures are kept by the browser instead of being asked for again; pages are sent compressed.
+
 ## 0.10.0 — 2026-12-30
 
 ### Added

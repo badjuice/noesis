@@ -50,14 +50,41 @@
   });
   prefersDark.addEventListener("change", () => { if (root.dataset.mode === "system") applyMode(); });
 
+  /* ---------------------------------------------------------- sidebar (a drawer on a phone) */
+  const narrow = window.matchMedia("(max-width: 767px)");
+  function setSidebar(open) {
+    const sb = $("#sidebar");
+    if (!sb) return;
+    root.classList.toggle("sidebar-open", open);
+    $$("[data-toggle-sidebar]").forEach((b) => b.setAttribute("aria-expanded", String(open)));
+    if (narrow.matches) sb.inert = !open;
+    if (open) setTimeout(() => $("[data-close-sidebar]", sb)?.focus({ preventScroll: true }), 50);
+  }
+  const syncSidebar = () => { const sb = $("#sidebar"); if (sb) sb.inert = narrow.matches && !root.classList.contains("sidebar-open"); if (!narrow.matches) root.classList.remove("sidebar-open"); };
+  syncSidebar();
+  narrow.addEventListener("change", syncSidebar);
   document.addEventListener("click", (ev) => {
-    if (ev.target.closest("[data-toggle-sidebar]")) {
-      const sb = $("#sidebar");
-      const open = sb.classList.toggle("hidden") === false;
-      sb.classList.toggle("flex", open);
-      $("#sidebar-backdrop").classList.toggle("hidden", !open);
-    }
+    if (ev.target.closest("[data-toggle-sidebar]")) setSidebar(!root.classList.contains("sidebar-open"));
+    else if (ev.target.closest("[data-close-sidebar]")) { setSidebar(false); $("[data-toggle-sidebar]")?.focus(); }
+    else if (root.classList.contains("sidebar-open") && ev.target.closest("#sidebar a[href]")) setSidebar(false);
   });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && root.classList.contains("sidebar-open")) { setSidebar(false); $("[data-toggle-sidebar]")?.focus(); }
+  });
+  // Swipe: from the left edge to open, to the left to close.
+  let swipe = null;
+  document.addEventListener("touchstart", (ev) => {
+    if (!narrow.matches || ev.touches.length !== 1) return;
+    const t = ev.touches[0], open = root.classList.contains("sidebar-open");
+    if (open || t.clientX < 24) swipe = { x: t.clientX, y: t.clientY, open };
+  }, { passive: true });
+  document.addEventListener("touchend", (ev) => {
+    if (!swipe) return;
+    const t = ev.changedTouches[0], dx = t.clientX - swipe.x, dy = Math.abs(t.clientY - swipe.y);
+    if (dy < 60 && Math.abs(dx) > 60) { if (!swipe.open && dx > 0) setSidebar(true); else if (swipe.open && dx < 0) setSidebar(false); }
+    swipe = null;
+  }, { passive: true });
+  window.addEventListener("pageshow", () => setSidebar(false));
 
   /* ---------------------------------------------------------- menus (<details data-menu>) */
   // Close an open menu when clicking elsewhere or pressing Escape.
@@ -1600,7 +1627,7 @@
         b.dataset.vGo = i;
         b.setAttribute("aria-label", `${i + 1}: ${item.name}`);
         const thumb = item.el.closest(".file-row")?.querySelector(".file-thumb");
-        const pic = item.type.startsWith("image/") ? item.url : thumb?.dataset.thumb;
+        const pic = thumb?.dataset.thumb || (item.type.startsWith("image/") ? item.url : "");
         if (pic) {
           const img = h("img", { src: pic, alt: "", loading: "lazy" });
           img.addEventListener("error", () => { img.replaceWith(...[...(thumb ? thumb.cloneNode(true).childNodes : [])]); });
@@ -2131,8 +2158,7 @@
   });
 
   /* ---------------------------------------------------------- loading */
-  // A bar along the top while the next page loads. When it takes a moment, the page turns into a sketch
-  // of the one coming (a list, the dashboard, or a record), so a click visibly did something.
+  // A bar along the top while the next page loads; when it takes a moment, the loading overlay (below).
   const bar = document.createElement("div");
   bar.className = "nav-progress";
   bar.setAttribute("aria-hidden", "true");
@@ -2145,48 +2171,6 @@
     barTimer = setTimeout(() => bar.classList.add("is-on"), 120);
     barOff = setTimeout(() => progress(false), 15000);  // a download, or a stop: don't spin for ever
   }
-  const LISTS = /^\/(tickets|contacts|inventory|kb|reminders)\/$/;
-  function sketch(path) {
-    const s = (cls) => `<div class="skel ${cls}"></div>`;
-    const rows = (n) => Array.from({ length: n }, () => `<div class="flex items-center gap-4 border-b border-border px-4 py-3">${s("h-4 w-16")}${s("h-4 flex-1")}${s("hidden h-4 w-40 md:block")}${s("h-4 w-24")}</div>`).join("");
-    const head = `<div class="flex items-center gap-3">${s("h-9 w-9")}${s("h-7 w-48")}</div>`;
-    if (path === "/") {
-      return head + `<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">${s("h-24").repeat(4)}</div>`
-        + `<div class="mt-6 grid gap-4 lg:grid-cols-3"><div class="card lg:col-span-2">${rows(5)}</div><div class="card p-4">${s("h-4 w-32")}${s("mt-4 h-16")}</div></div>`;
-    }
-    if (LISTS.test(path)) {
-      return head + `<div class="mt-5 flex gap-2">${s("h-8 w-20").repeat(4)}</div><div class="mt-3 flex gap-2">${s("h-9 w-72")}${s("h-9 w-40")}</div>`
-        + `<div class="card mt-4">${rows(8)}</div>`;
-    }
-    return `${s("h-4 w-24")}<div class="mt-3">${s("h-7 w-80 max-w-full")}</div>`
-      + `<div class="mt-6 grid gap-4 lg:grid-cols-3"><div class="card space-y-3 p-5 lg:col-span-2">${s("h-4 w-40")}${s("h-4")}${s("h-4 w-5/6")}${s("h-24")}</div>`
-      + `<div class="card space-y-3 p-5">${s("h-4 w-28")}${s("h-4")}${s("h-4 w-2/3")}</div></div>`;
-  }
-  let sketchTimer = 0;
-  function showSketch(path) {
-    const main = $("main");
-    if (!main) return;
-    clearTimeout(sketchTimer);
-    sketchTimer = setTimeout(() => {
-      const ghost = document.createElement("div");
-      ghost.className = "page-sketch";
-      ghost.setAttribute("aria-hidden", "true");
-      ghost.innerHTML = sketch(path);
-      Array.from(main.children).forEach((c) => { c.dataset.sketchHidden = c.hidden ? "1" : ""; c.hidden = true; });
-      main.prepend(ghost);
-      main.setAttribute("aria-busy", "true");
-      sketchTimer = setTimeout(() => restorePage(), 12000);  // still here: the page didn't change after all
-    }, 280);
-  }
-  function restorePage() {
-    clearTimeout(sketchTimer);
-    progress(false);
-    const main = $("main");
-    if (!main) return;
-    $$(".page-sketch", main).forEach((g) => g.remove());
-    Array.from(main.children).forEach((c) => { if ("sketchHidden" in c.dataset) { c.hidden = c.dataset.sketchHidden === "1"; delete c.dataset.sketchHidden; } });
-    main.removeAttribute("aria-busy");
-  }
   document.addEventListener("click", (ev) => {
     const a = ev.target.closest && ev.target.closest("a[href]");
     if (!a || ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
@@ -2196,14 +2180,52 @@
     if (url.pathname === location.pathname && url.search === location.search) return;  // same page, or a #section
     if (/^\/(files|data\/export|static|logout)\b/.test(url.pathname)) return;  // downloads and the like
     progress(true);
-    showSketch(url.pathname);
+    showLoading();
   });
   document.addEventListener("submit", (ev) => {
     const f = ev.target;
     if (ev.defaultPrevented || f.hasAttribute("hx-get") || f.hasAttribute("hx-post") || f.target) return;
-    setTimeout(() => { if (!ev.defaultPrevented) progress(true); }, 0);  // after the confirm dialogs decide
+    // After the confirm dialogs decide; not for downloads (export), which never leave the page.
+    setTimeout(() => { if (!ev.defaultPrevented) { progress(true); if (!/\/(export|files)\b/.test(f.action)) showLoading(); } }, 0);
   });
-  window.addEventListener("pagehide", () => clearTimeout(sketchTimer));
+
+  /* ---------------------------------------------------------- loading overlay */
+  // Going to another page that takes a moment (a slow connection, a phone): after a short while the page dims
+  // and the logo pulses in the middle, so a tap doesn't seem to have done nothing, and a second tap isn't
+  // needed. Later it says the connection is slow, and then offers to stay (stops the loading).
+  const loading = $("[data-page-loading]");
+  let loadingTimers = [];
+  function showLoading() {
+    if (!loading) return;
+    hideLoading();
+    const text = $("[data-loading-text]", loading), stay = $("[data-loading-stay]", loading);
+    text.dataset.first = text.dataset.first || text.textContent;
+    loadingTimers = [
+      setTimeout(() => { loading.hidden = false; requestAnimationFrame(() => loading.classList.add("is-on")); }, 350),
+      setTimeout(() => { text.textContent = text.dataset.slow; }, 5000),
+      setTimeout(() => { text.textContent = text.dataset.stuck; stay.hidden = false; }, 14000),
+    ];
+  }
+  function hideLoading() {
+    loadingTimers.forEach(clearTimeout);
+    loadingTimers = [];
+    if (!loading) return;
+    loading.classList.remove("is-on");
+    loading.hidden = true;
+    const text = $("[data-loading-text]", loading);
+    if (text.dataset.first) text.textContent = text.dataset.first;
+    $("[data-loading-stay]", loading).hidden = true;
+  }
+  loading?.addEventListener("click", (ev) => {
+    if (!ev.target.closest("[data-loading-stay]")) return;
+    window.stop();
+    hideLoading();
+    progress(false);
+  });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && loading && !loading.hidden) { window.stop(); hideLoading(); progress(false); } });
+  // Back to a page kept by the browser (the back button), or a download that didn't leave the page.
+  window.addEventListener("pageshow", hideLoading);
+  window.addEventListener("focus", () => { if (document.readyState === "complete" && loadingTimers.length === 0) hideLoading(); });
   // HTMX: what is being refreshed fades while it loads (filters, search results…).
   document.addEventListener("htmx:beforeRequest", (ev) => {
     const t = ev.detail.target;

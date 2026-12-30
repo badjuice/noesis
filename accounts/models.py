@@ -11,6 +11,10 @@ class User(AbstractUser):
     DATE_FORMATS = [("dmy", "21/12/2026"), ("mdy", "12/21/2026"), ("ymd", "2026-12-21")]
     TIME_FORMATS = [("24", "14:30"), ("12", "2:30 PM")]
     WEEK_STARTS = [("mon", _("Monday")), ("sun", _("Sunday"))]
+    # How people without a photo are drawn (common/avatars.py).
+    AVATAR_STYLES = [("initials", _("Coloured initials")), ("gradient", _("Initials on a gradient")),
+                     ("mono", _("Monochrome initials")), ("pattern", _("Generated pattern")),
+                     ("shapes", _("Geometric shapes")), ("pixel", _("Pixel faces"))]
 
     display_name = models.CharField(_("name"), max_length=120, blank=True)
     avatar = models.ImageField(_("profile picture"), upload_to="avatars/", blank=True)
@@ -23,6 +27,7 @@ class User(AbstractUser):
     phone_prefix = models.CharField(_("default phone prefix"), max_length=6, blank=True)
     show_phone_prefix = models.BooleanField(_("show extensions with their prefix"), default=False)
     show_phone_country = models.BooleanField(_("show the country code on extensions"), default=False)
+    avatar_style = models.CharField(_("avatars"), max_length=10, choices=AVATAR_STYLES, default="initials")
 
     def __str__(self):
         return self.name
