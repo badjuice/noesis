@@ -262,6 +262,10 @@ msgstr "também interveio"
 msgid "Also took part in"
 msgstr "Também interveio em"
 
+#: accounts/models.py
+msgid "AMOLED"
+msgstr "AMOLED"
+
 #: tickets/models.py
 msgid "and %(n)s more"
 msgstr "e mais %(n)s"
@@ -301,6 +305,10 @@ msgstr "arquivado"
 #: transfer/sheets.py
 msgid "Archived"
 msgstr "Arquivado"
+
+#: templates/tickets/overview.html
+msgid "Area"
+msgstr "Área"
 
 #: templates/tickets/detail.html
 msgid "article"
@@ -458,6 +466,10 @@ msgstr "Voltar ao ticket %(code)s"
 msgid "Backup (.zip)"
 msgstr "Cópia de segurança (.zip)"
 
+#: templates/tickets/overview.html
+msgid "Bars"
+msgstr "Barras"
+
 #: templates/components/shortcuts.html
 msgid "Bold"
 msgstr "Negrito"
@@ -473,6 +485,10 @@ msgstr "marca"
 #: inventory/views.py
 msgid "Brand and model"
 msgstr "Marca e modelo"
+
+#: templates/tickets/overview.html
+msgid "Breakdown"
+msgstr "Repartição"
 
 #: templates/knowledge/history.html
 msgid "Bring this version back"
@@ -529,6 +545,10 @@ msgstr "Alterado"
 #: tickets/models.py
 msgid "Changed %(fields)s"
 msgstr "Alterado: %(fields)s"
+
+#: templates/tickets/overview.html
+msgid "Chart type"
+msgstr "Tipo de gráfico"
 
 #: templates/transfer/index.html
 msgid "Check the file"
@@ -594,13 +614,13 @@ msgstr "Fechar uma janela ou uma lista"
 msgid "Close the menu"
 msgstr "Fechar o menu"
 
-#: templates/tickets/overview.html
-msgid "Closed"
-msgstr "Fechados"
-
 #: tickets/models.py
 msgid "closed"
 msgstr "fechado"
+
+#: tickets/views.py
+msgid "Closed"
+msgstr "Fechados"
 
 #: templates/tickets/detail.html
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
@@ -641,6 +661,10 @@ msgstr "cor"
 #: accounts/models.py
 msgid "Coloured initials"
 msgstr "Iniciais coloridas"
+
+#: templates/tickets/overview.html
+msgid "Columns"
+msgstr "Colunas"
 
 #: templates/accounts/setup.html
 msgid "Coming from another computer? Restore the complete copy made there, then log in with your account."
@@ -1062,6 +1086,10 @@ msgstr "As extensões ligam-se dentro do edifício; com o indicativo à frente (
 msgid "Fault"
 msgstr "Avaria"
 
+#: templates/tickets/overview.html
+msgid "fewer"
+msgstr "menos"
+
 #: templates/transfer/index.html
 msgid "File"
 msgstr "Ficheiro"
@@ -1178,6 +1206,10 @@ msgstr "Tem seguimento em"
 msgid "For starting again after trying Noesis out. This deletes, with their attached files:"
 msgstr "Para começar de novo depois de experimentar o Noesis. Apaga, com os ficheiros anexados:"
 
+#: accounts/models.py
+msgid "Forest"
+msgstr "Floresta"
+
 #: templates/tickets/detail.html
 msgid "Form"
 msgstr "Ficha"
@@ -1230,6 +1262,14 @@ msgstr "Ir para a página inicial"
 msgid "Good to know"
 msgstr "Bom saber"
 
+#: accounts/models.py
+msgid "Grape"
+msgstr "Uva"
+
+#: accounts/models.py
+msgid "Graphite"
+msgstr "Grafite"
+
 #: templates/tickets/_file_dialogs.html
 msgid "Group"
 msgstr "Grupo"
@@ -1253,6 +1293,10 @@ msgstr "Agrupar os marcados"
 #: templates/accounts/preferences.html
 msgid "Groups of settings"
 msgstr "Grupos de preferências"
+
+#: accounts/models.py
+msgid "Hacker"
+msgstr "Hacker"
 
 #: tickets/models.py
 msgid "Has a duplicate in"
@@ -1466,6 +1510,10 @@ msgstr "Claro"
 msgid "light / dark"
 msgstr "claro / escuro"
 
+#: templates/tickets/overview.html
+msgid "Lines"
+msgstr "Linhas"
+
 #: templates/tickets/detail.html
 msgid "Link"
 msgstr "Ligar"
@@ -1649,6 +1697,10 @@ msgstr "Monitor"
 #: accounts/models.py
 msgid "Monochrome initials"
 msgstr "Iniciais monocromáticas"
+
+#: templates/tickets/overview.html
+msgid "more"
+msgstr "mais"
 
 #: templates/tickets/list.html
 msgid "More filters"
@@ -2038,7 +2090,7 @@ msgstr "Nada foi importado: nenhum tipo de dados estava marcado."
 msgid "Nothing was restored. To confirm, type %(word)s and your password."
 msgstr "Nada foi reposto. Para confirmar, escreva %(word)s e a sua palavra-passe."
 
-#: templates/tickets/overview.html
+#: templates/tickets/_bar_chart.html
 msgid "Nothing yet."
 msgstr "Ainda nada."
 
@@ -2073,6 +2125,10 @@ msgstr "observações / recomendações"
 #: tickets/models.py
 msgid "Observations updated"
 msgstr "Observações atualizadas"
+
+#: accounts/models.py
+msgid "Ocean"
+msgstr "Oceano"
 
 #: templates/accounts/preferences.html
 msgid "off"
@@ -2366,6 +2422,10 @@ msgstr "Texto simples"
 msgid "Plain text / Markdown view"
 msgstr "Vista Texto simples / Markdown"
 
+#: accounts/models.py
+msgid "Plumber"
+msgstr "Canalizador"
+
 #: config/settings.py
 msgid "Português"
 msgstr "Português"
@@ -2613,6 +2673,10 @@ msgstr "Abatido"
 #: templates/components/md_editor.html
 msgid "Reuse text"
 msgstr "Reutilizar texto"
+
+#: templates/tickets/overview.html
+msgid "Ring"
+msgstr "Anel"
 
 #: templates/contacts/_results.html
 msgid "role"
@@ -2965,6 +3029,10 @@ msgstr "resumo"
 #: accounts/models.py
 msgid "Sunday"
 msgstr "Domingo"
+
+#: accounts/models.py
+msgid "Sunset"
+msgstr "Pôr do sol"
 
 #: templates/components/md_editor.html
 msgid "Switch between the plain text and the Markdown view"
@@ -3394,6 +3462,10 @@ msgstr "Tickets abertos"
 msgid "Tickets opened and closed in each period; the table below has the numbers."
 msgstr "Tickets abertos e fechados em cada período; a tabela abaixo tem os números."
 
+#: templates/tickets/overview.html
+msgid "Tickets opened by weekday and hour"
+msgstr "Tickets abertos por dia da semana e hora"
+
 #: templates/credits.html
 msgid "Tickets, technical forms, contacts and inventory, in one place."
 msgstr "Tickets, fichas técnicas, contactos e inventário, num só lugar."
@@ -3465,6 +3537,10 @@ msgstr "Demasiadas palavras-passe erradas. Tente de novo dentro de %(n)s minutos
 #: tickets/models.py
 msgid "Took on the ticket"
 msgstr "Ficou com o ticket"
+
+#: templates/tickets/_bar_chart.html
+msgid "total"
+msgstr "total"
 
 #: tickets/forms.py
 msgid "Track in inventory"
@@ -3641,6 +3717,10 @@ msgstr "Quando"
 #: reminders/models.py
 msgid "when"
 msgstr "quando"
+
+#: templates/tickets/overview.html
+msgid "When tickets arrive"
+msgstr "Quando chegam os tickets"
 
 #: transfer/sheets.py
 msgid "Who"

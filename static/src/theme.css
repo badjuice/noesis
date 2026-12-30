@@ -1,5 +1,6 @@
 /* Noesis design tokens. The rules behind them are in DESIGN.md.
-   Names follow shadcn/ui. data-theme="flag" | "logo" on <html> sets the brand blue, class "dark" sets dark mode. */
+   Names follow shadcn/ui. data-theme on <html> sets the palette (flag, logo, ocean, forest, sunset, grape, graphite,
+   plumber, hacker), class "dark" sets dark mode and "amoled" true black. */
 
 html {
   color-scheme: light;
@@ -48,6 +49,52 @@ html[data-theme="logo"] {
   --stripe: linear-gradient(90deg, #069cd7 0 25%, #fac41a 25% 50%, #e0342d 50% 75%, #0d9046 75%);
 }
 html.dark[data-theme="logo"] { --primary: #0a78b5; --link: #6fcdf5; }
+
+/* Chart colours: three per palette, in a fixed order (Overview). Each set passes the colour-blindness and
+   lightness checks of the dataviz method, on white, on the dark background and on AMOLED black. */
+html { --chart-1: #2563eb; --chart-2: #cf2027; --chart-3: #c99700; }
+html.dark { --chart-1: #558cfe; --chart-2: #cf2027; --chart-3: #c69611; }
+html[data-theme="logo"] { --chart-1: #069cd7; --chart-2: #e0a800; --chart-3: #e0342d; }
+html.dark[data-theme="logo"] { --chart-1: #0e9ed9; --chart-2: #c79504; --chart-3: #d01f1d; }
+
+/* More palettes. */
+html[data-theme="ocean"] { --primary: #0e7490; --link: #0e7490; --stripe: linear-gradient(90deg, #0e7490 0 50%, #f59e0b 50% 75%, #6366f1 75%);
+  --chart-1: #0891b2; --chart-2: #f59e0b; --chart-3: #6366f1; }
+html.dark[data-theme="ocean"] { --primary: #0e8fae; --link: #67d3ea; --chart-1: #2aa1c2; --chart-2: #c88007; --chart-3: #7982fe; }
+html[data-theme="forest"] { --primary: #166534; --link: #166534; --stripe: linear-gradient(90deg, #166534 0 50%, #0ea5e9 50% 75%, #d97706 75%);
+  --chart-1: #15803d; --chart-2: #0ea5e9; --chart-3: #d97706; }
+html.dark[data-theme="forest"] { --primary: #1f8a48; --link: #7ddc9c; --chart-1: #49a964; --chart-2: #089dde; --chart-3: #d77500; }
+html[data-theme="sunset"] { --primary: #c2410c; --link: #c2410c; --stripe: linear-gradient(90deg, #c2410c 0 50%, #7c3aed 50% 75%, #0891b2 75%);
+  --chart-1: #ea580c; --chart-2: #7c3aed; --chart-3: #0891b2; }
+html.dark[data-theme="sunset"] { --primary: #d9541a; --link: #fdab7d; --chart-1: #ef5d16; --chart-2: #9a73ff; --chart-3: #2aa1c2; }
+html[data-theme="grape"] { --primary: #6d28d9; --link: #6d28d9; --stripe: linear-gradient(90deg, #6d28d9 0 50%, #f59e0b 50% 75%, #0d9488 75%);
+  --chart-1: #7c3aed; --chart-2: #f59e0b; --chart-3: #0d9488; }
+html.dark[data-theme="grape"] { --primary: #7c45e6; --link: #c4b5fd; --chart-1: #9a73ff; --chart-2: #c88007; --chart-3: #30a79a; }
+html[data-theme="graphite"] { --primary: #334155; --link: #1d4ed8; --stripe: linear-gradient(90deg, #334155 0 50%, #2563eb 50% 75%, #ea580c 75%);
+  --chart-1: #2563eb; --chart-2: #ea580c; --chart-3: #0d9488; }
+html.dark[data-theme="graphite"] { --primary: #64748b; --link: #93b4ff; --chart-1: #558cfe; --chart-2: #ef5d16; --chart-3: #30a79a; }
+
+/* Plumber: a red cap and shirt, blue overalls, gold buttons. */
+html[data-theme="plumber"] { --primary: #e52521; --link: #0047bb;
+  --stripe: linear-gradient(90deg, #e52521 0 40%, #0047bb 40% 80%, #fbd000 80% 90%, #6b3a1e 90%);
+  --chart-1: #e52521; --chart-2: #0047bb; --chart-3: #d9a400; --sidebar-accent: #fde2e1; }
+html.dark[data-theme="plumber"] { --primary: #e8332f; --link: #7fb0ff; --chart-1: #fe4339; --chart-2: #518efc; --chart-3: #b78b11;
+  --sidebar-accent: #3a1312; }
+
+/* Hacker: green on black, always dark (app.js and base_bare.html set .dark for it), in a monospaced font. */
+html[data-theme="hacker"] { color-scheme: dark;
+  --background: #000000; --foreground: #39ff6e; --card: #010a03; --muted: #03170a; --muted-foreground: #1fb24c;
+  --border: #0d3d1b; --rule: #1fb24c; --primary: #00c040; --primary-foreground: #000000; --link: #5cff8a;
+  --destructive: #ff5555; --warning: #e8f53a; --success: #39ff6e; --info: #22d3ee;
+  --sidebar: #000000; --sidebar-accent: #062a12; --stripe: linear-gradient(90deg, #00c040, #39ff6e);
+  --chart-1: #0cbb40; --chart-2: #13adcd; --chart-3: #9da404; }
+html[data-theme="hacker"] body { font-family: ui-monospace, "JetBrains Mono", "Cascadia Code", "Fira Code", Menlo, Consolas, monospace; }
+html[data-theme="hacker"] .page-title, html[data-theme="hacker"] h1 { text-shadow: 0 0 10px color-mix(in srgb, #39ff6e 45%, transparent); }
+html[data-theme="hacker"] ::selection { background: #00c040; color: #000; }
+
+/* AMOLED: dark, on true black (saves battery on phone screens, and looks deep). */
+html.amoled:not([data-theme="hacker"]) { --background: #000000; --card: #000000; --muted: #0e0e0e; --border: #1f1f1f;
+  --sidebar: #000000; --sidebar-accent: #161616; }
 
 /* Ticket results: a small mark beside plain text.
    Ring = the ticket stays open. Filled = final, the ticket is closed. Same colors in both themes. */

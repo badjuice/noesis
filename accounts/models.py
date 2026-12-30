@@ -10,8 +10,10 @@ ACCESS_LEVELS = [("full", _("Full")), ("honorary", _("Honorary: sees and adds, c
 class User(AbstractUser):
     """A technician. Requesters never log in (they are contacts.Collaborator)."""
 
-    THEMES = [("flag", _("Cape Verde flag")), ("logo", _("Município do Sal logo"))]
-    MODES = [("system", _("System")), ("light", _("Light")), ("dark", _("Dark"))]
+    THEMES = [("flag", _("Cape Verde flag")), ("logo", _("Município do Sal logo")), ("ocean", _("Ocean")),
+              ("forest", _("Forest")), ("sunset", _("Sunset")), ("grape", _("Grape")), ("graphite", _("Graphite")),
+              ("plumber", _("Plumber")), ("hacker", _("Hacker"))]
+    MODES = [("system", _("System")), ("light", _("Light")), ("dark", _("Dark")), ("amoled", _("AMOLED"))]
     DATE_FORMATS = [("dmy", "21/12/2026"), ("mdy", "12/21/2026"), ("ymd", "2026-12-21")]
     TIME_FORMATS = [("24", "14:30"), ("12", "2:30 PM")]
     WEEK_STARTS = [("mon", _("Monday")), ("sun", _("Sunday"))]

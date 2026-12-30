@@ -7,7 +7,8 @@ services:
     image: noesis:latest
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      # NOESIS_BIND=127.0.0.1 in .env: only this computer (from elsewhere, through Tailscale serve / Funnel, HTTPS).
+      - "${NOESIS_BIND:-0.0.0.0}:8000:8000"
     env_file:
       - path: .env
         required: false

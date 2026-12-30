@@ -29,13 +29,22 @@ closed), bar lists, tables. Each chart can be read as a table too. Colours: .cha
 <section class="card mt-6 p-5 chart" aria-labelledby="flow-title">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 id="flow-title" class="font-semibold">{% translate "Opened and closed" %}</h2>
+    <div class="ml-auto flex flex-wrap items-center gap-3">
+    <span class="view-switch" role="group" aria-label="{% translate 'Chart type' %}" data-view-switch="flow">
+      <button type="button" data-view="lines" aria-pressed="true">{% icon "activity" "h-4 w-4" %}<span>{% translate "Lines" %}</span></button>
+      <button type="button" data-view="columns" aria-pressed="false">{% icon "chart" "h-4 w-4" %}<span>{% translate "Columns" %}</span></button>
+      <button type="button" data-view="area" aria-pressed="false">{% icon "layers" "h-4 w-4" %}<span>{% translate "Area" %}</span></button>
+    </span>
     <div class="chart-legend" aria-hidden="true"><span><i class="sw sw-1"></i>{% translate "Tickets opened" %}</span><span><i class="sw sw-2"></i>{% translate "Tickets closed" %}</span></div>
+    </div>
   </div>
   <div class="chart-wrap mt-3">
-    {% localize off %}{# SVG needs 128.7, not the Portuguese 128,7 #}<svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" class="line-chart" role="img" aria-labelledby="flow-title flow-desc" data-chart-tips>
+    {% localize off %}{# SVG needs 128.7, not the Portuguese 128,7 #}<svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" class="line-chart" data-view="lines" data-view-target="flow" role="img" aria-labelledby="flow-title flow-desc" data-chart-tips>
       <desc id="flow-desc">{% translate "Tickets opened and closed in each period; the table below has the numbers." %}</desc>
       {% for g in chart.grid %}<line class="grid-line{% if g.v == 0 %} base{% endif %}" x1="{{ chart.left }}" x2="{{ chart.plot_right }}" y1="{{ g.y }}" y2="{{ g.y }}"/><text class="tick" x="{{ chart.left|add:'-8' }}" y="{{ g.y }}" dy="4" text-anchor="end">{{ g.v }}</text>{% endfor %}
       {% for c in chart.cols %}{% if c.show_label %}<text class="tick" x="{{ c.x }}" y="{{ chart.label_y }}" text-anchor="middle">{{ c.label }}</text>{% endif %}{% endfor %}
+      <g class="layer-area"><polygon class="area s-1" points="{{ chart.opened_area }}"/><polygon class="area s-2" points="{{ chart.closed_area }}"/></g>
+      <g class="layer-columns">{% for c in chart.cols %}<path class="column s-1" d="{{ c.col_opened }}"/><path class="column s-2" d="{{ c.col_closed }}"/>{% endfor %}</g>
       <polyline class="series s-1" points="{{ chart.opened_points }}"/>
       <polyline class="series s-2" points="{{ chart.closed_points }}"/>
       <text class="end-label" x="{{ chart.end_x }}" y="{{ chart.end_opened }}">{% translate "Tickets opened" %}</text>
@@ -56,12 +65,33 @@ closed), bar lists, tables. Each chart can be read as a table too. Colours: .cha
   </details>
 </section>
 
-<div class="mt-4 grid gap-4 lg:grid-cols-2">
-  {% include "tickets/_bar_chart.html" with title=_("Type of request") rows=by_category icon="tag" note=_("Tickets opened") %}
-  {% include "tickets/_bar_chart.html" with title=_("Department") rows=by_department icon="building" note=_("Tickets opened") %}
-  {% include "tickets/_bar_chart.html" with title=_("Device type") rows=by_kind icon="box" note=_("Tickets opened") %}
-  {% include "tickets/_bar_chart.html" with title=_("Result") rows=by_result icon="check-circle" note=_("Tickets closed") %}
+<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+  <h2 class="font-semibold">{% translate "Breakdown" %}</h2>
+  <span class="view-switch" role="group" aria-label="{% translate 'Chart type' %}" data-view-switch="breakdown">
+    <button type="button" data-view="bars" aria-pressed="true">{% icon "list" "h-4 w-4" %}<span>{% translate "Bars" %}</span></button>
+    <button type="button" data-view="donut" aria-pressed="false">{% icon "activity" "h-4 w-4" %}<span>{% translate "Ring" %}</span></button>
+  </span>
 </div>
+<div class="mt-3 grid gap-4 lg:grid-cols-2 breakdowns" data-view="bars" data-view-target="breakdown">
+  {% include "tickets/_bar_chart.html" with title=_("Type of request") rows=by_category donut=donut_category icon="tag" note=_("Tickets opened") %}
+  {% include "tickets/_bar_chart.html" with title=_("Department") rows=by_department donut=donut_department icon="building" note=_("Tickets opened") %}
+  {% include "tickets/_bar_chart.html" with title=_("Device type") rows=by_kind donut=donut_kind icon="box" note=_("Tickets opened") %}
+  {% include "tickets/_bar_chart.html" with title=_("Result") rows=by_result donut=donut_result icon="check-circle" note=_("Tickets closed") %}
+</div>
+
+<section class="card mt-4 p-5 chart" aria-labelledby="heat-title">
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <h2 id="heat-title" class="flex items-center gap-2 font-semibold">{% icon "calendar" "h-4 w-4 text-muted-foreground" %}{% translate "When tickets arrive" %}</h2>
+    <span class="heat-legend text-xs text-muted-foreground" aria-hidden="true">{% translate "fewer" %}{% for l in "012345" %}<i class="heat-cell lv-{{ l }}"></i>{% endfor %}{% translate "more" %}</span>
+  </div>
+  <div class="heatmap-wrap mt-3">
+    <table class="heatmap" data-chart-tips>
+      <caption class="sr-only">{% translate "Tickets opened by weekday and hour" %}</caption>
+      <thead><tr><th></th>{% for h in heatmap.hours %}<th scope="col">{% if h|divisibleby:3 %}{{ h }}h{% endif %}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in heatmap.rows %}<tr><th scope="row">{{ r.day }}</th>{% for c in r.cells %}<td><span class="heat-cell lv-{{ c.level }}" tabindex="0" data-tip="{{ r.day }} {{ c.h }}h|{% translate 'Tickets opened' %}: {{ c.n }}"><span class="sr-only">{{ c.n }}</span></span></td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
 
 <div class="mt-4 grid gap-4 lg:grid-cols-2">
   <section class="card p-5">

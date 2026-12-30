@@ -4,5 +4,16 @@
   <ul class="bar-list mt-3" data-chart-tips>
     {% for r in rows %}<li data-tip="{{ r.label }}|{{ note }}: {{ r.n }}" tabindex="0"><span class="bar-label">{{ r.label }}</span><span class="bar-track"><span class="bar" style="width: {{ r.pct|unlocalize }}%"></span></span><span class="bar-value tabular-nums">{{ r.n }}</span></li>{% endfor %}
   </ul>
+  {% if donut.slices %}{% localize off %}
+  <div class="donut-box mt-3" data-chart-tips>
+    <svg viewBox="0 0 120 120" class="donut" role="img" aria-label="{{ title }}">
+      <circle class="donut-track" cx="60" cy="60" r="{{ donut.r }}" stroke-width="{{ donut.width }}"/>
+      {% for sl in donut.slices %}<circle class="donut-slice {{ sl.tone }}" cx="60" cy="60" r="{{ donut.r }}" stroke-width="{{ donut.width }}" stroke-dasharray="{{ sl.dash }}" stroke-dashoffset="{{ sl.offset }}" transform="rotate(-90 60 60)" data-tip="{{ sl.label }}|{{ note }}: {{ sl.n }} ({{ sl.pct }}%)" tabindex="0"/>{% endfor %}
+      <text x="60" y="58" text-anchor="middle" class="donut-total">{{ donut.total }}</text>
+      <text x="60" y="73" text-anchor="middle" class="donut-sub">{% translate "total" %}</text>
+    </svg>
+    <ul class="donut-legend">{% for sl in donut.slices %}<li><i class="sw-dot {{ sl.tone }}"></i><span class="min-w-0 flex-1 truncate">{{ sl.label }}</span><span class="tabular-nums text-muted-foreground">{{ sl.pct }}%</span><span class="w-8 text-right font-medium tabular-nums">{{ sl.n }}</span></li>{% endfor %}</ul>
+  </div>
+  {% endlocalize %}{% endif %}
   {% else %}<p class="mt-3 text-sm text-muted-foreground">{% translate "Nothing yet." %}</p>{% endif %}
 </section>

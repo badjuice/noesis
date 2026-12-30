@@ -5,6 +5,14 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.18.0 — 2026-12-30
+
+### Added
+- **More colour themes:** Ocean, Forest, Sunset, Grape, Graphite, and two fun ones: **Plumber** (a red cap and shirt, blue overalls, gold buttons) and **Hacker** (green on black, in a monospaced font, always dark).
+- **AMOLED**, beside System, Light and Dark: dark on true black.
+- **Overview chart types,** remembered: opened and closed as **lines, columns or area**; the breakdowns as **bars or rings** (the three largest and the rest); and a new heatmap, **When tickets arrive**, by weekday and hour.
+- **Charts in the theme's colours:** each theme has three chart colours, checked for colour blindness and contrast on white, dark and AMOLED black.
+
 ## 0.17.0 — 2026-12-30
 
 ### Added

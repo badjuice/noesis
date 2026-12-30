@@ -17,6 +17,16 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.18.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Novos temas: Oceano, Floresta, Pôr do sol, Uva, Grafite, Canalizador e Hacker; e o modo AMOLED, preto puro.",
+             "New themes: Ocean, Forest, Sunset, Grape, Graphite, Plumber and Hacker; and the AMOLED mode, pure black."),
+            ("added", "Visão geral: linhas, colunas ou área; barras ou anel; e quando chegam os tickets, por dia e hora. Os gráficos usam as cores do tema.",
+             "Overview: lines, columns or area; bars or ring; and when tickets arrive, by day and hour. Charts use the theme's colours."),
+        ],
+    },
+    {
         "version": "0.17.0",
         "date": "2026-12-30",
         "notes": [
