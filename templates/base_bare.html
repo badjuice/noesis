@@ -9,8 +9,10 @@
     // Dark mode before first paint: account setting, or the system's when set to "system".
     (function () {
       var r = document.documentElement, m = r.dataset.mode;
-      var dark = m === "dark" || (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var dark = m === "dark" || m === "amoled" || r.dataset.theme === "hacker" ||
+                 (m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
       r.classList.toggle("dark", dark);
+      r.classList.toggle("amoled", m === "amoled");
     })();
   </script>
   <link rel="stylesheet" href="{% static 'build/app.css' %}">

@@ -39,12 +39,14 @@
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
   function applyMode() {
     const mode = root.dataset.mode;
-    root.classList.toggle("dark", mode === "dark" || (mode === "system" && prefersDark.matches));
+    root.classList.toggle("dark", mode === "dark" || mode === "amoled" || root.dataset.theme === "hacker" ||
+                                  (mode === "system" && prefersDark.matches));
+    root.classList.toggle("amoled", mode === "amoled");
   }
   document.addEventListener("change", (ev) => {
     const input = ev.target;
     if (!input.closest("[data-appearance]") || input.type !== "radio") return;
-    if (input.name === "theme") root.dataset.theme = input.value;
+    if (input.name === "theme") { root.dataset.theme = input.value; applyMode(); }  // Hacker is always dark
     if (input.name === "color_mode") { root.dataset.mode = input.value; applyMode(); }
     post("/preferences/appearance/", { theme: root.dataset.theme, color_mode: root.dataset.mode });
   });
@@ -2515,4 +2517,22 @@
       box.addEventListener("focusout", () => { tip.hidden = true; });
     });
   })();
+
+  // Overview: chart type switches (data-view-switch="name" buttons set data-view on data-view-target="name"), remembered.
+  $$("[data-view-switch]").forEach((sw) => {
+    const name = sw.dataset.viewSwitch, target = $(`[data-view-target="${name}"]`), KEY = "noesis.chartView." + name;
+    if (!target) return;
+    const set = (v) => {
+      if (!$(`[data-view="${v}"]`, sw)) return;
+      target.dataset.view = v;
+      $$("[data-view]", sw).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+    };
+    try { set(localStorage.getItem(KEY) || target.dataset.view); } catch (e) {}
+    sw.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-view]");
+      if (!b) return;
+      set(b.dataset.view);
+      try { localStorage.setItem(KEY, b.dataset.view); } catch (e) {}
+    });
+  });
 })();

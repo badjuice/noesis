@@ -919,8 +919,8 @@ html.dark .tone-file, html.dark .tone-article { --tone: oklch(from var(--tone) 0
 #log.only-own [data-log-auto] { display: none; }
 
 /* Overview charts (tickets/overview.html). Series colours: the validated default slots 1 and 2, light and dark. */
-.chart { --s-1: #257de0; --s-2: #f47230; --grid: #e7e7e7; --axis: #c2c2c2; }
-html.dark .chart { --s-1: #338ced; --s-2: #e76624; --grid: #303030; --axis: #474747; }
+.chart { --s-1: var(--chart-1); --s-2: var(--chart-2); --s-3: var(--chart-3);
+  --grid: color-mix(in srgb, var(--border) 85%, transparent); --axis: color-mix(in srgb, var(--foreground) 28%, transparent); }
 .period-pick { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--border); border-radius: 0.625rem; background: var(--card); }
 .period-pick a { padding: 0.3rem 0.75rem; border-radius: 0.4rem; font-size: 0.875rem; color: var(--muted-foreground); }
 .period-pick a[aria-current] { background: var(--muted); color: var(--foreground); font-weight: 600; }
@@ -957,3 +957,61 @@ html.dark .chart { --s-1: #338ced; --s-2: #e76624; --grid: #303030; --axis: #474
 .chart-tip { position: fixed; z-index: 80; pointer-events: none; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 0.5rem;
   background: var(--popover, var(--card)); color: var(--foreground); box-shadow: 0 6px 20px rgb(0 0 0 / 0.12); font-size: 0.8125rem; line-height: 1.4; }
 .chart-tip b { font-weight: 600; }
+
+/* Preferences → Appearance: each palette as its three colours. */
+.theme-swatch { display: inline-block; flex: none; width: 2.25rem; height: 1rem; border-radius: 999px; border: 1px solid rgb(0 0 0 / 0.12); }
+.swatch-flag { background: linear-gradient(90deg, #003893 0 40%, #cf2027 40% 70%, #f7d116 70%); }
+.swatch-logo { background: linear-gradient(90deg, #069cd7 0 25%, #fac41a 25% 50%, #e0342d 50% 75%, #0d9046 75%); }
+.swatch-ocean { background: linear-gradient(90deg, #0e7490 0 50%, #f59e0b 50% 75%, #6366f1 75%); }
+.swatch-forest { background: linear-gradient(90deg, #166534 0 50%, #0ea5e9 50% 75%, #d97706 75%); }
+.swatch-sunset { background: linear-gradient(90deg, #c2410c 0 50%, #7c3aed 50% 75%, #0891b2 75%); }
+.swatch-grape { background: linear-gradient(90deg, #6d28d9 0 50%, #f59e0b 50% 75%, #0d9488 75%); }
+.swatch-graphite { background: linear-gradient(90deg, #334155 0 50%, #2563eb 50% 75%, #ea580c 75%); }
+.swatch-plumber { background: linear-gradient(90deg, #e52521 0 40%, #0047bb 40% 80%, #fbd000 80% 90%, #6b3a1e 90%); }
+.swatch-hacker { background: repeating-linear-gradient(90deg, #000 0 3px, #39ff6e 3px 5px); }
+
+/* Overview: chart type switches, columns and area, rings, heatmap. Colours from the theme (--chart-1..3). */
+.view-switch { display: inline-flex; padding: 0.2rem; gap: 0.15rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--card); }
+.view-switch button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.55rem; border-radius: 0.35rem; font-size: 0.8125rem; color: var(--muted-foreground); }
+.view-switch button[aria-pressed="true"] { background: var(--muted); color: var(--foreground); font-weight: 600; }
+@media (max-width: 640px) { .view-switch button span { display: none; } }
+.line-chart .layer-columns, .line-chart .layer-area { display: none; }
+.line-chart[data-view="columns"] .layer-columns, .line-chart[data-view="area"] .layer-area { display: inline; }
+.line-chart[data-view="columns"] .series, .line-chart[data-view="columns"] .dot, .line-chart[data-view="columns"] .end-label { display: none; }
+.line-chart .column.s-1 { fill: var(--s-1); } .line-chart .column.s-2 { fill: var(--s-2); }
+.line-chart .area.s-1 { fill: color-mix(in srgb, var(--s-1) 16%, transparent); }
+.line-chart .area.s-2 { fill: color-mix(in srgb, var(--s-2) 16%, transparent); }
+.line-chart[data-view="columns"] .col:hover .hit { fill: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.line-chart[data-view="columns"] .cross { display: none; }
+.breakdowns .donut-box { display: none; }
+.breakdowns[data-view="donut"] .donut-box { display: grid; }
+.breakdowns[data-view="donut"] .bar-list { display: none; }
+.donut-box { grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: 1.25rem; }
+.donut { width: 9rem; height: 9rem; }
+.donut-track { fill: none; stroke: var(--muted); }
+.donut-slice { fill: none; transition: stroke-width 0.12s; }
+.donut-slice:hover, .donut-slice:focus { stroke-width: 18; outline: none; }
+.donut-slice.s-1, .sw-dot.s-1 { stroke: var(--s-1); background: var(--s-1); }
+.donut-slice.s-2, .sw-dot.s-2 { stroke: var(--s-2); background: var(--s-2); }
+.donut-slice.s-3, .sw-dot.s-3 { stroke: var(--s-3); background: var(--s-3); }
+.donut-slice.rest, .sw-dot.rest { stroke: color-mix(in srgb, var(--muted-foreground) 55%, var(--card)); background: color-mix(in srgb, var(--muted-foreground) 55%, var(--card)); }
+.donut-total { fill: var(--foreground); font-size: 20px; font-weight: 600; }
+.donut-sub { fill: var(--muted-foreground); font-size: 9px; }
+.donut-legend { display: grid; gap: 0.4rem; font-size: 0.875rem; }
+.donut-legend li { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.sw-dot { display: inline-block; flex: none; width: 0.65rem; height: 0.65rem; border-radius: 3px; }
+@media (max-width: 520px) { .donut-box { grid-template-columns: 1fr; justify-items: center; } .donut-legend { width: 100%; } }
+.heatmap-wrap { overflow-x: auto; }
+.heatmap { border-collapse: separate; border-spacing: 3px; font-size: 0.6875rem; color: var(--muted-foreground); }
+.heatmap th { font-weight: 500; padding: 0 0.25rem; text-align: left; white-space: nowrap; }
+.heatmap thead th { text-align: left; height: 1rem; }
+.heatmap td { padding: 0; }
+.heat-cell { display: block; width: 1.35rem; height: 1.35rem; border-radius: 4px; background: var(--muted); }
+.heat-cell:hover, .heat-cell:focus { outline: 2px solid var(--foreground); outline-offset: 1px; }
+.heat-cell.lv-1 { background: color-mix(in srgb, var(--chart-1) 22%, var(--card)); }
+.heat-cell.lv-2 { background: color-mix(in srgb, var(--chart-1) 40%, var(--card)); }
+.heat-cell.lv-3 { background: color-mix(in srgb, var(--chart-1) 58%, var(--card)); }
+.heat-cell.lv-4 { background: color-mix(in srgb, var(--chart-1) 78%, var(--card)); }
+.heat-cell.lv-5 { background: var(--chart-1); }
+.heat-legend { display: inline-flex; align-items: center; gap: 3px; }
+.heat-legend .heat-cell { width: 0.8rem; height: 0.8rem; border-radius: 3px; }

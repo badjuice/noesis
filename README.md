@@ -30,7 +30,7 @@ NOESIS_SECURE_COOKIES=1        # the login cookie only over HTTPS
 NOESIS_HSTS_SECONDS=2592000    # browsers use HTTPS only, for 30 days
 ```
 
-and publish the port only to this computer (`"127.0.0.1:8000:8000"` in `docker-compose.yml`), so everything
+and `NOESIS_BIND=127.0.0.1`, which publishes the port only to this computer, so everything
 goes through HTTPS. Wrong passwords pause logging in (5 per username or 20 per address in 15 minutes), and
 search engines are asked not to index anything. Keep passwords long: the login page is then open to anyone.
 
