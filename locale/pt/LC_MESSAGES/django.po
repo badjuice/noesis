@@ -118,6 +118,10 @@ msgstr "Uma cópia de segurança do Noesis (.zip) pode trazer qualquer tipo de d
 msgid "About"
 msgstr "Sobre"
 
+#: accounts/models.py
+msgid "access"
+msgstr "acesso"
+
 #: tickets/models.py
 msgid "Access"
 msgstr "Acesso"
@@ -1091,6 +1095,10 @@ msgid "From opening to a final result, calendar hours. Working-hours timing come
 msgstr "Da abertura ao resultado final, em horas de calendário. A contagem em horário de trabalho chega numa versão futura."
 
 #: accounts/models.py
+msgid "Full"
+msgstr "Completo"
+
+#: accounts/models.py
 msgid "Generated pattern"
 msgstr "Padrão gerado"
 
@@ -1185,6 +1193,10 @@ msgstr "Alta"
 #: templates/knowledge/detail.html
 msgid "History"
 msgstr "Histórico"
+
+#: accounts/models.py
+msgid "Honorary: sees and adds, changes nothing"
+msgstr "Honorário: vê e acrescenta, não altera nada"
 
 #: templates/components/md_editor.html
 msgid "Horizontal line"
@@ -1674,7 +1686,7 @@ msgstr "Nenhum contacto encontrado."
 msgid "No contacts or equipment found in this spreadsheet. The first row must hold the column names, such as “Name” or “N.º Património / Inventário”."
 msgstr "Não foram encontrados contactos nem equipamentos nesta folha de cálculo. A primeira linha tem de ter os nomes das colunas, como “Nome” ou “N.º Património / Inventário”."
 
-#: templates/inventory/_rows.html
+#: templates/inventory/_cards.html
 msgid "No equipment found."
 msgstr "Nenhum equipamento encontrado."
 
@@ -2686,7 +2698,7 @@ msgstr "Começar um artigo da base de conhecimento a partir deste ticket"
 msgid "Started from <strong>%(code)s</strong>: its problem, the steps of its work log and its observations. Remove names and anything that only applied to that ticket, so it reads as a fix for anyone. The article will be linked to %(code)s."
 msgstr "Começado a partir de <strong>%(code)s</strong>: o problema, os passos do registo de trabalho e as observações. Retire nomes e o que só dizia respeito a esse ticket, para que sirva a qualquer pessoa. O artigo fica ligado a %(code)s."
 
-#: templates/inventory/_results.html
+#: templates/inventory/list.html
 msgid "Status"
 msgstr "Estado"
 
@@ -3417,6 +3429,14 @@ msgstr "Ontem, %(time)s"
 #: templates/whats_new.html
 msgid "You're using Noesis %(version)s."
 msgstr "Está a usar o Noesis %(version)s."
+
+#: templates/accounts/preferences.html
+msgid "Your access is honorary: you see everything and add new tickets, contacts, devices, articles, notes and files, but don't change or delete what exists."
+msgstr "O seu acesso é honorário: vê tudo e acrescenta tickets, contactos, equipamentos, artigos, registos e ficheiros novos, mas não altera nem apaga o que já existe."
+
+#: accounts/access.py
+msgid "Your access lets you see and add, not change or delete."
+msgstr "O seu acesso permite ver e acrescentar, não alterar nem apagar."
 
 #: templates/403.html
 msgid "Your account can't open this page."

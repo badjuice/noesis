@@ -21,9 +21,9 @@
     <div class="flex flex-wrap items-center gap-3">
       <h2 class="min-w-0 flex-1 text-lg font-semibold">{{ shown.title }}</h2>
       {% if not is_current %}
-      <form method="post" action="{% url 'article_restore' a.pk shown.pk %}">{% csrf_token %}
+      {% if user.can_change %}<form method="post" action="{% url 'article_restore' a.pk shown.pk %}">{% csrf_token %}
         <button class="btn btn-outline btn-sm" data-confirm="{% translate 'Make this version the current one? The current text stays in the history.' %}">{% icon "refresh" %} {% translate "Bring this version back" %}</button>
-      </form>
+      </form>{% endif %}
       {% endif %}
     </div>
     <article class="card mt-3 px-6 py-5"><div class="prose-md prose-article">{{ shown.body|md }}</div></article>

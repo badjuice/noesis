@@ -28,7 +28,7 @@
   {% block head %}{% endblock %}
   <script>if ("serviceWorker" in navigator && window.isSecureContext) addEventListener("load", function () { navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(function () {}); });</script>
 </head>
-<body class="min-h-screen antialiased" {% picker_attrs %} hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="min-h-screen antialiased{% if user.is_authenticated and not user.can_change %} read-only{% endif %}" {% picker_attrs %} hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% block body %}{% endblock %}
 </body>
 </html>

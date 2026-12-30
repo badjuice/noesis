@@ -1208,3 +1208,68 @@ class ThumbnailTests(Base):
             self.assertEqual(self.client.get(f"/files/a/{att.pk}/thumb/").status_code, 404)
         self.client.logout()
         self.assertNotEqual(self.client.get(f"/files/a/{att.pk}/thumb/").status_code, 200)
+
+
+class HonoraryAccessTests(TestCase):
+    """Honorary access (accounts/access.py): sees and adds, changes and deletes nothing."""
+
+    def setUp(self):
+        self.guest = User.objects.create_user("guest", password="x-pass-12345", display_name="Rui Tavares", access="honorary")
+        self.client.force_login(self.guest)
+        self.t = make_ticket(1, status="pending")
+
+    def test_sees_and_adds(self):
+        page = self.client.get(reverse("ticket_detail", args=[1])).content.decode()
+        self.assertNotIn(reverse("ticket_edit", args=[1]), page)
+        self.assertNotIn(reverse("ticket_status", args=[1]), page)
+        self.assertIn("read-only", page)
+        r = self.client.post(reverse("ticket_add_log", args=[1]), {"text": "Visto no local"})
+        self.assertEqual(self.t.log.filter(text="Visto no local").count(), 1)
+        self.client.post(reverse("ticket_new"), form_data(number="2"))
+        self.assertTrue(Ticket.objects.filter(number=2).exists())
+        r = self.client.post(reverse("preferences"), {"language": "pt"}, follow=True)  # its own account: let through
+        self.assertNotIn("não alterar nem apagar", r.content.decode())
+
+    def test_changes_nothing(self):
+        r = self.client.post(reverse("ticket_status", args=[1]), {"status": "solved"}, HTTP_REFERER="/tickets/1/")
+        self.assertRedirects(r, "/tickets/1/", fetch_redirect_response=False)
+        self.t.refresh_from_db()
+        self.assertEqual(self.t.status, "pending")
+        self.assertIn("não alterar nem apagar", self.client.get("/tickets/1/").content.decode())
+        self.assertEqual(self.client.get(reverse("ticket_edit", args=[1])).status_code, 302)
+        r = self.client.post(reverse("ticket_assign", args=[1]), {"assignee": self.guest.pk}, HTTP_HX_REQUEST="true", HTTP_REFERER="/tickets/1/")
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(r["HX-Redirect"], "/tickets/1/")
+        for name in ("data_clear", "snapshot_download", "data_import"):
+            self.client.post(reverse(name), {"confirm": "APAGAR", "password": "x-pass-12345"})
+        self.assertTrue(Ticket.objects.filter(number=1).exists())
+        page = self.client.get(reverse("data")).content.decode()
+        self.assertNotIn(reverse("data_clear"), page)
+        self.assertNotIn(reverse("snapshot_download"), page)
+
+    def test_full_access_is_unchanged(self):
+        full = User.objects.create_user("tech", password="x-pass-12345", display_name="Tech")
+        self.client.force_login(full)
+        self.client.post(reverse("ticket_status", args=[1]), {"status": "awaiting_part"})
+        self.t.refresh_from_db()
+        self.assertEqual(self.t.status, "awaiting_part")
+
+    def test_the_list_names_real_addresses(self):
+        from django.urls import reverse as rev, NoReverseMatch
+        from accounts.access import MAY_NOT_OPEN, MAY_SEND
+        from django.urls import get_resolver
+        names = {k for k in get_resolver().reverse_dict.keys() if isinstance(k, str)}
+        self.assertFalse((MAY_SEND | MAY_NOT_OPEN) - names)
+
+
+class LinkKindsTests(Base):
+    def test_solves_keeps_the_follow_up_link(self):
+        make_ticket(1)
+        make_ticket(2)
+        self.client.post(reverse("ticket_add_link", args=[2]), {"kind": "follow_up", "other": "T-0001"})
+        self.client.post(reverse("ticket_add_link", args=[2]), {"kind": "solves", "other": "T-0001"})
+        kinds = sorted(TicketLink.objects.filter(from_ticket__number=2, to_ticket__number=1).values_list("kind", flat=True))
+        self.assertEqual(kinds, ["follow_up", "solves"])
+        self.assertTrue(Ticket.objects.get(number=1).is_closed)
+        self.client.post(reverse("ticket_add_link", args=[2]), {"kind": "follow_up", "other": "T-0001"})  # twice: still one
+        self.assertEqual(TicketLink.objects.filter(from_ticket__number=2, kind="follow_up").count(), 1)

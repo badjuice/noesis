@@ -8,7 +8,7 @@
   <h1 class="page-title min-w-0 flex-1">{{ a.title }}</h1>
   <div class="flex flex-wrap items-center gap-2">
     <a href="{% url 'article_history' a.pk %}" class="btn btn-ghost btn-sm">{% icon "refresh" %} {% translate "History" %}{% if revisions > 1 %} <span class="tabular-nums text-muted-foreground">{{ revisions }}</span>{% endif %}</a>
-    <a href="{% url 'article_edit' a.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>
+    {% if user.can_change %}<a href="{% url 'article_edit' a.pk %}" class="btn btn-outline btn-sm">{% icon "pencil" %} {% translate "Edit" %}</a>{% endif %}
   </div>
 </div>
 <p class="mt-1 text-sm text-muted-foreground">

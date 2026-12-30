@@ -554,7 +554,7 @@ class Importer:
                 to = Ticket.objects.filter(number=link.get("to")).first() if isinstance(link, dict) else None
                 if to and to != t:
                     kind = link.get("kind") if link.get("kind") in dict(TicketLink.KINDS) else "related"
-                    TicketLink.objects.get_or_create(from_ticket=t, to_ticket=to, defaults={"kind": kind})
+                    TicketLink.objects.get_or_create(from_ticket=t, to_ticket=to, kind=kind)
 
     def knowledge_section(self, rows):
         titles = {fold(a.title) for a in Article.objects.only("title")}

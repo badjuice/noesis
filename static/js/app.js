@@ -2197,7 +2197,7 @@
     const f = ev.target;
     if (ev.defaultPrevented || f.hasAttribute("hx-get") || f.hasAttribute("hx-post") || f.target) return;
     // After the confirm dialogs decide; not for downloads (export), which never leave the page.
-    setTimeout(() => { if (!ev.defaultPrevented) { progress(true); if (!/\/(export|files)\b/.test(f.action)) showLoading(); } }, 0);
+    setTimeout(() => { if (!ev.defaultPrevented) { progress(true); if (!/\/(export|files|snapshot)\/?$|\/(export|files)\b/.test(new URL(f.action, location.href).pathname)) showLoading(); } }, 0);
   });
 
   /* ---------------------------------------------------------- loading overlay */
@@ -2211,6 +2211,9 @@
     hideLoading();
     const text = $("[data-loading-text]", loading), stay = $("[data-loading-stay]", loading);
     text.dataset.first = text.dataset.first || text.textContent;
+    // From the first moment, not only once the overlay shows: no scrolling, clicking or typing in a page that is
+    // being left (Escape and "Stay on this page" still work).
+    document.documentElement.classList.add("is-page-loading");
     loadingTimers = [
       setTimeout(() => { loading.hidden = false; requestAnimationFrame(() => loading.classList.add("is-on")); }, 350),
       setTimeout(() => { text.textContent = text.dataset.slow; }, 5000),
@@ -2223,6 +2226,7 @@
     if (!loading) return;
     loading.classList.remove("is-on");
     loading.hidden = true;
+    document.documentElement.classList.remove("is-page-loading");
     const text = $("[data-loading-text]", loading);
     if (text.dataset.first) text.textContent = text.dataset.first;
     $("[data-loading-stay]", loading).hidden = true;
@@ -2233,7 +2237,13 @@
     hideLoading();
     progress(false);
   });
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && loading && !loading.hidden) { window.stop(); hideLoading(); progress(false); } });
+  const pageLoading = () => document.documentElement.classList.contains("is-page-loading");
+  document.addEventListener("keydown", (ev) => {
+    if (!pageLoading()) return;
+    if (ev.key === "Escape") { window.stop(); hideLoading(); progress(false); return; }
+    if (!ev.target.closest?.("[data-page-loading]")) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
+  ["wheel", "touchmove"].forEach((t) => document.addEventListener(t, (ev) => { if (pageLoading()) ev.preventDefault(); }, { passive: false, capture: true }));
   // Back to a page kept by the browser (the back button), or a download that didn't leave the page.
   window.addEventListener("pageshow", hideLoading);
   window.addEventListener("focus", () => { if (document.readyState === "complete" && loadingTimers.length === 0) hideLoading(); });

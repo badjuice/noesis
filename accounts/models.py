@@ -3,6 +3,9 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
+ACCESS_LEVELS = [("full", _("Full")), ("honorary", _("Honorary: sees and adds, changes nothing"))]
+
+
 class User(AbstractUser):
     """A technician. Requesters never log in (they are contacts.Collaborator)."""
 
@@ -39,9 +42,16 @@ class User(AbstractUser):
     new_ticket_technician = models.CharField(_("technician of a new ticket"), max_length=4, choices=NEW_TECHNICIAN, default="me")
     new_ticket_priority = models.CharField(_("priority of a new ticket"), max_length=10, default="normal")
     session_length = models.PositiveIntegerField(_("stay logged in"), choices=SESSION_LENGTHS, default=60 * 60 * 24 * 14)
+    # Honorary access: sees everything and adds new things, but changes and deletes nothing that exists
+    # (accounts/access.py lists what it may do).
+    access = models.CharField(_("access"), max_length=10, choices=ACCESS_LEVELS, default="full")
 
     def __str__(self):
         return self.name
+
+    @property
+    def can_change(self):
+        return self.access != "honorary"
 
     @property
     def name(self):

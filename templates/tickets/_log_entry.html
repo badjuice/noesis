@@ -6,7 +6,7 @@
       <span>{{ e.created_at|stamp }}</span>
       {% if e.minutes %}<span>· {{ e.minutes }} min</span>{% endif %}
       {% if e.edited_at %}<span title="{{ e.edited_at|date:'d M Y, H:i' }}">· {% translate "edited" %}</span>{% endif %}
-      {% if not e.is_event and not t.is_closed %}
+      {% if not e.is_event and not t.is_closed and user.can_change %}
       <button type="button" class="btn btn-ghost btn-sm -my-1 ml-auto" hx-get="{% url 'ticket_edit_log' t.number e.pk %}" hx-target="#log-{{ e.pk }}" hx-swap="outerHTML">{% translate "Edit" %}</button>
       {% endif %}
     </div>
