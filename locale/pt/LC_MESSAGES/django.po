@@ -158,7 +158,7 @@ msgstr "Todos os tipos"
 msgid "Also correct the closed tickets"
 msgstr "Corrigir também os tickets fechados"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Also took part"
 msgstr "Também interveio"
 
@@ -298,7 +298,7 @@ msgstr "Anexado por"
 msgid "Average time to close"
 msgstr "Tempo médio até fechar"
 
-#: tickets/models.py
+#: tickets/views.py
 msgid "Awaiting part / material"
 msgstr "A aguardar peça / material"
 
@@ -326,7 +326,7 @@ msgstr "Voltar às Preferências"
 msgid "Back to reminders"
 msgstr "Voltar aos Lembretes"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Back to the help desk"
 msgstr "Voltar à Assistência"
 
@@ -466,13 +466,13 @@ msgstr "Fechar"
 msgid "Close a dialog or a list"
 msgstr "Fechar uma janela ou uma lista"
 
-#: tickets/models.py
-msgid "closed"
-msgstr "fechado"
-
 #: tickets/views.py
 msgid "Closed"
 msgstr "Fechados"
+
+#: tickets/models.py
+msgid "closed"
+msgstr "fechado"
 
 #: templates/tickets/detail.html
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
@@ -566,7 +566,7 @@ msgstr "Contactos"
 msgid "Copy"
 msgstr "Copiar"
 
-#: templates/contacts/detail.html
+#: templates/contacts/_cards.html
 msgid "Copy the e-mail"
 msgstr "Copiar o e-mail"
 
@@ -662,7 +662,7 @@ msgstr "Eliminar este lembrete?"
 msgid "Department"
 msgstr "Departamento"
 
-#: templates/contacts/detail.html
+#: templates/contacts/_cards.html
 msgid "Department / service"
 msgstr "Departamento / serviço"
 
@@ -1018,6 +1018,10 @@ msgstr "Bom saber"
 msgid "Group"
 msgstr "Grupo"
 
+#: templates/tickets/_file_row.html
+msgid "Group %(g)s"
+msgstr "Grupo %(g)s"
+
 #: templates/tickets/detail.html
 msgid "Group of %(n)s files"
 msgstr "Grupo de %(n)s ficheiros"
@@ -1053,6 +1057,18 @@ msgstr "Assistência"
 #: templates/tickets/dashboard.html
 msgid "Here's where things stand today."
 msgstr "O ponto da situação de hoje."
+
+#: templates/tickets/detail.html
+msgid "Hide or show"
+msgstr "Esconder ou mostrar"
+
+#: templates/tickets/detail.html
+msgid "Hide or show the files"
+msgstr "Esconder ou mostrar os ficheiros"
+
+#: templates/tickets/detail.html
+msgid "Hide or show the files of the group"
+msgstr "Esconder ou mostrar os ficheiros do grupo"
 
 #: tickets/models.py
 msgid "High"
@@ -1522,6 +1538,10 @@ msgstr "Nenhum equipamento encontrado."
 msgid "No equipment on this ticket."
 msgstr "Este ticket não tem equipamento."
 
+#: templates/tickets/detail.html
+msgid "No file matches the search."
+msgstr "Nenhum ficheiro corresponde à pesquisa."
+
 #: common/views.py
 msgid "No file received."
 msgstr "Nenhum ficheiro recebido."
@@ -1698,7 +1718,7 @@ msgstr "Observações / recomendações"
 msgid "observations / recommendations"
 msgstr "observações / recomendações"
 
-#: templates/contacts/detail.html
+#: templates/contacts/_cards.html
 msgid "Office"
 msgstr "Gabinete"
 
@@ -1745,6 +1765,10 @@ msgstr "Abra-a de novo e repita o que estava a fazer."
 #: templates/tickets/detail.html
 msgid "Open the device in the inventory"
 msgstr "Abrir o equipamento no inventário"
+
+#: templates/tickets/_file_row.html
+msgid "Open the file"
+msgstr "Abrir o ficheiro"
 
 #: templates/403_csrf.html
 msgid "Open the page again"
@@ -1994,7 +2018,7 @@ msgstr "Citação"
 msgid "Read the licence"
 msgstr "Ler a licença"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Reason for the request"
 msgstr "Motivo da solicitação"
 
@@ -2082,7 +2106,7 @@ msgstr "Removido"
 msgid "Replacement necessary"
 msgstr "Substituição necessária"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Request"
 msgstr "Solicitação"
 
@@ -2118,7 +2142,7 @@ msgstr "Resultado removido"
 msgid "Result cleared (was **%(before)s**)"
 msgstr "Resultado limpo (era **%(before)s**)"
 
-#: templates/tickets/form.html
+#: templates/tickets/detail.html
 msgid "Result of the intervention"
 msgstr "Resultado da intervenção"
 
@@ -2150,7 +2174,7 @@ msgstr "cargo"
 msgid "Role"
 msgstr "Função"
 
-#: templates/contacts/detail.html
+#: templates/contacts/_cards.html
 msgid "Role / function"
 msgstr "Cargo / função"
 
@@ -2210,6 +2234,14 @@ msgstr "Pesquisar contactos…"
 msgid "Search equipment…"
 msgstr "Pesquisar equipamentos…"
 
+#: templates/tickets/detail.html
+msgid "Search the files"
+msgstr "Procurar nos ficheiros"
+
+#: templates/tickets/detail.html
+msgid "Search the files…"
+msgstr "Procurar nos ficheiros…"
+
 #: templates/base.html
 msgid "Search tickets, articles, contacts and equipment"
 msgstr "Pesquisar tickets, artigos, contactos e equipamentos"
@@ -2253,6 +2285,18 @@ msgstr "Encaminhado para reparação"
 #: templates/tickets/detail.html
 msgid "Separate"
 msgstr "Separar"
+
+#: templates/tickets/detail.html
+msgid "Separate the group"
+msgstr "Separar o grupo"
+
+#: templates/tickets/detail.html
+msgid "Separate the group “%(name)s”? Its %(n)s files become single files, and the group's name and numbering are lost."
+msgstr "Separar o grupo “%(name)s”? Os seus %(n)s ficheiros ficam soltos, e o nome e a numeração do grupo perdem-se."
+
+#: templates/tickets/detail.html
+msgid "Separate this group? Its %(n)s files become single files, and their numbering is lost."
+msgstr "Separar este grupo? Os seus %(n)s ficheiros ficam soltos, e a numeração perde-se."
 
 #: knowledge/forms.py
 msgid "Separated by commas, e.g. printer, network, LaserJet M404. Tickets that mention a tag suggest the article."
@@ -3077,6 +3121,10 @@ msgstr "Aproximar"
 #: templates/accounts/preferences.html
 msgid "Zoom out"
 msgstr "Afastar"
+
+#: templates/tickets/detail.html
+msgid "{n} of {total}"
+msgstr "{n} de {total}"
 
 #: tickets/forms.py
 msgid "“%(name)s” is already in your contacts. Use the saved contact, or untick “Save to contacts” to keep these details on this ticket only."

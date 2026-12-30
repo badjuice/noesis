@@ -598,6 +598,14 @@ def _file_context(t):
         for n, f in enumerate(item["files"], 1):
             f.number, f.of = n, len(item["files"])
     items.sort(key=lambda i: (i["order"], -i["at"].timestamp()))
+    # Groups are numbered as they come in the list: "Group 2 · File 3 of 5".
+    number = 0
+    for item in items:
+        if "group" in item:
+            number += 1
+            item["number"] = number
+            for f in item["files"]:
+                f.group_number = number
     return {"files": files, "file_items": items, "file_tags": FileTag.objects.all(),
             "tag_swatches": FileTag.SWATCHES, "new_tag_hue": FileTag.free_hue()}
 
