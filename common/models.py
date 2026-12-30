@@ -2,6 +2,7 @@ import hashlib
 import io
 import os
 import random
+import re
 
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -64,9 +65,10 @@ class FileGroup(models.Model):
     ticket = models.ForeignKey("tickets.Ticket", null=True, blank=True, on_delete=models.CASCADE, related_name="file_groups")
     tag = models.ForeignKey(FileTag, null=True, blank=True, on_delete=models.SET_NULL, related_name="groups")
     created_at = models.DateTimeField(auto_now_add=True)
+    order = models.IntegerField(default=0)  # its place among the ticket's files (see Attachment.order)
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["order", "-created_at"]
 
 
 class Attachment(models.Model):
@@ -92,6 +94,13 @@ class Attachment(models.Model):
     group = models.ForeignKey(FileGroup, null=True, blank=True, on_delete=models.SET_NULL, related_name="files")
     position = models.PositiveSmallIntegerField(default=0)  # its place in the group, from 1
     tag = models.ForeignKey(FileTag, null=True, blank=True, on_delete=models.SET_NULL, related_name="files")
+    # The name shown, if the user gave it another one; original_name stays as it came (shown under "More info").
+    display_name = models.CharField(max_length=255, blank=True)
+    description = models.TextField(blank=True)
+    # Its place among the ticket's files and groups, smallest first: the user can move them; new ones go on top.
+    order = models.IntegerField(default=0)
+    # What the file says about itself, read on upload: picture size, camera and date taken, PDF pages… (file_meta)
+    meta = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["-uploaded_at"]
@@ -102,6 +111,25 @@ class Attachment(models.Model):
     @property
     def url(self):
         return f"/files/a/{self.pk}/{self.original_name}"
+
+    @property
+    def name(self):
+        """The name shown: the one the user gave it, or the original."""
+        return self.display_name or self.original_name
+
+    @property
+    def stem(self):
+        return os.path.splitext(self.name)[0]
+
+    @property
+    def original_extension(self):
+        return os.path.splitext(self.original_name)[1]
+
+    def rename(self, stem):
+        """Give the file another name; the extension stays. An empty name, or the original one, goes back to it."""
+        stem = " ".join((stem or "").split()).strip(" .")[:200]
+        new = f"{stem}{self.original_extension}" if stem else ""
+        self.display_name = "" if new == self.original_name else new
 
     @property
     def shown_tag(self):
@@ -126,6 +154,7 @@ class Attachment(models.Model):
     def from_upload(cls, upload, user, **owner):
         """Store an uploaded file: convert images to WebP, de-duplicate by hash."""
         data = upload.read()
+        original = data  # before a picture is re-encoded: its camera details are read from this
         name = os.path.basename(upload.name) or "file"
         content_type = upload.content_type or "application/octet-stream"
         is_image = False
@@ -148,7 +177,7 @@ class Attachment(models.Model):
 
         digest = hashlib.sha256(data).hexdigest()
         att = cls(original_name=name[:255], content_type=content_type, size=len(data), sha256=digest,
-                  is_image=is_image, uploaded_by=user, **owner)
+                  is_image=is_image, uploaded_by=user, meta=file_meta(original, content_type), **owner)
         existing = cls.objects.filter(sha256=digest).exclude(file="").first()
         if existing:
             att.file.name = existing.file.name
@@ -157,3 +186,39 @@ class Attachment(models.Model):
             att.file.save(f"{digest[:2]}/{digest}{ext}", ContentFile(data), save=False)
         att.save()
         return att
+
+
+# EXIF tags kept from pictures (the WebP copy drops them): when it was taken and with what.
+EXIF_KEPT = {0x9003: "taken", 0x010F: "camera_make", 0x0110: "camera_model", 0x0131: "software"}
+
+
+def file_meta(data, content_type=""):
+    """What a file says about itself, for the viewer's "More info": a picture's size, format and camera details,
+    a PDF's pages and the program that made it. Small and best-effort: anything unreadable is left out."""
+    meta = {}
+    try:
+        img = Image.open(io.BytesIO(data))
+        meta.update(width=img.width, height=img.height, format=img.format or "")
+        if getattr(img, "n_frames", 1) > 1:
+            meta["frames"] = img.n_frames
+        exif = img.getexif()
+        merged = {**exif, **exif.get_ifd(0x8769)}
+        for tag, key in EXIF_KEPT.items():
+            value = merged.get(tag)
+            if isinstance(value, str) and value.strip("\x00 "):
+                meta[key] = value.strip("\x00 ")[:80]
+        return meta
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError, SyntaxError):
+        pass
+    if data[:5] == b"%PDF-":
+        meta["pages"] = len(re.findall(rb"/Type\s*/Page(?![s\w])", data)) or None
+        for key, field in (("creator", rb"/Creator\s*\(([^)]{1,120})\)"), ("producer", rb"/Producer\s*\(([^)]{1,120})\)"),
+                           ("title", rb"/Title\s*\(([^)]{1,200})\)"), ("created", rb"/CreationDate\s*\(D:(\d{8,14})")):
+            m = re.search(field, data)
+            if m:
+                try:
+                    meta[key] = m.group(1).decode("latin-1").strip()
+                except UnicodeDecodeError:
+                    pass
+        meta = {k: v for k, v in meta.items() if v}
+    return meta

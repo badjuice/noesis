@@ -22,6 +22,13 @@
     <a href="{% url 'article_new' %}?ticket={{ t.number }}" class="btn btn-outline btn-sm" title="{% translate 'Start a knowledge base article from this ticket' %}">{% icon "file-text" %} {% translate "Turn into article" %}</a>
   </div>
 </div>
+{% if links_out or links_in %}
+{% comment %}The linked tickets, at a glance: each kind with its own icon (components/link_icon.html).{% endcomment %}
+<div class="link-chips" aria-label="{% translate 'Linked tickets' %}">
+  {% for l in links_out %}<a class="link-chip" href="{{ l.to_ticket.get_absolute_url }}">{% include "components/link_icon.html" with kind=l.kind %}<span>{{ l.get_kind_display }}</span><span class="link-code">{{ l.to_ticket.code }}</span></a>{% endfor %}
+  {% for l in links_in %}<a class="link-chip" href="{{ l.from_ticket.get_absolute_url }}">{% include "components/link_icon.html" with kind=l.kind %}<span>{{ l.get_inverse_display }}</span><span class="link-code">{{ l.from_ticket.code }}</span></a>{% endfor %}
+</div>
+{% endif %}
 
 {% if t.is_closed %}
 <div class="mt-4 rounded-lg border px-4 py-3 text-sm {% if t.has_signed_form %}border-border{% else %}border-warning{% endif %}">
@@ -142,23 +149,25 @@
       <div class="ficha-body">
       <p class="text-sm text-muted-foreground">{% if t.is_closed %}{% translate "The signed form and the ticket's files. Once a ticket is closed, only the signed form can still be added." %}{% else %}{% translate "The signed form and the ticket's other files. Print the form, sign it on paper with the requester and attach the scan or photo; photos, reports or invoices go in the other box." %}{% endif %}</p>
       {% if file_items %}
-      <ul class="file-list mt-3" data-view-group>
+      <ul class="file-list mt-3" data-view-group data-order-list data-order-url="{% url 'ticket_order_files' t.number %}"
+          data-of-text="{% blocktranslate with n='{n}' of='{of}' %}File {{ n }} of {{ of }}{% endblocktranslate %}">
         {% for item in file_items %}
         {% if item.group %}
-        <li class="file-group">
+        <li class="file-group" data-order-item="group-{{ item.group.pk }}">
           <div class="file-group-head">
+            <button type="button" class="file-grip" data-order-grip draggable="true" title="{% translate 'Move: drag, or use ↑ and ↓' %}" aria-label="{% translate 'Move the group' %}">{% icon "grip" "h-4 w-4" %}</button>
             <span class="text-muted-foreground">{% icon "layers" "h-4 w-4" %}</span>
             <span class="text-sm font-medium">{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}</span>
             {% if item.group.tag %}{% include "tickets/_tag.html" with tag=item.group.tag %}{% endif %}
             <span class="ml-auto flex items-center gap-0.5">
-              <button type="button" class="btn btn-ghost btn-sm" data-tag-open="group-{{ item.group.pk }}" data-tag-current="{{ item.group.tag_id|default:'' }}"
-                      data-tag-for="{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}"
+              <button type="button" class="btn btn-ghost btn-sm" data-edit-open="group-{{ item.group.pk }}" data-edit-tag="{{ item.group.tag_id|default:'' }}"
+                      data-edit-original="{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}"
                       title="{% if item.group.tag %}{% translate 'Change the tag' %}{% else %}{% translate 'Add a tag' %}{% endif %}">{% icon "tag" "h-4 w-4" %}<span class="sr-only">{% translate "Tag" %}</span></button>
               <form method="post" action="{% url 'ticket_ungroup_files' t.number item.group.pk %}">{% csrf_token %}
                 <button class="btn btn-ghost btn-sm" title="{% translate 'Make them single files again' %}">{% translate "Separate" %}</button></form>
             </span>
           </div>
-          <ul class="file-list">{% for a in item.files %}{% include "tickets/_file_row.html" %}{% endfor %}</ul>
+          <ul class="file-list" data-order-list data-order-group="{{ item.group.pk }}">{% for a in item.files %}{% include "tickets/_file_row.html" %}{% endfor %}</ul>
         </li>
         {% else %}{% include "tickets/_file_row.html" with a=item.file %}{% endif %}
         {% endfor %}
@@ -196,11 +205,11 @@
       <h2 class="section-title flex items-center gap-2"><span class="hue-icon hue-tickets">{% icon "link" %}</span>{% translate "Linked tickets" %}</h2>
       <ul class="mt-3 space-y-1 text-sm">
         {% for l in links_out %}
-        <li class="flex items-center gap-2">{{ l.get_kind_display }} <a class="link tabular-nums" href="{{ l.to_ticket.get_absolute_url }}">{{ l.to_ticket.code }}</a> <span class="truncate text-muted-foreground">{{ l.to_ticket.title }}</span>
+        <li class="flex items-center gap-2">{% include "components/link_icon.html" with kind=l.kind %}{{ l.get_kind_display }} <a class="link tabular-nums" href="{{ l.to_ticket.get_absolute_url }}">{{ l.to_ticket.code }}</a> <span class="truncate text-muted-foreground">{{ l.to_ticket.title }}</span>
           <form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}" aria-label="{% translate 'Remove link' %}">{% icon "x" %}</button></form></li>
         {% endfor %}
         {% for l in links_in %}
-        <li class="flex items-center gap-2"><a class="link tabular-nums" href="{{ l.from_ticket.get_absolute_url }}">{{ l.from_ticket.code }}</a> <span class="text-muted-foreground">({{ l.get_kind_display|lower }} {{ t.code }})</span> <span class="truncate text-muted-foreground">{{ l.from_ticket.title }}</span>
+        <li class="flex items-center gap-2">{% include "components/link_icon.html" with kind=l.kind %}{{ l.get_inverse_display }} <a class="link tabular-nums" href="{{ l.from_ticket.get_absolute_url }}">{{ l.from_ticket.code }}</a> <span class="truncate text-muted-foreground">{{ l.from_ticket.title }}</span>
           <form method="post" action="{% url 'ticket_remove_link' t.number l.pk %}" class="ml-auto">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="{% translate 'Remove link' %}" aria-label="{% translate 'Remove link' %}">{% icon "x" %}</button></form></li>
         {% endfor %}
         {% if not links_out and not links_in %}<li class="text-muted-foreground">{% translate "No linked tickets." %}</li>{% endif %}
@@ -223,7 +232,7 @@
       <form method="post" action="{% url 'ticket_add_link' t.number %}" class="mt-3 flex flex-wrap items-center gap-2 text-sm"
             data-confirm-when="kind=solves" data-confirm-text="{% translate 'The other ticket closes as solved by this one, with this ticket’s closing date (today, if this one is still open). Closed tickets don’t reopen. Continue?' %}">
         {% csrf_token %}
-        {% iconselect "link" %}<select name="kind" class="input max-w-[12rem]" aria-label="{% translate 'Link type' %}">{% for k, l in link_kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>{% endiconselect %}
+        {% iconselect "link_kind" %}<select name="kind" class="input max-w-[12rem]" aria-label="{% translate 'Link type' %}">{% for k, l in link_kinds %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>{% endiconselect %}
         <input name="other" class="input max-w-[9rem]" placeholder="T-0001" required aria-label="{% translate 'Ticket code' %}">
         <button class="btn btn-outline">{% icon "link" %}{% translate "Link" %}</button>
       </form>

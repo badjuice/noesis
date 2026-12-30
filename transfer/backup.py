@@ -204,6 +204,8 @@ def export_backup(sections, user=None, out=None):
                 "equipment": att.equipment_id, "article": att.article_id,
                 "tag": _tag(att.tag), "group": att.group_id, "position": att.position,
                 "group_tag": _tag(att.group.tag) if att.group else None,
+                "group_order": att.group.order if att.group else None,
+                "display_name": att.display_name, "description": att.description, "order": att.order,
             })
         zf.writestr("attachments.json", json.dumps(attachments, ensure_ascii=False, indent=1))
         zf.writestr("manifest.json", json.dumps({
@@ -392,14 +394,20 @@ class Importer:
                 for field, obj in owner.items():
                     setattr(att, field, obj)
                 # Its tag, and the group it was attached with (tickets only), come along too.
+                # Its tag, name given, description and place, and the group it was attached with (tickets only).
+                small = lambda v: v if isinstance(v, int) and -10**6 < v < 10**6 else 0
                 att.tag = self.tag(meta.get("tag"))
+                att.display_name = str(meta.get("display_name") or "")[:255]
+                att.description = str(meta.get("description") or "")[:2000]
+                att.order = small(meta.get("order"))
                 old_group = meta.get("group")
                 if old_group and "ticket" in owner:
                     if old_group not in self.groups:
-                        self.groups[old_group] = FileGroup.objects.create(ticket=owner["ticket"], tag=self.tag(meta.get("group_tag")))
+                        self.groups[old_group] = FileGroup.objects.create(ticket=owner["ticket"], tag=self.tag(meta.get("group_tag")),
+                                                                          order=small(meta.get("group_order")))
                     att.group = self.groups[old_group]
                     att.position = meta.get("position") if isinstance(meta.get("position"), int) and 0 <= meta["position"] < 32000 else 0
-                att.save(update_fields=[*owner, "tag", "group", "position"])
+                att.save(update_fields=[*owner, "tag", "group", "position", "display_name", "description", "order"])
 
     def tag(self, meta):
         """A file tag from the backup: the one of the same name here, or a new one in the backup's colour."""

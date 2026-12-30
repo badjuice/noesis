@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import translation
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from . import markdown, previews
@@ -43,10 +44,62 @@ def serve_attachment(request, pk, name=None):
         raise Http404
     shown = (att.is_image or att.content_type.startswith(INLINE_TYPES)) and "svg" not in att.content_type
     inline = shown and not request.GET.get("download")
-    response = FileResponse(fh, content_type=att.content_type, as_attachment=not inline, filename=att.original_name)
+    response = FileResponse(fh, content_type=att.content_type, as_attachment=not inline, filename=att.name)  # the name it was given
     response["X-Content-Type-Options"] = "nosniff"
     response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
     return response
+
+
+def file_info(request, pk):
+    """What the viewer's "More info" shows about a stored file: its names, description, kind, size, when and by
+    whom it was attached, where it belongs, and what the file says about itself (Attachment.meta)."""
+    from django.template.defaultfilters import filesizeformat
+
+    from . import formats
+    from .models import file_meta
+
+    att = get_object_or_404(Attachment.objects.select_related("uploaded_by", "ticket", "tag", "group__tag"), pk=pk)
+    meta = att.meta
+    if not meta and att.file and (att.is_image or att.content_type == "application/pdf"):
+        try:
+            with att.file.open("rb") as fh:
+                meta = file_meta(fh.read(), att.content_type)
+            Attachment.objects.filter(pk=att.pk).update(meta=meta)
+        except OSError:
+            meta = {}
+    rows = []
+    add = lambda label, value: rows.append([str(label), str(value)]) if value not in (None, "") else None
+    add(_("Original name"), att.original_name)
+    kind = att.extension.upper() or att.content_type
+    add(_("Kind"), f"{kind} · {att.content_type}" if att.extension else kind)
+    add(_("Size"), filesizeformat(att.size))
+    add(_("Attached"), formats.datetime(att.uploaded_at, "long"))
+    add(_("Attached by"), att.uploaded_by.name if att.uploaded_by else "")
+    if att.kind == "signed_form":
+        add(_("Role"), _("Signed form"))
+    if att.ticket:
+        add(_("Ticket"), f"{att.ticket.code} · {att.ticket.title}")
+    if att.group_id:
+        files = list(att.group.files.order_by("position", "pk").values_list("pk", flat=True))
+        add(_("Group"), _("File %(n)s of %(of)s") % {"n": files.index(att.pk) + 1, "of": len(files)})
+    if att.shown_tag:
+        add(_("Tag"), att.shown_tag.name)
+    if meta.get("width"):
+        add(_("Dimensions"), f"{meta['width']} × {meta['height']} px")
+    if meta.get("format") and meta["format"].lower() != att.extension.lower():
+        add(_("Original format"), meta["format"])  # pictures are kept as WebP; this is what was attached
+    add(_("Frames"), meta.get("frames", ""))
+    add(_("Taken"), meta.get("taken", "").replace(":", "-", 2))
+    add(_("Camera"), " ".join(v for v in (meta.get("camera_make", ""), meta.get("camera_model", "")) if v))
+    add(_("Program"), meta.get("software", "") or meta.get("creator", ""))
+    add(_("Pages"), meta.get("pages", ""))
+    add(_("Document title"), meta.get("title", "") if meta.get("title") not in ("Scanned Image",) else "")
+    created = meta.get("created", "")
+    if len(created) >= 8:
+        add(_("Created"), f"{created[:4]}-{created[4:6]}-{created[6:8]}" + (f" {created[8:10]}:{created[10:12]}" if len(created) >= 12 else ""))
+    add(_("Made with"), meta.get("producer", "") if meta.get("producer") != meta.get("creator") else "")
+    add(_("Fingerprint (SHA-256)"), att.sha256[:16] + "…")
+    return JsonResponse({"name": att.name, "description": att.description, "rows": rows})
 
 
 @xframe_options_sameorigin
@@ -75,6 +128,28 @@ def serve_media(request, path):
     if root not in target.parents or not target.is_file() or target.parts[len(root.parts)] in ("attachments", "previews"):
         raise Http404
     return FileResponse(target.open("rb"))
+
+
+# What Noesis is built with, for the credits page: (name, what it does here, its site).
+BUILT_WITH = [
+    ("Django", gettext_lazy("the web framework: pages, forms, the database"), "https://www.djangoproject.com/"),
+    ("HTMX", gettext_lazy("lists and forms that refresh without reloading the page"), "https://htmx.org/"),
+    ("Tailwind CSS", gettext_lazy("the styles"), "https://tailwindcss.com/"),
+    ("CodeMirror", gettext_lazy("the live Markdown editor"), "https://codemirror.net/"),
+    ("Python-Markdown · Pygments · nh3", gettext_lazy("saved text shown formatted, code coloured, and kept safe"), "https://python-markdown.github.io/"),
+    ("Turndown", gettext_lazy("pasted web pages turned into Markdown"), "https://github.com/mixmark-io/turndown"),
+    ("flatpickr", gettext_lazy("the date pickers"), "https://flatpickr.js.org/"),
+    ("Pillow", gettext_lazy("pictures: smaller copies, sizes, camera details"), "https://python-pillow.org/"),
+    ("openpyxl", gettext_lazy("spreadsheets to export and import"), "https://openpyxl.readthedocs.io/"),
+    ("LibreOffice", gettext_lazy("Word, Excel and PowerPoint files shown in the viewer"), "https://www.libreoffice.org/"),
+    ("Geist", gettext_lazy("the typeface"), "https://vercel.com/font"),
+    ("esbuild · WhiteNoise · Gunicorn", gettext_lazy("building and serving the app"), "https://esbuild.github.io/"),
+]
+
+
+def credits(request):
+    """Who made Noesis, where it comes from, what it is built with, and where its data lives."""
+    return render(request, "credits.html", {"built_with": BUILT_WITH})
 
 
 def whats_new(request):

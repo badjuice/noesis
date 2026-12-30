@@ -581,24 +581,31 @@ def remove_link(request, number, pk):
 
 
 def _file_context(t):
-    """§6 of a ticket: its files, newest first, each group together with its files in order ("file 2 of 3")."""
-    files = list(t.attachments.select_related("tag", "group__tag"))
+    """§6 of a ticket: its files and groups in the user's order (newest on top until moved), each group with
+    its files in order ("file 2 of 3")."""
+    files = list(t.attachments.select_related("tag", "group__tag", "uploaded_by"))
     items, seen = [], {}
     for a in files:
         if a.group_id is None:
-            items.append({"file": a, "at": a.uploaded_at})
+            items.append({"file": a, "order": a.order, "at": a.uploaded_at})
         elif a.group_id in seen:
             seen[a.group_id]["files"].append(a)
         else:
-            seen[a.group_id] = {"group": a.group, "files": [a], "at": a.group.created_at}
+            seen[a.group_id] = {"group": a.group, "files": [a], "order": a.group.order, "at": a.group.created_at}
             items.append(seen[a.group_id])
     for item in seen.values():
         item["files"].sort(key=lambda f: (f.position, f.pk))
         for n, f in enumerate(item["files"], 1):
             f.number, f.of = n, len(item["files"])
-    items.sort(key=lambda i: i["at"], reverse=True)
+    items.sort(key=lambda i: (i["order"], -i["at"].timestamp()))
     return {"files": files, "file_items": items, "file_tags": FileTag.objects.all(),
             "tag_swatches": FileTag.SWATCHES, "new_tag_hue": FileTag.free_hue()}
+
+
+def _top_order(t):
+    """The order value that puts something above all of the ticket's files and groups."""
+    orders = [*t.attachments.filter(group=None).values_list("order", flat=True), *t.file_groups.values_list("order", flat=True)]
+    return min(orders, default=0)
 
 
 def _chosen_tag(request):
@@ -614,8 +621,10 @@ def _chosen_tag(request):
 
 @require_POST
 def upload_file(request, number):
-    """Attach files to the ticket, one by one or as a group, with a tag if one is chosen. After closing, only
-    the signed form can still be added."""
+    """Attach files to the ticket. With several, the dialog may send for each (in the order chosen) a name, a
+    description and a group (group=1, 2… puts the files with the same number together; empty: on its own).
+    grouped=1 puts them all in one group. A tag chosen goes on each group and each single file.
+    After closing, only the signed form can still be added."""
     t = get_object_or_404(Ticket, number=number)
     kind = "signed_form" if request.POST.get("kind") == "signed_form" else "file"
     files = request.FILES.getlist("file")
@@ -628,20 +637,45 @@ def upload_file(request, number):
         messages.error(request, _("Too large (over %(mb)s MB): %(names)s") % {
             "mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024), "names": ", ".join(big)})
     else:
+        def nth(field, i):
+            values = request.POST.getlist(field)
+            return values[i] if i < len(values) else ""
+
         tag = _chosen_tag(request)
-        grouped = len(files) > 1 and request.POST.get("grouped") == "1"
+        if len(files) > 1 and request.POST.get("grouped") == "1":
+            places = ["1"] * len(files)
+        else:
+            places = [nth("group", i).strip() if len(files) > 1 else "" for i in range(len(files))]
+        counts = {}
+        for p in places:
+            if p:
+                counts[p] = counts.get(p, 0) + 1
+        places = [p if p and counts[p] > 1 else "" for p in places]  # a group of one is just a file
+        n_items = len({p for p in places if p}) + places.count("")
+        order = _top_order(t) - n_items
+        groups, positions = {}, {}
         with transaction.atomic():
-            group = FileGroup.objects.create(ticket=t, tag=tag) if grouped else None
-            for n, f in enumerate(files, 1):
+            for i, f in enumerate(files):
                 att = Attachment.from_upload(f, request.user, ticket=t, kind=kind)
-                if group or tag:
-                    att.group, att.position, att.tag = group, n if group else 0, None if group else tag
-                    att.save(update_fields=["group", "position", "tag"])
+                if nth("name", i).strip():
+                    att.rename(nth("name", i))
+                att.description = nth("description", i).strip()[:2000]
+                place = places[i]
+                if place:
+                    if place not in groups:
+                        groups[place] = FileGroup.objects.create(ticket=t, tag=tag, order=order)
+                        order += 1
+                    positions[place] = positions.get(place, 0) + 1
+                    att.group, att.position = groups[place], positions[place]
+                else:
+                    att.tag, att.order = tag, order
+                    order += 1
+                att.save()
                 transaction.on_commit(lambda att=att: previews.warm(att))
         if kind == "signed_form":
             WorkLogEntry.log_event(t, request.user, "signed_form")
             messages.success(request, _("Signed form attached."))
-        elif grouped:
+        elif len(groups) == 1 and sum(positions.values()) == len(files):
             messages.success(request, _("%(n)s files attached as a group.") % {"n": len(files)})
         else:
             messages.success(request, _("File attached.") if len(files) == 1 else _("%(n)s files attached.") % {"n": len(files)})
@@ -649,8 +683,9 @@ def upload_file(request, number):
 
 
 @require_POST
-def tag_files(request, number):
-    """Put a tag on a file or a group (one there is, or a new one), or take it off (tag="")."""
+def edit_files(request, number):
+    """A file's name, description and tag, or a group's tag (target=file-<pk> or group-<pk>). The tag is one there
+    is, a new one, or none (tag=""). The original file name always stays as it came."""
     t = get_object_or_404(Ticket, number=number)
     what, _sep, pk = request.POST.get("target", "").partition("-")
     model = {"file": Attachment, "group": FileGroup}.get(what)
@@ -662,8 +697,37 @@ def tag_files(request, number):
         messages.error(request, _("Type a name for the new tag."))
         return redirect(f"{t.get_absolute_url()}#files")
     target.tag = tag
-    target.save(update_fields=["tag"])
+    fields = ["tag"]
+    if model is Attachment:
+        if "name" in request.POST:
+            target.rename(request.POST["name"])
+            fields.append("display_name")
+        if "description" in request.POST:
+            target.description = request.POST["description"].strip()[:2000]
+            fields.append("description")
+    target.save(update_fields=fields)
     return redirect(f"{t.get_absolute_url()}#files")
+
+
+@require_POST
+def order_files(request, number):
+    """The order of the ticket's files and groups, as the user dragged them: item=file-<pk> or group-<pk>, top to
+    bottom; and for a group, in=<group pk>:<file pk> in its order."""
+    t = get_object_or_404(Ticket, number=number)
+    with transaction.atomic():
+        for i, item in enumerate(request.POST.getlist("item")):
+            what, _sep, pk = item.partition("-")
+            if pk.isdigit() and what == "file":
+                t.attachments.filter(pk=pk, group=None).update(order=i)
+            elif pk.isdigit() and what == "group":
+                t.file_groups.filter(pk=pk).update(order=i)
+        places = {}
+        for pair in request.POST.getlist("in"):
+            g, _sep, f = pair.partition(":")
+            if g.isdigit() and f.isdigit():
+                places[g] = places.get(g, 0) + 1
+                t.attachments.filter(pk=f, group_id=g).update(position=places[g])
+    return HttpResponse(status=204)
 
 
 @require_POST

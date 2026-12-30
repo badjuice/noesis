@@ -1345,6 +1345,8 @@
     download: svg('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'),
     external: svg('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
     close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+    info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5M12 8h.01"/>'),
+    grip: svg('<circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/>'),
     file: svg('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/>'),
   };
   /* ---------------------------------------------------------- "More filters" */
@@ -1365,6 +1367,18 @@
   });
   window.addEventListener("resize", placeMoreNotch);
   placeMoreNotch();
+
+  /* ---------------------------------------------------------- forms with a save bar */
+  // Preferences: once something is changed, the save bar says so (the theme and light / dark save themselves).
+  document.addEventListener("input", markDirty);
+  document.addEventListener("change", markDirty);
+  function markDirty(ev) {
+    const form = ev.target.closest && ev.target.closest("[data-dirty-form]");
+    if (!form || ev.target.closest("[name=theme], [name=color_mode]")) return;
+    form.classList.add("is-dirty");
+    const note = $("[data-dirty-note]", form);
+    if (note) note.textContent = note.dataset.dirty;
+  }
 
   /* ---------------------------------------------------------- switches */
   // A two-sided switch (.switch-field): clicking a side's label picks that side (not "the other one").
@@ -1466,13 +1480,16 @@
           <span class="viewer-count tabular-nums" data-v-count></span>
           <button type="button" class="btn btn-ghost btn-sm" data-v-next title="${PT ? "Seguinte" : "Next"} (→)" aria-label="${PT ? "Seguinte" : "Next"}">${ICON_SVG.next}</button>
           <a class="btn btn-outline btn-sm" data-v-download>${ICON_SVG.download}<span>${PT ? "Descarregar" : "Download"}</span></a>
+          <button type="button" class="btn btn-ghost btn-sm" data-v-info title="${PT ? "Mais informações" : "More info"} (I)" aria-label="${PT ? "Mais informações" : "More info"}" aria-pressed="false">${ICON_SVG.info}</button>
           <a class="btn btn-ghost btn-sm" data-v-tab target="_blank" rel="noopener" title="${PT ? "Abrir num separador novo" : "Open in a new tab"}" aria-label="${PT ? "Abrir num separador novo" : "Open in a new tab"}">${ICON_SVG.external}</a>
           <button type="button" class="btn btn-ghost btn-sm" data-v-close title="${PT ? "Fechar" : "Close"} (Esc)" aria-label="${PT ? "Fechar" : "Close"}">${ICON_SVG.close}</button>
         </div>
       </div>
-      <div class="viewer-stage" data-v-stage></div>`;
+      <div class="viewer-body"><div class="viewer-stage" data-v-stage></div>
+        <aside class="viewer-info" data-v-info-panel aria-label="${PT ? "Mais informações" : "More info"}"></aside></div>`;
     viewer.addEventListener("click", (ev) => {
       if (ev.target === viewer || ev.target.matches("[data-v-stage]") || ev.target.closest("[data-v-close]")) viewer.close();
+      else if (ev.target.closest("[data-v-info]")) toggleInfo();
       else if (ev.target.closest("[data-v-prev]")) step(-1);
       else if (ev.target.closest("[data-v-next]")) step(1);
     });
@@ -1480,8 +1497,10 @@
       if (ev.target.closest("video, audio")) return;
       if (ev.key === "ArrowLeft") { ev.preventDefault(); step(-1); }
       if (ev.key === "ArrowRight") { ev.preventDefault(); step(1); }
+      if ((ev.key === "i" || ev.key === "I") && !ev.target.closest("input, textarea")) { ev.preventDefault(); toggleInfo(); }
     });
     viewer.addEventListener("close", () => { $("[data-v-stage]", viewer).replaceChildren(); });
+    try { if (localStorage.getItem(INFO_KEY)) { viewer.classList.add("show-info"); $("[data-v-info]", viewer).setAttribute("aria-pressed", "true"); } } catch (e) {}
     document.body.appendChild(viewer);
   }
   function step(by) {
@@ -1500,6 +1519,60 @@
     $("[data-v-tab]", viewer).href = item.url;
     const viewerFor = VIEWERS.find((v) => v.test(item.type, item));
     $("[data-v-stage]", viewer).replaceChildren(viewerFor ? viewerFor.show(item.url, item.name, item) : noViewer(item));
+    showInfo(item);
+  }
+  // "More info": what the app knows about the file (common.views.file_info) and what the media says once it
+  // loads (a picture's size, a video's length). Stays open from one file to the next, and next time.
+  const INFO_KEY = "noesis.viewerInfo", infoCache = new Map();
+  function toggleInfo() {
+    const on = !viewer.classList.contains("show-info");
+    try { localStorage.setItem(INFO_KEY, on ? "1" : ""); } catch (e) {}
+    viewer.classList.toggle("show-info", on);
+    $("[data-v-info]", viewer).setAttribute("aria-pressed", on);
+    showInfo(viewItems[viewAt]);
+  }
+  const infoUrl = (item) => item.el.dataset.info || ((item.url.match(/\/files\/a\/(\d+)\//) || [])[1] ? `/files/a/${item.url.match(/\/files\/a\/(\d+)\//)[1]}/info/` : "");
+  function showInfo(item) {
+    const panel = $("[data-v-info-panel]", viewer);
+    if (!viewer.classList.contains("show-info") || !item) { panel.replaceChildren(); return; }
+    const dl = h("dl", { className: "viewer-info-list" });
+    const head = h("h3", { className: "viewer-info-name", textContent: item.name });
+    const desc = h("p", { className: "viewer-info-desc" });
+    panel.replaceChildren(head, desc, dl);
+    const row = (label, value) => {
+      if (value === "" || value == null) return;
+      dl.append(h("dt", { textContent: label }), h("dd", { textContent: value }));
+    };
+    const media = () => {
+      const el = $("[data-v-stage] img, [data-v-stage] video, [data-v-stage] audio", viewer);
+      if (!el) return;
+      const add = () => {
+        if (el.tagName === "IMG" && el.naturalWidth && !dl.textContent.includes("px"))
+          row(PT ? "Dimensões" : "Dimensions", `${el.naturalWidth} × ${el.naturalHeight} px`);
+        if (el.duration && isFinite(el.duration)) {
+          const t = Math.round(el.duration), m = Math.floor(t / 60), sec = String(t % 60).padStart(2, "0");
+          row(PT ? "Duração" : "Length", `${m}:${sec}`);
+          if (el.videoWidth) row(PT ? "Dimensões" : "Dimensions", `${el.videoWidth} × ${el.videoHeight} px`);
+        }
+      };
+      if ((el.tagName === "IMG" && el.complete) || el.readyState >= 1) add();
+      else el.addEventListener(el.tagName === "IMG" ? "load" : "loadedmetadata", add, { once: true });
+    };
+    const url = infoUrl(item);
+    if (!url) { row(PT ? "Endereço" : "Address", item.url); media(); return; }
+    const fill = (info) => {
+      if (!head.isConnected) return;
+      head.textContent = info.name || item.name;
+      desc.textContent = info.description || "";
+      desc.hidden = !info.description;
+      (info.rows || []).forEach(([label, value]) => row(label, value));
+      media();
+    };
+    if (infoCache.has(url)) return fill(infoCache.get(url));
+    dl.append(h("dd", { className: "text-muted-foreground", textContent: PT ? "A carregar…" : "Loading…" }));
+    fetch(url, { credentials: "same-origin" }).then((r) => r.ok ? r.json() : Promise.reject(r.status))
+      .then((info) => { infoCache.set(url, info); dl.replaceChildren(); fill(info); },
+            () => { dl.replaceChildren(); row(PT ? "Endereço" : "Address", item.url); media(); });
   }
   function noViewer(item, why) {
     const body = h("div", { className: "viewer-none" });
@@ -1566,40 +1639,191 @@
     if (input.files.length > 1 && !opts) return askGroup(form, input);
     $$("[data-attach-extra]", form).forEach((el) => el.remove());
     for (const [name, value] of Object.entries(opts || {})) {
-      const extra = h("input", { type: "hidden", name, value });
-      extra.setAttribute("data-attach-extra", "");
-      form.append(extra);
+      for (const v of Array.isArray(value) ? value : [value]) {
+        const extra = h("input", { type: "hidden", name, value: v });
+        extra.setAttribute("data-attach-extra", "");
+        form.append(extra);
+      }
     }
     form.classList.add("is-busy");
     $(".font-medium", form).textContent = PT ? "A enviar…" : "Sending…";
     form.requestSubmit ? form.requestSubmit() : form.submit();
   }
+  // Several files at once: the dialog lists them in order. Ticked ones can be put together in a group (as many
+  // groups as wanted), the others go on their own; rows are dragged (or moved with ↑ ↓ on the grip) to change
+  // the order; each can be renamed (the extension stays) and described. Sent as group=, name=, description=,
+  // one of each per file, in the order of the files.
+  const GROUP_HUES = [210, 30, 150, 285, 345, 85, 185, 255, 5, 120];
   function askGroup(form, input) {
     const dlg = $("[data-group-dialog]");
     if (!dlg) return sendAttach(form, input.files, {});
+    const list = $("[data-up-list]", dlg), L = list.dataset;
     const files = [...input.files];
     $("[data-group-title]", dlg).textContent = PT ? `${files.length} ficheiros escolhidos` : `${files.length} files chosen`;
-    $("[data-group-list]", dlg).replaceChildren(...files.map((f) => h("li", { textContent: f.name, title: f.name })));
+    list.replaceChildren(...files.map((f, i) => {
+      const dot = f.name.lastIndexOf(".");
+      const stem = dot > 0 ? f.name.slice(0, dot) : f.name, ext = dot > 0 ? f.name.slice(dot) : "";
+      const li = h("li", { className: "upload-row" });
+      li.dataset.index = i;
+      li.dataset.group = "";
+      li.innerHTML = `<button type="button" class="file-grip" data-up-grip draggable="true">${ICON_SVG.grip}</button>
+        <input type="checkbox" data-up-tick>
+        <span class="upload-pill" data-up-pill></span>
+        <span class="upload-fields"><span class="flex min-w-0 items-center gap-1"><input type="text" class="input input-sm w-full" data-up-name maxlength="200"><span class="shrink-0 text-xs text-muted-foreground"></span></span>
+          <input type="text" class="input input-sm w-full" data-up-desc maxlength="2000"></span>`;
+      $("[data-up-grip]", li).title = L.moveLabel;
+      $("[data-up-grip]", li).setAttribute("aria-label", L.moveLabel);
+      $("[data-up-tick]", li).setAttribute("aria-label", `${L.tickLabel}: ${f.name}`);
+      Object.assign($("[data-up-name]", li), { value: stem, placeholder: stem });
+      $("[data-up-name]", li).setAttribute("aria-label", `${L.nameLabel}: ${f.name}`);
+      $("[data-up-name]", li).nextElementSibling.textContent = ext;
+      $("[data-up-desc]", li).placeholder = L.descLabel;
+      $("[data-up-desc]", li).setAttribute("aria-label", `${L.descLabel}: ${f.name}`);
+      return li;
+    }));
+    $("[data-up-all]", dlg).checked = false;
     resetTagFields(dlg);
+    const rows = () => $$(".upload-row", list);
+    function refresh() {
+      // Groups are numbered by where their first file is; a "group" of one file is just a file.
+      const count = {};
+      rows().forEach((r) => { if (r.dataset.group) count[r.dataset.group] = (count[r.dataset.group] || 0) + 1; });
+      rows().forEach((r) => { if (r.dataset.group && count[r.dataset.group] < 2) r.dataset.group = ""; });
+      const number = {};
+      rows().forEach((r) => { const g = r.dataset.group; if (g && !(g in number)) number[g] = Object.keys(number).length + 1; });
+      let single = 0;
+      rows().forEach((r) => {
+        const pill = $("[data-up-pill]", r), n = number[r.dataset.group];
+        r.classList.toggle("in-group", !!n);
+        if (n) {
+          pill.textContent = `${L.groupWord} ${n}`;
+          pill.style.setProperty("--tag-h", GROUP_HUES[(n - 1) % GROUP_HUES.length]);
+          r.style.setProperty("--tag-h", GROUP_HUES[(n - 1) % GROUP_HUES.length]);
+        } else { pill.textContent = L.alone; pill.style.removeProperty("--tag-h"); r.style.removeProperty("--tag-h"); single++; }
+      });
+      const groups = Object.keys(number).length;
+      $("[data-up-summary]", dlg).textContent = PT
+        ? `${groups} ${groups === 1 ? "grupo" : "grupos"}, ${single} ${single === 1 ? "solto" : "soltos"}`
+        : `${groups} ${groups === 1 ? "group" : "groups"}, ${single} on ${single === 1 ? "its" : "their"} own`;
+      const ticked = rows().filter((r) => $("[data-up-tick]", r).checked).length;
+      $("[data-up-group]", dlg).disabled = ticked < 2;
+      $("[data-up-single]", dlg).disabled = ticked < 1;
+      $("[data-up-all]", dlg).checked = ticked === rows().length;
+      $("[data-up-all]", dlg).indeterminate = ticked > 0 && ticked < rows().length;
+    }
+    let nextGroup = 1;
+    const ticked = () => rows().filter((r) => $("[data-up-tick]", r).checked);
+    const untick = () => rows().forEach((r) => { $("[data-up-tick]", r).checked = false; });
     dlg.onclick = (ev) => {
-      const send = ev.target.closest("[data-group-send]");
       if (ev.target.closest("[data-group-cancel]")) { dlg.close(); return; }
-      if (!send) return;
+      if (ev.target.closest("[data-up-group]")) {
+        const g = String(nextGroup++);
+        ticked().forEach((r) => { r.dataset.group = g; });
+        untick(); refresh(); return;
+      }
+      if (ev.target.closest("[data-up-single]")) { ticked().forEach((r) => { r.dataset.group = ""; }); untick(); refresh(); return; }
+      if (ev.target.closest("[data-up-everything]")) {
+        const g = String(nextGroup++);
+        rows().forEach((r) => { r.dataset.group = g; });
+        untick(); refresh(); return;
+      }
+      if (!ev.target.closest("[data-up-send]")) return;
       const data = new FormData($("form", dlg));
       if (data.get("tag") === "new" && !String(data.get("tag_name") || "").trim()) { $("[name=tag_name]", dlg).focus(); return; }
+      const order = rows();
+      const dt = new DataTransfer();
+      order.forEach((r) => dt.items.add(files[+r.dataset.index]));
+      input.files = dt.files;
       dlg.onclose = null;
       dlg.close();
-      sendAttach(form, input.files, { grouped: send.dataset.groupSend, tag: data.get("tag") || "",
-                                      tag_name: data.get("tag_name") || "", tag_hue: data.get("tag_hue") || "" });
+      sendAttach(form, input.files, {
+        group: order.map((r) => r.dataset.group), name: order.map((r) => $("[data-up-name]", r).value),
+        description: order.map((r) => $("[data-up-desc]", r).value),
+        tag: data.get("tag") || "", tag_name: data.get("tag_name") || "", tag_hue: data.get("tag_hue") || "" });
     };
+    dlg.onchange = (ev) => {
+      if (ev.target.matches("[data-up-all]")) rows().forEach((r) => { $("[data-up-tick]", r).checked = ev.target.checked; });
+      if (ev.target.matches("[data-up-all], [data-up-tick]")) refresh();
+    };
+    sortable(list, ".upload-row", "[data-up-grip]", refresh);
     dlg.onclose = () => { input.value = ""; };
+    refresh();
     dlg.showModal();
-    $("[data-group-send='1']", dlg).focus();
+    $("[data-up-send]", dlg).focus();
   }
 
+  /* ---------------------------------------------------------- reordering */
+  // Items of a list move by dragging their grip, or with ↑ ↓ while the grip has the focus. done() runs after a move.
+  function sortable(list, itemSel, gripSel, done) {
+    if (list._sortable) { list._sortableDone = done; return; }
+    list._sortable = true;
+    list._sortableDone = done;
+    let dragged = null;
+    const own = (el) => el && el.parentElement === list;
+    list.addEventListener("dragstart", (ev) => {
+      const grip = ev.target.closest && ev.target.closest(gripSel);
+      const item = grip && grip.closest(itemSel);
+      if (!own(item)) return;
+      dragged = item;
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", "");
+      try { ev.dataTransfer.setDragImage(item, 16, 16); } catch (e) {}
+      requestAnimationFrame(() => item.classList.add("is-dragging"));
+      ev.stopPropagation();
+    });
+    list.addEventListener("dragover", (ev) => {
+      if (!dragged) return;
+      const over = [...list.children].find((c) => c.matches(itemSel) && c.contains(ev.target));
+      ev.preventDefault();
+      if (!over || over === dragged) return;
+      const r = over.getBoundingClientRect();
+      list.insertBefore(dragged, ev.clientY > r.top + r.height / 2 ? over.nextSibling : over);
+    });
+    list.addEventListener("drop", (ev) => { if (dragged) ev.preventDefault(); });
+    list.addEventListener("dragend", () => {
+      if (!dragged) return;
+      dragged.classList.remove("is-dragging");
+      dragged = null;
+      list._sortableDone && list._sortableDone();
+    });
+    list.addEventListener("keydown", (ev) => {
+      const grip = ev.target.closest && ev.target.closest(gripSel);
+      const item = grip && grip.closest(itemSel);
+      if (!own(item) || (ev.key !== "ArrowUp" && ev.key !== "ArrowDown")) return;
+      ev.preventDefault();
+      const to = ev.key === "ArrowUp" ? item.previousElementSibling : item.nextElementSibling;
+      if (!to || !to.matches(itemSel)) return;
+      list.insertBefore(item, ev.key === "ArrowUp" ? to : to.nextSibling);
+      grip.focus();
+      list._sortableDone && list._sortableDone();
+    });
+  }
+
+  // §6 of a ticket: the order of files and groups, and of the files in each group, is saved as it changes.
+  function saveFileOrder(top) {
+    const data = new URLSearchParams();
+    $$(":scope > [data-order-item]", top).forEach((el) => data.append("item", el.dataset.orderItem));
+    $$("[data-order-group]", top).forEach((g) => {
+      const rows = $$(":scope > [data-order-item]", g), of = top.dataset.ofText || "";
+      rows.forEach((row, i) => {
+        data.append("in", `${g.dataset.orderGroup}:${row.dataset.orderItem.split("-")[1]}`);
+        const text = of.replace("{n}", i + 1).replace("{of}", rows.length);
+        const label = $(".file-of", row), open = $(".file-open", row);
+        if (label) label.textContent = text;
+        if (open && label) open.dataset.meta = [text, ...open.dataset.meta.split(" · ").slice(1)].join(" · ");
+      });
+    });
+    clearTimeout(top._saveTimer);
+    top._saveTimer = setTimeout(() => post(top.dataset.orderUrl, data), 300);
+  }
+  $$("[data-order-list]:not([data-order-group])").forEach((top) => {
+    const save = () => saveFileOrder(top);
+    sortable(top, "[data-order-item]", "[data-order-grip]", save);
+    $$("[data-order-group]", top).forEach((g) => sortable(g, "[data-order-item]", "[data-order-grip]", save));
+  });
+
   /* ---------------------------------------------------------- file tags */
-  // The tag button of a file or a group opens the tag dialog for it. In the tag fields, a new tag shows a
-  // preview in its colour as it is typed; typing a name picks "New tag".
+  // In the tag fields, a new tag shows a preview in its colour as it is typed; typing a name picks "New tag".
   function resetTagFields(scope, current) {
     const fields = $("[data-tag-fields]", scope);
     if (!fields) return;
@@ -1630,23 +1854,43 @@
     syncTagFields(fields);
     if (ev.target.matches("[data-tag-new]")) $("[name=tag_name]", fields).focus();
   });
+
+  /* ---------------------------------------------------------- editing a file */
+  // The pencil of a file: its name (the extension stays), description and tag; the tag button of a group: its tag.
   document.addEventListener("click", (ev) => {
-    const open = ev.target.closest && ev.target.closest("[data-tag-open]");
-    const dlg = $("[data-tag-dialog]");
+    const dlg = $("[data-edit-dialog]");
     if (!dlg) return;
-    if (ev.target.closest("[data-tag-cancel]")) { dlg.close(); return; }
+    if (ev.target.closest("[data-edit-cancel]")) { dlg.close(); return; }
+    const open = ev.target.closest && ev.target.closest("[data-edit-open]");
     if (!open) return;
-    $("[name=target]", dlg).value = open.dataset.tagOpen;
-    $("[data-tag-name]", dlg).textContent = open.dataset.tagFor || "";
-    resetTagFields(dlg, open.dataset.tagCurrent);
+    const isFile = open.dataset.editOpen.startsWith("file-"), grouped = "editGrouped" in open.dataset;
+    $("[name=target]", dlg).value = open.dataset.editOpen;
+    const title = $("[data-edit-title]", dlg);
+    title.textContent = isFile ? title.dataset.fileTitle : title.dataset.groupTitle;
+    $("[data-edit-group-name]", dlg).textContent = isFile ? "" : open.dataset.editOriginal || "";
+    const fileFields = $("[data-edit-file-fields]", dlg);
+    fileFields.hidden = !isFile;
+    $$("input, textarea", fileFields).forEach((el) => { el.disabled = !isFile; });
+    if (isFile) {
+      $("[name=name]", dlg).value = open.dataset.editStem || "";
+      $("[data-edit-ext]", dlg).textContent = open.dataset.editExt || "";
+      $("[data-edit-original]", dlg).textContent = open.dataset.editOriginal || "";
+      $("[name=description]", dlg).value = open.dataset.editDesc || "";
+    }
+    const tagFields = $("[data-edit-tag-fields]", dlg);
+    tagFields.hidden = grouped;
+    $$("input", tagFields).forEach((el) => { el.disabled = grouped; });
+    $("[data-edit-grouped-note]", dlg).hidden = !grouped;
+    resetTagFields(dlg, open.dataset.editTag);
     if (typeof hideTip === "function") hideTip();
     dlg.showModal();
+    (isFile ? $("[name=name]", dlg) : $("input[name=tag]:checked", dlg)).focus();
   });
   document.addEventListener("submit", (ev) => {
-    const dlg = ev.target.closest && ev.target.closest("[data-tag-dialog]");
+    const dlg = ev.target.closest && ev.target.closest("[data-edit-dialog]");
     if (!dlg) return;
     const name = $("[name=tag_name]", dlg);
-    if ($("[data-tag-new]", dlg).checked && !name.value.trim()) { ev.preventDefault(); name.focus(); }
+    if (!name.disabled && $("[data-tag-new]", dlg).checked && !name.value.trim()) { ev.preventDefault(); name.focus(); }
   });
 
   document.addEventListener("change", (ev) => {

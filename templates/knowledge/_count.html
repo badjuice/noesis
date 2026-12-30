@@ -1,2 +1,2 @@
-{% load i18n %}<span class="tabular-nums">{% if count == 1 %}{% translate "1 article" %}{% else %}{% blocktranslate %}{{ count }} articles{% endblocktranslate %}{% endif %}</span>
-{% if filtered %}<a class="link" href="{% url 'article_list' %}">{% translate "Clear filters" %}</a>{% endif %}
+{% load i18n noesis %}<span class="tabular-nums">{% if count == 1 %}{% translate "1 article" %}{% else %}{% blocktranslate %}{{ count }} articles{% endblocktranslate %}{% endif %}</span>
+{% if filtered %}<a class="btn btn-ghost btn-sm clear-filters" href="{% url 'article_list' %}">{% icon "filter-x" "h-3.5 w-3.5" %}{% translate "Clear filters" %}</a>{% endif %}

@@ -31,18 +31,18 @@
       <button type="button" class="btn btn-ghost btn-sm ml-auto" data-more-toggle title="{% translate 'Close' %}" aria-label="{% translate 'Close' %}">{% icon "x" "h-4 w-4" %}</button>
     </div>
     <div class="field">
-      <label for="flt-requester">{% translate "Requester" %}</label>
+      <label for="flt-requester" class="flt-label">{% icon "user" "h-3.5 w-3.5" %}{% translate "Requester" %}</label>
       <input type="search" id="flt-requester" name="requester" value="{{ more.requester }}" list="flt-requesters" autocomplete="off" placeholder="{% translate 'Name' %}">
       <datalist id="flt-requesters">{% for n in known_requesters %}<option value="{{ n }}">{% endfor %}</datalist>
     </div>
     <div class="field">
-      <label for="flt-equipment">{% translate "Equipment" %}</label>
+      <label for="flt-equipment" class="flt-label">{% icon "monitor" "h-3.5 w-3.5" %}{% translate "Equipment" %}</label>
       <input type="search" id="flt-equipment" name="equipment" value="{{ more.equipment }}" list="flt-devices" autocomplete="off" placeholder="{% translate 'N.º Património, serial, model' %}">
       <datalist id="flt-devices">{% for code, brand, model in known_devices %}<option value="{{ code }}">{{ brand }} {{ model }}</option>{% endfor %}</datalist>
     </div>
     {% if techs %}
     <div class="field">
-      <label for="flt-tech">{% translate "Technician" %}</label>
+      <label for="flt-tech" class="flt-label">{% icon "wrench" "h-3.5 w-3.5" %}{% translate "Technician" %}</label>
       {% iconselect "user" %}<select id="flt-tech" name="tech">
         <option value="">{% translate "Anyone" %}</option>
         <option value="none" {% if more.tech == "none" %}selected{% endif %}>{% translate "Unassigned" %}</option>
@@ -51,18 +51,18 @@
     </div>
     {% endif %}
     <div class="field">
-      <label for="flt-priority">{% translate "Priority" %}</label>
+      <label for="flt-priority" class="flt-label">{% icon "flag" "h-3.5 w-3.5" %}{% translate "Priority" %}</label>
       {% iconselect "priority" %}<select id="flt-priority" name="priority">
         <option value="">{% translate "Any priority" %}</option>
         {% for key, label in priorities %}<option value="{{ key }}" {% if more.priority == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>{% endiconselect %}
     </div>
     <div class="field">
-      <label for="flt-from">{% translate "Opened from" %}</label>
+      <label for="flt-from" class="flt-label">{% icon "calendar" "h-3.5 w-3.5" %}{% translate "Opened from" %}</label>
       <input type="text" data-picker="date" autocomplete="off" id="flt-from" name="from" value="{{ more.from }}">
     </div>
     <div class="field">
-      <label for="flt-to">{% translate "Opened until" %}</label>
+      <label for="flt-to" class="flt-label">{% icon "calendar-end" "h-3.5 w-3.5" %}{% translate "Opened until" %}</label>
       <input type="text" data-picker="date" autocomplete="off" id="flt-to" name="to" value="{{ more.to }}">
     </div>
   </div>

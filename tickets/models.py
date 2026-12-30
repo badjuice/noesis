@@ -330,6 +330,10 @@ class TicketLink(models.Model):
     KINDS = [("follow_up", _("Follow-up of")), ("related", _("Related to")), ("duplicate", _("Duplicate of")),
              ("solves", _("Solves"))]
 
+    # The same link read from the other ticket: T-0014 "Solved by" T-0055.
+    INVERSE = {"follow_up": _("Followed up in"), "related": _("Related to"), "duplicate": _("Has a duplicate in"),
+               "solves": _("Solved by")}
+
     from_ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="links_out")
     to_ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="links_in")
     kind = models.CharField(max_length=20, choices=KINDS, default="related")
@@ -337,3 +341,6 @@ class TicketLink(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["from_ticket", "to_ticket"], name="unique_ticket_link")]
+
+    def get_inverse_display(self):
+        return self.INVERSE.get(self.kind, self.get_kind_display())

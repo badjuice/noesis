@@ -130,7 +130,7 @@ msgstr "Alias"
 msgid "alias"
 msgstr "alias"
 
-#: templates/knowledge/list.html
+#: templates/tickets/_file_dialogs.html
 msgid "All"
 msgstr "Todos"
 
@@ -141,6 +141,10 @@ msgstr "Todos (%(n)s)"
 #: transfer/views.py
 msgid "All data was deleted. Accounts and preferences were kept."
 msgstr "Todos os dados foram apagados. As contas e preferências ficaram."
+
+#: templates/tickets/_file_dialogs.html
+msgid "All in one group"
+msgstr "Tudo num grupo"
 
 #: templates/tickets/detail.html
 msgid "All reminders"
@@ -206,10 +210,6 @@ msgstr "Artigo guardado."
 msgid "Article title"
 msgstr "Título do artigo"
 
-#: templates/tickets/_file_dialogs.html
-msgid "As a group, they stay together and are numbered in this order (file 1 of 3, 2 of 3…); a tag is for the whole group. One by one, each is a file of its own, with the tag on each."
-msgstr "Num grupo, ficam juntos e numerados por esta ordem (ficheiro 1 de 3, 2 de 3…); a etiqueta é do grupo todo. Um a um, cada um fica sozinho, com a etiqueta em cada."
-
 #: templates/components/view_toggle.html
 msgid "As a list"
 msgstr "Em lista"
@@ -246,21 +246,17 @@ msgstr "Atribuído a **%(name)s**"
 msgid "At most %(n)s tags."
 msgstr "No máximo %(n)s etiquetas."
 
+#: templates/tickets/_file_dialogs.html
+msgid "Attach"
+msgstr "Anexar"
+
 #: templates/tickets/detail.html
 msgid "Attach another signed form"
 msgstr "Anexar outra ficha assinada"
 
-#: templates/tickets/_file_dialogs.html
-msgid "Attach as a group"
-msgstr "Anexar como um grupo"
-
 #: templates/components/md_editor.html
 msgid "Attach file"
 msgstr "Anexar ficheiro"
-
-#: templates/tickets/_file_dialogs.html
-msgid "Attach one by one"
-msgstr "Anexar um a um"
 
 #: templates/tickets/detail.html
 msgid "Attach other files"
@@ -269,6 +265,18 @@ msgstr "Anexar outros ficheiros"
 #: templates/tickets/detail.html
 msgid "Attach the signed form"
 msgstr "Anexar a ficha assinada"
+
+#: templates/tickets/_file_row.html
+msgid "Attached"
+msgstr "Anexado"
+
+#: templates/tickets/_file_row.html
+msgid "Attached %(when)s"
+msgstr "Anexado a %(when)s"
+
+#: common/views.py
+msgid "Attached by"
+msgstr "Anexado por"
 
 #: templates/tickets/dashboard.html
 msgid "Average time to close"
@@ -342,6 +350,14 @@ msgstr "Marca e modelo"
 msgid "Bring this version back"
 msgstr "Repor esta versão"
 
+#: common/views.py
+msgid "building and serving the app"
+msgstr "construir e servir a aplicação"
+
+#: templates/credits.html
+msgid "Built with"
+msgstr "Feito com"
+
 #: templates/components/shortcuts.html
 msgid "Bulleted list"
 msgstr "Lista com marcas"
@@ -353,6 +369,10 @@ msgstr "Por"
 #: templates/tickets/detail.html
 msgid "by %(who)s"
 msgstr "por %(who)s"
+
+#: common/views.py
+msgid "Camera"
+msgstr "Câmara"
 
 #: templates/accounts/preferences.html
 msgid "Cancel"
@@ -410,10 +430,6 @@ msgstr "Escolha uma versão à esquerda."
 msgid "Choose at least one kind of data to export."
 msgstr "Escolha pelo menos um tipo de dados para exportar."
 
-#: templates/tickets/_file_dialogs.html
-msgid "Choose the tag"
-msgstr "Escolher a etiqueta"
-
 #: tickets/forms.py
 msgid "Choose the type of equipment to track it in the inventory."
 msgstr "Escolha o tipo de equipamento para o registar no inventário."
@@ -449,6 +465,10 @@ msgstr "Fechados"
 #: templates/tickets/detail.html
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
 msgstr "Fechado a %(date)s. Este registo é só de leitura; trabalho posterior vai num novo ticket relacionado."
+
+#: templates/credits.html
+msgid "Closed tickets don't change: later work goes in a new related ticket, linked to the first."
+msgstr "Os tickets fechados não mudam: o trabalho seguinte vai num novo ticket, ligado ao primeiro."
 
 #: templates/components/shortcuts.html
 msgid "Code"
@@ -554,6 +574,14 @@ msgstr "Criar conta"
 msgid "Create article"
 msgstr "Criar artigo"
 
+#: common/views.py
+msgid "Created"
+msgstr "Criado"
+
+#: templates/base.html
+msgid "Credits"
+msgstr "Créditos"
+
 #: tickets/models.py
 msgid "Critical"
 msgstr "Crítica"
@@ -638,6 +666,14 @@ msgstr "Descendente"
 msgid "description"
 msgstr "descrição"
 
+#: templates/tickets/_file_dialogs.html
+msgid "Description"
+msgstr "Descrição"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Description (optional)"
+msgstr "Descrição (opcional)"
+
 #: tickets/models.py
 msgid "description of the problem / request"
 msgstr "descrição do problema / solicitação"
@@ -657,6 +693,14 @@ msgstr "notas do equipamento"
 #: contacts/forms.py
 msgid "Digits only, such as 333."
 msgstr "Só algarismos, por exemplo 333."
+
+#: common/views.py
+msgid "Dimensions"
+msgstr "Dimensões"
+
+#: common/views.py
+msgid "Document title"
+msgstr "Título do documento"
 
 #: templates/inventory/form.html
 msgid "documentation, drivers, manuals"
@@ -746,6 +790,10 @@ msgstr "Editar equipamento"
 msgid "Edit reminder"
 msgstr "Editar lembrete"
 
+#: templates/tickets/_file_dialogs.html
+msgid "Edit the file"
+msgstr "Editar o ficheiro"
+
 #: templates/tickets/_log_entry.html
 msgid "edited"
 msgstr "editado"
@@ -785,6 +833,10 @@ msgstr "Equipamento usado"
 #: templates/knowledge/history.html
 msgid "Every saved version of this article. Open one to read it or bring it back."
 msgstr "Todas as versões guardadas deste artigo. Abra uma para a ler ou repor."
+
+#: templates/credits.html
+msgid "Everything stays on the computer where Noesis runs: the database and the attached files, in its data folder."
+msgstr "Tudo fica no computador onde o Noesis corre: a base de dados e os ficheiros anexados, na sua pasta de dados."
 
 #: templates/transfer/index.html
 msgid "Export"
@@ -870,6 +922,10 @@ msgstr "Procurar no inventário"
 msgid "Find in the inventory by N.º Património, serial, model…"
 msgstr "Procurar no inventário por N.º Património, série, modelo…"
 
+#: common/views.py
+msgid "Fingerprint (SHA-256)"
+msgstr "Impressão digital (SHA-256)"
+
 #: templates/accounts/setup.html
 msgid "First setup"
 msgstr "Configuração inicial"
@@ -894,6 +950,10 @@ msgstr "Dar seguimento a este ticket"
 msgid "Follow-up of"
 msgstr "Seguimento de"
 
+#: tickets/models.py
+msgid "Followed up in"
+msgstr "Tem seguimento em"
+
 #: templates/transfer/index.html
 msgid "For starting again after trying Noesis out. This deletes, with their attached files:"
 msgstr "Para começar de novo depois de experimentar o Noesis. Apaga, com os ficheiros anexados:"
@@ -901,6 +961,14 @@ msgstr "Para começar de novo depois de experimentar o Noesis. Apaga, com os fic
 #: templates/components/md_editor.html
 msgid "Formatting"
 msgstr "Formatação"
+
+#: common/views.py
+msgid "Frames"
+msgstr "Fotogramas"
+
+#: templates/credits.html
+msgid "Free software by many people, with thanks."
+msgstr "Software livre feito por muita gente, com agradecimento."
 
 #: templates/tickets/dashboard.html
 msgid "From opening to a final result, calendar hours. Working-hours timing comes in a later version."
@@ -918,9 +986,25 @@ msgstr "Ir para"
 msgid "Go to the start page"
 msgstr "Ir para a página inicial"
 
+#: templates/credits.html
+msgid "Good to know"
+msgstr "Bom saber"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Group"
+msgstr "Grupo"
+
 #: templates/tickets/detail.html
 msgid "Group of %(n)s files"
 msgstr "Grupo de %(n)s ficheiros"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Group the ticked ones"
+msgstr "Agrupar os marcados"
+
+#: tickets/models.py
+msgid "Has a duplicate in"
+msgstr "Tem duplicado em"
 
 #: templates/components/md_editor.html
 msgid "Heading"
@@ -961,6 +1045,10 @@ msgstr "Linha horizontal"
 #: templates/accounts/preferences.html
 msgid "How dates and times are shown and typed in the app. The printed form always uses dd/mm/yyyy."
 msgstr "Como as datas e horas aparecem e se escrevem na aplicação. A ficha impressa usa sempre dd/mm/aaaa."
+
+#: templates/credits.html
+msgid "Idea, design and development."
+msgstr "Ideia, desenho e desenvolvimento."
 
 #: templates/transfer/index.html
 msgid "Import"
@@ -1038,6 +1126,10 @@ msgstr "Mantém o ticket aberto"
 msgid "Keyboard shortcuts"
 msgstr "Atalhos de teclado"
 
+#: common/views.py
+msgid "Kind"
+msgstr "Tipo"
+
 #: templates/base.html
 msgid "Knowledge base"
 msgstr "Base de conhecimento"
@@ -1065,6 +1157,10 @@ msgstr "editado por último por %(who)s, %(date)s"
 #: templates/tickets/_peek.html
 msgid "Last updated"
 msgstr "Última atualização"
+
+#: templates/credits.html
+msgid "Licence"
+msgstr "Licença"
 
 #: accounts/models.py
 msgid "Light"
@@ -1094,6 +1190,10 @@ msgstr "Tickets ligados"
 msgid "Links"
 msgstr "Ligações"
 
+#: common/views.py
+msgid "lists and forms that refresh without reloading the page"
+msgstr "listas e formulários que se atualizam sem recarregar a página"
+
 #: templates/inventory/detail.html
 msgid "Location"
 msgstr "Localização"
@@ -1118,6 +1218,14 @@ msgstr "Sair"
 msgid "Low"
 msgstr "Baixa"
 
+#: templates/credits.html
+msgid "Made by"
+msgstr "Feito por"
+
+#: common/views.py
+msgid "Made with"
+msgstr "Produzido com"
+
 #: templates/base.html
 msgid "Main"
 msgstr "Principal"
@@ -1125,6 +1233,14 @@ msgstr "Principal"
 #: tickets/models.py
 msgid "Maintenance"
 msgstr "Manutenção"
+
+#: templates/credits.html
+msgid "Make backups under Export and import: one .zip holds everything, files included, and goes back into Noesis."
+msgstr "Faça cópias de segurança em Exportar e importar: um .zip guarda tudo, ficheiros incluídos, e volta a entrar no Noesis."
+
+#: templates/tickets/_file_dialogs.html
+msgid "Make the ticked ones single"
+msgstr "Soltar os marcados"
 
 #: templates/tickets/detail.html
 msgid "Make them single files again"
@@ -1206,6 +1322,18 @@ msgstr "Monitor"
 msgid "More filters"
 msgstr "Mais filtros"
 
+#: templates/tickets/_file_row.html
+msgid "Move"
+msgstr "Mover"
+
+#: templates/tickets/detail.html
+msgid "Move the group"
+msgstr "Mover o grupo"
+
+#: templates/tickets/_file_row.html
+msgid "Move: drag, or use ↑ and ↓"
+msgstr "Mover: arraste, ou use ↑ e ↓"
+
 #: reminders/views.py
 msgid "Moved to tomorrow."
 msgstr "Passou para amanhã."
@@ -1261,6 +1389,10 @@ msgstr "Nome da etiqueta nova"
 #: templates/contacts/list.html
 msgid "Name, department, phone, e-mail…"
 msgstr "Nome, departamento, telefone, e-mail…"
+
+#: templates/tickets/_file_row.html
+msgid "Name, description and tag"
+msgstr "Nome, descrição e etiqueta"
 
 #: tickets/views.py
 msgid "Needs signed form"
@@ -1410,6 +1542,10 @@ msgstr "Ainda não há trabalho registado."
 msgid "Noesis %(version)s backup from %(date)s"
 msgstr "Cópia de segurança do Noesis %(version)s de %(date)s"
 
+#: templates/credits.html
+msgid "Noesis is free software under the GNU General Public License, version 2: it can be used, studied, changed and shared. Changed copies that are shared carry the same licence and their source code."
+msgstr "O Noesis é software livre sob a GNU General Public License, versão 2: pode ser usado, estudado, alterado e partilhado. As cópias alteradas que se partilham levam a mesma licença e o seu código-fonte."
+
 #: templates/500.html
 msgid "Noesis ran into a problem and couldn't show this page. What you were doing may not have been saved: go back and check."
 msgstr "O Noesis teve um problema e não conseguiu mostrar esta página. O que estava a fazer pode não ter sido guardado: volte atrás e confirme."
@@ -1457,6 +1593,10 @@ msgstr "Nada encontrado para “%(q)s”."
 #: templates/transfer/index.html
 msgid "Nothing is saved until you have seen what the file adds and confirmed it."
 msgstr "Nada é guardado antes de ver o que o ficheiro acrescenta e confirmar."
+
+#: templates/credits.html
+msgid "Nothing is sent to other services, and nothing is tracked. Links to other sites open only when you click them."
+msgstr "Nada é enviado para outros serviços e nada é seguido. As ligações para outros sites só abrem quando clica nelas."
 
 #: templates/tickets/detail.html
 msgid "Nothing logged yet."
@@ -1525,6 +1665,10 @@ msgstr "Gabinete"
 #: templates/contacts/_results.html
 msgid "office"
 msgstr "gabinete"
+
+#: templates/tickets/_file_dialogs.html
+msgid "On its own"
+msgstr "Solto"
 
 #: templates/components/changed.html
 msgid "On this ticket"
@@ -1622,6 +1766,18 @@ msgstr "opcional"
 msgid "Optional: what to do. Without text, the reminder shows this ticket."
 msgstr "Opcional: o que fazer. Sem texto, o lembrete mostra este ticket."
 
+#: common/views.py
+msgid "Original format"
+msgstr "Formato original"
+
+#: common/views.py
+msgid "Original name"
+msgstr "Nome original"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Original name:"
+msgstr "Nome original:"
+
 #: contacts/models.py
 msgid "Other"
 msgstr "Outro"
@@ -1650,9 +1806,17 @@ msgstr "Página expirada"
 msgid "Page not found"
 msgstr "Página não encontrada"
 
+#: common/views.py
+msgid "Pages"
+msgstr "Páginas"
+
 #: tickets/models.py
 msgid "Partially solved"
 msgstr "Parcialmente resolvido"
+
+#: common/views.py
+msgid "pasted web pages turned into Markdown"
+msgstr "páginas web coladas passadas a Markdown"
 
 #: tickets/models.py
 msgid "Pending"
@@ -1702,6 +1866,10 @@ msgstr "Posição da foto: arraste, ou use as setas"
 msgid "Photos, reports, invoices…"
 msgstr "Fotografias, relatórios, faturas…"
 
+#: common/views.py
+msgid "pictures: smaller copies, sizes, camera details"
+msgstr "imagens: cópias mais pequenas, tamanhos, dados da câmara"
+
 #: templates/components/md_editor.html
 msgid "Plain text"
 msgstr "Texto simples"
@@ -1721,6 +1889,10 @@ msgstr "Preferências"
 #: accounts/views.py
 msgid "Preferences saved."
 msgstr "Preferências guardadas."
+
+#: templates/credits.html
+msgid "Press ? anywhere for the keyboard shortcuts."
+msgstr "Carregue em ? em qualquer lado para ver os atalhos de teclado."
 
 #: templates/tickets/_tag_fields.html
 msgid "Preview:"
@@ -1758,6 +1930,10 @@ msgstr "prioridade"
 msgid "Problem"
 msgstr "Problema"
 
+#: templates/credits.html
+msgid "Problems and ideas: open an issue on the project's GitHub page."
+msgstr "Problemas e ideias: abra um issue na página do projeto no GitHub."
+
 #: templates/accounts/preferences.html
 msgid "Profile"
 msgstr "Perfil"
@@ -1766,9 +1942,17 @@ msgstr "Perfil"
 msgid "profile picture"
 msgstr "foto de perfil"
 
+#: common/views.py
+msgid "Program"
+msgstr "Programa"
+
 #: templates/components/shortcuts.html
 msgid "Quote"
 msgstr "Citação"
+
+#: templates/credits.html
+msgid "Read the licence"
+msgstr "Ler a licença"
 
 #: templates/tickets/form.html
 msgid "Reason for the request"
@@ -1922,6 +2106,10 @@ msgstr "Reutilizar texto"
 msgid "role"
 msgstr "cargo"
 
+#: common/views.py
+msgid "Role"
+msgstr "Função"
+
 #: templates/contacts/detail.html
 msgid "Role / function"
 msgstr "Cargo / função"
@@ -1961,6 +2149,10 @@ msgstr "Guardar ticket"
 #: tickets/forms.py
 msgid "Save to contacts"
 msgstr "Guardar nos contactos"
+
+#: common/views.py
+msgid "saved text shown formatted, code coloured, and kept safe"
+msgstr "texto guardado mostrado formatado, código colorido e mantido seguro"
 
 #: inventory/models.py
 msgid "Scanner"
@@ -2082,6 +2274,10 @@ msgstr "Ficha assinada anexada"
 msgid "Signed form attached."
 msgstr "Ficha assinada anexada."
 
+#: common/views.py
+msgid "Size"
+msgstr "Tamanho"
+
 #: templates/reminders/_item.html
 msgid "Snooze"
 msgstr "Adiar"
@@ -2097,6 +2293,10 @@ msgstr "Solução"
 #: tickets/models.py
 msgid "Solved"
 msgstr "Resolvido"
+
+#: tickets/models.py
+msgid "Solved by"
+msgstr "Resolvido por"
 
 #: templates/tickets/form.html
 msgid "Solved, Unsolved and Replacement necessary close the ticket. The others keep it open."
@@ -2126,6 +2326,10 @@ msgstr "em breve"
 msgid "Sort by"
 msgstr "Ordenar por"
 
+#: templates/credits.html
+msgid "Source code"
+msgstr "Código-fonte"
+
 #: templates/knowledge/detail.html
 msgid "Sources"
 msgstr "Fontes"
@@ -2137,6 +2341,10 @@ msgstr "fontes"
 #: templates/transfer/index.html
 msgid "Spreadsheet (.xlsx)"
 msgstr "Folha de cálculo (.xlsx)"
+
+#: common/views.py
+msgid "spreadsheets to export and import"
+msgstr "folhas de cálculo para exportar e importar"
 
 #: templates/tickets/_star.html
 msgid "Star"
@@ -2206,9 +2414,13 @@ msgstr "Sistema / Aplicação"
 msgid "T-0003, a name, N.º Património, an article…"
 msgstr "T-0003, um nome, N.º Património, um artigo…"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_tag_fields.html
 msgid "Tag"
 msgstr "Etiqueta"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Tag of the group"
+msgstr "Etiqueta do grupo"
 
 #: templates/knowledge/list.html
 msgid "Tags"
@@ -2221,6 +2433,10 @@ msgstr "etiquetas"
 #: templates/transfer/index.html
 msgid "Take a copy of your data, or bring data in from a backup or a spreadsheet."
 msgstr "Faça uma cópia dos seus dados, ou traga dados de uma cópia de segurança ou de uma folha de cálculo."
+
+#: common/views.py
+msgid "Taken"
+msgstr "Tirada"
 
 #: templates/tickets/_peek.html
 msgid "Technician"
@@ -2250,9 +2466,17 @@ msgstr "A cópia de segurança guarda tudo, incluindo ficheiros anexados e image
 msgid "The conclusion can't be before the opening."
 msgstr "A conclusão não pode ser antes da abertura."
 
+#: common/views.py
+msgid "the date pickers"
+msgstr "os seletores de datas"
+
 #: tickets/views.py
 msgid "The entry could not be saved."
 msgstr "Não foi possível guardar o registo."
+
+#: common/views.py
+msgid "the live Markdown editor"
+msgstr "o editor de Markdown ao vivo"
 
 #: inventory/models.py
 msgid "The name people know it by, like “Computador de Reuniões”."
@@ -2278,6 +2502,10 @@ msgstr "A foto será removida quando guardar."
 msgid "The prefix before the extensions, such as 333: 333 4099 is filed as the extension 4099."
 msgstr "O indicativo antes das extensões, por exemplo 333: 333 4099 fica guardado como a extensão 4099."
 
+#: templates/credits.html
+msgid "The printed form follows the paper Ficha de Assistência Técnica, so a ticket can be signed and filed as before."
+msgstr "A ficha impressa segue a Ficha de Assistência Técnica em papel, para que um ticket possa ser assinado e arquivado como antes."
+
 #: templates/knowledge/form.html
 msgid "The problem, what causes it and the steps that solve it."
 msgstr "O problema, o que o causa e os passos que o resolvem."
@@ -2302,6 +2530,14 @@ msgstr "A ficha assinada e os outros ficheiros do ticket. Imprima a ficha, assin
 msgid "The spreadsheet is for reading or sharing: one sheet per kind of data, without the attached files."
 msgstr "A folha de cálculo é para ler ou partilhar: uma folha por tipo de dados, sem os ficheiros anexados."
 
+#: common/views.py
+msgid "the styles"
+msgstr "os estilos"
+
+#: templates/tickets/_file_dialogs.html
+msgid "The tag goes on each group and on each single file."
+msgstr "A etiqueta vai em cada grupo e em cada ficheiro solto."
+
 #: templates/components/md_editor.html
 msgid "The text as it is saved, with its Markdown marks"
 msgstr "O texto como fica guardado, com as marcas de Markdown"
@@ -2314,13 +2550,25 @@ msgstr "O texto como vai ficar, escrito diretamente. As marcas da linha onde est
 msgid "The text changed. Reload the page."
 msgstr "O texto mudou entretanto. Recarregue a página."
 
+#: templates/accounts/preferences.html
+msgid "The theme and light / dark apply at once; the rest is saved with this button."
+msgstr "O tema e o claro / escuro aplicam-se logo; o resto guarda-se com este botão."
+
 #: templates/tickets/detail.html
 msgid "The ticket keeps what it recorded. Rest the pointer on the clock beside a marked value to see the other one."
 msgstr "O ticket guarda o que registou. Pouse o cursor no relógio ao lado de um valor assinalado para ver o outro."
 
+#: common/views.py
+msgid "the typeface"
+msgstr "o tipo de letra"
+
 #: knowledge/views.py
 msgid "The version of %(date)s is back."
 msgstr "A versão de %(date)s foi reposta."
+
+#: common/views.py
+msgid "the web framework: pages, forms, the database"
+msgstr "a framework web: páginas, formulários, a base de dados"
 
 #: templates/accounts/preferences.html
 msgid "Theme and light / dark change straight away."
@@ -2345,6 +2593,10 @@ msgstr "Este equipamento já está no inventário como “%(item)s”. Use o reg
 #: templates/transfer/preview.html
 msgid "This file holds no data."
 msgstr "Este ficheiro não tem dados."
+
+#: templates/tickets/_file_dialogs.html
+msgid "This file is in a group: the group's tag is its tag."
+msgstr "Este ficheiro está num grupo: a etiqueta do grupo é a sua."
 
 #: accounts/forms.py
 msgid "This file isn't a picture Noesis can read."
@@ -2394,6 +2646,14 @@ msgstr "Este ZIP não é uma cópia de segurança do Noesis (falta o manifest.js
 msgid "This ZIP isn't a Noesis backup."
 msgstr "Este ZIP não é uma cópia de segurança do Noesis."
 
+#: templates/tickets/_file_dialogs.html
+msgid "Tick"
+msgstr "Marcar"
+
+#: templates/tickets/_file_dialogs.html
+msgid "Tick files and put them together in a group, as many groups as you like; the others go on their own. Drag to change the order (a group's files are numbered in it). Names and descriptions can be changed here or later."
+msgstr "Marque ficheiros e junte-os num grupo, tantos grupos quantos quiser; os outros ficam soltos. Arraste para mudar a ordem (os ficheiros de um grupo são numerados nele). Nomes e descrições podem mudar-se aqui ou depois."
+
 #: templates/contacts/form.html
 msgid "Tick this to fix a mistake, like a misspelt name. Closed tickets (%(n)s) will show the corrected details too."
 msgstr "Marque para corrigir um erro, como um nome mal escrito. Os tickets fechados (%(n)s) também mostram os dados corrigidos."
@@ -2402,7 +2662,7 @@ msgstr "Marque para corrigir um erro, como um nome mal escrito. Os tickets fecha
 msgid "Tick this to fix a mistake, like a wrong model. Closed tickets (%(n)s) will show the corrected details too."
 msgstr "Marque para corrigir um erro, como um modelo errado. Os tickets fechados (%(n)s) também mostram os dados corrigidos."
 
-#: transfer/sheets.py
+#: common/views.py
 msgid "Ticket"
 msgstr "Ticket"
 
@@ -2453,6 +2713,10 @@ msgstr "tickets"
 #: templates/tickets/_mention.html
 msgid "Tickets and articles"
 msgstr "Tickets e artigos"
+
+#: templates/credits.html
+msgid "Tickets, technical forms, contacts and inventory, in one place."
+msgstr "Tickets, fichas técnicas, contactos e inventário, num só lugar."
 
 #: accounts/models.py
 msgid "time format"
@@ -2562,6 +2826,10 @@ msgstr "Desligar"
 msgid "Unlink article"
 msgstr "Desligar artigo"
 
+#: templates/accounts/preferences.html
+msgid "Unsaved changes"
+msgstr "Alterações por guardar"
+
 #: tickets/models.py
 msgid "Unsolved"
 msgstr "Não resolvido"
@@ -2618,6 +2886,10 @@ msgstr "Ligações úteis"
 msgid "Username or e-mail"
 msgstr "Utilizador ou e-mail"
 
+#: templates/credits.html
+msgid "Version %(v)s"
+msgstr "Versão %(v)s"
+
 #: templates/components/view_toggle.html
 msgid "View"
 msgstr "Vista"
@@ -2633,6 +2905,10 @@ msgstr "Bem-vindo ao Noesis! A sua conta está pronta."
 #: templates/accounts/setup.html
 msgid "Welcome! Create your account"
 msgstr "Bem-vindo! Crie a sua conta"
+
+#: templates/tickets/_file_dialogs.html
+msgid "What it is, what it shows…"
+msgstr "O que é, o que mostra…"
 
 #: templates/transfer/preview.html
 msgid "What this file adds"
@@ -2673,6 +2949,10 @@ msgstr "Quem"
 #: templates/components/row_remove.html
 msgid "Will be removed when you save."
 msgstr "Será removido quando guardar."
+
+#: common/views.py
+msgid "Word, Excel and PowerPoint files shown in the viewer"
+msgstr "ficheiros Word, Excel e PowerPoint mostrados no visualizador"
 
 #: templates/tickets/detail.html
 msgid "work log"
@@ -2717,6 +2997,10 @@ msgstr "Está a usar o Noesis %(version)s."
 #: templates/403.html
 msgid "Your account can't open this page."
 msgstr "A sua conta não pode abrir esta página."
+
+#: templates/credits.html
+msgid "Your data"
+msgstr "Os seus dados"
 
 #: accounts/forms.py
 msgid "Your name"

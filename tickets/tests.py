@@ -429,7 +429,7 @@ class ListTests(Base):
     def test_count_and_clear_link(self):
         page = self.client.get(reverse("ticket_list")).content.decode()
         self.assertIn("4 tickets", page)
-        clear = '<a class="link" href="/tickets/">'
+        clear = 'class="btn btn-ghost btn-sm clear-filters" href="/tickets/"'
         self.assertNotIn(clear, page)
         part = self.client.get(reverse("ticket_list"), {"f": "open", "requester": "x"}, HTTP_HX_REQUEST="true")
         html = part.content.decode()
@@ -815,7 +815,7 @@ class FileGroupTests(Base):
         t = make_ticket(1)
         self.upload(1, ["fatura.pdf"])
         a = t.attachments.get()
-        url = reverse("ticket_tag_files", args=[1])
+        url = reverse("ticket_edit_files", args=[1])
         self.client.post(url, {"target": f"file-{a.pk}", "tag": "new", "tag_name": "Fatura", "tag_hue": "40"})
         a.refresh_from_db()
         self.assertEqual(a.tag.name, "Fatura")
@@ -837,7 +837,7 @@ class FileGroupTests(Base):
         make_ticket(2)
         self.upload(2, ["x.txt"])
         a = Attachment.objects.get()
-        r = self.client.post(reverse("ticket_tag_files", args=[1]), {"target": f"file-{a.pk}", "tag": ""})
+        r = self.client.post(reverse("ticket_edit_files", args=[1]), {"target": f"file-{a.pk}", "tag": ""})
         self.assertEqual(r.status_code, 404)
 
     def test_separate_and_remove(self):
@@ -962,3 +962,125 @@ class StatusLogTests(Base):
         later.refresh_from_db()
         self.assertEqual(later.event_data["previous"], "partial")
         self.assertEqual(t.log.order_by("created_at").first().event_data["previous"], "")
+
+
+class FileOrderNamesTests(Base):
+    """Files can be put in any order, renamed (the original name stays), described, and when several are attached
+    at once some can go in one group, some in another, the rest on their own."""
+
+    def upload(self, number, names, **extra):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        files = [SimpleUploadedFile(n, n.encode(), "text/plain") for n in names]
+        return self.client.post(reverse("ticket_upload", args=[number]), {"kind": "file", "file": files, **extra}, follow=True)
+
+    def test_mixed_groups_names_and_descriptions(self):
+        from common.models import FileGroup
+
+        t = make_ticket(1)
+        r = self.upload(1, ["a.txt", "b.txt", "c.txt", "d.txt", "e.txt"], group=["1", "2", "1", "", "2"],
+                        name=["Primeira", "", "", "", "Quinta"], description=["", "", "Vista de lado", "", ""])
+        self.assertContains(r, "5 ficheiros anexados.")
+        self.assertEqual(FileGroup.objects.filter(ticket=t).count(), 2)
+        a = Attachment.objects.get(original_name="a.txt")
+        self.assertEqual((a.name, a.original_name), ("Primeira.txt", "a.txt"))
+        self.assertEqual([f.original_name for f in a.group.files.order_by("position")], ["a.txt", "c.txt"])
+        self.assertEqual(Attachment.objects.get(original_name="c.txt").description, "Vista de lado")
+        self.assertIsNone(Attachment.objects.get(original_name="d.txt").group)
+        self.assertContains(r, "Vista de lado")
+        # A "group" of one is a single file.
+        self.upload(1, ["x.txt", "y.txt"], group=["3", ""])
+        self.assertEqual(FileGroup.objects.count(), 2)
+
+    def test_new_uploads_go_on_top_in_the_order_chosen(self):
+        make_ticket(1)
+        self.upload(1, ["old.txt"])
+        r = self.upload(1, ["n1.txt", "n2.txt"], group=["", ""])
+        names = [i["file"].original_name for i in r.context["file_items"]]
+        self.assertEqual(names, ["n1.txt", "n2.txt", "old.txt"])
+
+    def test_the_order_is_saved(self):
+        t = make_ticket(1)
+        self.upload(1, ["a.txt", "b.txt", "c.txt"], grouped="1")
+        self.upload(1, ["d.txt"])
+        group = t.file_groups.get()
+        d = Attachment.objects.get(original_name="d.txt")
+        a, b, c = group.files.order_by("position")
+        r = self.client.post(reverse("ticket_order_files", args=[1]),
+                             {"item": [f"group-{group.pk}", f"file-{d.pk}"], "in": [f"{group.pk}:{c.pk}", f"{group.pk}:{a.pk}", f"{group.pk}:{b.pk}"]})
+        self.assertEqual(r.status_code, 204)
+        r = self.client.get(t.get_absolute_url())
+        items = r.context["file_items"]
+        self.assertEqual(items[0]["group"], group)
+        self.assertEqual([f.original_name for f in items[0]["files"]], ["c.txt", "a.txt", "b.txt"])
+        self.assertEqual(items[1]["file"], d)
+
+    def test_rename_keeps_the_extension_and_the_original(self):
+        make_ticket(1)
+        self.upload(1, ["relatorio.pdf"])
+        a = Attachment.objects.get()
+        self.client.post(reverse("ticket_edit_files", args=[1]),
+                         {"target": f"file-{a.pk}", "name": "Página de estado.exe", "description": " Impressa a 22/12 ", "tag": ""})
+        a.refresh_from_db()
+        self.assertEqual((a.name, a.original_name, a.description), ("Página de estado.exe.pdf", "relatorio.pdf", "Impressa a 22/12"))
+        # Empty or the same name again: back to the original.
+        self.client.post(reverse("ticket_edit_files", args=[1]), {"target": f"file-{a.pk}", "name": " ", "tag": ""})
+        a.refresh_from_db()
+        self.assertEqual((a.display_name, a.name), ("", "relatorio.pdf"))
+        # Downloads use the name it was given.
+        a.rename("Estado")
+        a.save()
+        r = self.client.get(a.url + "?download=1")
+        self.assertIn("Estado.pdf", r["Content-Disposition"])
+
+    def test_more_info(self):
+        make_ticket(1)
+        self.upload(1, ["notas.txt"])
+        a = Attachment.objects.get()
+        a.rename("Notas da visita")
+        a.description = "Antes de abrir o PC"
+        a.save()
+        info = self.client.get(reverse("attachment_info", args=[a.pk])).json()
+        self.assertEqual((info["name"], info["description"]), ("Notas da visita.txt", "Antes de abrir o PC"))
+        rows = dict(info["rows"])
+        self.assertEqual(rows["Nome original"], "notas.txt")
+        self.assertIn("T-0001", rows["Ticket"])
+        self.assertIn("Anexado", rows)
+
+    def test_picture_and_pdf_details(self):
+        import io
+
+        from PIL import Image
+
+        from common.models import file_meta
+
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 30)).save(buf, "PNG")
+        self.assertEqual({k: file_meta(buf.getvalue(), "image/png")[k] for k in ("width", "height")}, {"width": 40, "height": 30})
+        pdf = b"%PDF-1.4\n1 0 obj<</Type /Pages /Count 2>>\n2 0 obj<</Type /Page>>\n3 0 obj<</Type/Page>>\n<</Producer (NAPS2) /CreationDate (D:20261222094200)>>"
+        meta = file_meta(pdf, "application/pdf")
+        self.assertEqual((meta["pages"], meta["producer"], meta["created"]), (2, "NAPS2", "20261222094200"))
+
+
+class LinkBadgeTests(Base):
+    """Linked tickets show at the top of a ticket, each kind with its own icon, read the right way from each side."""
+
+    def test_badges_on_both_tickets(self):
+        from tickets.models import TicketLink
+
+        a, b = make_ticket(1), make_ticket(2)
+        TicketLink.objects.create(from_ticket=b, to_ticket=a, kind="solves")
+        r = self.client.get(b.get_absolute_url())
+        self.assertContains(r, 'class="link-chips')
+        self.assertContains(r, "link-icon link-solves", count=3)  # the badge, the list, the select
+        r = self.client.get(a.get_absolute_url())
+        self.assertContains(r, "Resolvido por")
+        self.assertContains(r, "T-0002")
+
+
+class CreditsTests(Base):
+    def test_credits(self):
+        r = self.client.get(reverse("credits"))
+        self.assertContains(r, "https://github.com/badjuice")
+        self.assertContains(r, "https://badjuice.github.io/")
+        self.assertContains(r, "GNU General Public License")
