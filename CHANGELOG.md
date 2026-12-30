@@ -5,6 +5,15 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.12.1 — 2026-12-30
+
+### Changed
+- **On a phone:**
+  - A ticket has a bar under the top bar to jump to the form, the files and the work log (the work log comes after the whole form there).
+  - Inventory leaves out the N.º Património column and shows the number under the device instead, so names have room.
+  - Ticket titles on the dashboard take two lines instead of being cut.
+  - A long press on cut-off text shows it whole (there's no hover with a finger).
+
 ## 0.12.0 — 2026-12-30
 
 ### Added

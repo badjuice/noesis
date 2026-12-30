@@ -50,7 +50,7 @@ msgstr "%(n)s ficheiros anexados como um grupo."
 msgid "%(n)s files attached."
 msgstr "%(n)s ficheiros anexados."
 
-#: templates/tickets/detail.html
+#: templates/tickets/_file_row.html
 msgid "%(n)s of %(of)s"
 msgstr "%(n)s de %(of)s"
 
@@ -970,7 +970,7 @@ msgstr "Avaria"
 msgid "File"
 msgstr "Ficheiro"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_file_row.html
 msgid "File %(n)s of %(of)s"
 msgstr "Ficheiro %(n)s de %(of)s"
 
@@ -981,6 +981,10 @@ msgstr "Ficheiro anexado."
 #: common/views.py
 msgid "File is larger than %(mb)s MB."
 msgstr "O ficheiro tem mais de %(mb)s MB."
+
+#: templates/tickets/detail.html
+msgid "Files"
+msgstr "Ficheiros"
 
 #: tickets/forms.py
 msgid "Fill in the conclusion date too."
@@ -1066,6 +1070,10 @@ msgstr "Tem seguimento em"
 msgid "For starting again after trying Noesis out. This deletes, with their attached files:"
 msgstr "Para começar de novo depois de experimentar o Noesis. Apaga, com os ficheiros anexados:"
 
+#: templates/tickets/detail.html
+msgid "Form"
+msgstr "Ficha"
+
 #: templates/components/md_editor.html
 msgid "Formatting"
 msgstr "Formatação"
@@ -1110,7 +1118,7 @@ msgstr "Bom saber"
 msgid "Group"
 msgstr "Grupo"
 
-#: templates/tickets/detail.html
+#: templates/tickets/_file_row.html
 msgid "Group %(g)s"
 msgstr "Grupo %(g)s"
 
@@ -1194,7 +1202,7 @@ msgstr "Como as datas e horas aparecem e se escrevem na aplicação. A ficha imp
 msgid "Idea, design and development."
 msgstr "Ideia, desenho e desenvolvimento."
 
-#: templates/transfer/index.html
+#: templates/transfer/preview.html
 msgid "Import"
 msgstr "Importar"
 
@@ -2061,6 +2069,10 @@ msgstr "Páginas"
 #: tickets/models.py
 msgid "Partially solved"
 msgstr "Parcialmente resolvido"
+
+#: templates/tickets/detail.html
+msgid "Parts of the ticket"
+msgstr "Partes do ticket"
 
 #: common/views.py
 msgid "pasted web pages turned into Markdown"
@@ -3367,12 +3379,12 @@ msgid "Word, Excel and PowerPoint files shown in the viewer"
 msgstr "ficheiros Word, Excel e PowerPoint mostrados no visualizador"
 
 #: templates/tickets/detail.html
-msgid "work log"
-msgstr "registo de trabalho"
-
-#: templates/tickets/detail.html
 msgid "Work log"
 msgstr "Registo de trabalho"
+
+#: templates/tickets/detail.html
+msgid "work log"
+msgstr "registo de trabalho"
 
 #: templates/knowledge/list.html
 msgid "Write how you solved a problem, so the next time takes minutes. The quickest start is “Turn into article” on a solved ticket: it brings the problem, the steps of the work log and the observations."

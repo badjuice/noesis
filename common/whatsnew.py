@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.12.1",
+        "date": "2026-12-30",
+        "notes": [
+            ("changed", "No telemóvel: uma barra para saltar para a ficha, os ficheiros e o registo de trabalho; o inventário dá mais espaço aos nomes; títulos do painel em duas linhas; toque longo num texto cortado mostra-o inteiro.",
+             "On a phone: a bar to jump to the form, the files and the work log; more room for names in the inventory; dashboard titles on two lines; a long press on cut-off text shows it whole."),
+        ],
+    },
+    {
         "version": "0.12.0",
         "date": "2026-12-30",
         "notes": [

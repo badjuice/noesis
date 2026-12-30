@@ -1182,6 +1182,9 @@ class FilesPolishTests(Base):
         self.assertIn("data-collapse-all", page)  # "Collapse all", only with groups
         self.assertIn('style="--g-h: 210"', page)  # each group in its own colour, by number
         self.assertIn('style="--g-h: 30"', page)
+        # On a phone, a bar jumps to the form, the files (5) and the work log.
+        self.assertIn('class="jump-bar lg:hidden"', page)
+        self.assertRegex(page, r'(?s)href="#files">.*?Ficheiros <span class="tabular-nums text-muted-foreground">5</span>')
 
 
 class ThumbnailTests(Base):
