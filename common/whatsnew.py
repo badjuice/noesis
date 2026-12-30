@@ -17,6 +17,28 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.4.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Ficheiros do Word, Excel e PowerPoint abrem dentro da aplicação, como os PDF e as imagens.",
+             "Word, Excel and PowerPoint files open inside the app, like PDFs and pictures."),
+            ("added", "Vários ficheiros de uma vez podem ir como um grupo, numerados “ficheiro 1 de 3”.",
+             "Several files at once can go as a group, numbered “file 1 of 3”."),
+            ("added", "Etiquetas nos ficheiros e nos grupos, cada uma com a sua cor, sugerida ou escolhida.",
+             "Tags on files and groups, each in a colour of its own, suggested or chosen."),
+            ("changed", "Num ticket, o valor que mudou desde então troca no mesmo lugar ao pousar o cursor no relógio ao lado.",
+             "On a ticket, a value that has changed since swaps in place when the pointer rests on the clock beside it."),
+            ("changed", "“Neste ticket / Agora”, a vista dos editores, “Mostrar arquivados” e as preferências dos telefones são interruptores.",
+             "“On this ticket / Now”, the editors’ view, “Show archived” and the phone preferences are switches."),
+            ("changed", "“Mais filtros” abre logo por baixo do botão, ligado a ele.",
+             "“More filters” opens right under its button, joined to it."),
+            ("changed", "O filtro do resultado começa em “Qualquer estado”.",
+             "The result filter starts at “Any status”."),
+            ("fixed", "Depois de adicionar um registo na vista Markdown, o editor já fica vazio.",
+             "After adding a work log entry in the Markdown view, the editor empties."),
+        ],
+    },
+    {
         "version": "0.3.0",
         "date": "2026-12-30",
         "notes": [
