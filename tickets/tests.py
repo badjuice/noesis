@@ -1110,3 +1110,20 @@ class GroupNameTests(Base):
         rows = dict(self.client.get(reverse("attachment_info", args=[a.pk])).json()["rows"])
         self.assertEqual(rows["Grupo"], "Fotos da avaria · Ficheiro 1 de 2")
         self.assertEqual(t.file_groups.count(), 2)
+
+
+class UploadedNameTests(Base):
+    def test_a_picture_made_webp_keeps_the_name_it_came_with(self):
+        import io
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        make_ticket(1)
+        buf = io.BytesIO()
+        Image.new("RGB", (300, 200), "white").save(buf, "PNG")
+        self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": SimpleUploadedFile("Foto 1.png", buf.getvalue(), "image/png")})
+        a = Attachment.objects.get()
+        self.assertEqual(a.original_name, "Foto 1.webp")
+        rows = dict(self.client.get(reverse("attachment_info", args=[a.pk])).json()["rows"])
+        self.assertEqual(rows["Nome original"], "Foto 1.png")
