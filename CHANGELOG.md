@@ -5,6 +5,8 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-30
+
 ### Added
 - **Country code on extensions** (Preferences → Phones): with the prefix shown, extensions can read (+238) 333 40 99, and copy that way too.
 - **What changed since a ticket:** when the linked contact or device has changed since a ticket recorded it (a new department, another number, a corrected model), the ticket says so above the requester and marks each such value with an icon and a striped badge. The ticket keeps what it recorded; a toggle switches between "On this ticket" and "Now", and resting the pointer on a marked value shows the other one. The choice is remembered.
@@ -50,7 +52,6 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Attaching files to a ticket** (§6 Signatures and files): two clear boxes, "Attach the signed form" and "Attach other files". Choosing a file sends it at once (no separate button), several files can go together, and files can be dropped on a box. The list shows a thumbnail or an icon per file, a Download button and the signed form's badge.
 - **Cards line up:** every card of a list has the same rows in the same places, whatever is filled in; an empty one shows "—".
 - **Switching between list and cards no longer moves the page:** the help desk's "Sort by" stays in the toolbar in both views, and the results start at the same height.
-- Fixed: the short search hints showed even where the full one fits (the width was measured wrong in Firefox).
 - **Search boxes fit their hint:** the search at the top is wider, and the list searches (help desk, contacts, inventory) have room for theirs. Where a box is too narrow, as on a phone, it shows a short hint ("Pesquisar…") instead of a cut one. "Mais filtros" uses three columns only on wide screens.
 - The menu links no longer show hints; the search box's hint shows both "/" and Ctrl K.
 - **Copy buttons** are outlined and in the link colour, filled when the pointer is on them, so they are easy to spot.
@@ -86,6 +87,7 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 - **Colors and icons** say what things are at a glance. Each part of the app has its own color and icon, the same in the sidebar, page titles, the dashboard and search. Equipment shows its type (desktop, laptop, printer…), tickets show the type of request beside the summary, priority has an arrow (high in amber, critical in red), equipment status has a colored dot, and people get their initials on a color of their own, the same everywhere.
 
 ### Fixed
+- The short search hints showed even where the full one fits (the width was measured wrong in Firefox).
 - After editing something, going Back could show the page as it was before (a renamed contact still had the old name) until the page was opened again. Pages are now always loaded fresh.
 - **Add phone**, **Add e-mail** and **Add link** kept adding blank rows. While a row is still blank, the button now takes you to it instead of adding another.
 - A form sent from an out-of-date page (left open across a login, logout or restart, or sent again with the back button) showed Django's bare "Forbidden (403)". It now shows a "Page expired" page with a button to open the page again; a login sent again while already signed in just goes on into the app; an out-of-date HTMX action reloads the page.
