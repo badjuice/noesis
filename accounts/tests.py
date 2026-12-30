@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from django.utils import timezone
 from django.test import TestCase, override_settings
 
 from .models import User
@@ -214,3 +217,28 @@ class PeopleTests(TestCase):
         self.assertIn("ver, não acrescentar", self.client.get("/").content.decode())
         r = self.client.post("/tickets/1/star/")
         self.assertEqual(r.status_code, 200)  # its own star: fine
+
+
+class LoginThrottleTests(TestCase):
+    """Wrong passwords pause logging in (accounts/throttle.py)."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("rui", password="right-pass-2027", display_name="Rui Tavares")
+
+    def test_five_wrong_passwords_pause_even_the_right_one(self):
+        for _ in range(5):
+            self.assertEqual(self.client.post("/login/", {"username": "rui", "password": "wrong"}).status_code, 200)
+        r = self.client.post("/login/", {"username": "rui", "password": "right-pass-2027"})
+        self.assertEqual(r.status_code, 429)
+        self.assertIn("Demasiadas palavras-passe erradas", r.content.decode())
+        from accounts.models import LoginFailure
+        LoginFailure.objects.update(at=timezone.now() - timedelta(minutes=16))  # the window passed
+        self.assertEqual(self.client.post("/login/", {"username": "rui", "password": "right-pass-2027"}).status_code, 302)
+        self.assertFalse(LoginFailure.objects.filter(username="rui").exists())  # cleared on success
+
+    def test_robots_and_headers(self):
+        r = self.client.get("/robots.txt")
+        self.assertIn("Disallow: /", r.content.decode())
+        r = self.client.get("/login/")
+        self.assertEqual(r["X-Robots-Tag"], "noindex, nofollow")
+        self.assertEqual(r["X-Content-Type-Options"], "nosniff")

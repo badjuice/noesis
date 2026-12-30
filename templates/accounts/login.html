@@ -6,6 +6,7 @@
 <form method="post" class="mt-4 space-y-3">
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="text-sm text-destructive">{{ form.non_field_errors }}</div>{% endif %}
+  {% if paused %}<div class="text-sm text-destructive" role="alert">{{ paused }}</div>{% endif %}
   {% include "components/field.html" with f=form.username %}
   {% include "components/field.html" with f=form.password %}
   <input type="hidden" name="next" value="{{ next }}">

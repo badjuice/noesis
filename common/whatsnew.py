@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.15.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Mais segurança para abrir o Noesis à internet: depois de várias palavras-passe erradas, a entrada fica em pausa por 15 minutos.",
+             "Safer to open Noesis to the internet: after several wrong passwords, logging in pauses for 15 minutes."),
+        ],
+    },
+    {
         "version": "0.14.0",
         "date": "2026-12-30",
         "notes": [

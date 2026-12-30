@@ -35,10 +35,29 @@ class LoginView(auth_views.LoginView):
     template_name = "accounts/login.html"
     redirect_authenticated_user = True
 
+    def post(self, request, *args, **kwargs):
+        from . import throttle
+
+        minutes = throttle.wait_minutes(request, request.POST.get("username", ""))
+        if minutes:  # too many wrong passwords: not even checked, so guessing gets nowhere
+            form = self.get_form_class()(request, initial={"username": request.POST.get("username", "")})  # unbound: no check
+            paused = _("Too many wrong passwords. Try again in %(n)s minutes.") % {"n": minutes}
+            return self.render_to_response(self.get_context_data(form=form, paused=paused), status=429)
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
+        from . import throttle
+
+        throttle.succeeded(self.request, self.request.POST.get("username", ""))
         response = super().form_valid(form)
         keep_logged_in(self.request, form.get_user())
         return response
+
+    def form_invalid(self, form):
+        from . import throttle
+
+        throttle.failed(self.request, self.request.POST.get("username", ""))
+        return super().form_invalid(form)
 
     def get_default_redirect_url(self):
         return start_url(self.request.user)

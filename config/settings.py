@@ -177,6 +177,13 @@ CSRF_FAILURE_VIEW = "common.views.csrf_failure"
 SESSION_COOKIE_SECURE = env_bool("SECURE_COOKIES", False)
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if env_bool("BEHIND_PROXY", False) else None
+# For being reachable from the internet (Tailscale Funnel; docs in README "From the internet"): HTTPS only
+# for a year once NOESIS_HSTS_SECONDS is set, and the usual headers. The login slows down guessing
+# (accounts/throttle.py). Search engines are asked not to index anything (common/middleware.py).
+SECURE_HSTS_SECONDS = int(env("HSTS_SECONDS", "0"))
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
