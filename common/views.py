@@ -69,7 +69,7 @@ def file_info(request, pk):
             meta = {}
     rows = []
     add = lambda label, value: rows.append([str(label), str(value)]) if value not in (None, "") else None
-    add(_("Original name"), att.original_name)
+    add(_("Original name"), att.meta.get("uploaded_as") or att.original_name)
     kind = att.extension.upper() or att.content_type
     add(_("Kind"), f"{kind} · {att.content_type}" if att.extension else kind)
     add(_("Size"), filesizeformat(att.size))

@@ -5,6 +5,11 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.6.1 — 2026-12-30
+
+### Fixed
+- A picture is kept as WebP, and its "original name" used to end in .webp; "More info" now shows the name it was attached with (e.g. `photo.jpg`).
+
 ## 0.6.0 — 2026-12-30
 
 ### Added

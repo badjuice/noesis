@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.6.1",
+        "date": "2026-12-30",
+        "notes": [
+            ("fixed", "Em “Mais informações”, o nome original de uma fotografia é o nome com que foi anexada.",
+             "In “More info”, a picture's original name is the name it was attached with."),
+        ],
+    },
+    {
         "version": "0.6.0",
         "date": "2026-12-30",
         "notes": [

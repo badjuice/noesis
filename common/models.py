@@ -180,6 +180,8 @@ class Attachment(models.Model):
         digest = hashlib.sha256(data).hexdigest()
         att = cls(original_name=name[:255], content_type=content_type, size=len(data), sha256=digest,
                   is_image=is_image, uploaded_by=user, meta=file_meta(original, content_type), **owner)
+        if name != os.path.basename(upload.name):  # a picture made WebP: keep the name it came with
+            att.meta["uploaded_as"] = os.path.basename(upload.name)[:255]
         existing = cls.objects.filter(sha256=digest).exclude(file="").first()
         if existing:
             att.file.name = existing.file.name
