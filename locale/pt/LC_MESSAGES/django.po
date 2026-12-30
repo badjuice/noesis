@@ -50,7 +50,7 @@ msgstr "%(n)s ficheiros anexados como um grupo."
 msgid "%(n)s files attached."
 msgstr "%(n)s ficheiros anexados."
 
-#: templates/tickets/_file_row.html
+#: templates/tickets/detail.html
 msgid "%(n)s of %(of)s"
 msgstr "%(n)s de %(of)s"
 
@@ -78,6 +78,10 @@ msgstr "1 artigo"
 msgid "1 attached file comes along."
 msgstr "Vem também 1 ficheiro anexado."
 
+#: accounts/models.py
+msgid "1 day"
+msgstr "1 dia"
+
 #: templates/common/search.html
 msgid "1 result"
 msgstr "1 resultado"
@@ -86,9 +90,25 @@ msgstr "1 resultado"
 msgid "1 ticket"
 msgstr "1 ticket"
 
+#: accounts/models.py
+msgid "1 week"
+msgstr "1 semana"
+
+#: accounts/models.py
+msgid "2 weeks"
+msgstr "2 semanas"
+
+#: accounts/models.py
+msgid "30 days"
+msgstr "30 dias"
+
 #: tickets/views.py
 msgid "A closed ticket can't change technician."
 msgstr "Um ticket fechado não pode mudar de técnico."
+
+#: transfer/snapshot.py
+msgid "A complete copy needs the SQLite database."
+msgstr "Uma cópia completa precisa da base de dados SQLite."
 
 #: templates/transfer/index.html
 msgid "A Noesis backup (.zip) can bring any kind of data. From a spreadsheet (.xlsx or .csv), contacts and inventory: the first row holds the column names, the same as in an exported spreadsheet."
@@ -101,6 +121,10 @@ msgstr "Sobre"
 #: tickets/models.py
 msgid "Access"
 msgstr "Acesso"
+
+#: templates/accounts/preferences.html
+msgid "Access from other devices"
+msgstr "Acesso a partir de outros aparelhos"
 
 #: templates/transfer/index.html
 msgid "Accounts, passwords, preferences and profile photos are kept. This can't be undone: take a backup first if you may want any of it."
@@ -125,6 +149,10 @@ msgstr "Adicionar telefone"
 #: common/whatsnew.py
 msgid "Added"
 msgstr "Adicionado"
+
+#: templates/accounts/preferences.html
+msgid "After logging in, and when opening the installed app."
+msgstr "Depois de entrar, e ao abrir a aplicação instalada."
 
 #: templates/tickets/detail.html
 msgid "Alias"
@@ -318,7 +346,7 @@ msgstr "Voltar"
 msgid "Back to %(name)s"
 msgstr "Voltar a %(name)s"
 
-#: templates/contacts/detail.html
+#: templates/contacts/form.html
 msgid "Back to contacts"
 msgstr "Voltar aos Contactos"
 
@@ -450,6 +478,10 @@ msgstr "Escolha uma versão à esquerda."
 msgid "Choose at least one kind of data to export."
 msgstr "Escolha pelo menos um tipo de dados para exportar."
 
+#: accounts/views.py
+msgid "Choose the complete copy (.zip) to restore."
+msgstr "Escolha a cópia completa (.zip) a repor."
+
 #: tickets/forms.py
 msgid "Choose the type of equipment to track it in the inventory."
 msgstr "Escolha o tipo de equipamento para o registar no inventário."
@@ -526,9 +558,21 @@ msgstr "cor"
 msgid "Coloured initials"
 msgstr "Iniciais coloridas"
 
+#: templates/accounts/setup.html
+msgid "Coming from another computer? Restore the complete copy made there, then log in with your account."
+msgstr "Vem de outro computador? Reponha a cópia completa feita lá e depois entre com a sua conta."
+
 #: templates/reminders/list.html
 msgid "Coming up"
 msgstr "Próximos"
+
+#: templates/transfer/index.html
+msgid "Complete copy"
+msgstr "Cópia completa"
+
+#: templates/accounts/setup.html
+msgid "Complete copy (.zip)"
+msgstr "Cópia completa (.zip)"
 
 #: templates/tickets/detail.html
 msgid "Concluded"
@@ -610,7 +654,7 @@ msgstr "Criar artigo"
 msgid "Created"
 msgstr "Criado"
 
-#: templates/base.html
+#: templates/credits.html
 msgid "Credits"
 msgstr "Créditos"
 
@@ -633,6 +677,10 @@ msgstr "Escuro"
 #: templates/base.html
 msgid "Dashboard"
 msgstr "Painel"
+
+#: templates/accounts/preferences.html
+msgid "Data and backups"
+msgstr "Dados e cópias"
 
 #: templates/accounts/preferences.html
 msgid "Date and time"
@@ -758,6 +806,10 @@ msgstr "Descarregar"
 msgid "Download a backup first"
 msgstr "Descarregar antes uma cópia de segurança"
 
+#: templates/transfer/index.html
+msgid "Download a complete copy"
+msgstr "Descarregar uma cópia completa"
+
 #: templates/accounts/preferences.html
 msgid "Drag to move it, zoom to fit. The circle is how it will look."
 msgstr "Arraste para mover e aproxime para ajustar. O círculo mostra como vai ficar."
@@ -774,7 +826,7 @@ msgstr "Em atraso"
 msgid "Duplicate of"
 msgstr "Duplicado de"
 
-#: templates/contacts/_cards.html
+#: templates/contacts/_results.html
 msgid "E-mail"
 msgstr "E-mail"
 
@@ -782,7 +834,7 @@ msgstr "E-mail"
 msgid "e-mail"
 msgstr "e-mail"
 
-#: templates/contacts/detail.html
+#: templates/contacts/form.html
 msgid "E-mails"
 msgstr "E-mails"
 
@@ -878,6 +930,10 @@ msgstr "Equipamento usado"
 msgid "Every saved version of this article. Open one to read it or bring it back."
 msgstr "Todas as versões guardadas deste artigo. Abra uma para a ler ou repor."
 
+#: templates/transfer/index.html
+msgid "Everything in one file: every record, every attached file, and the accounts with their preferences. Restore it on another computer (or here, later) and log in with the same account to carry on where you left off."
+msgstr "Tudo num ficheiro: todos os registos, todos os ficheiros anexados, e as contas com as suas preferências. Reponha-a noutro computador (ou aqui, mais tarde) e entre com a mesma conta para continuar onde parou."
+
 #: templates/credits.html
 msgid "Everything stays on the computer where Noesis runs: the database and the attached files, in its data folder."
 msgstr "Tudo fica no computador onde o Noesis corre: a base de dados e os ficheiros anexados, na sua pasta de dados."
@@ -890,9 +946,13 @@ msgstr "Expandir tudo"
 msgid "Export"
 msgstr "Exportar"
 
-#: templates/base.html
+#: templates/credits.html
 msgid "Export and import"
 msgstr "Exportar e importar"
+
+#: templates/accounts/preferences.html
+msgid "Export everything to a file, bring records in from one, or delete them."
+msgstr "Exportar tudo para um ficheiro, trazer registos de um, ou apagá-los."
 
 #: contacts/models.py
 msgid "Extension"
@@ -910,7 +970,7 @@ msgstr "Avaria"
 msgid "File"
 msgstr "Ficheiro"
 
-#: templates/tickets/_file_row.html
+#: templates/tickets/detail.html
 msgid "File %(n)s of %(of)s"
 msgstr "Ficheiro %(n)s de %(of)s"
 
@@ -1050,7 +1110,7 @@ msgstr "Bom saber"
 msgid "Group"
 msgstr "Grupo"
 
-#: templates/tickets/_file_row.html
+#: templates/tickets/detail.html
 msgid "Group %(g)s"
 msgstr "Grupo %(g)s"
 
@@ -1061,6 +1121,10 @@ msgstr "Grupo de %(n)s ficheiros"
 #: templates/tickets/_file_dialogs.html
 msgid "Group the ticked ones"
 msgstr "Agrupar os marcados"
+
+#: templates/accounts/preferences.html
+msgid "Groups of settings"
+msgstr "Grupos de preferências"
 
 #: tickets/models.py
 msgid "Has a duplicate in"
@@ -1190,6 +1254,10 @@ msgstr "Pertence à pessoa que o usa, não à instituição."
 msgid "it belongs to the person, not to the institution"
 msgstr "pertence à pessoa, não à instituição"
 
+#: templates/transfer/index.html
+msgid "It holds the accounts' passwords in coded form. Keep the file safe, like a key, and don't send it to anyone."
+msgstr "Contém as palavras-passe das contas, codificadas. Guarde o ficheiro como uma chave, e não o envie a ninguém."
+
 #: templates/components/shortcuts.html
 msgid "Italic"
 msgstr "Itálico"
@@ -1298,6 +1366,18 @@ msgstr "Entrar"
 msgid "Log out"
 msgstr "Sair"
 
+#: templates/accounts/preferences.html
+msgid "Log out on every other device and browser? They will have to log in again."
+msgstr "Terminar a sessão em todos os outros aparelhos e navegadores? Terão de entrar de novo."
+
+#: templates/accounts/preferences.html
+msgid "Log out the other devices"
+msgstr "Terminar sessão nos outros aparelhos"
+
+#: accounts/views.py
+msgid "Logged out of the other devices (%(n)s)."
+msgstr "Sessão terminada nos outros aparelhos (%(n)s)."
+
 #: tickets/models.py
 msgid "Low"
 msgstr "Baixa"
@@ -1353,6 +1433,10 @@ msgstr "Vista Markdown"
 #: templates/tickets/detail.html
 msgid "me"
 msgstr "eu"
+
+#: accounts/models.py
+msgid "Me"
+msgstr "Eu"
 
 #: templates/tickets/detail.html
 msgid "Mentioned in (#%(code)s)"
@@ -1606,6 +1690,10 @@ msgstr "Sem artigos ligados."
 msgid "No linked tickets."
 msgstr "Sem tickets ligados."
 
+#: accounts/models.py
+msgid "No one yet"
+msgstr "Ninguém, por agora"
+
 #: templates/tickets/dashboard.html
 msgid "No reminders."
 msgstr "Sem lembretes."
@@ -1634,7 +1722,7 @@ msgstr "Sem técnico"
 msgid "No technician now."
 msgstr "O ticket ficou sem técnico."
 
-#: templates/tickets/_rows.html
+#: templates/tickets/_cards.html
 msgid "No tickets match."
 msgstr "Nenhum ticket corresponde."
 
@@ -1681,6 +1769,10 @@ msgstr "Não está no inventário. Preencha os campos abaixo; será adicionado a
 #: templates/knowledge/detail.html
 msgid "Not linked to a ticket yet. Link it from a ticket page."
 msgstr "Ainda sem ticket ligado. Ligue-o a partir da página de um ticket."
+
+#: templates/accounts/preferences.html
+msgid "Not secure (http): works, but browsers won’t offer to install it as an app"
+msgstr "Não seguro (http): funciona, mas os navegadores não oferecem instalá-lo como aplicação"
 
 #: templates/tickets/detail.html
 msgid "Not tracked in the inventory."
@@ -1746,6 +1838,10 @@ msgstr "Nada foi apagado. Para confirmar, escreva %(word)s e a sua palavra-passe
 msgid "Nothing was imported: no kind of data was ticked."
 msgstr "Nada foi importado: nenhum tipo de dados estava marcado."
 
+#: transfer/views.py
+msgid "Nothing was restored. To confirm, type %(word)s and your password."
+msgstr "Nada foi reposto. Para confirmar, escreva %(word)s e a sua palavra-passe."
+
 #: templates/tickets/_reuse.html
 msgid "Nothing you wrote before matches."
 msgstr "Nada do que escreveu antes corresponde."
@@ -1774,13 +1870,17 @@ msgstr "Observações / recomendações"
 msgid "observations / recommendations"
 msgstr "observações / recomendações"
 
+#: templates/contacts/_results.html
+msgid "office"
+msgstr "gabinete"
+
 #: templates/contacts/_cards.html
 msgid "Office"
 msgstr "Gabinete"
 
-#: templates/contacts/_results.html
-msgid "office"
-msgstr "gabinete"
+#: templates/accounts/preferences.html
+msgid "On each device, from the last login. Shorter is safer on a phone that could be lost."
+msgstr "Em cada aparelho, desde a última entrada. Mais curto é mais seguro num telemóvel que se pode perder."
 
 #: templates/tickets/_file_dialogs.html
 msgid "On its own"
@@ -1801,6 +1901,14 @@ msgstr "Um número por linha: adicione outra linha para o seguinte."
 #: knowledge/models.py
 msgid "One per line: a name and a web address, or just a citation."
 msgstr "Uma por linha: um nome e um endereço web, ou só uma citação."
+
+#: templates/accounts/preferences.html
+msgid "Only HTTPS addresses can be installed as an app (Chrome, Edge, Safari's Add to Home Screen)."
+msgstr "Só os endereços HTTPS se podem instalar como aplicação (Chrome, Edge, “Adicionar ao ecrã principal” do Safari)."
+
+#: templates/accounts/preferences.html
+msgid "Only logged in here."
+msgstr "Só tem sessão aberta aqui."
 
 #: templates/transfer/index.html
 msgid "Only new records are added. Ones already in Noesis are left as they are: the same ticket number, contact name, article title, or N.º Património / serial number."
@@ -1826,7 +1934,7 @@ msgstr "Abrir o equipamento no inventário"
 msgid "Open the page again"
 msgstr "Abrir a página de novo"
 
-#: templates/contacts/_cards.html
+#: templates/contacts/_results.html
 msgid "Open tickets"
 msgstr "Tickets abertos"
 
@@ -1870,6 +1978,14 @@ msgstr "A abrir a página…"
 msgid "Opening time"
 msgstr "Hora de abertura"
 
+#: templates/accounts/preferences.html
+msgid "Opens on"
+msgstr "Abre em"
+
+#: accounts/models.py
+msgid "opens on"
+msgstr "abre em"
+
 #: templates/inventory/_cards.html
 msgid "Operating system"
 msgstr "Sistema operativo"
@@ -1886,6 +2002,10 @@ msgstr "opcional"
 msgid "Optional: what to do. Without text, the reminder shows this ticket."
 msgstr "Opcional: o que fazer. Sem texto, o lembrete mostra este ticket."
 
+#: templates/accounts/setup.html
+msgid "Or restore a complete copy"
+msgstr "Ou repor uma cópia completa"
+
 #: common/views.py
 msgid "Original format"
 msgstr "Formato original"
@@ -1901,6 +2021,14 @@ msgstr "Nome original:"
 #: contacts/models.py
 msgid "Other"
 msgstr "Outro"
+
+#: templates/accounts/preferences.html
+msgid "Other devices"
+msgstr "Outros aparelhos"
+
+#: templates/accounts/preferences.html
+msgid "Other devices or browsers logged in: %(n)s."
+msgstr "Outros aparelhos ou navegadores com sessão aberta: %(n)s."
 
 #: inventory/models.py
 msgid "other type"
@@ -1962,7 +2090,7 @@ msgstr "Equipamento pessoal"
 msgid "personal device"
 msgstr "equipamento pessoal"
 
-#: templates/contacts/_cards.html
+#: templates/contacts/_results.html
 msgid "Phone"
 msgstr "Telefone"
 
@@ -2053,6 +2181,14 @@ msgstr "Prioridade"
 #: tickets/models.py
 msgid "priority"
 msgstr "prioridade"
+
+#: templates/accounts/preferences.html
+msgid "Priority of a new ticket"
+msgstr "Prioridade de um ticket novo"
+
+#: accounts/models.py
+msgid "priority of a new ticket"
+msgstr "prioridade de um ticket novo"
 
 #: knowledge/views.py
 msgid "Problem"
@@ -2166,6 +2302,10 @@ msgstr "Remover este ficheiro?"
 msgid "Removed"
 msgstr "Removido"
 
+#: templates/transfer/index.html
+msgid "Replace everything here with the copy? Everyone is logged out; log in again with an account from the copy."
+msgstr "Substituir tudo o que está aqui pela cópia? Todas as sessões terminam; entre de novo com uma conta da cópia."
+
 #: tickets/models.py
 msgid "Replacement necessary"
 msgstr "Substituição necessária"
@@ -2181,6 +2321,18 @@ msgstr "Solicitante"
 #: templates/contacts/detail.html
 msgid "Restore"
 msgstr "Repor"
+
+#: transfer/views.py
+msgid "RESTORE"
+msgstr "REPOR"
+
+#: templates/accounts/setup.html
+msgid "Restore the copy"
+msgstr "Repor a cópia"
+
+#: templates/transfer/index.html
+msgid "Restoring replaces everything here, accounts included, with what is in the copy. What is here now is set aside first, in a folder next to the database, so it isn't lost."
+msgstr "Repor substitui tudo o que está aqui, contas incluídas, pelo que está na cópia. O que está aqui agora fica guardado antes, numa pasta junto à base de dados, para não se perder."
 
 #: templates/tickets/_table.html
 msgid "Result"
@@ -2326,9 +2478,17 @@ msgstr "Pesquisar: T-0003, um nome, N.º Património, um artigo…"
 msgid "Search…"
 msgstr "Pesquisar…"
 
+#: templates/accounts/preferences.html
+msgid "Secure (HTTPS): can be installed as an app"
+msgstr "Seguro (HTTPS): pode instalar-se como aplicação"
+
 #: tickets/models.py
 msgid "Security"
 msgstr "Segurança"
+
+#: templates/accounts/preferences.html
+msgid "Security and session"
+msgstr "Segurança e sessão"
 
 #: templates/tickets/dashboard.html
 msgid "See all"
@@ -2522,6 +2682,14 @@ msgstr "Estado"
 msgid "status"
 msgstr "estado"
 
+#: templates/accounts/preferences.html
+msgid "Stay logged in"
+msgstr "Manter a sessão"
+
+#: accounts/models.py
+msgid "stay logged in"
+msgstr "manter a sessão"
+
 #: templates/base.html
 msgid "Stay on this page"
 msgstr "Ficar nesta página"
@@ -2598,6 +2766,14 @@ msgstr "Técnico"
 msgid "technician"
 msgstr "técnico"
 
+#: templates/accounts/preferences.html
+msgid "Technician of a new ticket"
+msgstr "Técnico de um ticket novo"
+
+#: accounts/models.py
+msgid "technician of a new ticket"
+msgstr "técnico de um ticket novo"
+
 #: templates/tickets/form.html
 msgid "Technicians who also worked on this ticket, such as an intern. Pick a contact or type a new name (saved to contacts, in the IT office). Shown in the app, not on the printed form."
 msgstr "Técnicos que também trabalharam neste ticket, como um estagiário. Escolha um contacto ou escreva um nome novo (fica nos contactos, no Gabinete de Informática). Aparece na aplicação, não na ficha impressa."
@@ -2614,13 +2790,45 @@ msgstr "Esse técnico não foi encontrado."
 msgid "The address to write to first"
 msgstr "O endereço a usar primeiro"
 
+#: templates/accounts/preferences.html
+msgid "The addresses Noesis answers on. From a phone or another computer, open one of them while connected (to the same network, or to Tailscale). They are set in the .env file of the computer running Noesis."
+msgstr "Os endereços em que o Noesis responde. Num telemóvel ou noutro computador, abra um deles estando ligado (à mesma rede, ou ao Tailscale). Definem-se no ficheiro .env do computador onde corre o Noesis."
+
 #: templates/transfer/index.html
 msgid "The backup holds everything, attached files and images included, and can be imported back into Noesis."
 msgstr "A cópia de segurança guarda tudo, incluindo ficheiros anexados e imagens, e pode ser importada de volta para o Noesis."
 
+#: transfer/views.py
+msgid "The complete copy from %(when)s (Noesis %(version)s) was restored. Log in with one of its accounts. What was here before was kept in %(aside)s."
+msgstr "A cópia completa de %(when)s (Noesis %(version)s) foi reposta. Entre com uma das suas contas. O que estava aqui antes ficou guardado em %(aside)s."
+
 #: tickets/forms.py
 msgid "The conclusion can't be before the opening."
 msgstr "A conclusão não pode ser antes da abertura."
+
+#: transfer/snapshot.py
+msgid "The copy holds a file with an unsafe name."
+msgstr "A cópia contém um ficheiro com um nome inseguro."
+
+#: transfer/views.py
+msgid "The copy wasn't made: the password didn't match."
+msgstr "A cópia não foi feita: a palavra-passe não confere."
+
+#: transfer/snapshot.py
+msgid "The copy's database can't be read."
+msgstr "A base de dados da cópia não se consegue ler."
+
+#: transfer/snapshot.py
+msgid "The copy's database has no accounts."
+msgstr "A base de dados da cópia não tem contas."
+
+#: transfer/snapshot.py
+msgid "The copy's database is damaged."
+msgstr "A base de dados da cópia está danificada."
+
+#: transfer/snapshot.py
+msgid "The copy's description can't be read."
+msgstr "A descrição da cópia não se consegue ler."
 
 #: common/views.py
 msgid "the date pickers"
@@ -2730,6 +2938,10 @@ msgstr "a framework web: páginas, formulários, a base de dados"
 msgid "Theme and light / dark change straight away."
 msgstr "O tema e o modo claro / escuro mudam logo."
 
+#: accounts/views.py
+msgid "There were no other devices to log out of."
+msgstr "Não havia outros aparelhos com sessão aberta."
+
 #: templates/offline.html
 msgid "There's no connection, or the computer running Noesis is off. Check the connection (and Tailscale, on another device), then try again."
 msgstr "Não há ligação, ou o computador onde corre o Noesis está desligado. Verifique a ligação (e o Tailscale, noutro aparelho) e tente de novo."
@@ -2745,6 +2957,10 @@ msgstr "Estas contas não existem aqui, por isso o que escreveram ou lhes foi at
 #: transfer/backup.py
 msgid "This backup was made by a newer version of Noesis. Update Noesis first."
 msgstr "Esta cópia de segurança foi feita por uma versão mais recente do Noesis. Atualize o Noesis primeiro."
+
+#: transfer/snapshot.py
+msgid "This copy comes from a newer Noesis (%(version)s). Update this one first, then restore it."
+msgstr "Esta cópia vem de um Noesis mais recente (%(version)s). Atualize este primeiro e depois reponha-a."
 
 #: tickets/forms.py
 msgid "This equipment is already in the inventory as “%(item)s”. Use the existing record, or untick “Track in inventory”."
@@ -2770,6 +2986,18 @@ msgstr "Está a demorar mais do que o costume. Pode continuar a esperar, ou fica
 msgid "This is the first account, so it can do everything. This screen disappears once it exists."
 msgstr "Esta é a primeira conta, por isso pode fazer tudo. Este ecrã desaparece depois de a criar."
 
+#: transfer/snapshot.py
+msgid "This isn't a complete copy of Noesis (not a .zip file)."
+msgstr "Isto não é uma cópia completa do Noesis (não é um ficheiro .zip)."
+
+#: transfer/snapshot.py
+msgid "This isn't a complete copy of Noesis."
+msgstr "Isto não é uma cópia completa do Noesis."
+
+#: transfer/snapshot.py
+msgid "This isn't a complete copy of Noesis. (An export from “Export” is imported with “Import”.)"
+msgstr "Isto não é uma cópia completa do Noesis. (Uma exportação de “Exportar” importa-se com “Importar”.)"
+
 #: transfer/backup.py
 msgid "This isn't a ZIP file."
 msgstr "Isto não é um ficheiro ZIP."
@@ -2777,6 +3005,10 @@ msgstr "Isto não é um ficheiro ZIP."
 #: templates/components/shortcuts.html
 msgid "This list"
 msgstr "Esta lista"
+
+#: templates/accounts/preferences.html
+msgid "this one"
+msgstr "este"
 
 #: templates/403_csrf.html
 msgid "This page was open from before you signed in, signed out or Noesis restarted, so it couldn't be sent. Nothing was saved."
@@ -2878,6 +3110,10 @@ msgstr "tickets"
 msgid "Tickets and articles"
 msgstr "Tickets e artigos"
 
+#: templates/accounts/preferences.html
+msgid "Tickets and lists"
+msgstr "Tickets e listas"
+
 #: templates/credits.html
 msgid "Tickets, technical forms, contacts and inventory, in one place."
 msgstr "Tickets, fichas técnicas, contactos e inventário, num só lugar."
@@ -2913,6 +3149,10 @@ msgstr "Título, texto, etiqueta, modelo…"
 #: common/markdown.py
 msgid "to do"
 msgstr "por fazer"
+
+#: templates/transfer/index.html
+msgid "To take everything, accounts too: the complete copy."
+msgstr "Para levar tudo, contas incluídas: a cópia completa."
 
 #: common/templatetags/noesis.py
 msgid "Today"
@@ -2982,7 +3222,7 @@ msgstr "Tipo de solicitação"
 msgid "Unassign"
 msgstr "Remover técnico"
 
-#: templates/tickets/_rows.html
+#: templates/tickets/list.html
 msgid "Unassigned"
 msgstr "Sem técnico"
 
@@ -3009,6 +3249,10 @@ msgstr "desmarque para um solicitante ocasional"
 #: templates/tickets/form.html
 msgid "untick for one-off devices"
 msgstr "desmarque para equipamentos pontuais"
+
+#: accounts/models.py
+msgid "Until the browser is closed"
+msgstr "Até fechar o navegador"
 
 #: transfer/sheets.py
 msgid "Updated"

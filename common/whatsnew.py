@@ -17,6 +17,18 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.12.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Cópia completa: tudo num ficheiro, contas incluídas, para passar o Noesis para outro computador ou voltar atrás.",
+             "Complete copy: everything in one file, accounts included, to move Noesis to another computer or go back."),
+            ("added", "Preferências em grupos com um menu ao lado, e novas: a página onde a aplicação abre, o técnico e a prioridade de um ticket novo, quanto tempo dura a sessão e terminar a sessão nos outros aparelhos.",
+             "Preferences in groups with a side menu, and new ones: the page the app opens on, a new ticket's technician and priority, how long a login lasts, and logging out other devices."),
+            ("changed", "Melhor no telemóvel: nomes de ficheiros em duas linhas, deslizar no visualizador para mudar de ficheiro.",
+             "Better on a phone: file names on two lines, swipe in the viewer to change file."),
+        ],
+    },
+    {
         "version": "0.11.0",
         "date": "2026-12-30",
         "notes": [

@@ -117,3 +117,39 @@ class AvatarTests(TestCase):
                                                 "date_format": "dmy", "time_format": "24", "week_start": "mon",
                                                 "avatar": SimpleUploadedFile("x.png", b"not an image", "image/png")})
         self.assertEqual(r.status_code, 200)
+
+
+class SettingsGroupsTests(TestCase):
+    """Preferences: the page it opens on, a new ticket's defaults, how long a login lasts, other devices."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("tec", password="pw-12345678", display_name="Rita Gomes")
+
+    def test_login_opens_the_chosen_page_for_the_chosen_time(self):
+        self.user.start_page, self.user.session_length = "ticket_list", 0
+        self.user.save()
+        r = self.client.post("/login/", {"username": "tec", "password": "pw-12345678"})
+        self.assertRedirects(r, "/tickets/", fetch_redirect_response=False)
+        self.assertTrue(self.client.session.get_expire_at_browser_close())
+        self.assertRedirects(self.client.get("/?source=app"), "/tickets/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/").status_code, 200)  # the dashboard is still there
+
+    def test_new_ticket_defaults(self):
+        self.user.new_ticket_technician, self.user.new_ticket_priority = "none", "high"
+        self.user.save()
+        self.client.force_login(self.user)
+        form = self.client.get("/tickets/new/").context["form"]
+        self.assertIsNone(form.initial["assignee"])
+        self.assertEqual(form.initial["priority"], "high")
+
+    def test_log_out_other_devices(self):
+        other = self.client_class()
+        other.post("/login/", {"username": "tec", "password": "pw-12345678"})
+        self.client.post("/login/", {"username": "tec", "password": "pw-12345678"})
+        page = self.client.get("/preferences/").content.decode()
+        self.assertIn("aparelhos ou navegadores com sessão aberta: 1", page)
+        for group in ("#profile", "#appearance", "#tickets", "#security", "#access", "#data"):
+            self.assertIn(f'href="{group}"', page)
+        self.client.post("/preferences/logout-others/")
+        self.assertEqual(other.get("/").status_code, 302)  # sent to log in again
+        self.assertEqual(self.client.get("/").status_code, 200)  # this one stays

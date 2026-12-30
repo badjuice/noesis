@@ -1590,6 +1590,17 @@
       if ((ev.key === "i" || ev.key === "I") && !ev.target.closest("input, textarea")) { ev.preventDefault(); toggleInfo(); }
     });
     viewer.addEventListener("close", () => { $("[data-v-stage]", viewer).replaceChildren(); });
+    // On a phone: swipe left or right on the file for the next or the previous one.
+    let touch = null;
+    viewer.addEventListener("touchstart", (ev) => {
+      touch = ev.touches.length === 1 && ev.target.closest("[data-v-stage]") ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+    }, { passive: true });
+    viewer.addEventListener("touchend", (ev) => {
+      if (!touch) return;
+      const t = ev.changedTouches[0], dx = t.clientX - touch.x, dy = Math.abs(t.clientY - touch.y);
+      touch = null;
+      if (Math.abs(dx) > 50 && dy < 60 && !(window.visualViewport && window.visualViewport.scale > 1.05)) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
     try { if (localStorage.getItem(INFO_KEY)) { viewer.classList.add("show-info"); $("[data-v-info]", viewer).setAttribute("aria-pressed", "true"); } } catch (e) {}
     document.body.appendChild(viewer);
   }
@@ -2292,6 +2303,26 @@
     const a = ev.target.closest && ev.target.closest("a[href][title]");
     if (a && ticketOf(a)) { a.dataset.tip = ""; a.removeAttribute("title"); }
   }, true);
+
+  /* ---------------------------------------------------------- settings menu */
+  // Preferences: the group on screen is marked in the menu on the side.
+  (function settingsMenu() {
+    const nav = $("[data-settings-nav]");
+    if (!nav) return;
+    const links = $$("a[href^='#']", nav), seen = new Map();
+    const mark = (id) => links.forEach((a) => {
+      const on = a.getAttribute("href") === `#${id}`;
+      a.classList.toggle("is-on", on);
+      if (on) { a.setAttribute("aria-current", "true"); a.scrollIntoView({ block: "nearest", inline: "nearest" }); } else a.removeAttribute("aria-current");
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+      const best = [...seen.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (best && best[1] > 0) mark(best[0]);
+    }, { rootMargin: "-80px 0px -45% 0px", threshold: [0, 0.2, 0.5, 1] });
+    links.forEach((a) => { const sec = document.getElementById(a.getAttribute("href").slice(1)); if (sec) io.observe(sec); });
+    mark((location.hash || "#profile").slice(1));
+  })();
 
   /* ---------------------------------------------------------- floating cards: whole text, file previews */
   // Two cards in the look of the ticket previews, for the whole app:

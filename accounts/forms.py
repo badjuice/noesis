@@ -31,7 +31,8 @@ class PreferencesForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("display_name", "email", "avatar", "language", "theme", "color_mode", "date_format", "time_format", "week_start",
-                  "phone_prefix", "show_phone_prefix", "show_phone_country", "avatar_style")
+                  "phone_prefix", "show_phone_prefix", "show_phone_country", "avatar_style",
+                  "start_page", "new_ticket_technician", "new_ticket_priority", "session_length")
         widgets = {"avatar": forms.ClearableFileInput(attrs={"accept": "image/*", "class": "sr-only", "data-avatar-input": ""})}
 
     def clean_phone_prefix(self):
@@ -50,7 +51,28 @@ class PreferencesForm(forms.ModelForm):
             self.fields[name].choices = [
                 (value, format_html('{}<span class="ml-auto font-normal text-muted-foreground">{}</span>', *patterns[value]))
                 for value, _label in self.fields[name].choices if value in patterns]
-        self.fields["avatar_style"].required = False  # left out: the style stays as it was
+        from tickets.models import PRIORITIES
+        self.fields["new_ticket_priority"] = forms.ChoiceField(label=_("Priority of a new ticket"), choices=PRIORITIES)
+        # Left out of a post (an older page, a test): each stays as it was.
+        for name in ("avatar_style", "start_page", "new_ticket_technician", "new_ticket_priority", "session_length"):
+            self.fields[name].required = False
+            self.initial.setdefault(name, getattr(self.instance, name))
+
+    def _clean_kept(self, name):
+        value = self.cleaned_data.get(name)
+        return value if value not in (None, "") else getattr(self.instance, name)
+
+    def clean_start_page(self):
+        return self._clean_kept("start_page")
+
+    def clean_new_ticket_technician(self):
+        return self._clean_kept("new_ticket_technician")
+
+    def clean_new_ticket_priority(self):
+        return self._clean_kept("new_ticket_priority")
+
+    def clean_session_length(self):
+        return self._clean_kept("session_length")
 
     def clean_avatar_style(self):
         return self.cleaned_data.get("avatar_style") or self.instance.avatar_style or "initials"

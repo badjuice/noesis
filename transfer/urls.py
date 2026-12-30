@@ -8,4 +8,6 @@ urlpatterns = [
     path("import/", views.data_import, name="data_import"),
     path("import/confirm/", views.data_import_confirm, name="data_import_confirm"),
     path("clear/", views.data_clear, name="data_clear"),
+    path("snapshot/", views.snapshot_download, name="snapshot_download"),
+    path("snapshot/restore/", views.snapshot_restore, name="snapshot_restore"),
 ]
