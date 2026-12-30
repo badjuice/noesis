@@ -5,6 +5,19 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.10.0 — 2026-12-30
+
+### Added
+- **Whole text on hover, across the app:** any text cut short with an ellipsis (a file or group name, a ticket title in a list…) shows whole in a small card when the pointer rests on it, in the place where it was cut. Nothing to mark up: it applies wherever text is actually cut.
+- **File previews on hover:** resting the pointer a little longer on a file's thumbnail shows a small preview: the picture, the first page of a PDF or of a Word, Excel or PowerPoint file, or the first lines of a text file. The first page is made once with LibreOffice (a few seconds the first time) and kept; it is started as soon as the file is attached. Made to be reused elsewhere (`data-hover-preview`).
+- The viewer's filmstrip shows the first page of PDFs and documents as well.
+
+### Changed
+- A grouped file's number reads "3 of 14" and comes before its name.
+
+### Removed
+- The "Open the file" hint over every file: it got in the way.
+
 ## 0.9.0 — 2026-12-30
 
 ### Added

@@ -127,6 +127,18 @@ def serve_preview(request, pk):
     return response
 
 
+def serve_thumbnail(request, pk):
+    """The first page of a PDF or an office document as a small picture, for the hover preview."""
+    att = get_object_or_404(Attachment, pk=pk)
+    path = previews.thumbnail(att)
+    if not path:
+        raise Http404
+    response = FileResponse(path.open("rb"), content_type="image/webp")
+    response["Cache-Control"] = "private, max-age=86400"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 def serve_media(request, path):
     """Other stored files (profile pictures). Only for logged-in users, like everything else."""
     root = Path(settings.MEDIA_ROOT).resolve()

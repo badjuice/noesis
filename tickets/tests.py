@@ -785,7 +785,8 @@ class FileGroupTests(Base):
         self.assertEqual([a.original_name for a in group.files.order_by("position")], ["c.txt", "a.txt", "b.txt"])
         self.assertContains(r, "Grupo de 3 ficheiros")
         for n in (1, 2, 3):
-            self.assertContains(r, f"Ficheiro {n} de 3", count=2)  # in the row, and for the viewer
+            self.assertContains(r, f"Ficheiro {n} de 3", count=1)  # for the viewer
+            self.assertContains(r, f"data-row-of>{n} de 3<", count=1)  # in the row, before the name
 
     def test_one_by_one_and_one_file_never_groups(self):
         from common.models import FileGroup
@@ -849,7 +850,7 @@ class FileGroupTests(Base):
         first = group.files.order_by("position").first()
         self.client.post(reverse("ticket_delete_file", args=[1, first.pk]))
         page = self.client.get(t.get_absolute_url())
-        self.assertContains(page, "Ficheiro 2 de 2", count=2)  # numbered again
+        self.assertContains(page, "data-row-of>2 de 2<", count=1)  # numbered again
         self.client.post(reverse("ticket_ungroup_files", args=[1, group.pk]))
         self.assertFalse(FileGroup.objects.exists())
         self.assertEqual(set(t.attachments.values_list("tag__name", flat=True)), {"Fotos"})  # the tag stays, on each
@@ -1175,8 +1176,32 @@ class FilesPolishTests(Base):
         self.assertIn(">Grupo 2</span>", page)
         self.assertIn("Separar o grupo “Fotos”? Os seus 2 ficheiros ficam soltos", page)
         self.assertIn("data-file-search", page)
-        self.assertIn('title="Abrir o ficheiro"', page)
+        self.assertNotIn('title="Abrir o ficheiro"', page)  # no hint on every file: it got in the way
         self.assertNotIn('title="Abertos"', page)
+        self.assertIn('data-row-of>2 de 2</span><span class="file-name', page)  # "2 of 2", before the name
         self.assertIn("data-collapse-all", page)  # "Collapse all", only with groups
         self.assertIn('style="--g-h: 210"', page)  # each group in its own colour, by number
         self.assertIn('style="--g-h: 30"', page)
+
+
+class ThumbnailTests(Base):
+    """The first page of a PDF as a small picture, for the hover preview (common/previews.py)."""
+
+    def test_thumbnail_endpoint(self):
+        from unittest import mock
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from common import previews
+        from common.models import Attachment
+
+        make_ticket(1)
+        with mock.patch.object(previews, "warm"):
+            self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": [SimpleUploadedFile("r.pdf", b"%PDF-1.4 x", "application/pdf")]})
+        att = Attachment.objects.get()
+        with mock.patch.object(previews, "available", return_value=True):
+            self.assertEqual(att.thumb_url, f"/files/a/{att.pk}/thumb/")
+        with mock.patch.object(previews, "thumbnail", return_value=None):
+            self.assertEqual(self.client.get(f"/files/a/{att.pk}/thumb/").status_code, 404)
+        self.client.logout()
+        self.assertNotEqual(self.client.get(f"/files/a/{att.pk}/thumb/").status_code, 200)

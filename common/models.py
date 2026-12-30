@@ -73,6 +73,10 @@ class FileGroup(models.Model):
         ordering = ["order", "-created_at"]
 
 
+# Shown as text on hover even when the browser gave them another type.
+TEXT_EXTENSIONS = {"txt", "md", "log", "csv", "json", "xml", "ini", "cfg", "conf", "yml", "yaml", "reg", "bat", "ps1", "sh"}
+
+
 class Attachment(models.Model):
     """A file uploaded into a Markdown field, a ticket, a piece of equipment or an article.
 
@@ -151,6 +155,17 @@ class Attachment(models.Model):
     @property
     def preview_url(self):
         return f"/files/a/{self.pk}/preview/" if self.is_office else ""
+
+    @property
+    def thumb_url(self):
+        """A picture of the first page (PDF and office documents), shown on hover (common/previews.py)."""
+        from . import previews
+        return f"/files/a/{self.pk}/thumb/" if previews.has_thumbnail(self) and previews.available() else ""
+
+    @property
+    def is_text(self):
+        """Plain text: its first lines are shown on hover."""
+        return self.content_type.startswith("text/") or self.extension in TEXT_EXTENSIONS
 
     @classmethod
     def from_upload(cls, upload, user, **owner):

@@ -17,6 +17,20 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.10.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Um texto cortado com reticências mostra-se inteiro ao passar o rato por cima, em toda a aplicação.",
+             "Text cut short with an ellipsis shows whole when the pointer rests on it, across the app."),
+            ("added", "Pousar o rato numa miniatura mostra uma pré-visualização: a fotografia, a primeira página de um PDF ou documento, ou o início de um texto.",
+             "Resting the pointer on a thumbnail shows a preview: the photo, the first page of a PDF or document, or the start of a text."),
+            ("changed", "O número de um ficheiro no grupo diz “3 de 14” e vem antes do nome.",
+             "A file's number in its group reads “3 of 14” and comes before its name."),
+            ("removed", "A dica “Abrir o ficheiro” em cada ficheiro.",
+             "The “Open the file” hint on every file."),
+        ],
+    },
+    {
         "version": "0.9.0",
         "date": "2026-12-30",
         "notes": [

@@ -50,6 +50,10 @@ msgstr "%(n)s ficheiros anexados como um grupo."
 msgid "%(n)s files attached."
 msgstr "%(n)s ficheiros anexados."
 
+#: templates/tickets/_file_row.html
+msgid "%(n)s of %(of)s"
+msgstr "%(n)s de %(of)s"
+
 #: templates/common/search.html
 msgid "%(n)s results"
 msgstr "%(n)s resultados"
@@ -158,7 +162,7 @@ msgstr "Todos os tipos"
 msgid "Also correct the closed tickets"
 msgstr "Corrigir também os tickets fechados"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Also took part"
 msgstr "Também interveio"
 
@@ -326,7 +330,7 @@ msgstr "Voltar às Preferências"
 msgid "Back to reminders"
 msgstr "Voltar aos Lembretes"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Back to the help desk"
 msgstr "Voltar à Assistência"
 
@@ -1774,10 +1778,6 @@ msgstr "Abra-a de novo e repita o que estava a fazer."
 msgid "Open the device in the inventory"
 msgstr "Abrir o equipamento no inventário"
 
-#: templates/tickets/_file_row.html
-msgid "Open the file"
-msgstr "Abrir o ficheiro"
-
 #: templates/403_csrf.html
 msgid "Open the page again"
 msgstr "Abrir a página de novo"
@@ -2026,7 +2026,7 @@ msgstr "Citação"
 msgid "Read the licence"
 msgstr "Ler a licença"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Reason for the request"
 msgstr "Motivo da solicitação"
 
@@ -2114,7 +2114,7 @@ msgstr "Removido"
 msgid "Replacement necessary"
 msgstr "Substituição necessária"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Request"
 msgstr "Solicitação"
 
@@ -2150,7 +2150,7 @@ msgstr "Resultado removido"
 msgid "Result cleared (was **%(before)s**)"
 msgstr "Resultado limpo (era **%(before)s**)"
 
-#: templates/tickets/detail.html
+#: templates/tickets/form.html
 msgid "Result of the intervention"
 msgstr "Resultado da intervenção"
 
