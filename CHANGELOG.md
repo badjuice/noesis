@@ -5,6 +5,8 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-30
+
 ### Added
 - **Groups of files:** choosing or dropping several files at once asks whether they go **as a group** or **one by one**. A group stays together in one box, its files numbered in the order they came ("File 2 of 3"), also in the viewer; "Separate" makes them single files again. The signed form's box takes several files too (the pages of a scan).
 - **File tags:** a file, or a group, can carry a tag such as "Invoice" or "Before the repair", a badge like the signed form's, in a colour of its own. A new tag gets a colour far from the other tags', or one picked from the swatches; a tag made once is offered again everywhere. Tags can be chosen when the files are attached, and changed or taken off later. Backups carry them.
