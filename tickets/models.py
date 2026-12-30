@@ -257,6 +257,66 @@ def refresh_open_tickets(collaborator=None, equipment=None, closed_too=False):
             t.save()
 
 
+# Field edits that go in the work log ("edited" events): what a technician changes in the ticket form. The
+# result and the technician have their own events; long texts are named without their contents.
+LOGGED_FIELDS = ["number", "order_number", "title", "opened_at", "end_date", "end_time", "priority",
+                 "req_name", "req_role", "req_department", "req_phone", "req_email",
+                 "eq_kind", "eq_kind_other", "eq_brand", "eq_model", "eq_asset_code", "eq_serial", "eq_os", "eq_location",
+                 "eq_personal", "category", "category_other", "description", "observations"]
+LONG_FIELDS = {"description", "observations"}
+
+
+def field_label(name):
+    try:
+        label = str(Ticket._meta.get_field(name).verbose_name)
+    except Exception:
+        return name
+    return label[:1].upper() + label[1:]
+
+
+def shown_value(name, value):
+    """A recorded value as it reads: choices by their label, yes / no, "—" for empty."""
+    if value in ("", None):
+        return "—"
+    try:
+        field = Ticket._meta.get_field(name)
+    except Exception:
+        return str(value)
+    if field.choices:
+        return str(dict(field.flatchoices).get(value, value))
+    if isinstance(value, bool):
+        return gettext("yes") if value else gettext("no")
+    return str(value)
+
+
+def snapshot(ticket):
+    """The logged fields as plain values, for comparing before and after an edit."""
+    out = {}
+    for name in LOGGED_FIELDS:
+        v = getattr(ticket, name)
+        if hasattr(v, "hour") and hasattr(v, "year"):  # datetime
+            v = timezone.localtime(v).strftime("%d/%m/%Y %H:%M") if timezone.is_aware(v) else v.strftime("%d/%m/%Y %H:%M")
+        elif hasattr(v, "year"):  # date
+            v = v.strftime("%d/%m/%Y")
+        elif hasattr(v, "hour"):  # time
+            v = v.strftime("%H:%M")
+        out[name] = v if isinstance(v, bool) else ("" if v is None else str(v))
+    return out
+
+
+def changes(before, after):
+    """[{"f", "before", "after"}] for what differs; long texts only by name. Values cut at 80 characters."""
+    found = []
+    for name in LOGGED_FIELDS:
+        if before.get(name) != after.get(name):
+            if name in LONG_FIELDS:
+                found.append({"f": name})
+            else:
+                cut = lambda v: v if isinstance(v, bool) or len(v) <= 80 else v[:79] + "…"
+                found.append({"f": name, "before": cut(before.get(name, "")), "after": cut(after.get(name, ""))})
+    return found
+
+
 class WorkLogEntry(models.Model):
     """One step the technician did on a ticket (SPEC §4a)."""
 
@@ -268,7 +328,10 @@ class WorkLogEntry(models.Model):
     is_event = models.BooleanField(default=False)  # written by the app (status change, link, …)
     # What the app recorded, so it reads as a sentence in the language of whoever looks:
     # "status" {"status", "previous"}, "assigned" {"name"}, "unassigned" {"name"}, "signed_form" {},
-    # "solves" {"code"} and "solved_by" {"code"} (a "solves" link).
+    # "solves" {"code"} and "solved_by" {"code"} (a "solves" link), "created" {"from"}, "edited" {"changes"},
+    # "observations" {}, "linked" / "unlinked" {"kind", "code", "inverse"}, "files_added" {"n", "names"},
+    # "file_removed" {"name"}, "file_renamed" {"before", "after"}, "group_separated" {"name"},
+    # "article_linked" / "article_unlinked" {"title"}.
     # `text` keeps the sentence as first written, for search, exports and older entries.
     event = models.CharField(max_length=20, blank=True)
     event_data = models.JSONField(default=dict, blank=True)
@@ -312,7 +375,62 @@ class WorkLogEntry(models.Model):
             return gettext("Ticket closed: solved by **%(code)s**") % {"code": data.get("code", "")}
         if event == "solves":
             return gettext("Solves **%(code)s**") % {"code": data.get("code", "")}
+        if event == "created":
+            if data.get("from"):
+                return gettext("Ticket opened, following up **%(code)s**") % {"code": data["from"]}
+            return gettext("Ticket opened")
+        if event == "edited":
+            parts = []
+            for c in data.get("changes", []):
+                label = field_label(c.get("f", ""))
+                if "before" in c:
+                    parts.append(gettext("**%(field)s**: %(before)s → %(after)s") % {
+                        "field": label, "before": shown_value(c["f"], c["before"]), "after": shown_value(c["f"], c["after"])})
+                else:
+                    parts.append(gettext("**%(field)s**") % {"field": label})
+            return gettext("Changed %(fields)s") % {"fields": " · ".join(parts)} if parts else gettext("Details changed")
+        if event == "observations":
+            return gettext("Observations updated")
+        if event in ("linked", "unlinked"):
+            kind = data.get("kind", "")
+            label = (TicketLink.INVERSE.get(kind) if data.get("inverse") else dict(TicketLink.KINDS).get(kind)) or kind
+            text = gettext("Linked: %(kind)s **%(code)s**") if event == "linked" else gettext("Link removed: %(kind)s **%(code)s**")
+            return text % {"kind": label, "code": data.get("code", "")}
+        if event == "files_added":
+            names = ", ".join(data.get("names", []))
+            more = data.get("n", 0) - len(data.get("names", []))
+            if more > 0:
+                names += " " + gettext("and %(n)s more") % {"n": more}
+            return gettext("Files attached (%(n)s): %(names)s") % {"n": data.get("n", 0), "names": names}
+        if event == "file_removed":
+            return gettext("File removed: %(name)s") % {"name": data.get("name", "")}
+        if event == "file_renamed":
+            return gettext("File renamed: %(before)s → **%(after)s**") % {"before": data.get("before", ""), "after": data.get("after", "")}
+        if event == "group_separated":
+            return gettext("Group separated: %(name)s") % {"name": data.get("name") or gettext("no name")}
+        if event == "article_linked":
+            return gettext("Article linked: **%(title)s**") % {"title": data.get("title", "")}
+        if event == "article_unlinked":
+            return gettext("Article unlinked: %(title)s") % {"title": data.get("title", "")}
         return ""
+
+    # How each kind of automatic entry looks: an icon and a colour (tone-* in app.css), so they read apart
+    # from what a technician wrote.
+    STYLES = {
+        "status": ("check-circle", "status"), "created": ("plus", "neutral"), "edited": ("pencil", "edit"),
+        "observations": ("message", "edit"), "assigned": ("user", "people"), "unassigned": ("user", "people"),
+        "linked": ("link", "link"), "unlinked": ("link", "link"), "solves": ("link", "link"), "solved_by": ("link", "link"),
+        "files_added": ("paperclip", "file"), "file_removed": ("trash", "file"), "file_renamed": ("paperclip", "file"),
+        "group_separated": ("layers", "file"), "signed_form": ("signature", "file"),
+        "article_linked": ("book", "article"), "article_unlinked": ("book", "article"),
+    }
+
+    @property
+    def style(self):
+        icon, tone = self.STYLES.get(self.event, ("refresh", "neutral"))
+        if self.event == "status" and (self.event_data or {}).get("status") in FINAL_STATUSES:
+            tone = "closed"
+        return {"icon": icon, "tone": tone}
 
     @property
     def display_text(self):

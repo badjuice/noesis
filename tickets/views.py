@@ -28,7 +28,7 @@ from reminders.views import new_form as new_reminder_form
 
 from .forms import LogEntryForm, ObservationsForm, TicketForm
 from .mentions import mentioned_in
-from .models import FINAL_STATUSES, OPEN_STATUSES, PRIORITIES, STATUSES, Ticket, TicketLink, WorkLogEntry
+from .models import FINAL_STATUSES, OPEN_STATUSES, PRIORITIES, STATUSES, Ticket, TicketLink, WorkLogEntry, changes, snapshot
 
 STATUS_LABELS = dict(STATUSES)
 User = get_user_model()
@@ -270,19 +270,27 @@ def ticket_edit(request, number=None):
 
     old_status = ticket.status if ticket else ""
     old_assignee = ticket.assignee if ticket else None
+    before = snapshot(ticket) if ticket else None  # before the form touches it
     form = TicketForm(request.POST or None, instance=ticket or Ticket(), initial=initial)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             new_status = form.cleaned_data.get("status", "")
             t = form.save_with_records(request.user)
             if ticket:
+                changed = changes(before, snapshot(t))
+                if changed:
+                    WorkLogEntry.log_event(t, request.user, "edited", changes=changed)
                 log_assignee(t, old_assignee, request.user)
             if new_status != old_status:
                 t.status = old_status
                 apply_status(t, new_status, request.user)
             src = Ticket.objects.filter(number=request.POST.get("link_from") or 0).first()
+            if not ticket:
+                WorkLogEntry.log_event(t, request.user, "created", **({"from": src.code} if src and src != t else {}))
             if src and src != t:
-                TicketLink.objects.get_or_create(from_ticket=t, to_ticket=src, defaults={"kind": "follow_up"})
+                link, made = TicketLink.objects.get_or_create(from_ticket=t, to_ticket=src, kind="follow_up")
+                if made:
+                    WorkLogEntry.log_event(src, request.user, "linked", kind="follow_up", code=t.code, inverse=True)
             _claim_attachments(t, t.description, t.observations)
         messages.success(request, _("Ticket %(code)s saved.") % {"code": t.code})
         return redirect(t)
@@ -363,7 +371,9 @@ def link_article(request, number):
     a = (Article.objects.filter(pk=int(pk.group(1))).first() if pk else None) \
         or Article.objects.filter(title__iexact=value).first()
     if a:
-        a.tickets.add(t)
+        if not a.tickets.filter(pk=t.pk).exists():
+            a.tickets.add(t)
+            WorkLogEntry.log_event(t, request.user, "article_linked", title=a.title)
     elif value:
         messages.error(request, _("No article called “%(title)s”.") % {"title": value})
     return redirect(t.get_absolute_url() + "#articles")
@@ -372,7 +382,10 @@ def link_article(request, number):
 @require_POST
 def unlink_article(request, number, pk):
     t = get_object_or_404(Ticket, number=number)
-    get_object_or_404(Article, pk=pk).tickets.remove(t)
+    a = get_object_or_404(Article, pk=pk)
+    if a.tickets.filter(pk=t.pk).exists():
+        a.tickets.remove(t)
+        WorkLogEntry.log_event(t, request.user, "article_unlinked", title=a.title)
     return redirect(t.get_absolute_url() + "#articles")
 
 
@@ -514,7 +527,10 @@ def set_status(request, number):
         return HttpResponseBadRequest(_("The result could not be changed."))
     with transaction.atomic():
         if has_text:
-            t.observations = request.POST["observations"].strip()
+            text = request.POST["observations"].strip()
+            if text != t.observations:
+                WorkLogEntry.log_event(t, request.user, "observations")
+            t.observations = text
             t.save()
             _claim_attachments(t, t.observations)
         if status:
@@ -548,6 +564,8 @@ def add_link(request, number):
         messages.error(request, _("Ticket not found."))
         return redirect(t)
     link, created = TicketLink.objects.get_or_create(from_ticket=t, to_ticket=other, kind=kind)
+    if created and kind != "solves":  # "solves" has its own entries, below and in solve_by_link
+        log_link(link, request.user, "linked")
     if kind == "solves":
         if solve_by_link(other, t, request.user):
             messages.success(request, _("%(code)s is closed as solved by this ticket.") % {"code": other.code})
@@ -580,8 +598,17 @@ def solve_by_link(other, solver, user):
 @require_POST
 def remove_link(request, number, pk):
     t = get_object_or_404(Ticket, number=number)
-    TicketLink.objects.filter(pk=pk).filter(Q(from_ticket=t) | Q(to_ticket=t)).delete()
+    link = TicketLink.objects.filter(pk=pk).filter(Q(from_ticket=t) | Q(to_ticket=t)).select_related("from_ticket", "to_ticket").first()
+    if link:
+        link.delete()
+        log_link(link, request.user, "unlinked")
     return redirect(t)
+
+
+def log_link(link, user, event):
+    """A link added or removed, in both tickets' work logs: each reads it its own way."""
+    WorkLogEntry.log_event(link.from_ticket, user, event, kind=link.kind, code=link.to_ticket.code, inverse=False)
+    WorkLogEntry.log_event(link.to_ticket, user, event, kind=link.kind, code=link.from_ticket.code, inverse=True)
 
 
 # One colour a group, by its number: the same hues as the upload dialog (static/js/app.js GROUP_HUES).
@@ -694,6 +721,10 @@ def upload_file(request, number):
                 transaction.on_commit(lambda att=att: previews.warm(att))
         if kind == "signed_form":
             WorkLogEntry.log_event(t, request.user, "signed_form")
+        else:
+            names = [a.name for a in t.attachments.order_by("-id")[:len(files)]][::-1]
+            WorkLogEntry.log_event(t, request.user, "files_added", n=len(files), names=names[:3])
+        if kind == "signed_form":
             messages.success(request, _("Signed form attached."))
         elif len(groups) == 1 and sum(positions.values()) == len(files):
             messages.success(request, _("%(n)s files attached as a group.") % {"n": len(files)})
@@ -723,8 +754,11 @@ def edit_files(request, number):
         fields.append("name")
     if model is Attachment:
         if "name" in request.POST:
+            old_name = target.name
             target.rename(request.POST["name"])
             fields.append("display_name")
+            if target.name != old_name:
+                WorkLogEntry.log_event(t, request.user, "file_renamed", before=old_name, after=target.name)
         if "description" in request.POST:
             target.description = request.POST["description"].strip()[:2000]
             fields.append("description")
@@ -759,6 +793,7 @@ def ungroup_files(request, number, pk):
     t = get_object_or_404(Ticket, number=number)
     group = get_object_or_404(FileGroup, pk=pk, ticket=t)
     with transaction.atomic():
+        WorkLogEntry.log_event(t, request.user, "group_separated", name=group.name)
         group.files.update(group=None, position=0, tag=group.tag)
         group.delete()
     return redirect(f"{t.get_absolute_url()}#files")
@@ -772,6 +807,7 @@ def delete_file(request, number, pk):
         messages.error(request, _("This ticket is closed."))
     else:
         group = att.group
+        WorkLogEntry.log_event(t, request.user, "file_removed", name=att.name)
         att.delete()
         if group and not group.files.exists():
             group.delete()

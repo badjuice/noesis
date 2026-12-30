@@ -872,6 +872,7 @@ html.dark .file-group-num { background: oklch(0.62 0.13 var(--g-h)); color: oklc
 .jump-bar a { display: inline-flex; flex: none; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem; border: 1px solid var(--border);
   border-radius: 999px; background: var(--card); font-size: 0.8125rem; font-weight: 500; }
 @media (max-width: 1023px) { #ticket-top, #files, #worklog { scroll-margin-top: 7.5rem; } }
+@media (min-width: 1024px) { .jump-bar { display: none; } }  /* a rule of its own: .jump-bar above outranks Tailwind's lg:hidden */
 @media (max-width: 640px) {
   .wrap-phone { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
@@ -891,3 +892,28 @@ html.is-page-loading body > :not(.page-loading) { pointer-events: none; user-sel
 .person-who { display: flex; min-width: 0; align-items: center; gap: 0.75rem; }
 .person-edit { display: grid; gap: 0.5rem; align-items: center; }
 @media (min-width: 768px) { .person-edit { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto auto; } }
+
+/* Work log: what people wrote (log-own) and what the app recorded (log-auto, by kind: tone-*). */
+.log-own { position: relative; display: flex; gap: 0.75rem; padding: 0.875rem 1rem 0.875rem 1.125rem; background: var(--card); }
+.log-own::before { content: ""; position: absolute; left: 0; top: 0.625rem; bottom: 0.625rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--primary); }
+.log-auto { --tone: oklch(0.55 0.02 260); display: flex; gap: 0.625rem; padding: 0.5rem 1rem 0.5rem 1.375rem;
+  background: color-mix(in srgb, var(--tone) 6%, var(--muted)); }
+.log-auto-icon { display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; margin-top: 0.05rem; border-radius: 999px;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, var(--card)); border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent); }
+.log-auto-text { font-size: 0.8125rem; line-height: 1.35; overflow-wrap: anywhere; }
+.log-auto-text p { margin: 0; }
+.log-auto-text strong { color: color-mix(in srgb, var(--tone) 70%, var(--foreground)); }
+.log-auto-tag { display: inline-flex; align-items: center; gap: 0.2rem; margin-left: 0.25rem; padding: 0 0.375rem; border-radius: 999px;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, transparent); font-size: 0.6875rem; }
+.tone-status { --tone: oklch(0.62 0.15 70); }
+.tone-closed { --tone: oklch(0.56 0.14 150); }
+.tone-edit { --tone: oklch(0.55 0.17 300); }
+.tone-people { --tone: oklch(0.55 0.15 250); }
+.tone-link { --tone: oklch(0.52 0.16 275); }
+.tone-file { --tone: oklch(0.56 0.11 190); }
+.tone-article { --tone: oklch(0.6 0.15 45); }
+html.dark .log-auto { background: color-mix(in srgb, var(--tone) 10%, var(--card)); }
+html.dark .tone-status, html.dark .tone-closed, html.dark .tone-edit, html.dark .tone-people, html.dark .tone-link,
+html.dark .tone-file, html.dark .tone-article { --tone: oklch(from var(--tone) 0.75 c h); }
+/* "Only what people wrote" (the switch above the log). */
+#log.only-own [data-log-auto] { display: none; }

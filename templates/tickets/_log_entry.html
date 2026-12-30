@@ -1,15 +1,29 @@
-{% load i18n noesis %}<li id="log-{{ e.pk }}" class="flex gap-3 px-4 py-3 {% if e.is_event %}bg-muted/60{% endif %}">
-  {% if e.is_event %}<div class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground">{{ e.author.initials|default:"?" }}</div>{% else %}{% avatar e.author.name "avatar-md" %}{% endif %}
+{% load i18n noesis %}{% if e.is_event %}{% with s=e.style %}
+{% comment %}Written by the app (a result, a link, a field…): its own icon and colour, lighter than what people write.{% endcomment %}
+<li id="log-{{ e.pk }}" class="log-auto tone-{{ s.tone }}" data-log-auto>
+  <span class="log-auto-icon" aria-hidden="true">{% icon s.icon "h-3.5 w-3.5" %}</span>
+  <div class="min-w-0 flex-1">
+    <div class="log-auto-text">{{ e.display_text|md }}</div>
+    <div class="mt-0.5 flex flex-wrap gap-x-1.5 text-xs text-muted-foreground">
+      <span>{{ e.author.name|default:"—" }}</span><span>· {{ e.created_at|stamp }}</span>
+      <span class="log-auto-tag">{% icon "refresh" "h-3 w-3" %}{% translate "automatic" %}</span>
+    </div>
+  </div>
+</li>
+{% endwith %}{% else %}
+<li id="log-{{ e.pk }}" class="log-own">
+  {% avatar e.author.name "avatar-md" %}
   <div class="min-w-0 flex-1">
     <div class="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
       <span class="font-medium text-foreground">{{ e.author.name|default:"—" }}</span>
       <span>{{ e.created_at|stamp }}</span>
       {% if e.minutes %}<span>· {{ e.minutes }} min</span>{% endif %}
       {% if e.edited_at %}<span title="{{ e.edited_at|date:'d M Y, H:i' }}">· {% translate "edited" %}</span>{% endif %}
-      {% if not e.is_event and not t.is_closed and user.can_change %}
+      {% if not t.is_closed and user.can_change %}
       <button type="button" class="btn btn-ghost btn-sm -my-1 ml-auto" hx-get="{% url 'ticket_edit_log' t.number e.pk %}" hx-target="#log-{{ e.pk }}" hx-swap="outerHTML">{% translate "Edit" %}</button>
       {% endif %}
     </div>
-    <div class="prose-md text-sm"{% if not e.is_event and not t.is_closed %} data-tasks="log:{{ e.pk }}"{% endif %}>{{ e.display_text|md }}</div>
+    <div class="prose-md text-sm"{% if not t.is_closed %} data-tasks="log:{{ e.pk }}"{% endif %}>{{ e.display_text|md }}</div>
   </div>
 </li>
+{% endif %}
