@@ -17,6 +17,27 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.5.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Os ficheiros de um ticket mudam de ordem: arraste-os pela pega, ou use ↑ ↓.",
+             "A ticket's files change order: drag them by the grip, or use ↑ ↓."),
+            ("added", "Os ficheiros podem mudar de nome e ter uma descrição; o nome original fica guardado.",
+             "Files can be renamed and described; the original name is kept."),
+            ("added", "Ao anexar vários ficheiros, junte os que quiser em grupos e deixe os outros soltos.",
+             "When attaching several files, put the ones you want in groups and leave the others single."),
+            ("added", "“Mais informações” no visualizador: nomes, datas, tamanho, páginas, câmara, duração…",
+             "“More info” in the viewer: names, dates, size, pages, camera, length…"),
+            ("added", "Os tickets ligados aparecem no topo do ticket, cada tipo de ligação com o seu ícone.",
+             "Linked tickets show at the top of a ticket, each kind of link with its own icon."),
+            ("added", "Página de Créditos.", "A Credits page."),
+            ("changed", "Os valores desatualizados leem-se melhor, e o botão Guardar das Preferências fica sempre à vista.",
+             "Outdated values read more clearly, and the Save button in Preferences stays in view."),
+            ("changed", "Os filtros têm ícones e “Limpar filtros” é um botão.",
+             "Filters have icons and “Clear filters” is a button."),
+        ],
+    },
+    {
         "version": "0.4.0",
         "date": "2026-12-30",
         "notes": [
