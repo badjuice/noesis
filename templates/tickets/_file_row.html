@@ -1,18 +1,18 @@
 {% load i18n noesis %}{% comment %}One attached file in §6 of a ticket (tickets/detail.html): opens in the viewer. Shows the name it was
 given (the original stays under "More info"), its description, when it was attached, and in a group "File 2 of 3".
 The grip moves it (drag, or ↑ ↓ on the keyboard); the pencil changes its name, description and tag.{% endcomment %}
-<li class="file-row" data-order-item="file-{{ a.pk }}">
+<li class="file-row" data-order-item="file-{{ a.pk }}" data-search="{{ a.name }} {{ a.original_name }} {{ a.meta.uploaded_as|default:'' }} {{ a.description }} {{ a.shown_tag.name|default:'' }} {{ a.group.name|default:'' }}{% if a.kind == 'signed_form' %} {% translate 'Signed form' %}{% endif %}">
   <button type="button" class="file-grip" data-order-grip draggable="true" title="{% translate 'Move: drag, or use ↑ and ↓' %}" aria-label="{% translate 'Move' %}: {{ a.name }}">{% icon "grip" "h-4 w-4" %}</button>
   <a href="{{ a.url }}" class="file-open" data-view data-type="{{ a.content_type }}" data-name="{{ a.name }}" data-info="/files/a/{{ a.pk }}/info/"{% if a.preview_url %} data-preview="{{ a.preview_url }}"{% endif %}
-     data-meta="{% if a.of %}{% if a.group.name %}{{ a.group.name }} · {% endif %}{% blocktranslate with n=a.number of=a.of %}File {{ n }} of {{ of }}{% endblocktranslate %} · {% endif %}{% if a.kind == 'signed_form' %}{% translate 'Signed form' %} · {% endif %}{% if a.shown_tag %}{{ a.shown_tag.name }} · {% endif %}{{ a.size|filesizeformat }}" title="{% translate 'Open' %}">
+     data-meta="{% if a.of %}{% blocktranslate with g=a.group_number %}Group {{ g }}{% endblocktranslate %} · {% blocktranslate with n=a.number of=a.of %}File {{ n }} of {{ of }}{% endblocktranslate %} · {% endif %}{% if a.kind == 'signed_form' %}{% translate 'Signed form' %} · {% endif %}{% if a.shown_tag %}{{ a.shown_tag.name }} · {% endif %}{{ a.size|filesizeformat }}" title="{% translate 'Open the file' %}">
     <span class="file-thumb">{% if a.is_image %}<img src="{{ a.url }}" alt="" loading="lazy">{% else %}{% icon a|file_icon "h-5 w-5" %}{% endif %}</span>
-    <span class="min-w-0"><span class="block truncate font-medium">{{ a.name }}</span>
-      <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-        {% if a.of %}<span class="file-of tabular-nums">{% blocktranslate with n=a.number of=a.of %}File {{ n }} of {{ of }}{% endblocktranslate %}</span>{% endif %}
+    <span class="min-w-0"><span class="file-name block truncate font-medium">{{ a.name }}</span>
+      <span class="file-meta flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+        {% if a.of %}<span class="file-of tabular-nums"><span data-row-group>{% blocktranslate with g=a.group_number %}Group {{ g }}{% endblocktranslate %}</span><span class="file-of-sep"> · </span><span data-row-of>{% blocktranslate with n=a.number of=a.of %}File {{ n }} of {{ of }}{% endblocktranslate %}</span></span>{% endif %}
         {% if a.kind == "signed_form" %}<span class="badge badge-signed">{% icon "signature" "h-3 w-3" %}{% translate "Signed form" %}</span>{% endif %}
         {% if a.tag and not a.group_id %}{% include "tickets/_tag.html" with tag=a.tag %}{% endif %}
         <span>{{ a.size|filesizeformat }}</span><span aria-hidden="true">·</span>
-        <span class="tabular-nums" title="{% translate 'Attached' %}{% if a.uploaded_by %} · {{ a.uploaded_by.name }}{% endif %}">{% blocktranslate with when=a.uploaded_at|stamp %}Attached {{ when }}{% endblocktranslate %}</span></span>
+        <span class="tabular-nums" title="{% translate 'Attached' %}{% if a.uploaded_by %} · {{ a.uploaded_by.name }}{% endif %}">{% blocktranslate with when=a.uploaded_at|stamp:"num" %}Attached {{ when }}{% endblocktranslate %}</span></span>
       {% if a.description %}<span class="file-desc">{{ a.description }}</span>{% endif %}</span>
   </a>
   <button type="button" class="btn btn-ghost btn-sm" data-edit-open="file-{{ a.pk }}" data-edit-stem="{{ a.stem }}" data-edit-ext="{{ a.original_extension }}"

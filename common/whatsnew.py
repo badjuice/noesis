@@ -17,6 +17,22 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.8.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Procurar nos ficheiros de um ticket, e vê-los como cartões ou como uma lista compacta.",
+             "Search the files of a ticket, and show them as cards or as a compact list."),
+            ("added", "A secção dos ficheiros e cada grupo podem ser recolhidos; os grupos são numerados (“Grupo 2 · Ficheiro 3 de 5”).",
+             "The files section and each group can be collapsed; groups are numbered (“Group 2 · File 3 of 5”)."),
+            ("added", "Os links “Voltar a…” mostram o ícone da secção.",
+             "The “Back to…” links show the section's icon."),
+            ("changed", "Separar um grupo pede confirmação.",
+             "Separating a group asks first."),
+            ("changed", "A data em que um ficheiro foi anexado segue o formato numérico das Preferências.",
+             "The date a file was attached follows the numeric format in Preferences."),
+        ],
+    },
+    {
         "version": "0.7.0",
         "date": "2026-12-30",
         "notes": [

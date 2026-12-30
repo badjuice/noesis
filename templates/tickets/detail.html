@@ -3,7 +3,7 @@
 {% block title %}{{ t.code }}{% endblock %}
 {% block extra_head %}{% load static %}<script src="{% static 'vendor/turndown.js' %}" defer></script>{% endblock %}
 {% block content %}
-<a href="{% url 'ticket_list' %}" class="back-link">{% icon "arrow-left" %}<span>{% translate "Back to the help desk" %}</span></a>
+<a href="{% url 'ticket_list' %}" class="back-link">{% icon "arrow-left" %}<span class="hue-icon back-icon hue-tickets">{% icon "ticket" "h-3.5 w-3.5" %}</span><span>{% translate "Back to the help desk" %}</span></a>
 
 <div class="mt-2 flex flex-wrap items-start gap-3">
   <div class="min-w-0 flex-1">
@@ -149,36 +149,58 @@
     </section>
 
     <section class="ficha-sec" id="files">
-      <h2 class="ficha-head"><span class="ficha-num">6</span><span class="ficha-icon">{% icon "signature" %}</span>{% translate "Signatures and files" %}</h2>
-      <div class="ficha-body">
+      <h2 class="ficha-head"><span class="ficha-num">6</span><span class="ficha-icon">{% icon "signature" %}</span>{% translate "Signatures and files" %}
+        <span class="ml-auto text-xs font-normal text-muted-foreground tabular-nums">{% if files %}{% blocktranslate with n=files|length %}{{ n }} files{% endblocktranslate %}{% endif %}</span>
+        <button type="button" class="collapse-btn" data-collapse="files-{{ t.number }}" aria-controls="files-body" aria-expanded="true"
+                title="{% translate 'Hide or show' %}" aria-label="{% translate 'Hide or show the files' %}">{% icon "chevron-down" "h-4 w-4" %}</button></h2>
+      <div class="ficha-body" id="files-body">
       <p class="text-sm text-muted-foreground">{% if t.is_closed %}{% translate "The signed form and the ticket's files. Once a ticket is closed, only the signed form can still be added." %}{% else %}{% translate "The signed form and the ticket's other files. Print the form, sign it on paper with the requester and attach the scan or photo; photos, reports or invoices go in the other box." %}{% endif %}</p>
       {% if file_items %}
+      {% if files|length > 1 %}
+      {% comment %}Search the files (name, original name, description, tag, group) and show them as cards or a compact list
+      (static/js/app.js, "files: search and view"); both are remembered.{% endcomment %}
+      <div class="file-tools mt-3" data-file-tools>
+        <label class="file-search">{% icon "search" "h-4 w-4 text-muted-foreground" %}
+          <input type="search" data-file-search placeholder="{% translate 'Search the files…' %}" aria-label="{% translate 'Search the files' %}" autocomplete="off"></label>
+        <span class="text-xs text-muted-foreground tabular-nums" data-file-found aria-live="polite" data-text="{% translate '{n} of {total}' %}"></span>
+        <span class="view-toggle ml-auto" role="group" aria-label="{% translate 'View' %}">
+          <button type="button" data-file-view="list" aria-pressed="false" title="{% translate 'As a list' %}">{% icon "list" %}<span class="sr-only">{% translate "As a list" %}</span></button>
+          <button type="button" data-file-view="cards" aria-pressed="true" title="{% translate 'As cards' %}">{% icon "grid" %}<span class="sr-only">{% translate "As cards" %}</span></button>
+        </span>
+      </div>
+      {% endif %}
       <ul class="file-list mt-3" data-view-group data-order-list data-order-url="{% url 'ticket_order_files' t.number %}"
-          data-of-text="{% blocktranslate with n='{n}' of='{of}' %}File {{ n }} of {{ of }}{% endblocktranslate %}">
+          data-of-text="{% blocktranslate with n='{n}' of='{of}' %}File {{ n }} of {{ of }}{% endblocktranslate %}"
+          data-group-text="{% blocktranslate with g='{g}' %}Group {{ g }}{% endblocktranslate %}">
         {% for item in file_items %}
         {% if item.group %}
         <li class="file-group" data-order-item="group-{{ item.group.pk }}">
           <div class="file-group-head">
             <button type="button" class="file-grip" data-order-grip draggable="true" title="{% translate 'Move: drag, or use ↑ and ↓' %}" aria-label="{% translate 'Move the group' %}">{% icon "grip" "h-4 w-4" %}</button>
-            <span class="text-muted-foreground">{% icon "layers" "h-4 w-4" %}</span>
-            {% if item.group.name %}<span class="min-w-0 truncate text-sm font-medium">{{ item.group.name }}</span>
-            <span class="shrink-0 text-xs text-muted-foreground tabular-nums">· {% blocktranslate with n=item.files|length %}{{ n }} files{% endblocktranslate %}</span>
-            {% else %}<span class="text-sm font-medium">{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}</span>{% endif %}
-            {% if item.group.tag %}{% include "tickets/_tag.html" with tag=item.group.tag %}{% endif %}
-            <span class="ml-auto flex items-center gap-0.5">
+            <button type="button" class="collapse-btn" data-collapse="group-{{ item.group.pk }}" aria-controls="group-files-{{ item.group.pk }}" aria-expanded="true"
+                    title="{% translate 'Hide or show' %}" aria-label="{% translate 'Hide or show the files of the group' %}">{% icon "chevron-down" "h-4 w-4" %}</button>
+            <span class="file-group-num tabular-nums" data-group-num>{% blocktranslate with g=item.number %}Group {{ g }}{% endblocktranslate %}</span>
+            <span class="file-group-title">
+              {% if item.group.name %}<span class="truncate text-sm font-medium">{{ item.group.name }}</span>{% else %}<span class="truncate text-sm font-medium">{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}</span>{% endif %}
+              <span class="shrink-0 text-xs text-muted-foreground tabular-nums">{% if item.group.name %}· {% blocktranslate with n=item.files|length %}{{ n }} files{% endblocktranslate %}{% endif %}</span>
+              {% if item.group.tag %}{% include "tickets/_tag.html" with tag=item.group.tag %}{% endif %}
+            </span>
+            <span class="ml-auto flex shrink-0 items-center gap-0.5">
               <button type="button" class="btn btn-ghost btn-sm" data-edit-open="group-{{ item.group.pk }}" data-edit-tag="{{ item.group.tag_id|default:'' }}"
                       data-edit-stem="{{ item.group.name }}" data-edit-original="{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}"
                       title="{% translate 'Name and tag of the group' %}" aria-label="{% translate 'Name and tag of the group' %}">{% icon "pencil" "h-4 w-4" %}</button>
               <form method="post" action="{% url 'ticket_ungroup_files' t.number item.group.pk %}">{% csrf_token %}
-                <button class="btn btn-ghost btn-sm" title="{% translate 'Make them single files again' %}">{% translate "Separate" %}</button></form>
+                <button class="btn btn-ghost btn-sm" title="{% translate 'Make them single files again' %}" aria-label="{% translate 'Separate the group' %}"
+                        data-confirm="{% if item.group.name %}{% blocktranslate with name=item.group.name n=item.files|length %}Separate the group “{{ name }}”? Its {{ n }} files become single files, and the group's name and numbering are lost.{% endblocktranslate %}{% else %}{% blocktranslate with n=item.files|length %}Separate this group? Its {{ n }} files become single files, and their numbering is lost.{% endblocktranslate %}{% endif %}">{% icon "ungroup" "h-4 w-4" %}<span class="hidden sm:inline">{% translate "Separate" %}</span></button></form>
             </span>
           </div>
-          <ul class="file-list" data-order-list data-order-group="{{ item.group.pk }}">{% for a in item.files %}{% include "tickets/_file_row.html" %}{% endfor %}</ul>
+          <ul class="file-list" id="group-files-{{ item.group.pk }}" data-order-list data-order-group="{{ item.group.pk }}">{% for a in item.files %}{% include "tickets/_file_row.html" %}{% endfor %}</ul>
         </li>
         {% else %}{% include "tickets/_file_row.html" with a=item.file %}{% endif %}
         {% endfor %}
       </ul>
       {% endif %}
+      <p class="file-none mt-3 text-sm text-muted-foreground" data-file-none hidden>{% translate "No file matches the search." %}</p>
       <div class="attach-tiles mt-3" data-max-bytes="{{ upload_max_bytes }}">
         <form method="post" action="{% url 'ticket_upload' t.number %}" enctype="multipart/form-data" class="attach-tile{% if not t.has_signed_form %} is-wanted{% endif %}" data-attach>
           {% csrf_token %}<input type="hidden" name="kind" value="signed_form">

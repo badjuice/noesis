@@ -1108,7 +1108,7 @@ class GroupNameTests(Base):
         self.assertEqual(unnamed.name, "Relatórios")
         a = named.files.order_by("position").first()
         rows = dict(self.client.get(reverse("attachment_info", args=[a.pk])).json()["rows"])
-        self.assertEqual(rows["Grupo"], "Fotos da avaria · Ficheiro 1 de 2")
+        self.assertEqual(rows["Grupo"], "Grupo 1 · Fotos da avaria · Ficheiro 1 de 2")
         self.assertEqual(t.file_groups.count(), 2)
 
 
@@ -1158,3 +1158,22 @@ class HelperTests(Base):
         t.helpers.add(Collaborator.objects.create(name="Rui"))
         page = self.client.get(reverse("ticket_edit", args=[1]))
         self.assertContains(page, 'name="helper" value="Rui"')
+
+
+class FilesPolishTests(Base):
+    """§6: groups numbered "Group 2 · File 1 of 3", separating asks first, search and view tools, the right tooltip."""
+
+    def test_group_numbers_confirm_and_tools(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        make_ticket(1)
+        files = [SimpleUploadedFile(n, n.encode(), "text/plain") for n in ("a.txt", "b.txt", "c.txt", "d.txt", "e.txt")]
+        self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": files, "group": ["1", "1", "", "2", "2"],
+                         "group_name": ["1:Fotos", "2:"]})
+        page = self.client.get(reverse("ticket_detail", args=[1])).content.decode()
+        self.assertIn("Grupo 1 · Ficheiro 2 de 2", page)  # in the viewer's line
+        self.assertIn(">Grupo 2</span>", page)
+        self.assertIn("Separar o grupo “Fotos”? Os seus 2 ficheiros ficam soltos", page)
+        self.assertIn("data-file-search", page)
+        self.assertIn('title="Abrir o ficheiro"', page)
+        self.assertNotIn('title="Abertos"', page)

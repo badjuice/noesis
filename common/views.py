@@ -81,8 +81,13 @@ def file_info(request, pk):
         add(_("Ticket"), f"{att.ticket.code} · {att.ticket.title}")
     if att.group_id:
         files = list(att.group.files.order_by("position", "pk").values_list("pk", flat=True))
-        place = _("File %(n)s of %(of)s") % {"n": files.index(att.pk) + 1, "of": len(files)}
-        add(_("Group"), f"{att.group.name} · {place}" if att.group.name else place)
+        tops = sorted([*[(g.order, -g.created_at.timestamp(), "g", g.pk) for g in att.ticket.file_groups.all()],
+                       *[(a.order, -a.uploaded_at.timestamp(), "f", a.pk) for a in att.ticket.attachments.filter(group=None)]]) if att.ticket else []
+        groups = [pk for *_rest, kind, pk in tops if kind == "g"]
+        parts = [_("Group %(g)s") % {"g": groups.index(att.group_id) + 1}] if att.group_id in groups else []
+        parts += [att.group.name] if att.group.name else []
+        parts.append(_("File %(n)s of %(of)s") % {"n": files.index(att.pk) + 1, "of": len(files)})
+        add(_("Group"), " · ".join(parts))  # Group 2 · Photos of the fault · File 3 of 5
     if att.shown_tag:
         add(_("Tag"), att.shown_tag.name)
     if meta.get("width"):

@@ -1876,15 +1876,27 @@
   // §6 of a ticket: the order of files and groups, and of the files in each group, is saved as it changes.
   function saveFileOrder(top) {
     const data = new URLSearchParams();
+    // Groups are numbered as they come: "Group 2 · File 3 of 5".
+    $$(":scope > .file-group", top).forEach((g, i) => {
+      const label = (top.dataset.groupText || "{g}").replace("{g}", i + 1);
+      const head = $("[data-group-num]", g);
+      if (head) head.textContent = label;
+      $$("[data-row-group]", g).forEach((el) => { el.textContent = label; });
+      $$(".file-open", g).forEach((o) => { o.dataset.meta = o.dataset.meta.replace(/^[^·]*(?= · )/, label); });
+    });
     $$(":scope > [data-order-item]", top).forEach((el) => data.append("item", el.dataset.orderItem));
     $$("[data-order-group]", top).forEach((g) => {
       const rows = $$(":scope > [data-order-item]", g), of = top.dataset.ofText || "";
       rows.forEach((row, i) => {
         data.append("in", `${g.dataset.orderGroup}:${row.dataset.orderItem.split("-")[1]}`);
         const text = of.replace("{n}", i + 1).replace("{of}", rows.length);
-        const label = $(".file-of", row), open = $(".file-open", row);
+        const label = $("[data-row-of]", row), open = $(".file-open", row);
         if (label) label.textContent = text;
-        if (open && label) open.dataset.meta = open.dataset.meta.replace(/[^·]*\d+[^·]*\d+(?= ·|$)/, (m) => (m.startsWith(" ") ? " " : "") + text);
+        if (open && label) {
+          const parts = open.dataset.meta.split(" · ");
+          parts[1] = text;  // "Group 2 · File 3 of 5 · …"
+          open.dataset.meta = parts.join(" · ");
+        }
       });
     });
     clearTimeout(top._saveTimer);
@@ -1894,6 +1906,71 @@
     const save = () => saveFileOrder(top);
     sortable(top, "[data-order-item]", "[data-order-grip]", save);
     $$("[data-order-group]", top).forEach((g) => sortable(g, "[data-order-item]", "[data-order-grip]", save));
+  });
+
+  /* ---------------------------------------------------------- files: collapse, search and view */
+  // [data-collapse=key] hides what its aria-controls names; remembered per key.
+  const COLLAPSE_KEY = "noesis.collapsed";
+  const collapsed = () => { try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}"); } catch (e) { return {}; } };
+  function setCollapsed(btn, shut, remember) {
+    const body = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!body) return;
+    body.hidden = shut;
+    btn.setAttribute("aria-expanded", String(!shut));
+    btn.closest(".file-group, .ficha-sec")?.classList.toggle("is-collapsed", shut);
+    if (remember) {
+      const all = collapsed();
+      if (shut) all[btn.dataset.collapse] = 1; else delete all[btn.dataset.collapse];
+      try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(all)); } catch (e) {}
+    }
+  }
+  const shutNow = collapsed();
+  $$("[data-collapse]").forEach((btn) => { if (shutNow[btn.dataset.collapse]) setCollapsed(btn, true, false); });
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest && ev.target.closest("[data-collapse]");
+    if (btn) setCollapsed(btn, btn.getAttribute("aria-expanded") === "true", true);
+  });
+
+  // Search: a file shows when every word typed is in its name, original name, description, tag or group; a group
+  // shows with the files that match. Cards or list: remembered.
+  const fold = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  $$("[data-file-tools]").forEach((tools) => {
+    const section = tools.closest(".ficha-body"), list = $(".file-list[data-order-list]", section);
+    const input = $("[data-file-search]", tools), found = $("[data-file-found]", tools), none = $("[data-file-none]", section);
+    const rows = $$(".file-row", list);
+    function filter() {
+      const words = fold(input.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      rows.forEach((row) => {
+        const hit = words.every((w) => fold(row.dataset.search).includes(w));
+        row.hidden = !hit;
+        shown += hit;
+      });
+      $$(":scope > .file-group", list).forEach((g) => {
+        const any = $$(".file-row", g).some((r) => !r.hidden);
+        g.hidden = !any;
+        // While searching, a collapsed group opens to show what matched.
+        const btn = $("[data-collapse]", g), body = btn && document.getElementById(btn.getAttribute("aria-controls"));
+        if (body && words.length && any) body.hidden = false;
+        else if (body && !words.length) body.hidden = btn.getAttribute("aria-expanded") === "false";
+      });
+      found.textContent = words.length ? found.dataset.text.replace("{n}", shown).replace("{total}", rows.length) : "";
+      none.hidden = !words.length || shown > 0;
+      $$("[data-order-grip]", list).forEach((g) => { g.disabled = words.length > 0; });  // no moving while filtered
+    }
+    input.addEventListener("input", filter);
+    const VIEW_KEY = "noesis.fileView";
+    function view(v) {
+      list.classList.toggle("is-compact", v === "list");
+      $$("[data-file-view]", tools).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fileView === v)));
+    }
+    tools.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-file-view]");
+      if (!b) return;
+      view(b.dataset.fileView);
+      try { localStorage.setItem(VIEW_KEY, b.dataset.fileView); } catch (e) {}
+    });
+    try { view(localStorage.getItem(VIEW_KEY) || "cards"); } catch (e) { view("cards"); }
   });
 
   /* ---------------------------------------------------------- file tags */

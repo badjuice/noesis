@@ -5,6 +5,20 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.8.0 — 2026-12-30
+
+### Added
+- **Search the files of a ticket:** a search box above the files in §6 finds them by name, original name, description, tag or group, as you type ("3 of 19"). A group shows with the files that match, and opens if it was collapsed.
+- **Cards or a list:** the files in §6 can be shown as cards, as before, or as a compact list, one line a file. The choice is remembered.
+- **Collapsing:** §6 and each group of files can be collapsed with the arrow in their header; the app remembers which ones.
+- **Group numbers:** groups are numbered in the order they come, and a grouped file reads "Group 2 · File 3 of 5", in the list, in the viewer and in "More info". Moving a group renumbers them.
+- The "Back to…" links show the icon of the section they go back to, in its colour.
+
+### Changed
+- **Separating a group asks first**, naming the group and how many files it has, as the name and the numbering are lost.
+- The date a file was attached follows the numeric date format chosen in Preferences (e.g. 12/30/2026), not the long one.
+- The tooltip on a file says "Open the file".
+
 ## 0.7.0 — 2026-12-30
 
 ### Added
