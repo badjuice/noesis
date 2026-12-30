@@ -5,6 +5,11 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.12.2 — 2026-12-30
+
+### Changed
+- The browser tab icon and the installed app's icon are the ticket in purple and gold.
+
 ## 0.12.1 — 2026-12-30
 
 ### Changed

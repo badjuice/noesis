@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.12.2",
+        "date": "2026-12-30",
+        "notes": [
+            ("changed", "O ícone do separador e da aplicação instalada é o ticket em roxo e dourado.",
+             "The tab icon and the installed app's icon are the ticket in purple and gold."),
+        ],
+    },
+    {
         "version": "0.12.1",
         "date": "2026-12-30",
         "notes": [
