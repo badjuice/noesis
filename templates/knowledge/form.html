@@ -48,7 +48,7 @@
   </div>
 </form>
 
-{% if a.pk %}
+{% if a.pk and user.can_delete %}
 <form method="post" action="{% url 'article_delete' a.pk %}" class="mt-10 border-t border-border pt-4">
   {% csrf_token %}
   <button class="btn btn-danger btn-sm" data-confirm="{% translate 'Delete this article and its history? Tickets stay as they are.' %}">{% icon "trash" "h-3.5 w-3.5" %}{% translate "Delete article" %}</button>

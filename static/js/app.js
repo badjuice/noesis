@@ -2325,7 +2325,12 @@
     const mark = (id) => links.forEach((a) => {
       const on = a.getAttribute("href") === `#${id}`;
       a.classList.toggle("is-on", on);
-      if (on) { a.setAttribute("aria-current", "true"); a.scrollIntoView({ block: "nearest", inline: "nearest" }); } else a.removeAttribute("aria-current");
+      if (on) {
+        a.setAttribute("aria-current", "true");
+        // On a phone the menu is a row of chips: bring this one into view sideways, without moving the page.
+        const row = a.parentElement;
+        if (row.scrollWidth > row.clientWidth) row.scrollLeft = a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2;
+      } else a.removeAttribute("aria-current");
     });
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));

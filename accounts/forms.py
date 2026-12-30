@@ -29,7 +29,7 @@ class NewPersonForm(UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("display_name", "username", "access")
+        fields = ("display_name", "username", "email", "may_add", "may_change", "may_delete")
 
 
 AVATAR_SIZE = 512

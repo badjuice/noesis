@@ -1,15 +1,11 @@
-"""What an account with honorary or view-only access may do (User.access).
+"""What an account may do, by its permission switches (User.may_add, may_change, may_delete). Seeing is
+logging in at all (is_active); superusers may always do everything.
 
-View only ("viewer"): sees everything, and only its own account changes: preferences, password, sessions and
-its starred tickets. No reminders either (they are added). Honorary, below, may also add.
+Each address needs some of "add", "change" and "delete", by its name. Sending (POST) to an address that is not
+listed needs "change", so an action added to the app later is closed to limited accounts until it is listed here
+on purpose. Its own account is always its own: preferences, password, sessions, its starred tickets.
 
-It sees everything and adds new things: tickets, contacts, devices, articles, work log entries, files and links.
-It changes, archives, removes and deletes nothing that already exists, and doesn't import, delete all, or take or
-restore a complete copy (which holds everyone's password hashes). Its own account stays its own: preferences,
-password, sessions, its private reminders and its starred tickets.
-
-Checked on every request by HonoraryAccessMiddleware, by the name of the address: anything not listed here is
-refused, so an action added to the app later is closed to honorary access until it is added here on purpose.
+Checked on every request by HonoraryAccessMiddleware.
 """
 from django.contrib import messages
 from django.http import HttpResponse
@@ -17,35 +13,52 @@ from django.shortcuts import redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 
-# May be sent (POST): adding something new, or about the account itself.
-MAY_SEND = {
-    "ticket_new", "ticket_add_log", "ticket_upload", "ticket_add_link", "ticket_link_article", "ticket_star",
-    "ticket_reuse", "ticket_mention",
-    "contact_new", "equipment_new", "article_new",
-    "upload", "markdown_preview",  # pasting a picture into the editor; showing what Markdown will look like
-    "reminder_list", "reminder_edit", "reminder_done", "reminder_snooze", "reminder_delete",  # only its own
+# Its own account, and reading: no permission needed.
+ALWAYS = {
+    "ticket_star", "ticket_reuse", "ticket_mention", "markdown_preview",
     "preferences", "set_appearance", "password_change", "logout_others", "logout", "login",
     "search", "data_export",
 }
-# May not even be opened: the pages for changing something.
-MAY_NOT_OPEN = {
-    "ticket_edit", "ticket_edit_log", "ticket_edit_files", "contact_edit", "equipment_edit", "article_edit",
-    "article_restore", "data_import", "data_import_confirm",
+# Sending these adds something new.
+ADDS = {
+    "ticket_new", "ticket_add_log", "ticket_upload", "ticket_add_link", "ticket_link_article",
+    "contact_new", "equipment_new", "article_new",
+    "upload",  # pasting a picture into the editor
+    "reminder_list", "reminder_edit", "reminder_done", "reminder_snooze", "reminder_delete",  # only its own
 }
+# Sending these deletes, removes or archives something that exists.
+DELETES = {
+    "ticket_remove_link", "ticket_unlink_article", "ticket_delete_file", "article_delete",
+    "contact_archive", "equipment_archive", "data_clear",
+}
+# Replaces everything: needs all three.
+EVERYTHING = {"snapshot_restore"}
+# Pages that are only for changing, or only for adding: not even opened without it.
+OPEN_TO_CHANGE = {
+    "ticket_edit", "ticket_edit_log", "ticket_edit_files", "contact_edit", "equipment_edit", "article_edit",
+    "article_restore", "data_import", "data_import_confirm", "snapshot_download",
+}
+OPEN_TO_ADD = {"ticket_new", "contact_new", "equipment_new", "article_new", "reminder_edit"}
 
 
-# View only: its own account, nothing else.
-VIEWER_MAY_SEND = {"ticket_star", "ticket_reuse", "ticket_mention", "markdown_preview",
-                   "preferences", "set_appearance", "password_change", "logout_others", "logout", "login",
-                   "search", "data_export"}
-VIEWER_MAY_NOT_OPEN = MAY_NOT_OPEN | {"ticket_new", "contact_new", "equipment_new", "article_new", "reminder_edit"}
-
-
-def allowed(name, method, access="honorary"):
-    viewer = access == "viewer"
+def needs(name, method):
+    """The permissions an address needs: a set of "add", "change", "delete"."""
     if method in ("GET", "HEAD", "OPTIONS"):
-        return name not in (VIEWER_MAY_NOT_OPEN if viewer else MAY_NOT_OPEN)
-    return name in (VIEWER_MAY_SEND if viewer else MAY_SEND)
+        return {"change"} if name in OPEN_TO_CHANGE else {"add"} if name in OPEN_TO_ADD else set()
+    if name in ALWAYS:
+        return set()
+    if name in ADDS:
+        return {"add"}
+    if name in DELETES:
+        return {"delete"}
+    if name in EVERYTHING:
+        return {"add", "change", "delete"}
+    return {"change"}
+
+
+def missing(user, name, method):
+    has = {"add": user.can_add, "change": user.can_change, "delete": user.can_delete}
+    return [p for p in ("add", "change", "delete") if p in needs(name, method) and not has[p]]
 
 
 class HonoraryAccessMiddleware:
@@ -57,13 +70,15 @@ class HonoraryAccessMiddleware:
 
     def process_view(self, request, view, args, kwargs):
         user = getattr(request, "user", None)
-        if not user or not user.is_authenticated or user.can_change:
+        if not user or not user.is_authenticated or user.has_all:
             return None
         match = request.resolver_match
-        if allowed(match.url_name if match else None, request.method, user.access):
+        lacking = missing(user, match.url_name if match else None, request.method)
+        if not lacking:
             return None
-        text = (_("Your access lets you see, not add, change or delete.") if user.access == "viewer"
-                else _("Your access lets you see and add, not change or delete."))
+        text = {"add": _("Your account may not add new things."),
+                "change": _("Your account may not change what exists."),
+                "delete": _("Your account may not delete or archive.")}[lacking[0]]
         back = request.headers.get("Referer") or ""
         if not url_has_allowed_host_and_scheme(back, {request.get_host()}, request.is_secure()):
             back = "/"

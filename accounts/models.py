@@ -3,10 +3,6 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
-ACCESS_LEVELS = [("full", _("Full")), ("honorary", _("Honorary: sees and adds, changes nothing")),
-                 ("viewer", _("View only: sees, adds and changes nothing"))]
-
-
 class User(AbstractUser):
     """A technician. Requesters never log in (they are contacts.Collaborator)."""
 
@@ -45,20 +41,47 @@ class User(AbstractUser):
     new_ticket_technician = models.CharField(_("technician of a new ticket"), max_length=4, choices=NEW_TECHNICIAN, default="me")
     new_ticket_priority = models.CharField(_("priority of a new ticket"), max_length=10, default="normal")
     session_length = models.PositiveIntegerField(_("stay logged in"), choices=SESSION_LENGTHS, default=60 * 60 * 24 * 14)
-    # Honorary access sees everything and adds new things, but changes and deletes nothing that exists; view only
-    # sees and nothing else (accounts/access.py lists what each may do). Superusers manage everyone's.
-    access = models.CharField(_("access"), max_length=10, choices=ACCESS_LEVELS, default="full")
+    # What the account may do, besides seeing (logging in, is_active, is the "see" switch): add new things, change
+    # what exists, delete or archive it. Superusers may always do everything, and manage everyone's
+    # (Preferences → Technicians; accounts/access.py lists which address needs which).
+    may_add = models.BooleanField(_("may add"), default=True)
+    may_change = models.BooleanField(_("may change"), default=True)
+    may_delete = models.BooleanField(_("may delete"), default=True)
 
     def __str__(self):
         return self.name
 
     @property
-    def can_change(self):
-        return self.access not in ("honorary", "viewer")
+    def can_add(self):
+        return self.is_superuser or self.may_add
 
     @property
-    def can_add(self):
-        return self.access != "viewer"
+    def can_change(self):
+        return self.is_superuser or self.may_change
+
+    @property
+    def can_delete(self):
+        return self.is_superuser or self.may_delete
+
+    @property
+    def has_all(self):
+        return self.can_add and self.can_change and self.can_delete
+
+    @property
+    def access_badge(self):
+        """A short name for what a limited account may do, for its badge; None with every permission."""
+        if self.has_all:
+            return None
+        key = (self.can_add, self.can_change, self.can_delete)
+        return {
+            (False, False, False): _("View only"),
+            (True, False, False): _("Sees and adds"),
+            (False, True, False): _("Sees and changes"),
+            (False, False, True): _("Sees and deletes"),
+            (True, True, False): _("Doesn't delete"),
+            (True, False, True): _("Doesn't change"),
+            (False, True, True): _("Doesn't add"),
+        }[key]
 
     @property
     def name(self):

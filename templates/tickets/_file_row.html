@@ -18,7 +18,7 @@ The grip moves it (drag, or ↑ ↓ on the keyboard); the pencil changes its nam
           data-edit-original="{{ a.original_name }}" data-edit-desc="{{ a.description }}" data-edit-tag="{{ a.tag_id|default:'' }}"{% if a.group_id %} data-edit-grouped{% endif %}
           title="{% translate 'Name, description and tag' %}" aria-label="{% translate 'Edit' %}: {{ a.name }}">{% icon "pencil" "h-4 w-4" %}</button>
   <a href="{{ a.url }}?download=1" class="btn btn-ghost btn-sm" title="{% translate 'Download' %}" aria-label="{% translate 'Download' %}: {{ a.name }}">{% icon "download" "h-4 w-4" %}</a>
-  {% if not t.is_closed and user.can_change %}
+  {% if not t.is_closed and user.can_delete %}
   <form method="post" action="{% url 'ticket_delete_file' t.number a.pk %}">{% csrf_token %}
     <button class="btn btn-ghost btn-sm text-destructive" data-confirm="{% translate 'Remove this file?' %}" title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}: {{ a.name }}">{% icon "trash" "h-4 w-4" %}</button></form>
   {% endif %}

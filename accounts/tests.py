@@ -168,7 +168,7 @@ class PeopleTests(TestCase):
     def test_only_superusers_see_and_manage(self):
         self.client.force_login(self.other)
         self.assertNotIn('id="people"', self.client.get("/preferences/").content.decode())
-        self.assertEqual(self.client.post(f"/preferences/people/{self.admin.pk}/", {"access": "viewer"}).status_code, 404)
+        self.assertEqual(self.client.post(f"/preferences/people/{self.admin.pk}/", {"active": "on"}).status_code, 404)
         self.client.force_login(self.admin)
         page = self.client.get("/preferences/").content.decode()
         self.assertIn('id="people"', page)
@@ -176,32 +176,38 @@ class PeopleTests(TestCase):
 
     def test_change_access_password_and_off(self):
         self.client.force_login(self.admin)
-        self.client.post(f"/preferences/people/{self.other.pk}/", {"access": "viewer", "active": "on"})
+        self.client.post(f"/preferences/people/{self.other.pk}/", {"active": "on", "add": "on", "delete": "on"})
         self.other.refresh_from_db()
-        self.assertEqual(self.other.access, "viewer")
+        self.assertEqual((self.other.can_add, self.other.can_change, self.other.can_delete), (True, False, True))
         self.assertTrue(self.other.is_active)
-        self.client.post(f"/preferences/people/{self.other.pk}/", {"access": "viewer", "password": "nova-senha-2027x"})
+        page = self.client.get("/preferences/").content.decode()
+        self.assertIn("Não altera", page)  # its badge
+        self.assertIn("badge-admin", page)
+        self.client.post(f"/preferences/people/{self.other.pk}/", {"password": "nova-senha-2027x"})
         self.other.refresh_from_db()
         self.assertFalse(self.other.is_active)
         self.assertTrue(self.other.check_password("nova-senha-2027x"))
-        self.client.post(f"/preferences/people/{self.admin.pk}/", {"access": "viewer"})  # not oneself
+        self.assertFalse(self.other.can_add)
+        self.client.post(f"/preferences/people/{self.admin.pk}/", {})  # not oneself
         self.admin.refresh_from_db()
-        self.assertEqual(self.admin.access, "full")
+        self.assertTrue(self.admin.is_active and self.admin.has_all)
 
     def test_add_a_technician(self):
         self.client.force_login(self.admin)
         r = self.client.post("/preferences/people/", {"display_name": "Rita Gomes", "username": "rita", "password1": "um-teste-2027x",
-                                                       "password2": "um-teste-2027x", "access": "honorary"})
+                                                       "password2": "um-teste-2027x", "email": "rita@example.org", "may_add": "on"})
         self.assertEqual(r.status_code, 302)
         rita = User.objects.get(username="rita")
-        self.assertEqual((rita.access, rita.is_superuser), ("honorary", False))
+        self.assertEqual((rita.can_add, rita.can_change, rita.can_delete, rita.is_superuser), (True, False, False, False))
+        self.assertEqual(rita.email, "rita@example.org")
+        self.assertIn("rita@example.org", self.client.get("/preferences/").content.decode())
         self.assertTrue(rita.check_password("um-teste-2027x"))
 
     def test_view_only(self):
         from tickets.models import Ticket
         from django.utils import timezone
         Ticket.objects.create(number=1, title="Uma avaria", req_name="Alguém", category="fault", opened_at=timezone.now())
-        self.other.access = "viewer"
+        self.other.may_add = self.other.may_change = self.other.may_delete = False
         self.other.save()
         self.client.force_login(self.other)
         page = self.client.get("/tickets/1/").content.decode()
@@ -214,7 +220,7 @@ class PeopleTests(TestCase):
         self.client.post("/reminders/", {"text": "Não", "due": "2027-01-01"})
         from reminders.models import Reminder
         self.assertFalse(Reminder.objects.exists())
-        self.assertIn("ver, não acrescentar", self.client.get("/").content.decode())
+        self.assertIn("não pode adicionar coisas novas", self.client.get("/").content.decode())
         r = self.client.post("/tickets/1/star/")
         self.assertEqual(r.status_code, 200)  # its own star: fine
 

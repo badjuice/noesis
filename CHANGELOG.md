@@ -5,6 +5,16 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.19.0 — 2026-12-30
+
+### Changed
+- **Permissions as switches:** each technician has **See** (log in and see everything), **Add**, **Change** and **Delete** (remove files and links, archive, delete articles, delete all data), each on its own, instead of three fixed levels. Honorary accounts became See and Add; view-only ones See alone. Administrators may always do everything.
+- **Preferences → Technicians, roomier:** a card per person with their username, e-mail and last login; a coloured Administrator badge (no longer cut off), a badge for each limited account (such as "Sees and adds"), the switches with what each allows, and the new password in its own part.
+- **Preferences groups stand out:** each opens with a band in its own colour across the card. The side menu stays where it is instead of following the page.
+
+### Fixed
+- The file fields of **Complete copy** (and of restoring at setup) had a gap to the left of their button.
+
 ## 0.18.0 — 2026-12-30
 
 ### Added

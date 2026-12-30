@@ -1214,7 +1214,8 @@ class HonoraryAccessTests(TestCase):
     """Honorary access (accounts/access.py): sees and adds, changes and deletes nothing."""
 
     def setUp(self):
-        self.guest = User.objects.create_user("guest", password="x-pass-12345", display_name="Rui Tavares", access="honorary")
+        self.guest = User.objects.create_user("guest", password="x-pass-12345", display_name="Rui Tavares",
+                                              may_change=False, may_delete=False)
         self.client.force_login(self.guest)
         self.t = make_ticket(1, status="pending")
 
@@ -1228,14 +1229,14 @@ class HonoraryAccessTests(TestCase):
         self.client.post(reverse("ticket_new"), form_data(number="2"))
         self.assertTrue(Ticket.objects.filter(number=2).exists())
         r = self.client.post(reverse("preferences"), {"language": "pt"}, follow=True)  # its own account: let through
-        self.assertNotIn("não alterar nem apagar", r.content.decode())
+        self.assertNotIn("não pode alterar", r.content.decode())
 
     def test_changes_nothing(self):
         r = self.client.post(reverse("ticket_status", args=[1]), {"status": "solved"}, HTTP_REFERER="/tickets/1/")
         self.assertRedirects(r, "/tickets/1/", fetch_redirect_response=False)
         self.t.refresh_from_db()
         self.assertEqual(self.t.status, "pending")
-        self.assertIn("não alterar nem apagar", self.client.get("/tickets/1/").content.decode())
+        self.assertIn("não pode alterar o que já existe", self.client.get("/tickets/1/").content.decode())
         self.assertEqual(self.client.get(reverse("ticket_edit", args=[1])).status_code, 302)
         r = self.client.post(reverse("ticket_assign", args=[1]), {"assignee": self.guest.pk}, HTTP_HX_REQUEST="true", HTTP_REFERER="/tickets/1/")
         self.assertEqual(r.status_code, 403)
@@ -1256,10 +1257,33 @@ class HonoraryAccessTests(TestCase):
 
     def test_the_list_names_real_addresses(self):
         from django.urls import reverse as rev, NoReverseMatch
-        from accounts.access import MAY_NOT_OPEN, MAY_SEND
+        from accounts.access import ADDS, ALWAYS, DELETES, EVERYTHING, OPEN_TO_ADD, OPEN_TO_CHANGE
         from django.urls import get_resolver
         names = {k for k in get_resolver().reverse_dict.keys() if isinstance(k, str)}
-        self.assertFalse((MAY_SEND | MAY_NOT_OPEN) - names)
+        self.assertFalse((ADDS | ALWAYS | DELETES | EVERYTHING | OPEN_TO_ADD | OPEN_TO_CHANGE) - names)
+
+    def test_each_switch_on_its_own(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        tech = User.objects.create_user("tech", password="x-pass-12345", display_name="Rita Gomes", may_add=False, may_change=False)
+        self.client.force_login(tech)  # may delete, nothing else
+        self.client.post(reverse("ticket_add_log", args=[1]), {"text": "Não"})
+        self.assertFalse(self.t.log.filter(text="Não").exists())
+        tech.may_add = True
+        tech.save()
+        self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": [SimpleUploadedFile("a.txt", b"a", "text/plain")]})
+        att = self.t.attachments.get()
+        page = self.client.get(reverse("ticket_detail", args=[1])).content.decode()
+        self.assertIn(reverse("ticket_delete_file", args=[1, att.pk]), page)
+        self.client.post(reverse("ticket_delete_file", args=[1, att.pk]))
+        self.assertFalse(self.t.attachments.exists())
+        tech.may_delete = False
+        tech.save()
+        self.client.post(reverse("ticket_upload", args=[1]), {"kind": "file", "file": [SimpleUploadedFile("b.txt", b"b", "text/plain")]})
+        att = self.t.attachments.get()
+        self.assertNotIn(reverse("ticket_delete_file", args=[1, att.pk]), self.client.get(reverse("ticket_detail", args=[1])).content.decode())
+        r = self.client.post(reverse("ticket_delete_file", args=[1, att.pk]), follow=True)
+        self.assertTrue(self.t.attachments.exists())
+        self.assertIn("não pode apagar nem arquivar", r.content.decode())
 
 
 class LinkKindsTests(Base):
@@ -1341,6 +1365,6 @@ class OverviewTests(Base):
         self.assertEqual(self.client.get(reverse("overview") + "?p=nonsense").status_code, 200)
 
     def test_viewers_see_it(self):
-        self.user.access = "viewer"
+        self.user.may_add = self.user.may_change = self.user.may_delete = False
         self.user.save()
         self.assertEqual(self.client.get(reverse("overview")).status_code, 200)

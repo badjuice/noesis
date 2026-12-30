@@ -855,15 +855,27 @@ html.dark .file-group-num { background: oklch(0.62 0.13 var(--g-h)); color: oklc
 .settings-nav a:hover { background: var(--muted); color: var(--foreground); }
 .settings-nav a.is-on { background: var(--muted); color: var(--foreground); font-weight: 500; }
 .settings-nav a.is-on svg { color: var(--link); }
-@media (min-width: 1024px) { .settings-nav { position: sticky; top: 4.5rem; flex-direction: column; }
+@media (min-width: 1024px) { .settings-nav { flex-direction: column; align-self: start; }
   .settings-nav a { white-space: normal; line-height: 1.25; } .settings-nav a svg { flex: none; } }
 @media (max-width: 1023px) {
-  .settings-nav { position: sticky; top: 3.5rem; z-index: 10; margin: 0 -1rem; padding: 0.5rem 1rem; overflow-x: auto; scrollbar-width: none;
-    background: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+  .settings-nav { margin: 0 -1rem; padding: 0.25rem 1rem 0.5rem; overflow-x: auto; scrollbar-width: none; }
   .settings-nav a { flex: none; border: 1px solid var(--border); background: var(--card); padding: 0.35rem 0.65rem; }
 }
 .settings-sec { scroll-margin-top: 5rem; }
-@media (max-width: 1023px) { .settings-sec { scroll-margin-top: 8rem; } }
+
+/* Each group of settings opens with a band in its own colour, across the card. */
+#profile { --sec: #2563eb; } #appearance { --sec: #7c3aed; } #datetime { --sec: #ea580c; } #phones { --sec: #059669; }
+#tickets { --sec: var(--primary); } #security { --sec: #dc2626; } #access { --sec: #0891b2; } #data { --sec: #ca8a04; }
+#people { --sec: #db2777; }
+html.dark #profile { --sec: #6b9bff; } html.dark #appearance { --sec: #a78bfa; } html.dark #datetime { --sec: #fb923c; }
+html.dark #phones { --sec: #34d399; } html.dark #tickets { --sec: var(--link); } html.dark #security { --sec: #f87171; }
+html.dark #access { --sec: #22d3ee; } html.dark #data { --sec: #facc15; } html.dark #people { --sec: #f472b6; }
+.settings-sec > .section-title { margin: -1.25rem -1.25rem 1.25rem; padding: 0.8rem 1.25rem; font-size: 0.9375rem;
+  border-radius: calc(var(--radius, 0.5rem) - 1px) calc(var(--radius, 0.5rem) - 1px) 0 0;
+  background: color-mix(in srgb, var(--sec) 13%, var(--card)); border-bottom: 1px solid color-mix(in srgb, var(--sec) 30%, var(--border));
+  box-shadow: inset 4px 0 0 var(--sec); color: var(--foreground); }
+.settings-sec > .section-title > span:first-child { color: var(--sec); }
+.settings-sec { border-color: color-mix(in srgb, var(--sec) 22%, var(--border)); }
 
 /* Ticket page on a phone: jump to the form, the files or the work log. */
 .jump-bar { position: sticky; top: 3.5rem; z-index: 15; display: flex; gap: 0.375rem; margin: 0.5rem -1rem 0; padding: 0.5rem 1rem;
@@ -886,12 +898,43 @@ html.is-page-loading body > :not(.page-loading) { pointer-events: none; user-sel
 .page-loading { touch-action: none; overscroll-behavior: contain; }
 
 /* Preferences → Technicians. */
-.people-list { display: grid; gap: 0.5rem; }
-.person { display: grid; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius, 0.5rem); }
-.person.is-off { opacity: 0.65; }
-.person-who { display: flex; min-width: 0; align-items: center; gap: 0.75rem; }
-.person-edit { display: grid; gap: 0.5rem; align-items: center; }
-@media (min-width: 768px) { .person-edit { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto auto; } }
+.people-list { display: grid; gap: 1rem; }
+.person { display: grid; gap: 1.25rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius, 0.5rem);
+  background: color-mix(in srgb, var(--muted) 35%, var(--card)); }
+.person.is-off { opacity: 0.7; }
+.person-who { display: flex; min-width: 0; align-items: flex-start; gap: 1rem; }
+.person-name { font-weight: 600; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+.person-badges { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.4rem; }
+.person-badges:empty { display: none; }
+.person-facts { display: grid; gap: 0.3rem; margin-top: 0.65rem; font-size: 0.8125rem; color: var(--muted-foreground); }
+.person-facts > div { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.person-facts dt { flex: none; display: flex; }
+.person-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.person-note { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--muted-foreground); }
+.person-note svg { color: var(--success); }
+.person-edit { display: grid; gap: 1.25rem; }
+.person-part { border-top: 1px solid var(--border); padding-top: 1rem; min-width: 0; }
+.person-part > legend { display: flex; align-items: center; gap: 0.4rem; float: left; width: 100%; margin-bottom: 0.75rem;
+  font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); }
+.person-part > legend + * { clear: both; }
+.perm-grid { display: grid; gap: 0.6rem; }
+@media (min-width: 640px) { .perm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .perm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.perm { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 0.5rem;
+  background: var(--card); cursor: pointer; min-width: 0; }
+.perm:has(.switch:checked) { border-color: color-mix(in srgb, var(--link) 45%, var(--border)); }
+.perm:has(.switch:disabled) { cursor: default; opacity: 0.75; }
+.perm .switch { margin-top: 0.1rem; }
+.perm b { display: block; font-size: 0.875rem; font-weight: 600; }
+.perm small { display: block; margin-top: 0.15rem; font-size: 0.75rem; line-height: 1.35; color: var(--muted-foreground); }
+.badge-admin { border-color: #b8860b55; background: linear-gradient(90deg, #5b2a9e, #7c3aed); color: #fff7d1; }
+.badge-admin svg { color: #f7d116; }
+.badge-limited { border-color: #d9770655; background: #fef3c7; color: #92400e; }
+.badge-viewer { border-color: #0891b255; background: #cffafe; color: #155e75; }
+.badge-off { border-color: #dc262655; background: #fee2e2; color: #991b1b; }
+html.dark .badge-limited { background: #451a03; color: #fcd34d; }
+html.dark .badge-viewer { background: #083344; color: #67e8f9; }
+html.dark .badge-off { background: #450a0a; color: #fca5a5; }
 
 /* Work log: what people wrote (log-own) and what the app recorded (log-auto, by kind: tone-*). */
 .log-own { position: relative; display: flex; gap: 0.75rem; padding: 0.875rem 1rem 0.875rem 1.125rem; background: var(--card); }
