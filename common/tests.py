@@ -569,3 +569,22 @@ class HintFitTests(TestCase):
         for url, short in (("/tickets/", "Pesquisar tickets…"), ("/contacts/", "Pesquisar contactos…"),
                            ("/inventory/", "Pesquisar equipamentos…"), ("/", "Pesquisar…")):
             self.assertContains(self.client.get(url), f'data-placeholder-short="{short}"')
+
+
+class SwitchTests(TestCase):
+    """Something that is on or off, or one of two sides, is a switch: not two buttons side by side."""
+
+    def setUp(self):
+        self.client.force_login(User.objects.create_user("tech", password="x-pass-12345"))
+
+    def test_the_editor_views_are_a_switch(self):
+        html = self.client.get("/tickets/new/").content.decode()
+        self.assertIn('role="switch" class="switch" data-md-view', html)
+        self.assertNotIn("data-md-tab", html)
+        self.assertIn('data-switch-to="off"', html)
+        self.assertIn('data-switch-to="on"', html)
+
+    def test_settings_and_filters_that_turn_on_and_off(self):
+        self.assertContains(self.client.get("/preferences/"), 'role="switch" class="switch', count=2)
+        for url in ("/contacts/", "/inventory/"):
+            self.assertContains(self.client.get(url), 'role="switch" class="switch" name="archived"')

@@ -5,6 +5,14 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+### Changed
+- **What changed since a ticket:** resting the pointer on the clock beside a marked value (or on the gap before it) fades the value into the other one, in the same place, instead of showing it in a hint. The text itself isn't the target, so links and copy buttons in e-mails and phones work as before. A tap or the keyboard does the same.
+- The notice that details changed comes before the form instead of inside it, and "On this ticket" / "Now" is one switch instead of two buttons.
+- **Switches** for things that are on or off: the text editors' Plain text / Markdown view, "Show archived" on contacts and inventory, and the phone preferences.
+
+### Fixed
+- After adding a work log entry in the Markdown view, the editor kept showing the text that had just been sent.
+
 ## 0.3.0 — 2026-12-30
 
 ### Added

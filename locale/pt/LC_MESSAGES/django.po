@@ -502,7 +502,7 @@ msgstr "Contactos"
 msgid "Copy"
 msgstr "Copiar"
 
-#: templates/contacts/_rows.html
+#: templates/contacts/detail.html
 msgid "Copy the e-mail"
 msgstr "Copiar o e-mail"
 
@@ -590,7 +590,7 @@ msgstr "Eliminar este lembrete?"
 msgid "Department"
 msgstr "Departamento"
 
-#: templates/contacts/_rows.html
+#: templates/contacts/detail.html
 msgid "Department / service"
 msgstr "Departamento / serviço"
 
@@ -1098,6 +1098,10 @@ msgstr "Marcar como por fazer"
 msgid "Markdown supported. Paste or drop screenshots and files here, up to %(max_mb)s MB each."
 msgstr "Aceita Markdown. Cole ou largue aqui capturas de ecrã e ficheiros, até %(max_mb)s MB cada."
 
+#: templates/components/md_editor.html
+msgid "Markdown view"
+msgstr "Vista Markdown"
+
 #: templates/tickets/detail.html
 msgid "me"
 msgstr "eu"
@@ -1274,7 +1278,7 @@ msgstr "Ainda não há artigos"
 msgid "No closed tickets yet."
 msgstr "Ainda não há tickets fechados."
 
-#: templates/contacts/_rows.html
+#: templates/contacts/_cards.html
 msgid "No contacts found."
 msgstr "Nenhum contacto encontrado."
 
@@ -1454,7 +1458,7 @@ msgstr "Observações / recomendações"
 msgid "observations / recommendations"
 msgstr "observações / recomendações"
 
-#: templates/contacts/_rows.html
+#: templates/contacts/detail.html
 msgid "Office"
 msgstr "Gabinete"
 
@@ -1858,7 +1862,7 @@ msgstr "Reutilizar texto"
 msgid "role"
 msgstr "cargo"
 
-#: templates/contacts/_rows.html
+#: templates/contacts/detail.html
 msgid "Role / function"
 msgstr "Cargo / função"
 
@@ -1970,10 +1974,6 @@ msgstr "n.º de série"
 msgid "Set reminder"
 msgstr "Criar lembrete"
 
-#: templates/tickets/detail.html
-msgid "Show"
-msgstr "Mostrar"
-
 #: templates/contacts/list.html
 msgid "Show archived"
 msgstr "Mostrar arquivados"
@@ -1985,6 +1985,14 @@ msgstr "mostrar as extensões com o indicativo"
 #: accounts/models.py
 msgid "show the country code on extensions"
 msgstr "mostrar o indicativo do país nas extensões"
+
+#: templates/tickets/detail.html
+msgid "Show the details as they are now"
+msgstr "Mostrar os dados como estão agora"
+
+#: templates/components/changed.html
+msgid "Show the other value"
+msgstr "Mostrar o outro valor"
 
 #: templates/accounts/preferences.html
 msgid "Shows (+%(cc)s) 333 40 99, and copies it so. Only with the prefix shown."
@@ -2114,6 +2122,10 @@ msgstr "resumo"
 msgid "Sunday"
 msgstr "Domingo"
 
+#: templates/components/md_editor.html
+msgid "Switch between the plain text and the Markdown view"
+msgstr "Alternar entre o texto simples e a vista Markdown"
+
 #: accounts/models.py
 msgid "System"
 msgstr "Sistema"
@@ -2223,8 +2235,8 @@ msgid "The text changed. Reload the page."
 msgstr "O texto mudou entretanto. Recarregue a página."
 
 #: templates/tickets/detail.html
-msgid "The ticket keeps what it recorded. Rest the pointer on a marked value to see the other one."
-msgstr "O ticket guarda o que registou. Passe o ponteiro por um valor marcado para ver o outro."
+msgid "The ticket keeps what it recorded. Rest the pointer on the clock beside a marked value to see the other one."
+msgstr "O ticket guarda o que registou. Pouse o cursor no relógio ao lado de um valor assinalado para ver o outro."
 
 #: knowledge/views.py
 msgid "The version of %(date)s is back."
@@ -2522,7 +2534,7 @@ msgstr "Ligações úteis"
 msgid "Username or e-mail"
 msgstr "Utilizador ou e-mail"
 
-#: templates/components/md_editor.html
+#: templates/components/view_toggle.html
 msgid "View"
 msgstr "Vista"
 
