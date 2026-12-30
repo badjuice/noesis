@@ -363,3 +363,83 @@ class FileGroupsAndTagsBackupTests(Base):
         self.assertEqual(group.tag.name, "Antes")
         self.assertEqual([a.original_name for a in group.files.order_by("position")], ["b.txt", "a.txt"])
         self.assertEqual((Attachment.objects.get(original_name="fatura.txt").tag.name, FileTag.objects.get(name="Fatura").hue), ("Fatura", 40))
+
+
+class SnapshotTests(TestCase):
+    """The complete copy: the database and files, accounts too; restoring replaces everything (transfer/snapshot.py)."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+
+        from django.test import override_settings
+        self.tmp = Path(tempfile.mkdtemp())
+        self.media = self.tmp / "files"
+        self.media.mkdir()
+        self.settings_cm = override_settings(DATA_DIR=self.tmp, MEDIA_ROOT=self.media, IMPORT_DIR=self.tmp / "imports")
+        self.settings_cm.enable()
+        from accounts.models import User
+        self.user = User.objects.create_user("tec", password="pw-12345678", display_name="Rita Gomes")
+        self.client.force_login(self.user)
+
+    def tearDown(self):
+        import shutil
+        self.settings_cm.disable()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_needs_the_password(self):
+        r = self.client.post("/data/snapshot/", {"password": "wrong"})
+        self.assertEqual(r.status_code, 302)
+
+    def test_make_and_inspect(self):
+        import zipfile
+        from unittest import mock
+
+        from transfer import snapshot
+        (self.media / "avatars").mkdir()
+        (self.media / "avatars" / "a.webp").write_bytes(b"pic")
+        (self.media / "previews").mkdir()
+        (self.media / "previews" / "x.pdf").write_bytes(b"made again")
+        # The test database lives in memory: the copy is made from a small SQLite file standing in for it.
+        db = self.tmp / "live.sqlite3"
+        import sqlite3
+        con = sqlite3.connect(db)
+        con.executescript("CREATE TABLE accounts_user (id INTEGER PRIMARY KEY, username TEXT); INSERT INTO accounts_user (username) VALUES ('tec');"
+                          "CREATE TABLE tickets_ticket (id INTEGER PRIMARY KEY);")
+        con.close()
+        with mock.patch.object(snapshot, "_db_path", return_value=db), mock.patch.object(snapshot, "available", return_value=True):
+            path = snapshot.make()
+            with zipfile.ZipFile(path) as zf:
+                names = zf.namelist()
+            self.assertIn("noesis-snapshot.json", names)
+            self.assertIn("noesis.sqlite3", names)
+            self.assertIn("files/avatars/a.webp", names)
+            self.assertNotIn("files/previews/x.pdf", names)  # made again when needed
+            info = snapshot.inspect(path)
+            self.assertEqual(info["counts"]["users"], 1)
+            self.assertEqual(info["counts"]["usernames"], ["tec"])
+
+    def test_refuses_other_zips_and_newer_copies(self):
+        import io
+        import json
+        import zipfile
+
+        from transfer import snapshot
+        plain = self.tmp / "plain.zip"
+        with zipfile.ZipFile(plain, "w") as zf:
+            zf.writestr("contacts.json", "[]")
+        with self.assertRaises(snapshot.SnapshotError):
+            snapshot.inspect(plain)
+        newer = self.tmp / "newer.zip"
+        with zipfile.ZipFile(newer, "w") as zf:
+            zf.writestr("noesis-snapshot.json", json.dumps({"kind": "noesis-snapshot", "version": "9.0", "migrations": ["tickets.9999_future"]}))
+            zf.writestr("noesis.sqlite3", b"")
+        with self.assertRaisesRegex(snapshot.SnapshotError, "9.0"):
+            snapshot.inspect(newer)
+
+    def test_restore_asks_for_the_word_and_password(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        r = self.client.post("/data/snapshot/restore/", {"confirm": "nope", "password": "pw-12345678",
+                                                         "file": SimpleUploadedFile("c.zip", b"x")})
+        self.assertRedirects(r, "/data/#snapshot", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/").status_code, 200)  # still logged in: nothing happened

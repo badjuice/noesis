@@ -11,6 +11,7 @@ from django.core.files.storage import default_storage
 from django.db import transaction
 from django.http import FileResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -48,7 +49,77 @@ def _sections(request):
 
 
 def data_page(request):
-    return render(request, "transfer/index.html", {"sections": _sections(request), "clear_word": _("DELETE")})
+    from . import snapshot
+    return render(request, "transfer/index.html", {"sections": _sections(request), "clear_word": _("DELETE"),
+                                                   "restore_word": _("RESTORE"), "snapshot_available": snapshot.available()})
+
+
+class _Removed:
+    """A file that takes its folder with it once it has been sent."""
+
+    def __init__(self, path):
+        self.path, self.fh = Path(path), open(path, "rb")
+
+    def read(self, *args):
+        return self.fh.read(*args)
+
+    def close(self):
+        self.fh.close()
+        shutil.rmtree(self.path.parent, ignore_errors=True)
+
+
+@require_POST
+def snapshot_download(request):
+    """The complete copy (transfer/snapshot.py). It holds the accounts' password hashes: asks for the password."""
+    from . import snapshot
+    if not request.user.check_password(request.POST.get("password", "")):
+        messages.error(request, _("The copy wasn't made: the password didn't match."))
+        return redirect(f"{reverse('data')}#snapshot")
+    try:
+        path = snapshot.make()
+    except snapshot.SnapshotError as e:
+        messages.error(request, str(e))
+        return redirect("data")
+    name = f"noesis-{timezone.localtime():%Y-%m-%d-%H%M}-complete-copy.zip"
+    return FileResponse(_Removed(path), as_attachment=True, filename=name, content_type="application/zip")
+
+
+def _restore(request, upload):
+    """Shared by the data page and the first-run page: check, restore, log out. Returns a response."""
+    from django.contrib.auth import logout
+
+    from . import snapshot
+    _clean_uploads()
+    _uploads().mkdir(parents=True, exist_ok=True)
+    path = _uploads() / f"{uuid.uuid4().hex}.zip"
+    with open(path, "wb") as out:
+        for chunk in upload.chunks():
+            out.write(chunk)
+    try:
+        info = snapshot.restore(path)
+    except snapshot.SnapshotError as e:
+        messages.error(request, str(e))
+        return None
+    finally:
+        path.unlink(missing_ok=True)
+    logout(request)
+    messages.success(request, _("The complete copy from %(when)s (Noesis %(version)s) was restored. Log in with one of its accounts. "
+                                "What was here before was kept in %(aside)s.")
+                     % {"when": (info.get("created") or "")[:10], "version": info.get("version", "?"), "aside": info["aside"].name})
+    return redirect("login")
+
+
+@require_POST
+def snapshot_restore(request):
+    word = _("RESTORE")
+    if request.POST.get("confirm", "").strip().casefold() != word.casefold() or not request.user.check_password(request.POST.get("password", "")):
+        messages.error(request, _("Nothing was restored. To confirm, type %(word)s and your password.") % {"word": word})
+        return redirect(f"{reverse('data')}#snapshot")
+    upload = request.FILES.get("file")
+    if not upload:
+        messages.error(request, _("Choose the complete copy (.zip) to restore."))
+        return redirect(f"{reverse('data')}#snapshot")
+    return _restore(request, upload) or redirect(f"{reverse('data')}#snapshot")
 
 
 @require_POST

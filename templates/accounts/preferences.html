@@ -3,9 +3,23 @@
 {% block title %}{% translate "Preferences" %}{% endblock %}
 {% block content %}
 <h1 class="page-title">{% translate "Preferences" %}</h1>
-<form method="post" enctype="multipart/form-data" class="mt-6 grid max-w-3xl gap-4 md:grid-cols-2" data-dirty-form>
+{% comment %}Settings in groups, each with its icon. The menu on the side stays in view and marks the group on screen
+(static/js/app.js "settings menu"); on a phone it is a row of chips under the top bar. One Save for all, except the
+theme and light / dark (at once) and logging out other devices (its own button).{% endcomment %}
+<div class="settings mt-6">
+<nav class="settings-nav" aria-label="{% translate 'Groups of settings' %}" data-settings-nav>
+  <a href="#profile">{% icon "user" %}<span>{% translate "Profile" %}</span></a>
+  <a href="#appearance">{% icon "palette" %}<span>{% translate "Appearance and language" %}</span></a>
+  <a href="#datetime">{% icon "calendar" %}<span>{% translate "Date and time" %}</span></a>
+  <a href="#phones">{% icon "phone" %}<span>{% translate "Phones" %}</span></a>
+  <a href="#tickets">{% icon "ticket" %}<span>{% translate "Tickets and lists" %}</span></a>
+  <a href="#security">{% icon "shield" %}<span>{% translate "Security and session" %}</span></a>
+  <a href="#access">{% icon "globe" %}<span>{% translate "Access from other devices" %}</span></a>
+  <a href="#data">{% icon "database" %}<span>{% translate "Data and backups" %}</span></a>
+</nav>
+<form method="post" enctype="multipart/form-data" class="settings-body grid gap-4" data-dirty-form>
   {% csrf_token %}
-  <section class="card space-y-3 p-5">
+  <section class="card settings-sec space-y-3 p-5" id="profile">
     <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "user" %}</span>{% translate "Profile" %}</h2>
     {% include "components/field.html" with f=form.display_name %}
     {% include "components/field.html" with f=form.email %}
@@ -31,10 +45,9 @@
       {{ form.avatar.errors }}
     </div>
 
-    <a href="{% url 'password_change' %}" class="btn btn-outline btn-sm">{% icon "key" %}{% translate "Change password" %}</a>
   </section>
 
-  <section class="card space-y-4 p-5" data-appearance>
+  <section class="card settings-sec space-y-4 p-5" id="appearance" data-appearance>
     <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "palette" %}</span>{% translate "Appearance and language" %}</h2>
     <p class="text-xs text-muted-foreground">{% translate "Theme and light / dark change straight away." %}</p>
 
@@ -84,7 +97,7 @@
     {% include "components/field.html" with f=form.language icons="language" %}
   </section>
 
-  <section class="card space-y-4 p-5 md:col-span-2">
+  <section class="card settings-sec space-y-4 p-5" id="datetime">
     <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "calendar" %}</span>{% translate "Date and time" %}</h2>
     <p class="text-xs text-muted-foreground">{% translate "How dates and times are shown and typed in the app. The printed form always uses dd/mm/yyyy." %}</p>
     <div class="grid gap-4 md:grid-cols-3">
@@ -103,7 +116,7 @@
       {% endif %}{% endfor %}
     </div>
   </section>
-  <section class="card space-y-4 p-5 md:col-span-2">
+  <section class="card settings-sec space-y-4 p-5" id="phones">
     <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "phone" %}</span>{% translate "Phones" %}</h2>
     <p class="text-xs text-muted-foreground">{% translate "Extensions are dialled inside the building; with the prefix in front (333 4099) they are direct lines. Each contact keeps its own prefix." %}</p>
     <div class="grid gap-4 md:grid-cols-2">
@@ -126,12 +139,72 @@
       </label>
     </div>
   </section>
+  <section class="card settings-sec space-y-4 p-5" id="tickets">
+    <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "ticket" %}</span>{% translate "Tickets and lists" %}</h2>
+    <div class="grid gap-4 md:grid-cols-3">
+      <div class="field">
+        <label for="id_start_page">{% icon "home" "h-3.5 w-3.5 text-muted-foreground" %}{% translate "Opens on" %}</label>
+        <select name="start_page" id="id_start_page">{% for value, label in form.fields.start_page.choices %}<option value="{{ value }}"{% if form.start_page.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <p class="mt-1 text-xs text-muted-foreground">{% translate "After logging in, and when opening the installed app." %}</p>
+      </div>
+      <div class="field">
+        <label for="id_new_ticket_technician">{% icon "wrench" "h-3.5 w-3.5 text-muted-foreground" %}{% translate "Technician of a new ticket" %}</label>
+        <select name="new_ticket_technician" id="id_new_ticket_technician">{% for value, label in form.fields.new_ticket_technician.choices %}<option value="{{ value }}"{% if form.new_ticket_technician.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      </div>
+      <div class="field">
+        <label for="id_new_ticket_priority">{% icon "flag" "h-3.5 w-3.5 text-muted-foreground" %}{% translate "Priority of a new ticket" %}</label>
+        <select name="new_ticket_priority" id="id_new_ticket_priority">{% for value, label in form.fields.new_ticket_priority.choices %}<option value="{{ value }}"{% if form.new_ticket_priority.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card settings-sec space-y-4 p-5" id="security">
+    <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "shield" %}</span>{% translate "Security and session" %}</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="field">
+        <label for="id_session_length">{% icon "clock" "h-3.5 w-3.5 text-muted-foreground" %}{% translate "Stay logged in" %}</label>
+        <select name="session_length" id="id_session_length">{% for value, label in form.fields.session_length.choices %}<option value="{{ value }}"{% if form.session_length.value|stringformat:"s" == value|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <p class="mt-1 text-xs text-muted-foreground">{% translate "On each device, from the last login. Shorter is safer on a phone that could be lost." %}</p>
+      </div>
+      <div>
+        <span class="mb-1.5 block text-sm font-medium">{% translate "Other devices" %}</span>
+        <p class="text-sm">{% if other_sessions %}{% blocktranslate with n=other_sessions %}Other devices or browsers logged in: {{ n }}.{% endblocktranslate %}{% else %}{% translate "Only logged in here." %}{% endif %}</p>
+        <button type="submit" form="logout-others" class="btn btn-outline btn-sm mt-2"{% if not other_sessions %} disabled{% endif %}
+                data-confirm="{% translate 'Log out on every other device and browser? They will have to log in again.' %}">{% icon "logout" "h-4 w-4" %}{% translate "Log out the other devices" %}</button>
+      </div>
+      <a href="{% url 'password_change' %}" class="btn btn-outline btn-sm justify-self-start">{% icon "key" %}{% translate "Change password" %}</a>
+    </div>
+  </section>
+
+  <section class="card settings-sec space-y-3 p-5" id="access">
+    <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "globe" %}</span>{% translate "Access from other devices" %}</h2>
+    <p class="text-xs text-muted-foreground">{% translate "The addresses Noesis answers on. From a phone or another computer, open one of them while connected (to the same network, or to Tailscale). They are set in the .env file of the computer running Noesis." %}</p>
+    <ul class="grid gap-1.5">
+      {% for a in addresses %}
+      <li class="flex min-w-0 items-center gap-2 text-sm">
+        <span class="{% if a.secure %}text-[var(--success)]{% else %}text-muted-foreground{% endif %}" title="{% if a.secure %}{% translate 'Secure (HTTPS): can be installed as an app' %}{% else %}{% translate 'Not secure (http): works, but browsers won’t offer to install it as an app' %}{% endif %}">{% icon a.secure|yesno:"lock,globe" "h-4 w-4" %}</span>
+        <a class="link min-w-0 truncate tabular-nums" href="{{ a.url }}/">{{ a.url }}</a>{% include "components/copy.html" with value=a.url %}
+        {% if a.here %}<span class="badge">{% translate "this one" %}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="text-xs text-muted-foreground">{% icon "lock" "h-3 w-3 inline" %} {% translate "Only HTTPS addresses can be installed as an app (Chrome, Edge, Safari's Add to Home Screen)." %}</p>
+  </section>
+
+  <section class="card settings-sec space-y-3 p-5" id="data">
+    <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "database" %}</span>{% translate "Data and backups" %}</h2>
+    <p class="text-sm text-muted-foreground">{% translate "Export everything to a file, bring records in from one, or delete them." %}</p>
+    <a href="{% url 'data' %}" class="btn btn-outline btn-sm">{% icon "database" "h-4 w-4" %}{% translate "Export and import" %}</a>
+  </section>
+
   {% comment %}Stays in view at the bottom of the screen, so Save is never out of sight; says when there is something to save.{% endcomment %}
-  <div class="save-bar md:col-span-2">
+  <div class="save-bar">
     <button class="btn btn-primary">{% icon "check" "h-4 w-4" %}{% translate "Save" %}</button>
     <span data-dirty-note data-clean="{% translate 'The theme and light / dark apply at once; the rest is saved with this button.' %}" data-dirty="{% translate 'Unsaved changes' %}">{% translate "The theme and light / dark apply at once; the rest is saved with this button." %}</span>
   </div>
 </form>
+</div>
+<form method="post" action="{% url 'logout_others' %}" id="logout-others">{% csrf_token %}</form>
 
 <dialog class="crop-dialog" data-crop aria-labelledby="crop-title">
   <div class="p-5">

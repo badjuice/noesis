@@ -28,7 +28,7 @@
       <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
         <li>{% translate "The backup holds everything, attached files and images included, and can be imported back into Noesis." %}</li>
         <li>{% translate "The spreadsheet is for reading or sharing: one sheet per kind of data, without the attached files." %}</li>
-        <li>{% translate "Reminders are private: only yours are exported. Accounts and passwords are never exported." %}</li>
+        <li>{% translate "Reminders are private: only yours are exported. Accounts and passwords are never exported." %} <a class="link" href="#snapshot">{% translate "To take everything, accounts too: the complete copy." %}</a></li>
       </ul>
     </form>
   </section>
@@ -49,6 +49,45 @@
       </ul>
     </form>
   </section>
+
+  {% if snapshot_available %}
+  {% comment %}A complete copy: database and files, accounts too (transfer/snapshot.py). For moving to another
+  computer, or going back later. Both ways ask for the password; restoring also for a typed word.{% endcomment %}
+  <section class="card lg:col-span-2" id="snapshot" aria-labelledby="snapshot-title">
+    <header class="card-head"><h2 id="snapshot-title" class="flex items-center gap-2 font-semibold">{% icon "database" %}{% translate "Complete copy" %}</h2></header>
+    <div class="grid gap-6 p-4 md:grid-cols-2">
+      <form method="post" action="{% url 'snapshot_download' %}" class="space-y-3 text-sm">
+        {% csrf_token %}
+        <p>{% translate "Everything in one file: every record, every attached file, and the accounts with their preferences. Restore it on another computer (or here, later) and log in with the same account to carry on where you left off." %}</p>
+        <p class="flash flash-warning">{% icon "alert" %}<span>{% translate "It holds the accounts' passwords in coded form. Keep the file safe, like a key, and don't send it to anyone." %}</span></p>
+        <div class="field">
+          <label for="snap-password">{% translate "Your password" %}</label>
+          <input id="snap-password" name="password" type="password" autocomplete="current-password" required class="input">
+        </div>
+        <button class="btn btn-primary">{% icon "download" %} {% translate "Download a complete copy" %}</button>
+      </form>
+      <form method="post" action="{% url 'snapshot_restore' %}" enctype="multipart/form-data" class="space-y-3 text-sm">
+        {% csrf_token %}
+        <p>{% translate "Restoring replaces everything here, accounts included, with what is in the copy. What is here now is set aside first, in a folder next to the database, so it isn't lost." %}</p>
+        <div class="field">
+          <label for="snap-file">{% translate "Complete copy (.zip)" %}</label>
+          <input id="snap-file" name="file" type="file" accept=".zip,application/zip" required class="input">
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="field">
+            <label for="snap-confirm">{% blocktranslate with word=restore_word %}Type {{ word }} to confirm{% endblocktranslate %}</label>
+            <input id="snap-confirm" name="confirm" autocomplete="off" spellcheck="false" required class="input">
+          </div>
+          <div class="field">
+            <label for="snap-password2">{% translate "Your password" %}</label>
+            <input id="snap-password2" name="password" type="password" autocomplete="current-password" required class="input">
+          </div>
+        </div>
+        <button class="btn btn-danger" data-confirm="{% translate 'Replace everything here with the copy? Everyone is logged out; log in again with an account from the copy.' %}">{% icon "upload" %} {% translate "Restore the copy" %}</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
 
   <section class="card border-destructive/40 lg:col-span-2" aria-labelledby="clear-title">
     <header class="card-head"><h2 id="clear-title" class="flex items-center gap-2 font-semibold text-destructive">{% icon "trash" %}{% translate "Delete all data" %}</h2></header>

@@ -1,4 +1,5 @@
 {% extends "base_bare.html" %}
+{% load noesis %}
 {% block body %}
 <div class="grid min-h-screen place-items-center px-4 py-10">
   <div class="w-full max-w-sm">
@@ -8,6 +9,9 @@
       <div class="mt-2 text-3xl font-semibold tracking-tight">Noesis</div>
       <div class="text-sm text-muted-foreground">{{ org_name }}</div>
     </div>
+    {% if messages %}<div class="mb-4 space-y-2">{% for m in messages %}
+      <div class="flash flash-{{ m.level_tag|default:'info' }}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}">{% if m.level_tag == 'error' %}{% icon "alert" %}{% else %}{% icon "check" %}{% endif %}<span>{{ m }}</span></div>
+    {% endfor %}</div>{% endif %}
     <div class="card p-6">{% block card %}{% endblock %}</div>
     <p class="mt-4 text-center text-xs text-muted-foreground">v{{ app_version }}</p>
   </div>

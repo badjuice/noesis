@@ -5,6 +5,21 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.12.0 — 2026-12-30
+
+### Added
+- **Complete copy** (Export and import → Complete copy): one .zip with the whole database, accounts and preferences included, and every stored file, to move Noesis to another computer or go back later. Downloading asks for the password (the file holds the password hashes). **Restoring** replaces everything, after a typed word and the password; what was there is set aside first in `restore-old-<when>/` next to the database. A copy from a newer Noesis is refused; an older one is brought up to date. On a new computer, the first-run page can start from a copy instead of a new account. SQLite only.
+- **Preferences in groups** with a menu on the side that stays in view and marks the group on screen (a row of chips on a phone): Profile, Appearance and language, Date and time, Phones, and new:
+  - **Tickets and lists:** the page the app opens on (after logging in, and from the installed app), the technician of a new ticket (me or no one yet) and its priority.
+  - **Security and session:** how long a login lasts on a device (until the browser closes, 1 day … 30 days), how many other devices are logged in, and logging out of them all.
+  - **Access from other devices:** the addresses Noesis answers on, with copy buttons, and which can be installed as an app (HTTPS).
+  - **Data and backups:** to Export and import.
+- The login and first-run pages show messages (after a restore, after logging out of the other devices).
+- On a phone: swipe left or right in the viewer for the next or previous file.
+
+### Changed
+- **On a phone:** file names get two lines instead of being cut after a few letters; names in table lists wrap; the viewer puts the file's name on its own line above its buttons; no drag grips on touch screens (dragging doesn't work with a finger).
+
 ## 0.11.0 — 2026-12-30
 
 ### Added

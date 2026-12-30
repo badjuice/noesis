@@ -86,6 +86,9 @@ def _dashboard_reminders(user):
 
 def dashboard(request):
     me = request.user
+    if request.GET.get("source") == "app" and getattr(me, "start_page", "dashboard") != "dashboard":
+        from accounts.views import start_url  # opened from the installed app: its own start page
+        return redirect(start_url(me))
     open_qs = Ticket.objects.open()
     closed = Ticket.objects.closed().filter(closed_at__isnull=False).only("opened_at", "closed_at")
     hours = [(t.closed_at - t.opened_at).total_seconds() / 3600 for t in closed]
@@ -236,7 +239,11 @@ def ticket_edit(request, number=None):
     source = None
     initial = {}
     if not ticket:
-        initial = {"number": Ticket.next_number(), "assignee": request.user, "opened_at": timezone.localtime()}
+        # Who takes it and how urgent, as chosen in Preferences → Tickets and lists.
+        me = request.user
+        initial = {"number": Ticket.next_number(), "opened_at": timezone.localtime(),
+                   "assignee": me if getattr(me, "new_ticket_technician", "me") != "none" else None,
+                   "priority": getattr(me, "new_ticket_priority", "") or "normal"}
         source = Ticket.objects.filter(number=request.GET.get("from") or 0).first()
         if source:
             # "New related ticket": start from the old one's details (SPEC §5).

@@ -11,6 +11,13 @@ class User(AbstractUser):
     DATE_FORMATS = [("dmy", "21/12/2026"), ("mdy", "12/21/2026"), ("ymd", "2026-12-21")]
     TIME_FORMATS = [("24", "14:30"), ("12", "2:30 PM")]
     WEEK_STARTS = [("mon", _("Monday")), ("sun", _("Sunday"))]
+    # The page the app opens on (after logging in, and from the installed app).
+    START_PAGES = [("dashboard", _("Dashboard")), ("ticket_list", _("Help desk")), ("article_list", _("Knowledge base")),
+                   ("reminder_list", _("Reminders")), ("contact_list", _("Contacts")), ("equipment_list", _("Inventory"))]
+    NEW_TECHNICIAN = [("me", _("Me")), ("none", _("No one yet"))]
+    # How long a login lasts on a device before asking for the password again (seconds; 0: until the browser closes).
+    SESSION_LENGTHS = [(0, _("Until the browser is closed")), (60 * 60 * 24, _("1 day")), (60 * 60 * 24 * 7, _("1 week")),
+                       (60 * 60 * 24 * 14, _("2 weeks")), (60 * 60 * 24 * 30, _("30 days"))]
     # How people without a photo are drawn (common/avatars.py).
     AVATAR_STYLES = [("initials", _("Coloured initials")), ("gradient", _("Initials on a gradient")),
                      ("mono", _("Monochrome initials")), ("pattern", _("Generated pattern")),
@@ -28,6 +35,10 @@ class User(AbstractUser):
     show_phone_prefix = models.BooleanField(_("show extensions with their prefix"), default=False)
     show_phone_country = models.BooleanField(_("show the country code on extensions"), default=False)
     avatar_style = models.CharField(_("avatars"), max_length=10, choices=AVATAR_STYLES, default="initials")
+    start_page = models.CharField(_("opens on"), max_length=20, choices=START_PAGES, default="dashboard")
+    new_ticket_technician = models.CharField(_("technician of a new ticket"), max_length=4, choices=NEW_TECHNICIAN, default="me")
+    new_ticket_priority = models.CharField(_("priority of a new ticket"), max_length=10, default="normal")
+    session_length = models.PositiveIntegerField(_("stay logged in"), choices=SESSION_LENGTHS, default=60 * 60 * 24 * 14)
 
     def __str__(self):
         return self.name
