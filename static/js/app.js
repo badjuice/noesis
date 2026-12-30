@@ -1368,6 +1368,62 @@
   window.addEventListener("resize", placeMoreNotch);
   placeMoreNotch();
 
+  /* ---------------------------------------------------------- chips (several names in one field) */
+  // [data-chips="helper"]: Enter, a comma, picking a suggestion or leaving the field turns the typed name into a chip
+  // with a hidden input of that name; × or Backspace on an empty field takes one off.
+  function addChip(box, name) {
+    name = name.replace(/\s+/g, " ").trim().replace(/,$/, "").trim();
+    const field = box.closest("[data-chips]"), input = $("[data-chips-input]", box);
+    if (!name) return;
+    const taken = $$("[data-chip] input", box).some((i) => i.value.toLowerCase() === name.toLowerCase());
+    if (!taken) {
+      const chip = h("span", { className: "chip-pick" });
+      chip.setAttribute("data-chip", "");
+      chip.append(document.createTextNode(name), h("input", { type: "hidden", name: field.dataset.chips, value: name }));
+      const x = h("button", { type: "button" });
+      x.setAttribute("data-chip-remove", "");
+      x.setAttribute("aria-label", `${input.dataset.removeLabel}: ${name}`);
+      x.innerHTML = ICON_SVG.close.replace('class="h-4 w-4"', 'class="h-3 w-3"');
+      chip.append(x);
+      box.insertBefore(chip, input);
+    }
+    input.value = "";
+  }
+  document.addEventListener("keydown", (ev) => {
+    const input = ev.target.closest && ev.target.closest("[data-chips-input]");
+    if (!input) return;
+    if (ev.key === "Enter" || ev.key === ",") {
+      if (!input.value.trim() && ev.key === "Enter") return;
+      ev.preventDefault();
+      addChip(input.parentElement, input.value);
+    } else if (ev.key === "Backspace" && !input.value) {
+      const chips = $$("[data-chip]", input.parentElement);
+      if (chips.length) chips[chips.length - 1].remove();
+    }
+  });
+  document.addEventListener("input", (ev) => {
+    const input = ev.target.closest && ev.target.closest("[data-chips-input]");
+    if (!input || !input.list) return;
+    // A suggestion picked from the list comes in whole: make it a chip at once.
+    if (ev.inputType === "insertReplacementText" || !ev.inputType) {
+      if ([...input.list.options].some((o) => o.value === input.value)) addChip(input.parentElement, input.value);
+    }
+  });
+  document.addEventListener("focusout", (ev) => {
+    const input = ev.target.closest && ev.target.closest("[data-chips-input]");
+    if (input && input.value.trim()) addChip(input.parentElement, input.value);
+  });
+  document.addEventListener("click", (ev) => {
+    const x = ev.target.closest && ev.target.closest("[data-chip-remove]");
+    if (x) { const box = x.closest(".chips-box"); x.closest("[data-chip]").remove(); $("[data-chips-input]", box).focus(); return; }
+    const box = ev.target.closest && ev.target.closest(".chips-box");
+    if (box && ev.target === box) $("[data-chips-input]", box).focus();
+  });
+  // A form sent with a name still typed keeps it.
+  document.addEventListener("submit", (ev) => {
+    $$("[data-chips-input]", ev.target).forEach((input) => { if (input.value.trim()) addChip(input.parentElement, input.value); });
+  }, true);
+
   /* ---------------------------------------------------------- forms with a save bar */
   // Preferences: once something is changed, the save bar says so (the theme and light / dark save themselves).
   document.addEventListener("input", markDirty);

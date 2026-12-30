@@ -34,6 +34,25 @@ TICKET_FIELDS = (
 )
 
 
+def _clean_names(values):
+    """Names typed or picked, each once, spaces tidied, in order."""
+    seen, names = set(), []
+    for v in values:
+        name = " ".join(str(v).split())[:150]
+        if name and name.casefold() not in seen:
+            seen.add(name.casefold())
+            names.append(name)
+    return names
+
+
+def helper_contact(name):
+    """The contact for a technician who also took part: the saved one with this name, or a new one in the IT office."""
+    same = [c for c in Collaborator.objects.filter(name__iexact=name).order_by("archived", "pk")]
+    if not same:  # SQLite's iexact only folds ASCII: compare the rest here
+        same = [c for c in Collaborator.objects.all() if c.name.casefold() == name.casefold()]
+    return same[0] if same else Collaborator.objects.create(name=name, department="Gabinete de Informática")
+
+
 class TicketForm(forms.ModelForm):
     """The whole paper form on one screen. Requester and equipment can come from saved records."""
 
@@ -75,6 +94,14 @@ class TicketForm(forms.ModelForm):
             opened = timezone.localtime(opened) if timezone.is_aware(opened) else opened
             self.initial.setdefault("opened_date", opened.date())
             self.initial.setdefault("opened_time", opened.time().replace(second=0, microsecond=0))
+        # "Also took part": other technicians, as names (static/js/app.js, chips). Offered: whoever helped before
+        # and the contacts of the IT office.
+        if self.is_bound:
+            self.helper_names = _clean_names(self.data.getlist("helper"))
+        else:
+            self.helper_names = [c.name for c in self.instance.helpers.all()] if self.instance.pk else []
+        self.helper_choices = (Collaborator.objects.filter(archived=False)
+                               .filter(Q(helped_on__isnull=False) | Q(department__icontains="informática")).distinct())
         if self.instance.pk:
             self.fields["requester_id"].initial = self.instance.requester_id
             self.fields["equipment_id"].initial = self.instance.equipment_id
@@ -176,6 +203,7 @@ class TicketForm(forms.ModelForm):
         if not t.pk:
             t.created_by = user
         t.save()
+        t.helpers.set([helper_contact(name) for name in self.helper_names])
         return t
 
 

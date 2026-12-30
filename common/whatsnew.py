@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.7.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "“Também interveio”: outros técnicos que trabalharam num ticket, como um estagiário. Só na aplicação, não na ficha impressa.",
+             "“Also took part”: other technicians who worked on a ticket, such as an intern. In the app only, not on the printed form."),
+        ],
+    },
+    {
         "version": "0.6.1",
         "date": "2026-12-30",
         "notes": [

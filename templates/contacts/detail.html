@@ -46,6 +46,18 @@
       </a></li>
       {% empty %}<li class="px-4 py-6 text-center text-muted-foreground">{% translate "No tickets yet." %}</li>{% endfor %}
     </ul>
+    {% if helped_on %}
+    <header class="card-head border-t"><h2 class="font-semibold">{% translate "Also took part in" %}</h2></header>
+    <ul class="divide-y divide-border text-sm">
+      {% for t in helped_on %}
+      <li><a href="{{ t.get_absolute_url }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-muted">
+        <span class="whitespace-nowrap tabular-nums text-muted-foreground">{{ t.code }}</span>
+        <span class="flex-1 truncate">{{ t.title }}</span>
+        <span class="hidden text-xs text-muted-foreground sm:inline">{{ t.opened_at|day }}</span>
+        {% include "tickets/_badge.html" %}
+      </a></li>{% endfor %}
+    </ul>
+    {% endif %}
     <header class="card-head border-t"><h2 class="font-semibold">{% translate "Equipment used" %}</h2></header>
     <ul class="divide-y divide-border text-sm">
       {% for e in equipment %}
