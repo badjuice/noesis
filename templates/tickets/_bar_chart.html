@@ -1,0 +1,8 @@
+{% load i18n l10n noesis %}<section class="card p-5 chart">
+  <div class="flex items-baseline justify-between gap-3"><h2 class="flex items-center gap-2 font-semibold">{% icon icon "h-4 w-4 text-muted-foreground" %}{{ title }}</h2><span class="text-xs text-muted-foreground">{{ note }}</span></div>
+  {% if rows %}
+  <ul class="bar-list mt-3" data-chart-tips>
+    {% for r in rows %}<li data-tip="{{ r.label }}|{{ note }}: {{ r.n }}" tabindex="0"><span class="bar-label">{{ r.label }}</span><span class="bar-track"><span class="bar" style="width: {{ r.pct|unlocalize }}%"></span></span><span class="bar-value tabular-nums">{{ r.n }}</span></li>{% endfor %}
+  </ul>
+  {% else %}<p class="mt-3 text-sm text-muted-foreground">{% translate "Nothing yet." %}</p>{% endif %}
+</section>

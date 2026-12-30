@@ -17,6 +17,14 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.17.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "Visão geral: estatísticas por período, com tickets abertos e fechados ao longo do tempo, por tipo, departamento, equipamento, resultado e técnico.",
+             "Overview: statistics by period, with tickets opened and closed over time, by type, department, device, result and technician."),
+        ],
+    },
+    {
         "version": "0.16.0",
         "date": "2026-12-30",
         "notes": [

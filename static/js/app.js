@@ -2493,4 +2493,26 @@
     apply();
     box.addEventListener("change", () => { apply(); try { localStorage.setItem(KEY, box.checked ? "1" : "0"); } catch (e) {} });
   })();
+
+  // Overview charts: hovering (or focusing) a mark with data-tip="title|line|line" shows it in a small card.
+  (() => {
+    const tip = $("[data-chart-tip]");
+    if (!tip) return;
+    const show = (el, x, y) => {
+      const [head, ...lines] = el.dataset.tip.split("|");
+      tip.replaceChildren();
+      const b = document.createElement("b"); b.textContent = head; tip.append(b);
+      lines.forEach((l) => { const d = document.createElement("div"); d.textContent = l; tip.append(d); });
+      tip.hidden = false;
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 14)) + "px";
+      tip.style.top = Math.max(8, y - h - 12) + "px";
+    };
+    $$("[data-chart-tips]").forEach((box) => {
+      box.addEventListener("pointermove", (ev) => { const el = ev.target.closest("[data-tip]"); if (el) show(el, ev.clientX, ev.clientY); else tip.hidden = true; });
+      box.addEventListener("pointerleave", () => { tip.hidden = true; });
+      box.addEventListener("focusin", (ev) => { const el = ev.target.closest("[data-tip]"); if (!el) return; const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top); });
+      box.addEventListener("focusout", () => { tip.hidden = true; });
+    });
+  })();
 })();

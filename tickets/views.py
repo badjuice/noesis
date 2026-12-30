@@ -831,3 +831,13 @@ def _render_print(request, t):
         "priorities": Ticket._meta.get_field("priority").choices,
     })
     return response
+
+
+def overview(request):
+    """Overview: statistics for a period (tickets/stats.py)."""
+    from . import stats
+
+    data = stats.overview(request.GET.get("p", "12m"))
+    data["chart"] = stats.line_chart(data["series"])
+    return render(request, "tickets/overview.html", data)
+
