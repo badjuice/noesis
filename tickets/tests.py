@@ -1177,3 +1177,6 @@ class FilesPolishTests(Base):
         self.assertIn("data-file-search", page)
         self.assertIn('title="Abrir o ficheiro"', page)
         self.assertNotIn('title="Abertos"', page)
+        self.assertIn("data-collapse-all", page)  # "Collapse all", only with groups
+        self.assertIn('style="--g-h: 210"', page)  # each group in its own colour, by number
+        self.assertIn('style="--g-h: 30"', page)

@@ -5,6 +5,17 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.9.0 — 2026-12-30
+
+### Added
+- **Collapse all:** with groups in §6, a button by the search collapses every group at once, then reads "Expand all".
+- **Viewer, side buttons:** large previous and next buttons on the sides of the file, as well as the ones in the bar and the ← → keys.
+- **Viewer, filmstrip:** a row of thumbnails under the file to jump to any of them; the current one is outlined and kept in view. Each thumbnail has its number in the top left corner, over a dark shade so it reads on any picture; files in a group have a line in the group's colour.
+
+### Changed
+- **Groups stand out:** each group of files has its own colour (the same ones as the upload dialog), with a bar down its left side, a tinted box and its number in a filled pill. Moving a group recolours them in order.
+- The "Group 2 · File 3 of 5" badge is in the group's colour, with the group icon.
+
 ## 0.8.1 — 2026-12-30
 
 ### Changed

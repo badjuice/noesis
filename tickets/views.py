@@ -580,6 +580,9 @@ def remove_link(request, number, pk):
     return redirect(t)
 
 
+# One colour a group, by its number: the same hues as the upload dialog (static/js/app.js GROUP_HUES).
+GROUP_HUES = [210, 30, 150, 285, 345, 85, 185, 255, 5, 120]
+
 def _file_context(t):
     """§6 of a ticket: its files and groups in the user's order (newest on top until moved), each group with
     its files in order ("file 2 of 3")."""
@@ -604,9 +607,10 @@ def _file_context(t):
         if "group" in item:
             number += 1
             item["number"] = number
+            item["hue"] = GROUP_HUES[(number - 1) % len(GROUP_HUES)]
             for f in item["files"]:
                 f.group_number = number
-    return {"files": files, "file_items": items, "file_tags": FileTag.objects.all(),
+    return {"files": files, "file_items": items, "file_groups_count": number, "file_tags": FileTag.objects.all(),
             "tag_swatches": FileTag.SWATCHES, "new_tag_hue": FileTag.free_hue()}
 
 

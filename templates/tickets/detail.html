@@ -156,14 +156,16 @@
       <div class="ficha-body" id="files-body">
       <p class="text-sm text-muted-foreground">{% if t.is_closed %}{% translate "The signed form and the ticket's files. Once a ticket is closed, only the signed form can still be added." %}{% else %}{% translate "The signed form and the ticket's other files. Print the form, sign it on paper with the requester and attach the scan or photo; photos, reports or invoices go in the other box." %}{% endif %}</p>
       {% if file_items %}
-      {% if files|length > 1 %}
+      {% if files|length > 1 or file_groups_count %}
       {% comment %}Search the files (name, original name, description, tag, group) and show them as cards or a compact list
       (static/js/app.js, "files: search and view"); both are remembered.{% endcomment %}
       <div class="file-tools mt-3" data-file-tools>
         <label class="file-search">{% icon "search" "h-4 w-4 text-muted-foreground" %}
           <input type="search" data-file-search placeholder="{% translate 'Search the files…' %}" aria-label="{% translate 'Search the files' %}" autocomplete="off"></label>
         <span class="text-xs text-muted-foreground tabular-nums" data-file-found aria-live="polite" data-text="{% translate '{n} of {total}' %}"></span>
-        <span class="view-toggle ml-auto" role="group" aria-label="{% translate 'View' %}">
+        {% if file_groups_count %}<button type="button" class="btn btn-ghost btn-sm ml-auto" data-collapse-all aria-pressed="false"
+                data-text-shut="{% translate 'Collapse all' %}" data-text-open="{% translate 'Expand all' %}">{% icon "chevrons-up-down" "h-4 w-4" %}<span data-collapse-all-text>{% translate "Collapse all" %}</span></button>{% endif %}
+        <span class="view-toggle{% if not file_groups_count %} ml-auto{% endif %}" role="group" aria-label="{% translate 'View' %}">
           <button type="button" data-file-view="list" aria-pressed="false" title="{% translate 'As a list' %}">{% icon "list" %}<span class="sr-only">{% translate "As a list" %}</span></button>
           <button type="button" data-file-view="cards" aria-pressed="true" title="{% translate 'As cards' %}">{% icon "grid" %}<span class="sr-only">{% translate "As cards" %}</span></button>
         </span>
@@ -174,12 +176,12 @@
           data-group-text="{% blocktranslate with g='{g}' %}Group {{ g }}{% endblocktranslate %}">
         {% for item in file_items %}
         {% if item.group %}
-        <li class="file-group" data-order-item="group-{{ item.group.pk }}">
+        <li class="file-group" data-order-item="group-{{ item.group.pk }}" style="--g-h: {{ item.hue }}">
           <div class="file-group-head">
             <button type="button" class="file-grip" data-order-grip draggable="true" title="{% translate 'Move: drag, or use ↑ and ↓' %}" aria-label="{% translate 'Move the group' %}">{% icon "grip" "h-4 w-4" %}</button>
             <button type="button" class="collapse-btn" data-collapse="group-{{ item.group.pk }}" aria-controls="group-files-{{ item.group.pk }}" aria-expanded="true"
                     title="{% translate 'Hide or show' %}" aria-label="{% translate 'Hide or show the files of the group' %}">{% icon "chevron-down" "h-4 w-4" %}</button>
-            <span class="file-group-num tabular-nums" data-group-num>{% blocktranslate with g=item.number %}Group {{ g }}{% endblocktranslate %}</span>
+            <span class="file-group-num tabular-nums">{% icon "layers" "h-3.5 w-3.5" %}<span data-group-num>{% blocktranslate with g=item.number %}Group {{ g }}{% endblocktranslate %}</span></span>
             <span class="file-group-title">
               {% if item.group.name %}<span class="truncate text-sm font-medium">{{ item.group.name }}</span>{% else %}<span class="truncate text-sm font-medium">{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}</span>{% endif %}
               <span class="shrink-0 text-xs text-muted-foreground tabular-nums">{% if item.group.name %}· {% blocktranslate with n=item.files|length %}{{ n }} files{% endblocktranslate %}{% endif %}</span>
