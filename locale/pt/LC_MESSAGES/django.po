@@ -74,6 +74,14 @@ msgstr "%(name)s deixou de ser o técnico"
 msgid "%(name)s: saved."
 msgstr "%(name)s: guardado."
 
+#: tickets/models.py
+msgid "**%(field)s**"
+msgstr "**%(field)s**"
+
+#: tickets/models.py
+msgid "**%(field)s**: %(before)s → %(after)s"
+msgstr "**%(field)s**: %(before)s → %(after)s"
+
 #: templates/transfer/preview.html
 msgid "1 already in Noesis, left as it is"
 msgstr "1 já no Noesis, fica como está"
@@ -230,6 +238,10 @@ msgstr "também interveio"
 msgid "Also took part in"
 msgstr "Também interveio em"
 
+#: tickets/models.py
+msgid "and %(n)s more"
+msgstr "e mais %(n)s"
+
 #: templates/tickets/form.html
 msgid "Another technician: a name, then Enter"
 msgstr "Outro técnico: um nome e Enter"
@@ -278,6 +290,10 @@ msgstr "Artigo"
 msgid "Article deleted."
 msgstr "Artigo eliminado."
 
+#: tickets/models.py
+msgid "Article linked: **%(title)s**"
+msgstr "Artigo ligado: **%(title)s**"
+
 #: knowledge/views.py
 msgid "Article saved."
 msgstr "Artigo guardado."
@@ -285,6 +301,10 @@ msgstr "Artigo guardado."
 #: templates/tickets/detail.html
 msgid "Article title"
 msgstr "Título do artigo"
+
+#: tickets/models.py
+msgid "Article unlinked: %(title)s"
+msgstr "Artigo desligado: %(title)s"
 
 #: templates/components/view_toggle.html
 msgid "As a list"
@@ -354,6 +374,10 @@ msgstr "Anexado a %(when)s"
 msgid "Attached by"
 msgstr "Anexado por"
 
+#: templates/tickets/_log_entry.html
+msgid "automatic"
+msgstr "automático"
+
 #: accounts/models.py
 msgid "avatars"
 msgstr "avatares"
@@ -362,7 +386,7 @@ msgstr "avatares"
 msgid "Average time to close"
 msgstr "Tempo médio até fechar"
 
-#: tickets/models.py
+#: tickets/views.py
 msgid "Awaiting part / material"
 msgstr "A aguardar peça / material"
 
@@ -478,6 +502,10 @@ msgstr "Mudar foto"
 msgid "Changed"
 msgstr "Alterado"
 
+#: tickets/models.py
+msgid "Changed %(fields)s"
+msgstr "Alterado: %(fields)s"
+
 #: templates/transfer/index.html
 msgid "Check the file"
 msgstr "Verificar o ficheiro"
@@ -542,13 +570,13 @@ msgstr "Fechar uma janela ou uma lista"
 msgid "Close the menu"
 msgstr "Fechar o menu"
 
-#: tickets/models.py
-msgid "closed"
-msgstr "fechado"
-
 #: tickets/views.py
 msgid "Closed"
 msgstr "Fechados"
+
+#: tickets/models.py
+msgid "closed"
+msgstr "fechado"
 
 #: templates/tickets/detail.html
 msgid "Closed %(date)s. This record is read-only; later work goes in a new related ticket."
@@ -798,6 +826,10 @@ msgstr "Descrição do problema / solicitação"
 msgid "Desktop"
 msgstr "Desktop"
 
+#: tickets/models.py
+msgid "Details changed"
+msgstr "Dados alterados"
+
 #: templates/tickets/detail.html
 msgid "device notes"
 msgstr "notas do equipamento"
@@ -1018,9 +1050,21 @@ msgstr "Ficheiro anexado."
 msgid "File is larger than %(mb)s MB."
 msgstr "O ficheiro tem mais de %(mb)s MB."
 
+#: tickets/models.py
+msgid "File removed: %(name)s"
+msgstr "Ficheiro removido: %(name)s"
+
+#: tickets/models.py
+msgid "File renamed: %(before)s → **%(after)s**"
+msgstr "Ficheiro renomeado: %(before)s → **%(after)s**"
+
 #: templates/tickets/detail.html
 msgid "Files"
 msgstr "Ficheiros"
+
+#: tickets/models.py
+msgid "Files attached (%(n)s): %(names)s"
+msgstr "Ficheiros anexados (%(n)s): %(names)s"
 
 #: tickets/forms.py
 msgid "Fill in the conclusion date too."
@@ -1170,6 +1214,10 @@ msgstr "Grupo %(g)s"
 msgid "Group of %(n)s files"
 msgstr "Grupo de %(n)s ficheiros"
 
+#: tickets/models.py
+msgid "Group separated: %(name)s"
+msgstr "Grupo separado: %(name)s"
+
 #: templates/tickets/_file_dialogs.html
 msgid "Group the ticked ones"
 msgstr "Agrupar os marcados"
@@ -1221,6 +1269,10 @@ msgstr "Esconder ou mostrar os ficheiros"
 #: templates/tickets/detail.html
 msgid "Hide or show the files of the group"
 msgstr "Esconder ou mostrar os ficheiros do grupo"
+
+#: templates/tickets/detail.html
+msgid "Hide what the app recorded by itself"
+msgstr "Esconder o que a aplicação registou sozinha"
 
 #: tickets/models.py
 msgid "High"
@@ -1390,6 +1442,10 @@ msgstr "Ligar"
 msgid "Link in the text"
 msgstr "Adicionar link"
 
+#: tickets/models.py
+msgid "Link removed: %(kind)s **%(code)s**"
+msgstr "Ligação removida: %(kind)s **%(code)s**"
+
 #: templates/tickets/detail.html
 msgid "Link type"
 msgstr "Tipo de ligação"
@@ -1397,6 +1453,10 @@ msgstr "Tipo de ligação"
 #: templates/tickets/detail.html
 msgid "Linked tickets"
 msgstr "Tickets ligados"
+
+#: tickets/models.py
+msgid "Linked: %(kind)s **%(code)s**"
+msgstr "Ligado: %(kind)s **%(code)s**"
 
 #: templates/inventory/detail.html
 msgid "Links"
@@ -1714,6 +1774,10 @@ msgstr "Etiqueta nova"
 msgid "New ticket"
 msgstr "Novo ticket"
 
+#: tickets/models.py
+msgid "no"
+msgstr "não"
+
 #: tickets/views.py
 msgid "No article called “%(title)s”."
 msgstr "Não há nenhum artigo chamado “%(title)s”."
@@ -1765,6 +1829,10 @@ msgstr "Sem artigos ligados."
 #: templates/tickets/detail.html
 msgid "No linked tickets."
 msgstr "Sem tickets ligados."
+
+#: tickets/models.py
+msgid "no name"
+msgstr "sem nome"
 
 #: accounts/models.py
 msgid "No one yet"
@@ -1946,6 +2014,10 @@ msgstr "Observações / recomendações"
 msgid "observations / recommendations"
 msgstr "observações / recomendações"
 
+#: tickets/models.py
+msgid "Observations updated"
+msgstr "Observações atualizadas"
+
 #: templates/accounts/preferences.html
 msgid "off"
 msgstr "desligada"
@@ -1997,6 +2069,10 @@ msgstr "Só são adicionados registos novos. Os que já estão no Noesis ficam c
 #: contacts/forms.py
 msgid "Only one can be marked as primary."
 msgstr "Só um pode ser o principal."
+
+#: templates/tickets/detail.html
+msgid "Only written"
+msgstr "Só escritos"
 
 #: templates/contacts/_results.html
 msgid "Open"
@@ -3190,6 +3266,14 @@ msgstr "Histórico de tickets"
 msgid "Ticket not found."
 msgstr "Ticket não encontrado."
 
+#: tickets/models.py
+msgid "Ticket opened"
+msgstr "Ticket aberto"
+
+#: tickets/models.py
+msgid "Ticket opened, following up **%(code)s**"
+msgstr "Ticket aberto, em seguimento de **%(code)s**"
+
 #: templates/components/md_editor.html
 msgid "Ticket, summary, article…"
 msgstr "Ticket, resumo, artigo…"
@@ -3497,6 +3581,10 @@ msgstr "Escrito por %(who)s, %(date)s"
 #: transfer/sheets.py
 msgid "Written by the app"
 msgstr "Escrito pela aplicação"
+
+#: tickets/models.py
+msgid "yes"
+msgstr "sim"
 
 #: transfer/sheets.py
 msgid "Yes"

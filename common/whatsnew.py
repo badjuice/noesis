@@ -17,6 +17,16 @@ KINDS = {
 
 RELEASES = [
     {
+        "version": "0.16.0",
+        "date": "2026-12-30",
+        "notes": [
+            ("added", "O registo de trabalho mostra sozinho as alterações: campos (antes → depois), ligações, ficheiros, artigos e o resultado, cada tipo com o seu ícone e cor.",
+             "The work log shows changes by itself: fields (before → after), links, files, articles and the result, each kind with its own icon and colour."),
+            ("added", "“Só escritos” no registo esconde as entradas automáticas.",
+             "“Only written” in the log hides the automatic entries."),
+        ],
+    },
+    {
         "version": "0.15.0",
         "date": "2026-12-30",
         "notes": [

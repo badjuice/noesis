@@ -2482,4 +2482,15 @@
     });
   });
   document.addEventListener("htmx:afterSettle", (ev) => boot(ev.target));
+
+  // Work log: "Only written" hides what the app recorded by itself (remembered).
+  (() => {
+    const box = $("[data-log-only-own]"), log = $("#log");
+    if (!box || !log) return;
+    const KEY = "noesis.logOnlyOwn";
+    const apply = () => log.classList.toggle("only-own", box.checked);
+    try { box.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
+    apply();
+    box.addEventListener("change", () => { apply(); try { localStorage.setItem(KEY, box.checked ? "1" : "0"); } catch (e) {} });
+  })();
 })();

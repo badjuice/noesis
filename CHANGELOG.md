@@ -5,6 +5,15 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+## 0.16.0 — 2026-12-30
+
+### Added
+- **The work log records changes by itself**, besides the result, the technician and "solves": the ticket opening (and what it follows up), field edits with before → after (long texts only by name), observations, links added and removed (on both tickets, each reading it its own way), files attached, removed and renamed, groups separated, and articles linked and unlinked. The printed form still shows only what people wrote.
+- Automatic entries look apart: a coloured icon by kind (result amber, closed green, fields violet, technician blue, links indigo, files teal, articles orange), a lighter row and an "automatic" tag; what people write keeps the avatar, on a plain row with a bar in the app's colour. **Only written** above the log hides the automatic ones (remembered).
+
+### Fixed
+- The ticket's jump bar (Form · Files · Work log) is for phones only again; it showed on wide screens too.
+
 ## 0.15.0 — 2026-12-30
 
 ### Added

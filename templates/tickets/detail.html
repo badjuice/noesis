@@ -336,6 +336,8 @@
       <header class="card-head">
         <div><h2 class="font-semibold">{% translate "Work log" %}</h2>
         <p class="text-xs text-muted-foreground">{% translate "What was done, step by step." %}</p></div>
+        <label class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground" title="{% translate 'Hide what the app recorded by itself' %}">
+          <input type="checkbox" role="switch" class="switch" data-log-only-own>{% translate "Only written" %}</label>
       </header>
       {% if not t.is_closed %}
 {% if user.can_add %}

@@ -527,10 +527,10 @@ class AssignTests(Base):
 
     def test_edit_form_logs_a_change_but_not_creation(self):
         self.client.post(reverse("ticket_new"), form_data(number="2", assignee=self.user.pk))
-        self.assertFalse(Ticket.objects.get(number=2).log.filter(is_event=True).exists())
+        self.assertEqual(list(Ticket.objects.get(number=2).log.filter(is_event=True).values_list("event", flat=True)), ["created"])
         ana = User.objects.create_user("ana", password="x-pass-12345", display_name="Ana")
         self.client.post(reverse("ticket_edit", args=[2]), form_data(number="2", assignee=ana.pk))
-        self.assertEqual(list(Ticket.objects.get(number=2).log.filter(is_event=True).values_list("event", "event_data")),
+        self.assertEqual(list(Ticket.objects.get(number=2).log.filter(is_event=True).exclude(event="created").values_list("event", "event_data")),
                          [("assigned", {"name": "Ana"})])
 
 
@@ -1273,3 +1273,48 @@ class LinkKindsTests(Base):
         self.assertTrue(Ticket.objects.get(number=1).is_closed)
         self.client.post(reverse("ticket_add_link", args=[2]), {"kind": "follow_up", "other": "T-0001"})  # twice: still one
         self.assertEqual(TicketLink.objects.filter(from_ticket__number=2, kind="follow_up").count(), 1)
+
+
+class WorkLogEventsTests(Base):
+    """Changes show in the work log by themselves, each with its own icon and colour."""
+
+    def events(self, number):
+        return list(WorkLogEntry.objects.filter(ticket__number=number, is_event=True).order_by("id"))
+
+    def test_field_edits_with_before_and_after(self):
+        t = make_ticket(1, priority="normal", description="Antes")
+        data = form_data(number="1", title="Outro título", priority="high", description="Depois")
+        self.client.post(reverse("ticket_edit", args=[1]), data)
+        e = [x for x in self.events(1) if x.event == "edited"][0]
+        text = e.display_text
+        self.assertIn("**Resumo**: Ticket 1 → Outro título", text)
+        self.assertIn("**Prioridade**: Normal → Alta", text)
+        self.assertIn("**Descrição do problema / solicitação**", text)  # long: named only
+        self.assertNotIn("Antes", text)
+        self.assertEqual(e.style["tone"], "edit")
+        page = self.client.get(reverse("ticket_detail", args=[1])).content.decode()
+        self.assertIn('class="log-auto tone-edit"', page)
+        self.assertIn("data-log-only-own", page)
+
+    def test_links_on_both_tickets_and_removal(self):
+        make_ticket(1)
+        make_ticket(2)
+        self.client.post(reverse("ticket_add_link", args=[2]), {"kind": "follow_up", "other": "T-0001"})
+        self.assertIn("Seguimento de **T-0001**", self.events(2)[-1].display_text)
+        self.assertEqual(self.events(1)[-1].event, "linked")
+        link = TicketLink.objects.get()
+        self.client.post(reverse("ticket_remove_link", args=[2, link.pk]))
+        self.assertEqual(self.events(2)[-1].event, "unlinked")
+        self.assertEqual(self.events(1)[-1].event, "unlinked")
+
+    def test_files_and_new_ticket(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.post(reverse("ticket_new"), form_data(number="3"))
+        self.assertEqual(self.events(3)[0].event, "created")
+        self.client.post(reverse("ticket_upload", args=[3]), {"kind": "file", "file": [SimpleUploadedFile("a.txt", b"a", "text/plain")]})
+        e = self.events(3)[-1]
+        self.assertEqual((e.event, e.event_data["names"]), ("files_added", ["a.txt"]))
+        att = Ticket.objects.get(number=3).attachments.get()
+        self.client.post(reverse("ticket_delete_file", args=[3, att.pk]))
+        self.assertEqual(self.events(3)[-1].event, "file_removed")
+        self.assertEqual(self.events(3)[-1].style, {"icon": "trash", "tone": "file"})
