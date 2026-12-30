@@ -258,6 +258,8 @@ def _select_mark(kind, value):
         return mark_safe(svg("user-x" if value == "" else "user"))
     if kind == "language":
         return mark_safe(render_to_string("components/flag.html", {"code": value}))
+    if kind == "link_kind":
+        return mark_safe(render_to_string("components/link_icon.html", {"kind": value}))
     return mark_safe(svg(STATIC_SELECT_ICONS.get(kind, "chevrons")))
 
 

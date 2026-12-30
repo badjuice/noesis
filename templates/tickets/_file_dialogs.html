@@ -1,28 +1,51 @@
-{% load i18n noesis %}{% comment %}The two dialogs of §6 (static/js/app.js, "attaching files" and "file tags"):
-- several files chosen or dropped at once: attach them as a group ("file 1 of 3"…) or one by one, with a tag if wanted;
-- the tag of one file or one group: one there is, a new one, or none.{% endcomment %}
-<dialog class="file-dialog" data-group-dialog aria-labelledby="group-title">
+{% load i18n noesis %}{% comment %}The two dialogs of §6 (static/js/app.js, "attaching files" and "editing files"):
+- several files chosen or dropped at once: put the ticked ones together in a group (as many groups as wanted), the
+  rest go on their own; drag to change the order; rename them and describe them; one tag for all, if wanted;
+- a file's name, description and tag, or a group's tag.{% endcomment %}
+<dialog class="file-dialog is-wide" data-group-dialog aria-labelledby="group-title">
   <form method="dialog" class="p-5">
     <h2 id="group-title" class="font-semibold" data-group-title></h2>
-    <ol class="file-dialog-list mt-3" data-group-list></ol>
-    <p class="mt-3 text-xs text-muted-foreground">{% translate "As a group, they stay together and are numbered in this order (file 1 of 3, 2 of 3…); a tag is for the whole group. One by one, each is a file of its own, with the tag on each." %}</p>
+    <p class="mt-1 text-xs text-muted-foreground">{% translate "Tick files and put them together in a group, as many groups as you like; the others go on their own. Drag to change the order (a group's files are numbered in it). Names and descriptions can be changed here or later." %}</p>
+    <div class="upload-tools mt-3">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" data-up-all>{% translate "All" %}</label>
+      <button type="button" class="btn btn-outline btn-sm" data-up-group>{% icon "layers" "h-3.5 w-3.5" %}{% translate "Group the ticked ones" %}</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-up-single>{% translate "Make the ticked ones single" %}</button>
+      <button type="button" class="btn btn-ghost btn-sm sm:ml-auto" data-up-everything>{% translate "All in one group" %}</button>
+    </div>
+    <ol class="upload-list mt-2" data-up-list
+        data-alone="{% translate 'On its own' %}" data-group-word="{% translate 'Group' %}"
+        data-name-label="{% translate 'Name' %}" data-desc-label="{% translate 'Description (optional)' %}"
+        data-tick-label="{% translate 'Tick' %}" data-move-label="{% translate 'Move: drag, or use ↑ and ↓' %}"></ol>
     <div class="mt-4">{% include "tickets/_tag_fields.html" %}</div>
-    <div class="mt-5 flex flex-wrap justify-end gap-2">
-      <button type="button" class="btn btn-ghost sm:mr-auto" data-group-cancel>{% translate "Cancel" %}</button>
-      <button type="button" class="btn btn-outline" data-group-send="0">{% translate "Attach one by one" %}</button>
-      <button type="button" class="btn btn-primary" data-group-send="1">{% icon "layers" "h-4 w-4" %}{% translate "Attach as a group" %}</button>
+    <p class="mt-1 text-xs text-muted-foreground">{% translate "The tag goes on each group and on each single file." %}</p>
+    <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+      <span class="mr-auto text-xs text-muted-foreground tabular-nums" data-up-summary></span>
+      <button type="button" class="btn btn-ghost" data-group-cancel>{% translate "Cancel" %}</button>
+      <button type="button" class="btn btn-primary" data-up-send>{% icon "upload" "h-4 w-4" %}{% translate "Attach" %}</button>
     </div>
   </form>
 </dialog>
 
-<dialog class="file-dialog" data-tag-dialog aria-labelledby="tag-title">
-  <form method="post" action="{% url 'ticket_tag_files' t.number %}" class="p-5">
+<dialog class="file-dialog" data-edit-dialog aria-labelledby="edit-title">
+  <form method="post" action="{% url 'ticket_edit_files' t.number %}" class="p-5">
     {% csrf_token %}<input type="hidden" name="target">
-    <h2 id="tag-title" class="font-semibold">{% translate "Choose the tag" %}</h2>
-    <p class="mt-0.5 truncate text-xs text-muted-foreground" data-tag-name></p>
-    <div class="mt-4">{% include "tickets/_tag_fields.html" %}</div>
+    <h2 id="edit-title" class="font-semibold" data-edit-title data-file-title="{% translate 'Edit the file' %}" data-group-title="{% translate 'Tag of the group' %}"></h2>
+    <p class="mt-0.5 truncate text-xs text-muted-foreground" data-edit-group-name></p>
+    <div class="mt-4 space-y-3" data-edit-file-fields>
+      <div class="field">
+        <label for="edit-name">{% translate "Name" %}</label>
+        <div class="flex items-center gap-1.5"><input type="text" id="edit-name" name="name" maxlength="200" class="input w-full" autocomplete="off"><span class="shrink-0 text-sm text-muted-foreground" data-edit-ext></span></div>
+        <p class="mt-1 text-xs text-muted-foreground">{% translate "Original name:" %} <span class="break-all" data-edit-original></span></p>
+      </div>
+      <div class="field">
+        <label for="edit-desc">{% translate "Description" %}</label>
+        <textarea id="edit-desc" name="description" rows="3" maxlength="2000" class="input w-full" placeholder="{% translate 'What it is, what it shows…' %}"></textarea>
+      </div>
+    </div>
+    <div class="mt-4" data-edit-tag-fields>{% include "tickets/_tag_fields.html" %}</div>
+    <p class="mt-3 text-xs text-muted-foreground" data-edit-grouped-note hidden>{% translate "This file is in a group: the group's tag is its tag." %}</p>
     <div class="mt-5 flex justify-end gap-2">
-      <button type="button" class="btn btn-ghost" data-tag-cancel>{% translate "Cancel" %}</button>
+      <button type="button" class="btn btn-ghost" data-edit-cancel>{% translate "Cancel" %}</button>
       <button class="btn btn-primary">{% translate "Save" %}</button>
     </div>
   </form>

@@ -23,6 +23,7 @@ urlpatterns = [
     path("tickets/<int:number>/articles/<int:pk>/remove/", views.unlink_article, name="ticket_unlink_article"),
     path("tickets/<int:number>/files/", views.upload_file, name="ticket_upload"),
     path("tickets/<int:number>/files/<int:pk>/delete/", views.delete_file, name="ticket_delete_file"),
-    path("tickets/<int:number>/files/tag/", views.tag_files, name="ticket_tag_files"),
+    path("tickets/<int:number>/files/edit/", views.edit_files, name="ticket_edit_files"),
+    path("tickets/<int:number>/files/order/", views.order_files, name="ticket_order_files"),
     path("tickets/<int:number>/files/groups/<int:pk>/ungroup/", views.ungroup_files, name="ticket_ungroup_files"),
 ]

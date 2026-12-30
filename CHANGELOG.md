@@ -5,6 +5,20 @@ Versions follow [semantic versioning](https://semver.org/); the current version 
 
 ## Unreleased
 
+### Added
+- **Order of the files:** a ticket's files and groups, and the files inside a group, move by dragging their grip (or with ↑ ↓ on it from the keyboard); the order is saved as it changes and the numbers in a group follow it. New files go on top, in the order they were chosen.
+- **Names and descriptions of files:** the pencil on a file changes its name (the extension stays) and adds a description, shown under the name; downloads use the new name. The original name is kept, and shown under "More info".
+- **Several files at once, grouped as wanted:** the dialog lists the files, in an order that can be dragged; tick some and "Group the ticked ones" makes a group (as many groups as wanted), the others go on their own, or "All in one group". Each can be renamed and described before attaching.
+- **More info in the viewer** (the ⓘ button, or I): a panel beside the file with its names, description, kind, size, when and by whom it was attached, its ticket and place in a group, its tag, and what the file says about itself: a picture's size and camera, a PDF's pages and the program that made it, a video's length. It stays open from file to file.
+- **Linked tickets at the top** of a ticket, as badges, read the right way from each side ("Solves T-0014" on one, "Solved by T-0055" on the other). Each kind of link has its own icon: the link with a tick for "solves", an arrow for "follow-up of", two sheets for "duplicate of"; also in the list and in the menu that adds a link.
+- **Credits** page (sidebar, beside the version, and the profile menu): who made Noesis, with links to GitHub and the site, the licence, where the data lives, and what Noesis is built with.
+- Each file shows when it was attached. Backups carry the names, descriptions and order of files.
+
+### Changed
+- The outdated-value badges keep their stripes in a band on the left, so the text sits on a plain tint and reads clearly.
+- **Preferences:** the Save bar stays in view at the bottom of the screen and says when there are unsaved changes.
+- Each field of "More filters" has its icon, and "Clear filters" is a small button with an icon, like the others.
+
 ## 0.4.0 — 2026-12-30
 
 ### Added

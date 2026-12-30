@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n noesis %}
+{% block title %}{% translate "Credits" %}{% endblock %}
+{% block content %}
+{% comment %}Who made Noesis and how (common.views.credits). Linked from the sidebar, beside the version, and the profile menu.{% endcomment %}
+<div class="max-w-3xl">
+  <div class="flex items-center gap-4">
+    {% include "components/logo.html" with id="credits" class="h-14 w-14" %}
+    <div>
+      <h1 class="page-title">Noesis</h1>
+      <p class="text-sm text-muted-foreground">{% translate "Tickets, technical forms, contacts and inventory, in one place." %}
+        <a class="link" href="{% url 'whats_new' %}">{% blocktranslate with v=app_version %}Version {{ v }}{% endblocktranslate %}</a></p>
+    </div>
+  </div>
+
+  <section class="card mt-6 p-5">
+    <h2 class="section-title flex items-center gap-2"><span class="text-destructive">{% icon "heart" %}</span>{% translate "Made by" %}</h2>
+    <p class="mt-3 text-lg font-semibold">Nox Fortes</p>
+    <p class="text-sm text-muted-foreground">{% translate "Idea, design and development." %}</p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <a class="btn btn-outline" href="https://github.com/badjuice" target="_blank" rel="noopener">{% icon "github" %}GitHub · badjuice</a>
+      <a class="btn btn-outline" href="https://badjuice.github.io/" target="_blank" rel="noopener">{% icon "globe" %}badjuice.github.io</a>
+      <a class="btn btn-ghost" href="https://github.com/badjuice/noesis" target="_blank" rel="noopener">{% icon "code" %}{% translate "Source code" %}</a>
+    </div>
+  </section>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <section class="card p-5">
+      <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "shield" %}</span>{% translate "Your data" %}</h2>
+      <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm">
+        <li>{% translate "Everything stays on the computer where Noesis runs: the database and the attached files, in its data folder." %}</li>
+        <li>{% translate "Nothing is sent to other services, and nothing is tracked. Links to other sites open only when you click them." %}</li>
+        <li>{% translate "Make backups under Export and import: one .zip holds everything, files included, and goes back into Noesis." %}</li>
+      </ul>
+      <a class="btn btn-ghost btn-sm mt-3" href="{% url 'data' %}">{% icon "database" "h-4 w-4" %}{% translate "Export and import" %}</a>
+    </section>
+    <section class="card p-5">
+      <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "book" %}</span>{% translate "Licence" %}</h2>
+      <p class="mt-3 text-sm">{% translate "Noesis is free software under the GNU General Public License, version 2: it can be used, studied, changed and shared. Changed copies that are shared carry the same licence and their source code." %}</p>
+      <a class="btn btn-ghost btn-sm mt-3" href="https://github.com/badjuice/noesis/blob/main/LICENSE" target="_blank" rel="noopener">{% icon "external" "h-4 w-4" %}{% translate "Read the licence" %}</a>
+    </section>
+  </div>
+
+  <section class="card mt-4 p-5">
+    <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "package" %}</span>{% translate "Built with" %}</h2>
+    <p class="mt-1 text-xs text-muted-foreground">{% translate "Free software by many people, with thanks." %}</p>
+    <ul class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+      {% for name, what, url in built_with %}
+      <li><a class="link font-medium" href="{{ url }}" target="_blank" rel="noopener">{{ name }}</a> <span class="text-muted-foreground">· {{ what }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card mt-4 p-5">
+    <h2 class="section-title flex items-center gap-2"><span class="text-muted-foreground">{% icon "info" %}</span>{% translate "Good to know" %}</h2>
+    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm">
+      <li>{% translate "The printed form follows the paper Ficha de Assistência Técnica, so a ticket can be signed and filed as before." %}</li>
+      <li>{% translate "Closed tickets don't change: later work goes in a new related ticket, linked to the first." %}</li>
+      <li>{% translate "Press ? anywhere for the keyboard shortcuts." %}</li>
+      <li>{% translate "Problems and ideas: open an issue on the project's GitHub page." %} <a class="link" href="https://github.com/badjuice/noesis/issues" target="_blank" rel="noopener">github.com/badjuice/noesis/issues</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
