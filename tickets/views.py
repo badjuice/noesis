@@ -17,7 +17,8 @@ from django.views.decorators.http import require_POST
 
 from common.lists import Folded, chosen_sort, chosen_view
 from common.markdown import attachment_ids
-from common.models import Attachment
+from common import previews
+from common.models import Attachment, FileGroup, FileTag
 from common.suggest import suggestions, unique_values
 from contacts.models import Collaborator
 from inventory.models import Equipment, normalize_code
@@ -319,7 +320,7 @@ def ticket_detail(request, number):
         "starred": t.starred_by.filter(pk=request.user.pk).exists(),
         "links_out": t.links_out.select_related("to_ticket"),
         "links_in": t.links_in.select_related("from_ticket"),
-        "files": t.attachments.all(),
+        **_file_context(t),
         "changes": t.changes(),
         "upload_max_bytes": settings.UPLOAD_MAX_BYTES, "upload_max_mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024),
         "open_statuses": [(s, STATUS_LABELS[s]) for s in OPEN_STATUSES],
@@ -579,9 +580,42 @@ def remove_link(request, number, pk):
     return redirect(t)
 
 
+def _file_context(t):
+    """§6 of a ticket: its files, newest first, each group together with its files in order ("file 2 of 3")."""
+    files = list(t.attachments.select_related("tag", "group__tag"))
+    items, seen = [], {}
+    for a in files:
+        if a.group_id is None:
+            items.append({"file": a, "at": a.uploaded_at})
+        elif a.group_id in seen:
+            seen[a.group_id]["files"].append(a)
+        else:
+            seen[a.group_id] = {"group": a.group, "files": [a], "at": a.group.created_at}
+            items.append(seen[a.group_id])
+    for item in seen.values():
+        item["files"].sort(key=lambda f: (f.position, f.pk))
+        for n, f in enumerate(item["files"], 1):
+            f.number, f.of = n, len(item["files"])
+    items.sort(key=lambda i: i["at"], reverse=True)
+    return {"files": files, "file_items": items, "file_tags": FileTag.objects.all(),
+            "tag_swatches": FileTag.SWATCHES, "new_tag_hue": FileTag.free_hue()}
+
+
+def _chosen_tag(request):
+    """The tag a form asks for: one there is (tag=<id>), a new one (tag=new, with tag_name and tag_hue), or none."""
+    choice = request.POST.get("tag", "")
+    if choice.isdigit():
+        return FileTag.objects.filter(pk=choice).first()
+    if choice == "new":
+        hue = request.POST.get("tag_hue", "")
+        return FileTag.named(request.POST.get("tag_name", ""), int(hue) if hue.isdigit() else None)
+    return None
+
+
 @require_POST
 def upload_file(request, number):
-    """Attach a file to the ticket. After closing, only the signed form can still be added."""
+    """Attach files to the ticket, one by one or as a group, with a tag if one is chosen. After closing, only
+    the signed form can still be added."""
     t = get_object_or_404(Ticket, number=number)
     kind = "signed_form" if request.POST.get("kind") == "signed_form" else "file"
     files = request.FILES.getlist("file")
@@ -594,13 +628,52 @@ def upload_file(request, number):
         messages.error(request, _("Too large (over %(mb)s MB): %(names)s") % {
             "mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024), "names": ", ".join(big)})
     else:
-        for f in files:
-            Attachment.from_upload(f, request.user, ticket=t, kind=kind)
+        tag = _chosen_tag(request)
+        grouped = len(files) > 1 and request.POST.get("grouped") == "1"
+        with transaction.atomic():
+            group = FileGroup.objects.create(ticket=t, tag=tag) if grouped else None
+            for n, f in enumerate(files, 1):
+                att = Attachment.from_upload(f, request.user, ticket=t, kind=kind)
+                if group or tag:
+                    att.group, att.position, att.tag = group, n if group else 0, None if group else tag
+                    att.save(update_fields=["group", "position", "tag"])
+                transaction.on_commit(lambda att=att: previews.warm(att))
         if kind == "signed_form":
             WorkLogEntry.log_event(t, request.user, "signed_form")
             messages.success(request, _("Signed form attached."))
+        elif grouped:
+            messages.success(request, _("%(n)s files attached as a group.") % {"n": len(files)})
         else:
             messages.success(request, _("File attached.") if len(files) == 1 else _("%(n)s files attached.") % {"n": len(files)})
+    return redirect(f"{t.get_absolute_url()}#files")
+
+
+@require_POST
+def tag_files(request, number):
+    """Put a tag on a file or a group (one there is, or a new one), or take it off (tag="")."""
+    t = get_object_or_404(Ticket, number=number)
+    what, _sep, pk = request.POST.get("target", "").partition("-")
+    model = {"file": Attachment, "group": FileGroup}.get(what)
+    if not model or not pk.isdigit():
+        return HttpResponseBadRequest()
+    target = get_object_or_404(model, pk=pk, ticket=t)
+    tag = _chosen_tag(request)
+    if request.POST.get("tag") == "new" and not tag:
+        messages.error(request, _("Type a name for the new tag."))
+        return redirect(f"{t.get_absolute_url()}#files")
+    target.tag = tag
+    target.save(update_fields=["tag"])
+    return redirect(f"{t.get_absolute_url()}#files")
+
+
+@require_POST
+def ungroup_files(request, number, pk):
+    """Split a group back into single files. Its tag goes on each of them."""
+    t = get_object_or_404(Ticket, number=number)
+    group = get_object_or_404(FileGroup, pk=pk, ticket=t)
+    with transaction.atomic():
+        group.files.update(group=None, position=0, tag=group.tag)
+        group.delete()
     return redirect(f"{t.get_absolute_url()}#files")
 
 
@@ -611,8 +684,11 @@ def delete_file(request, number, pk):
     if t.is_closed:
         messages.error(request, _("This ticket is closed."))
     else:
+        group = att.group
         att.delete()
-    return redirect(t)
+        if group and not group.files.exists():
+            group.delete()
+    return redirect(f"{t.get_absolute_url()}#files")
 
 
 def print_form(request, number):

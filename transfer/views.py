@@ -1,5 +1,6 @@
 """The Export and import page."""
 import re
+import shutil
 import time
 import uuid
 from pathlib import Path
@@ -15,7 +16,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
-from common.models import Attachment
+from common.models import Attachment, FileGroup, FileTag
 from contacts.models import Collaborator
 from inventory.models import Equipment
 from knowledge.models import Article, Tag
@@ -65,6 +66,8 @@ def data_clear(request):
     files = set(Attachment.objects.values_list("file", flat=True))
     with transaction.atomic():
         Attachment.objects.all().delete()
+        FileGroup.objects.all().delete()
+        FileTag.objects.all().delete()
         Ticket.objects.all().delete()  # with their work log and links
         Article.objects.all().delete()  # with their history
         Tag.objects.all().delete()
@@ -76,6 +79,7 @@ def data_clear(request):
             default_storage.delete(name)
         except OSError:
             pass  # already gone
+    shutil.rmtree(Path(settings.MEDIA_ROOT) / "previews", ignore_errors=True)  # PDFs made from office files
     messages.success(request, _("All data was deleted. Accounts and preferences were kept."))
     return redirect("data")
 

@@ -140,23 +140,27 @@
     <section class="ficha-sec" id="files">
       <h2 class="ficha-head"><span class="ficha-num">6</span><span class="ficha-icon">{% icon "signature" %}</span>{% translate "Signatures and files" %}</h2>
       <div class="ficha-body">
-      <p class="text-sm text-muted-foreground">{% translate "Print the form, sign it on paper with the requester, then attach the scan or photo here." %}</p>
-      {% if files %}
+      <p class="text-sm text-muted-foreground">{% if t.is_closed %}{% translate "The signed form and the ticket's files. Once a ticket is closed, only the signed form can still be added." %}{% else %}{% translate "The signed form and the ticket's other files. Print the form, sign it on paper with the requester and attach the scan or photo; photos, reports or invoices go in the other box." %}{% endif %}</p>
+      {% if file_items %}
       <ul class="file-list mt-3" data-view-group>
-        {% for a in files %}
-        <li class="file-row">
-          <a href="{{ a.url }}" class="file-open" data-view data-type="{{ a.content_type }}" data-name="{{ a.original_name }}"
-             data-meta="{% if a.kind == 'signed_form' %}{% translate 'Signed form' %} · {% endif %}{{ a.size|filesizeformat }}" title="{% translate 'Open' %}">
-            <span class="file-thumb">{% if a.is_image %}<img src="{{ a.url }}" alt="" loading="lazy">{% else %}{% icon a|file_icon "h-5 w-5" %}{% endif %}</span>
-            <span class="min-w-0"><span class="block truncate font-medium">{{ a.original_name }}</span>
-              <span class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">{% if a.kind == "signed_form" %}<span class="badge badge-signed">{% icon "signature" "h-3 w-3" %}{% translate "Signed form" %}</span>{% endif %}{{ a.size|filesizeformat }}</span></span>
-          </a>
-          <a href="{{ a.url }}?download=1" class="btn btn-ghost btn-sm" title="{% translate 'Download' %}" aria-label="{% translate 'Download' %}: {{ a.original_name }}">{% icon "download" "h-4 w-4" %}</a>
-          {% if not t.is_closed %}
-          <form method="post" action="{% url 'ticket_delete_file' t.number a.pk %}">{% csrf_token %}
-            <button class="btn btn-ghost btn-sm text-destructive" data-confirm="{% translate 'Remove this file?' %}" title="{% translate 'Remove' %}" aria-label="{% translate 'Remove' %}: {{ a.original_name }}">{% icon "trash" "h-4 w-4" %}</button></form>
-          {% endif %}
+        {% for item in file_items %}
+        {% if item.group %}
+        <li class="file-group">
+          <div class="file-group-head">
+            <span class="text-muted-foreground">{% icon "layers" "h-4 w-4" %}</span>
+            <span class="text-sm font-medium">{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}</span>
+            {% if item.group.tag %}{% include "tickets/_tag.html" with tag=item.group.tag %}{% endif %}
+            <span class="ml-auto flex items-center gap-0.5">
+              <button type="button" class="btn btn-ghost btn-sm" data-tag-open="group-{{ item.group.pk }}" data-tag-current="{{ item.group.tag_id|default:'' }}"
+                      data-tag-for="{% blocktranslate with n=item.files|length %}Group of {{ n }} files{% endblocktranslate %}"
+                      title="{% if item.group.tag %}{% translate 'Change the tag' %}{% else %}{% translate 'Add a tag' %}{% endif %}">{% icon "tag" "h-4 w-4" %}<span class="sr-only">{% translate "Tag" %}</span></button>
+              <form method="post" action="{% url 'ticket_ungroup_files' t.number item.group.pk %}">{% csrf_token %}
+                <button class="btn btn-ghost btn-sm" title="{% translate 'Make them single files again' %}">{% translate "Separate" %}</button></form>
+            </span>
+          </div>
+          <ul class="file-list">{% for a in item.files %}{% include "tickets/_file_row.html" %}{% endfor %}</ul>
         </li>
+        {% else %}{% include "tickets/_file_row.html" with a=item.file %}{% endif %}
         {% endfor %}
       </ul>
       {% endif %}
@@ -164,7 +168,7 @@
         <form method="post" action="{% url 'ticket_upload' t.number %}" enctype="multipart/form-data" class="attach-tile{% if not t.has_signed_form %} is-wanted{% endif %}" data-attach>
           {% csrf_token %}<input type="hidden" name="kind" value="signed_form">
           <label>
-            <input type="file" name="file" class="sr-only" accept="image/*,application/pdf" required>
+            <input type="file" name="file" class="sr-only" accept="image/*,application/pdf" multiple required>
             <span class="attach-icon">{% icon "signature" "h-5 w-5" %}</span>
             <span class="min-w-0"><span class="block font-medium">{% if t.has_signed_form %}{% translate "Attach another signed form" %}{% else %}{% translate "Attach the signed form" %}{% endif %}</span>
               <span class="block text-xs text-muted-foreground">{% translate "The scan or photo of the signed paper (PDF or picture)" %}</span></span>
@@ -182,8 +186,9 @@
         </form>
         {% endif %}
       </div>
-      <p class="mt-2 text-xs text-muted-foreground">{% blocktranslate with mb=upload_max_mb %}Click to choose, or drop the files on a box. Up to {{ mb }} MB each.{% endblocktranslate %}</p>
+      <p class="mt-2 text-xs text-muted-foreground">{% blocktranslate with mb=upload_max_mb %}Click to choose, or drop the files on a box; several at once can go as a group. Up to {{ mb }} MB each.{% endblocktranslate %}</p>
       </div>
+      {% include "tickets/_file_dialogs.html" %}
     </section>
     </div>
 

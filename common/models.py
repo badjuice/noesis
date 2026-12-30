@@ -1,6 +1,7 @@
 import hashlib
 import io
 import os
+import random
 
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -10,6 +11,62 @@ from PIL import Image, UnidentifiedImageError
 
 # Images we re-encode as WebP on upload (screenshots are mostly PNG; WebP is usually far smaller).
 CONVERTIBLE = {"PNG", "JPEG", "BMP", "TIFF"}
+
+
+class FileTag(models.Model):
+    """A label for attached files, on one file or on a group of them, like the signed form's badge but named by
+    the user. Each tag keeps its own hue on the colour wheel; a new one gets a hue far from the others, so two
+    tags seldom look alike, unless the user picks one."""
+
+    # The signed form's badge is green; new tags keep clear of it as well.
+    SIGNED_HUE = 150
+    # The swatches offered when choosing a colour by hand.
+    SWATCHES = [0, 25, 50, 90, 130, 175, 200, 225, 255, 285, 315, 340]
+
+    name = models.CharField(_("name"), max_length=40, unique=True)
+    hue = models.PositiveSmallIntegerField(_("colour"), default=200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def free_hue(cls, taken=None):
+        """A hue as far as can be from the tags there are (and the signed form's green), picked at random
+        among the nearly-as-far ones, so tags made one after another don't step round the wheel in order."""
+        taken = list(cls.objects.values_list("hue", flat=True) if taken is None else taken) + [cls.SIGNED_HUE]
+        gap = lambda h: min(min(abs(h - t) % 360, 360 - abs(h - t) % 360) for t in taken)
+        scores = {h: gap(h) for h in range(0, 360, 5)}
+        best = max(scores.values())
+        return random.choice([h for h, g in scores.items() if g >= best * 0.8])
+
+    @classmethod
+    def named(cls, name, hue=None):
+        """The tag with this name (in any case), made if it doesn't exist yet."""
+        name = " ".join((name or "").split())[:40]
+        if not name:
+            return None
+        tag = cls.objects.filter(name__iexact=name).first()
+        if tag:
+            return tag
+        if hue is None or not 0 <= hue < 360:
+            hue = cls.free_hue()
+        return cls.objects.create(name=name, hue=hue)
+
+
+class FileGroup(models.Model):
+    """Files attached together, as one: the pages of a scan, the photos of one fault. Its files are numbered
+    "file 2 of 3" in the order they came; a tag on the group stands for all of them."""
+
+    ticket = models.ForeignKey("tickets.Ticket", null=True, blank=True, on_delete=models.CASCADE, related_name="file_groups")
+    tag = models.ForeignKey(FileTag, null=True, blank=True, on_delete=models.SET_NULL, related_name="groups")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
 
 class Attachment(models.Model):
@@ -32,6 +89,9 @@ class Attachment(models.Model):
     article = models.ForeignKey("knowledge.Article", null=True, blank=True, on_delete=models.CASCADE, related_name="attachments")
     uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    group = models.ForeignKey(FileGroup, null=True, blank=True, on_delete=models.SET_NULL, related_name="files")
+    position = models.PositiveSmallIntegerField(default=0)  # its place in the group, from 1
+    tag = models.ForeignKey(FileTag, null=True, blank=True, on_delete=models.SET_NULL, related_name="files")
 
     class Meta:
         ordering = ["-uploaded_at"]
@@ -42,6 +102,25 @@ class Attachment(models.Model):
     @property
     def url(self):
         return f"/files/a/{self.pk}/{self.original_name}"
+
+    @property
+    def shown_tag(self):
+        """Its own tag, or its group's."""
+        return self.tag or (self.group.tag if self.group_id else None)
+
+    @property
+    def extension(self):
+        return os.path.splitext(self.original_name)[1].lstrip(".").lower()
+
+    @property
+    def is_office(self):
+        """A Word, Excel or PowerPoint file (or the like), shown in the app as a PDF made from it."""
+        from . import previews
+        return self.extension in previews.OFFICE
+
+    @property
+    def preview_url(self):
+        return f"/files/a/{self.pk}/preview/" if self.is_office else ""
 
     @classmethod
     def from_upload(cls, upload, user, **owner):

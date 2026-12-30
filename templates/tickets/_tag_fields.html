@@ -1,0 +1,18 @@
+{% load i18n noesis %}{% comment %}Choosing a tag for files (the tag dialog, and the dialog for several files at once): none, one there is,
+or a new one with a colour. The suggested colour is far from the other tags' (FileTag.free_hue).{% endcomment %}
+<fieldset class="tag-fields" data-tag-fields>
+  <legend class="text-sm font-medium">{% translate "Tag" %}</legend>
+  <div class="tag-choices mt-2">
+    <label class="tag-choice"><input type="radio" name="tag" value="" checked><span class="text-sm">{% translate "No tag" %}</span></label>
+    {% for tg in file_tags %}<label class="tag-choice"><input type="radio" name="tag" value="{{ tg.pk }}">{% include "tickets/_tag.html" with tag=tg %}</label>{% endfor %}
+    <label class="tag-choice"><input type="radio" name="tag" value="new" data-tag-new><span class="text-sm">{% icon "plus" "h-3.5 w-3.5 inline" %} {% translate "New tag" %}</span></label>
+  </div>
+  <div class="tag-new mt-3 space-y-2" data-tag-new-fields hidden>
+    <input type="text" name="tag_name" maxlength="40" class="input w-full" placeholder="{% translate 'e.g. Invoice, Before the repair' %}" aria-label="{% translate 'Name of the new tag' %}" autocomplete="off">
+    <div class="tag-swatches" role="radiogroup" aria-label="{% translate 'Colour' %}">
+      <label class="tag-swatch is-suggested" style="--tag-h: {{ new_tag_hue }}" title="{% translate 'Suggested: unlike the other tags' %}"><input type="radio" name="tag_hue" value="{{ new_tag_hue }}" class="sr-only" checked><span aria-hidden="true">{% icon "sparkles" "h-3 w-3" %}</span><span class="sr-only">{% translate "Suggested: unlike the other tags" %}</span></label>
+      {% for h in tag_swatches %}<label class="tag-swatch" style="--tag-h: {{ h }}"><input type="radio" name="tag_hue" value="{{ h }}" class="sr-only" aria-label="{% translate 'Colour' %} {{ forloop.counter }}"></label>{% endfor %}
+    </div>
+    <p class="text-xs text-muted-foreground">{% translate "Preview:" %} <span class="badge badge-tag" style="--tag-h: {{ new_tag_hue }}" data-tag-preview>{% icon "tag" "h-3 w-3" %}<span>{% translate "New tag" %}</span></span></p>
+  </div>
+</fieldset>

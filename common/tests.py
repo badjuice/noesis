@@ -588,3 +588,71 @@ class SwitchTests(TestCase):
         self.assertContains(self.client.get("/preferences/"), 'role="switch" class="switch', count=2)
         for url in ("/contacts/", "/inventory/"):
             self.assertContains(self.client.get(url), 'role="switch" class="switch" name="archived"')
+
+
+
+@override_settings(MEDIA_ROOT=TMP)
+class OfficePreviewTests(TestCase):
+    """Word, Excel and PowerPoint files show in the viewer as a PDF made by LibreOffice (common/previews.py)."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("tech")
+        self.client.force_login(self.user)
+        self.doc = Attachment.from_upload(SimpleUploadedFile("relatório.docx", b"PK fake docx", "application/octet-stream"), self.user)
+        import shutil
+        from pathlib import Path
+        shutil.rmtree(Path(TMP) / "previews", ignore_errors=True)
+
+    def test_office_files_have_a_preview_others_not(self):
+        txt = Attachment.from_upload(SimpleUploadedFile("a.txt", b"x", "text/plain"), self.user)
+        self.assertEqual(self.doc.preview_url, f"/files/a/{self.doc.pk}/preview/")
+        self.assertEqual(txt.preview_url, "")
+        self.assertEqual(self.client.get(f"/files/a/{txt.pk}/preview/").status_code, 404)
+
+    def test_served_as_pdf_once_made(self):
+        from pathlib import Path
+        from unittest import mock
+
+        from . import previews
+
+        made = Path(TMP) / "made.pdf"
+        made.parent.mkdir(parents=True, exist_ok=True)
+        made.write_bytes(b"%PDF-1.4 made")
+        with mock.patch.object(previews, "convert", return_value=made):
+            self.assertEqual(self.client.get(self.doc.preview_url + "?check=1").json(), {"ok": True})
+            r = self.client.get(self.doc.preview_url)
+        self.assertEqual(r["Content-Type"], "application/pdf")
+        self.assertTrue(r["Content-Disposition"].startswith("inline"))
+        self.assertEqual(r["X-Frame-Options"], "SAMEORIGIN")
+        self.assertEqual(b"".join(r.streaming_content), b"%PDF-1.4 made")
+
+    def test_without_libreoffice_the_viewer_is_told(self):
+        from unittest import mock
+
+        from . import previews
+
+        with mock.patch.object(previews, "soffice", return_value=None):
+            self.assertEqual(self.client.get(self.doc.preview_url + "?check=1").json(), {"ok": False})
+            self.assertEqual(self.client.get(self.doc.preview_url).status_code, 404)
+
+    def test_the_converter_is_called_and_its_pdf_kept(self):
+        from pathlib import Path
+        from unittest import mock
+
+        from . import previews
+
+        def fake_run(cmd, cwd, **kw):
+            Path(cwd, "source.pdf").write_bytes(b"%PDF-1.4 converted")
+            return mock.Mock(returncode=0)
+
+        with mock.patch.object(previews, "soffice", return_value="/usr/bin/soffice"), \
+             mock.patch.object(previews.subprocess, "run", side_effect=fake_run) as run:
+            first = previews.convert(self.doc)
+            again = previews.convert(self.doc)
+        self.assertEqual(run.call_count, 1)  # the second time it's already there
+        self.assertEqual(first, again)
+        self.assertEqual(first.read_bytes(), b"%PDF-1.4 converted")
+        self.assertIn("--convert-to", run.call_args.args[0])
+
+    def test_previews_are_not_served_as_media(self):
+        self.assertEqual(self.client.get("/files/previews/x.pdf").status_code, 404)

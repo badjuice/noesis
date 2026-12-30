@@ -84,7 +84,7 @@ def changed(parser, token):
 
 @register.filter
 def file_icon(att):
-    """The icon for an attached file: picture, PDF / text, video, audio, or a plain file."""
+    """The icon for an attached file: picture, PDF / text / Word, spreadsheet, presentation, video, audio, or a plain file."""
     t = getattr(att, "content_type", "") or ""
     if getattr(att, "is_image", False) or t.startswith("image/"):
         return "image"
@@ -94,6 +94,13 @@ def file_icon(att):
         return "film"
     if t.startswith("audio/"):
         return "music"
+    ext = (getattr(att, "extension", "") or "")
+    if ext in ("xls", "xlsx", "xlsm", "xlt", "xltx", "ods"):
+        return "file-sheet"
+    if ext in ("ppt", "pptx", "pptm", "pps", "ppsx", "odp"):
+        return "file-slides"
+    if ext in ("doc", "docx", "docm", "dot", "dotx", "odt", "rtf"):
+        return "file-text"
     return "file"
 
 
