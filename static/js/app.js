@@ -2405,6 +2405,16 @@
   });
   ["pointerdown", "scroll", "keydown"].forEach((t) => document.addEventListener(t, hideCard, true));
   window.addEventListener("blur", hideCard);
+  // With a finger there is no hover: a long press on cut-off text shows it whole (instead of the browser's menu,
+  // which would only offer to copy part of it). The next tap anywhere closes it.
+  document.addEventListener("contextmenu", (ev) => {
+    if (!matchMedia("(pointer: coarse)").matches) return;
+    const el = cutText(ev.target);
+    if (!el || el.closest("a[href]") && !el.closest(".file-row, td, .wrap-phone")) return;
+    ev.preventDefault();
+    fcardFor = el;
+    showWhole(el);
+  });
 
   /* ---------------------------------------------------------- the logo keeps its rhythm across pages */
   // Its 8 s loop is set from the clock, so a new page picks it up where the last one was.

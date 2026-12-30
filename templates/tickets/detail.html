@@ -5,7 +5,13 @@
 {% block content %}
 <a href="{% url 'ticket_list' %}" class="back-link">{% icon "arrow-left" %}<span class="hue-icon back-icon hue-tickets">{% icon "ticket" "h-3.5 w-3.5" %}</span><span>{% translate "Back to the help desk" %}</span></a>
 
-<div class="mt-2 flex flex-wrap items-start gap-3">
+{% comment %}On a phone the work log comes after the whole form: a bar under the top bar jumps to the parts.{% endcomment %}
+<nav class="jump-bar lg:hidden" aria-label="{% translate 'Parts of the ticket' %}">
+  <a href="#ticket-top">{% icon "clipboard" "h-4 w-4" %}{% translate "Form" %}</a>
+  <a href="#files">{% icon "paperclip" "h-4 w-4" %}{% translate "Files" %}{% if files %} <span class="tabular-nums text-muted-foreground">{{ files|length }}</span>{% endif %}</a>
+  <a href="#worklog">{% icon "list" "h-4 w-4" %}{% translate "Work log" %}{% if entries %} <span class="tabular-nums text-muted-foreground">{{ entries|length }}</span>{% endif %}</a>
+</nav>
+<div class="mt-2 flex flex-wrap items-start gap-3" id="ticket-top">
   <div class="min-w-0 flex-1">
     <div class="flex items-center gap-2 text-sm text-muted-foreground">
       <span class="tabular-nums">{{ t.code }}</span>
@@ -310,7 +316,7 @@
   </div>
 
   <!-- Work log -->
-  <div class="lg:sticky lg:top-20 lg:self-start">
+  <div class="lg:sticky lg:top-20 lg:self-start" id="worklog">
     <p class="mb-2 flex items-center gap-1.5 px-1 text-xs text-muted-foreground" title="{% blocktranslate with ago=last_update|timesince %}{{ ago }} ago{% endblocktranslate %}">{% icon "clock" "h-3.5 w-3.5" %}{% translate "Last updated" %} <time class="font-medium text-foreground" datetime="{{ last_update|date:'c' }}">{{ last_update|stamp }}</time>{% if last_by %} · {{ last_by }}{% endif %}</p>
     <section class="card">
       <header class="card-head">
