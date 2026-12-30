@@ -32,6 +32,18 @@
 
 <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
   <div class="min-w-0 space-y-4">
+    {% if changes %}
+    <div class="changed-bar" data-changed-bar>
+      <span class="changed-bar-icon">{% icon "history" "h-4 w-4" %}</span>
+      <p class="min-w-0 flex-1 text-sm">{% if changes|length == 1 %}{% translate "One detail of the contact or device changed since this ticket." %}{% else %}{% blocktranslate with n=changes|length %}{{ n }} details of the contact or device changed since this ticket.{% endblocktranslate %}{% endif %}
+        <span class="block text-xs text-muted-foreground">{% translate "The ticket keeps what it recorded. Rest the pointer on the clock beside a marked value to see the other one." %}</span></p>
+      <span class="switch-field">
+        <span data-switch-to="off">{% translate "On this ticket" %}</span>
+        <input type="checkbox" role="switch" class="switch" name="changed-show" aria-label="{% translate 'Show the details as they are now' %}">
+        <span data-switch-to="on">{% translate "Now" %}</span>
+      </span>
+    </div>
+    {% endif %}
     <div class="ficha">
     <section class="ficha-sec">
       <h2 class="ficha-head"><span class="ficha-num">1</span><span class="ficha-icon">{% icon "clipboard" %}</span>{% translate "Request" %}</h2>
@@ -60,17 +72,6 @@
       </dl>
     </section>
 
-    {% if changes %}
-    <div class="changed-bar" data-changed-bar>
-      <span class="changed-icon">{% icon "history" "h-4 w-4" %}</span>
-      <p class="min-w-0 flex-1 text-sm">{% if changes|length == 1 %}{% translate "One detail of the contact or device changed since this ticket." %}{% else %}{% blocktranslate with n=changes|length %}{{ n }} details of the contact or device changed since this ticket.{% endblocktranslate %}{% endif %}
-        <span class="block text-xs text-muted-foreground">{% translate "The ticket keeps what it recorded. Rest the pointer on a marked value to see the other one." %}</span></p>
-      <div class="flex gap-1.5" role="radiogroup" aria-label="{% translate 'Show' %}">
-        <label class="seg seg-sm"><input type="radio" name="changed-show" value="orig" class="sr-only" checked>{% translate "On this ticket" %}</label>
-        <label class="seg seg-sm"><input type="radio" name="changed-show" value="now" class="sr-only">{% translate "Now" %}</label>
-      </div>
-    </div>
-    {% endif %}
     <section class="ficha-sec">
       <h2 class="ficha-head"><span class="ficha-num">2</span><span class="ficha-icon">{% icon "user" %}</span>{% translate "Requester" %}</h2>
       <dl class="ficha-cells">
@@ -273,7 +274,7 @@
       </header>
       {% if not t.is_closed %}
       <form class="space-y-2 border-b border-border p-4" hx-post="{% url 'ticket_add_log' t.number %}" hx-target="#log" hx-swap="afterbegin"
-            hx-on::after-request="if(event.detail.elt===this&&event.detail.successful){this.reset();this.querySelector('[data-md-tab=write]').click()}">
+            hx-on::after-request="if(event.detail.elt===this&&event.detail.successful){this.reset();this.querySelectorAll('textarea').forEach(function(t){t.dispatchEvent(new Event('input'))})}">
         {% md_editor log_form.text rows=4 placeholder=_("e.g. Installed Windows 11 and Office") reuse="log" ticket=t %}
         <div class="flex items-center gap-2">
           <input name="minutes" type="number" min="0" class="input w-20" placeholder="min" aria-label="{% translate 'Time spent (minutes)' %}">

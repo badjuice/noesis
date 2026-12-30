@@ -438,11 +438,7 @@
       }
       mode = next;
       try { localStorage.setItem("noesis-md-view", next); } catch (e) { /* private mode */ }
-      $$("[data-md-tab]", editor).forEach((t) => {
-        const on = t.dataset.mdTab === next;
-        t.classList.toggle("bg-muted", on);
-        t.setAttribute("aria-pressed", on);
-      });
+      $$("[data-md-view]", editor).forEach((t) => { t.checked = next === "rich"; });
       closeMention(false);
       ta.classList.toggle("is-hidden", isRich());
       host.classList.toggle("is-hidden", !isRich());
@@ -452,7 +448,10 @@
       to.focus();
       if (to.select && to !== ta) to.select(a, b); else ta.setSelectionRange(a, b);
     }
-    $$("[data-md-tab]", editor).forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mdTab, true)));
+    $$("[data-md-view]", editor).forEach((sw) => sw.addEventListener("change", () => {
+      const want = sw.checked ? "rich" : "plain";
+      setMode(want, true).then(() => { sw.checked = isRich(); });  // stays put if the Markdown view can't open
+    }));
 
     // Text changed by something else (reused text, a reply filled in by the page): show it in the Markdown view too.
     ta.addEventListener("input", () => { if (live && !syncing) live.value = ta.value; });
@@ -1348,19 +1347,42 @@
     close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
     file: svg('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6"/>'),
   };
+  /* ---------------------------------------------------------- switches */
+  // A two-sided switch (.switch-field): clicking a side's label picks that side (not "the other one").
+  document.addEventListener("click", (ev) => {
+    const side = ev.target.closest && ev.target.closest("[data-switch-to]");
+    if (!side) return;
+    const input = side.closest(".switch-field") && side.closest(".switch-field").querySelector(".switch");
+    const on = side.dataset.switchTo === "on";
+    if (!input || input.disabled || input.checked === on) return;
+    input.checked = on;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
   /* ---------------------------------------------------------- changed since the ticket */
-  // The toggle above a ticket's requester: its own values, or what the contact and device say now.
+  // The switch before a ticket's form: its own values, or what the contact and device say now.
   // Remembered on this computer.
   const SHOW_KEY = "noesis.changedShow";
   function changedShow(value) {
     if (value === "now") root.dataset.changedShow = "now"; else delete root.dataset.changedShow;
-    document.querySelectorAll("input[name=changed-show]").forEach((i) => { i.checked = i.value === (value === "now" ? "now" : "orig"); });
+    document.querySelectorAll("input[name=changed-show]").forEach((i) => { i.checked = value === "now"; });
   }
   try { changedShow(localStorage.getItem(SHOW_KEY)); } catch (e) {}
   document.addEventListener("change", (ev) => {
     if (ev.target.name !== "changed-show") return;
-    changedShow(ev.target.value);
-    try { localStorage.setItem(SHOW_KEY, ev.target.value); } catch (e) {}
+    const value = ev.target.checked ? "now" : "orig";
+    changedShow(value);
+    try { localStorage.setItem(SHOW_KEY, value); } catch (e) {}
+  });
+  // The clock beside a marked value shows the other one while the pointer rests on it (CSS); a tap or Enter keeps
+  // it there until the pointer or the focus leaves.
+  document.addEventListener("click", (ev) => {
+    const peek = ev.target.closest && ev.target.closest("[data-changed-peek]");
+    document.querySelectorAll(".changed.is-peek").forEach((c) => { if (!peek || c !== peek.parentElement) c.classList.remove("is-peek"); });
+    if (peek) peek.parentElement.classList.toggle("is-peek");
+  });
+  document.addEventListener("focusout", (ev) => {
+    if (ev.target.matches && ev.target.matches("[data-changed-peek]")) ev.target.parentElement.classList.remove("is-peek");
   });
 
   /* ---------------------------------------------------------- file viewer */

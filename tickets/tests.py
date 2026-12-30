@@ -794,8 +794,15 @@ class ChangedSinceTests(Base):
         self.assertContains(page, "data-changed-bar")
         self.assertContains(page, 'class="changed-orig badge-changed"', count=4)
         self.assertContains(page, "Ação Social")
-        self.assertContains(page, 'data-tip="Agora: Ação Social"')
-        self.assertContains(page, 'data-tip="Neste ticket: Cultura"')
+        # The other value shows in place, from the clock beside it: no hint.
+        self.assertContains(page, "data-changed-peek", count=4)
+        self.assertNotContains(page, 'data-tip="Agora:')
+        self.assertContains(page, "Agora Ação Social · Neste ticket Cultura")  # the clock's name, for screen readers
+        # The notice comes before the form, with a switch rather than two buttons.
+        html = page.content.decode()
+        self.assertLess(html.index("data-changed-bar"), html.index('class="ficha"'))
+        self.assertIn('role="switch" class="switch" name="changed-show"', html)
+        self.assertNotIn('type="radio" name="changed-show"', html)
 
     def test_tickets_without_links_have_no_changes(self):
         t = make_ticket(2)
